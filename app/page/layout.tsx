@@ -1,0 +1,44 @@
+"use client";
+
+import React, { useState } from "react";
+import { usePathname } from "next/navigation";
+import Navigation from "@/components/Navigation";
+import { Layout, Menu, Breadcrumb } from "antd";
+import { MenuSider } from "@/config/menu";
+
+export default function MainLayout({ children }: { children: React.ReactNode }) {
+  const [collapsed, setCollapsed] = useState(false);
+  const { Content, Sider } = Layout;
+  const pathname = usePathname();
+  const currentPath = pathname.split("/")[2];
+  const itemBreadcrumb = MenuSider?.filter((menu: any) => menu.key === currentPath).map((item: any) => ({ title: item.label }));
+
+  return (
+    <Layout>
+      <Sider width={200} trigger={null} collapsible collapsed={collapsed} className="hidden md:block">
+        <div className="flex justify-center bg-white py-4">
+          {/* <img src="/images/sangthong-logo.png" alt="logo-page" className={`${collapsed ? "w-14 h-auto" : "w-28 h-auto"}`} /> */}
+        </div>
+        <Menu mode="inline" defaultSelectedKeys={[currentPath]} style={{ height: "100%", borderRight: 0 }} items={MenuSider} />
+      </Sider>
+      <Layout>
+        <div className="w-full">
+          <Navigation collapsed={collapsed} setCollapsed={setCollapsed} currentPath={currentPath} />
+        </div>
+        {/* <div className="flext justify-col w-full h-14 bg-white shadow">
+          <div className="mt-4 ml-4">
+            <Breadcrumb items={itemBreadcrumb} />
+          </div>
+        </div> */}
+        <Content
+          style={{
+            padding: 20,
+            margin: 0,
+          }}
+        >
+          {children}
+        </Content>
+      </Layout>
+    </Layout>
+  );
+}
