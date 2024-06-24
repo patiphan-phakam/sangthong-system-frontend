@@ -43,7 +43,7 @@ export default function Login() {
           </Form.Item>
         </Form>
       </div>
-      <div className="w-full h-full hidden md:block bg-gray-500"></div>
+      <div className="w-full h-full hidden md:block"></div>
     </div>
   );
 }
