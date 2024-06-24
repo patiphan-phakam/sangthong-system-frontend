@@ -3,7 +3,11 @@
 import { Button, Drawer, Dropdown, Menu, Space } from "antd";
 import { Header } from "antd/es/layout/layout";
 import MenuNav, { MenuSider } from "@/config/menu";
-import { MenuFoldOutlined, MenuUnfoldOutlined, UserOutlined } from "@ant-design/icons";
+import {
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
 import { useState } from "react";
 
 interface Prop {
@@ -12,11 +16,18 @@ interface Prop {
   currentPath: string;
 }
 
-const Navigation: React.FC<Prop> = ({ collapsed, setCollapsed, currentPath }) => {
+const Navigation: React.FC<Prop> = ({
+  collapsed,
+  setCollapsed,
+  currentPath,
+}) => {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Header className="flex justify-between w-full bg-gray-500 shadow p-0">
+      <Header
+        className="flex justify-between w-full shadow p-0   "
+        style={{ backgroundColor: "#00a191" }}
+      >
         <div className="hidden md:block">
           <Button
             type="text"
@@ -45,7 +56,10 @@ const Navigation: React.FC<Prop> = ({ collapsed, setCollapsed, currentPath }) =>
         </div>
 
         <div className="pr-8">
-          <Dropdown menu={{ items: MenuNav }} className="text-white hover:text-zinc-300">
+          <Dropdown
+            menu={{ items: MenuNav }}
+            className="text-white hover:text-zinc-300"
+          >
             <a onClick={(e) => e.preventDefault()}>
               <Space>
                 <UserOutlined />
@@ -56,17 +70,23 @@ const Navigation: React.FC<Prop> = ({ collapsed, setCollapsed, currentPath }) =>
         </div>
       </Header>
       <Drawer
+        styles={{ body: { padding: "0px" } }}
         title={
           <div className="flex justify-center bg-white ">
-            <img src="/images/sangthong-logo.png" alt="logo-page" className={`w-16 h-auto`} />
+            <img
+              src="/images/sangthong-logo.png"
+              alt="logo-page"
+              className={` h-auto`}
+            />
           </div>
         }
         placement="left"
         onClose={() => setOpen(!open)}
         open={open}
-        width={200}
+        width={250}
       >
         <Menu
+          // theme="dark"
           mode="inline"
           defaultSelectedKeys={[currentPath]}
           style={{ height: "100%", borderRight: 0 }}
