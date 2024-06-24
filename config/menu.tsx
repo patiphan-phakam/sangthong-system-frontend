@@ -1,15 +1,16 @@
 import {
-  CreditCardOutlined,
+  CarOutlined,
+  // CreditCardOutlined,
   DashboardOutlined,
-  DownloadOutlined,
-  FileAddOutlined,
-  FileOutlined,
+  // DownloadOutlined,
+  // FileAddOutlined,
+  // FileOutlined,
   FileTextOutlined,
-  FormOutlined,
+  // FormOutlined,
   LogoutOutlined,
-  TagOutlined,
-  ToolOutlined,
-  UnorderedListOutlined,
+  // TagOutlined,
+  // ToolOutlined,
+  // UnorderedListOutlined,
   UserOutlined,
 } from "@ant-design/icons";
 import { MenuProps } from "antd";
@@ -49,53 +50,19 @@ export const MenuSider: MenuProps["items"] = [
       }
     ],
   },
-  // {
-  //   key: `import`,
-  //   icon: <DownloadOutlined />,
-  //   label: `Import`,
-  // },
-  // {
-  //   key: `register`,
-  //   icon: <FormOutlined />,
-  //   label: `Register`,
-  // },
-  // {
-  //   key: `order-list`,
-  //   icon: <UnorderedListOutlined />,
-  //   label: `Order List`,
-  // },
-  // {
-  //   key: `install`,
-  //   icon: <ToolOutlined />,
-  //   label: `Install`,
-  // },
-  // {
-  //   key: `ticket`,
-  //   icon: <TagOutlined />,
-  //   label: `Ticket`,
-  // },
-  // {
-  //   key: `billing`,
-  //   icon: <CreditCardOutlined />,
-  //   label: `Billing`,
-  //   children: [
-  //     {
-  //       key: `package`,
-  //       icon: <FileTextOutlined />,
-  //       label: "Package",
-  //     },
-  //   ],
-  // },
-  // {
-  //   key: `attach-files`,
-  //   icon: <FileAddOutlined />,
-  //   label: `Attach Files`,
-  // },
-  // {
-  //   key: `document`,
-  //   icon: <FileOutlined />,
-  //   label: `Document`,
-  // },
+  {
+    key: `car-management`,
+    icon: <CarOutlined  />,
+    label: `Car Management`,
+    children: [
+      {
+        key:`car-management`,
+        icon: <FileTextOutlined />,
+        label: "Car Management",
+      }
+    ],
+  },
+ 
 ].map((item) => {
   if (!item.children) {
     return {
