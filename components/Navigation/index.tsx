@@ -9,17 +9,20 @@ import {
   UserOutlined,
 } from "@ant-design/icons";
 import { useState } from "react";
+import { UserProfileType } from "@/types";
 
 interface Prop {
   collapsed: boolean;
   setCollapsed: (setCollapsed: boolean) => void;
   currentPath: string;
+  user: UserProfileType;
 }
 
 const Navigation: React.FC<Prop> = ({
   collapsed,
   setCollapsed,
   currentPath,
+  user,
 }) => {
   const [open, setOpen] = useState(false);
   return (
@@ -55,19 +58,21 @@ const Navigation: React.FC<Prop> = ({
           />
         </div>
 
-        <div className="pr-8">
-          <Dropdown
-            menu={{ items: MenuNav }}
-            className="text-white hover:text-zinc-300"
-          >
-            <a onClick={(e) => e.preventDefault()}>
-              <Space>
-                <UserOutlined />
-                username
-              </Space>
-            </a>
-          </Dropdown>
-        </div>
+        {user && (
+          <div className="pr-8">
+            <Dropdown
+              menu={{ items: MenuNav }}
+              className="text-white hover:text-zinc-300"
+            >
+              <a onClick={(e) => e.preventDefault()}>
+                <Space>
+                  <UserOutlined />
+                  {user.fullName}
+                </Space>
+              </a>
+            </Dropdown>
+          </div>
+        )}
       </Header>
       <Drawer
         styles={{ body: { padding: "0px" } }}

@@ -1,11 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-    env:{
-        BACKEND_USER_URL:'http://localhost:4000/user',
-        NEXTAUTH_URL:'http://localhost:3000'
-    },
-    reactStrictMode:false,
-    output:'standalone'
-}
+  env: {
+    BACKEND_URL: "http://localhost:4000",
+    NEXTAUTH_URL: "http://localhost:3000",
+    AUTH_SECRET_KEY: "secretkeyveryverystrong",
+  },
+  reactStrictMode: false,
+  output: "standalone",
+};
 
-module.exports = nextConfig
+module.exports = nextConfig;

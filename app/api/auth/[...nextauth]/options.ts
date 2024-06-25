@@ -15,7 +15,7 @@ export const authOptions = {
           return null;
         }
         try {
-          const response = await axios.post("/auth/login", {
+          const response = await axios.post("/api/auth/login", {
             username: credentials?.username,
             password: credentials?.password,
           });

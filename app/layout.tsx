@@ -17,25 +17,25 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const customTheme: ThemeConfig = {
-    token: {
-      fontFamily: `${prompt}`,
-      colorPrimary: "#00a191",
-    },
-    components: {
-      Layout: {
-        // colorBgHeader: "#aaa",
-        colorBgBody: "#ecf7f5",
-      },
-    },
-  };
+  // const customTheme: ThemeConfig = {
+  //   token: {
+  //     fontFamily: `${prompt}`,
+  //     colorPrimary: "#00a191",
+  //   },
+  //   components: {
+  //     Layout: {
+  //       // colorBgHeader: "#aaa",
+  //       colorBgBody: "#ecf7f5",
+  //     },
+  //   },
+  // };
   return (
     <html lang="en">
-      <ConfigProvider theme={customTheme}>
-        <body>
-          <AuthProvider>{children}</AuthProvider>
-        </body>
-      </ConfigProvider>
+      {/* <ConfigProvider theme={customTheme}> */}
+      <body>
+        <AuthProvider>{children}</AuthProvider>
+      </body>
+      {/* </ConfigProvider> */}
     </html>
   );
 }
