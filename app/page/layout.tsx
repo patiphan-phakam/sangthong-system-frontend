@@ -33,7 +33,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
         <Content
           style={{
             paddingBottom: 0,
-            paddingTop:20,
+            paddingTop:0,
             paddingLeft:10,
             paddingRight:10,
             margin: 0,

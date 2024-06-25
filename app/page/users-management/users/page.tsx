@@ -1,9 +1,10 @@
-'use client'
+"use client";
 import React, { useEffect, useState } from "react";
-import { Button, Card, Divider, Spin, TablePaginationConfig } from "antd";
+import { Breadcrumb, Button, Card, Divider, Spin, TablePaginationConfig } from "antd";
 import UserTable from "./components/user-table";
 import Link from "next/link";
 import { PaginationConfig } from "antd/es/config-provider/context";
+import { EuroOutlined } from "@ant-design/icons";
 
 export default function Page() {
   const [pagination, setPagination] = useState<TablePaginationConfig>({
@@ -37,7 +38,7 @@ export default function Page() {
     };
     setDataSource(res.data);
     setPagination({ ...pagination, total: res.total });
-    // setLoading(false);
+    setLoading(false);
   }
 
   function onChangePagination(pagination: TablePaginationConfig): void {
@@ -46,11 +47,26 @@ export default function Page() {
   }
 
   return (
-    <Spin spinning={loading} size="large"  >
-      <Card>
-        <div className=" font-bold text-2xl mb-5">User</div>
+    <Spin spinning={loading} size="large">
+      <Breadcrumb className=" mt-2"
+    items={[
+      {
+        href:'/page/',
+        title: 'Home',
+      },
+      { 
+        title:  'User Management',
+      },
+       
+      {
+        title: 'User',
+      },
+    ]}
+  />
+      <Divider orientation="left"  orientationMargin="0" ><div className=" font-bold text-2xl " >User</div></Divider>
+      <Card styles={{ body: { padding: 15 } }}>
         <div className=" flex justify-end">
-          <Link href={""}>
+          <Link href={""} className=" mb-5">
             <Button type="primary">Add User</Button>
           </Link>
         </div>
@@ -58,6 +74,9 @@ export default function Page() {
           dataSource={dataSource}
           pagination={pagination}
           onChangePagination={onChangePagination}
+          onShowEditModal={function (id: number | undefined): void {
+            throw new Error("Function not implemented.");
+          }}
         />
       </Card>
     </Spin>
