@@ -1,45 +1,63 @@
-import { axiosUser,  } from "../axios";
-// import { useSession, signOut } from "next-auth/react";
-import { useEffect } from "react";
-// import { useRefreshToken } from "./useRefreshToken";
-import { message } from "antd";
-import config from "@/config";
-// import { Session } from "next-auth";
+"use client";
 
-// export const useAxiosUser = () => {
-//     const { data: session } = useSession();
-//     useEffect(() => {
-//       const requestIntercept = axiosUser.interceptors.request.use(
-//         (config) => {
-//           if (!config.headers["Authorization"]) {
-//             config.headers["Authorization"] = `Bearer ${session?.accessToken}`;
-//           }
-//           return config;
-//         },
-//         (error) => {
-//           Promise.reject(error);
-//         }
-//       );
-//       const responseIntercept = axiosUser.interceptors.response.use(
-//         (response) => response,
-//         async (error) => {
-//           const prevRequest = error.config;
-//           if (error.response.status === 403 && !prevRequest.sent) {
-//             prevRequest.sent = true;
-//             prevRequest.headers["Authorization"] = `Bearer ${session?.accessToken}`;
-//             message.error("หมดอายุการใช้งาน กรุณาเข้าสู่ระบบ");
-//             signOut();
-//             return axiosUser(prevRequest);
-//           }
-  
-//           Promise.reject(error);
-//         }
-//       );
-//       return () => {
-//         axiosUser.interceptors.request.eject(requestIntercept);
-//         axiosUser.interceptors.response.eject(responseIntercept);
-//       };
-//     }, [session]);
-  
-//     return axiosUser;
-//   };
+import { axiosAuth } from "../axios";
+import { useSession } from "next-auth/react";
+import { useEffect } from "react";
+import { useRefreshToken } from "./useRefreshToken";
+import config from "@/config";
+
+const useAxiosAuth = () => {
+  const { data: session } = useSession();
+  const refreshToken = useRefreshToken();
+
+  useEffect(() => {
+    const requestIntercept = axiosAuth.interceptors.request.use(
+      (config) => {
+        if (!config.headers["Authorization"]) {
+          config.headers["Authorization"] = `Bearer ${
+            (session?.user as any).accessToken
+          }`;
+        }
+        return config;
+      },
+      (error) => {
+        Promise.reject(error);
+      }
+    );
+
+    const responseIntercept = axiosAuth.interceptors.response.use(
+      (response) => response,
+      async (error) => {
+        const prevRequest = error.config;
+        if (error.response.status === 401 && !prevRequest.sent) {
+          prevRequest.sent = true;
+          prevRequest.headers["Authorization"] = `Bearer ${
+            (session?.user as any).accessToken
+          }`;
+          return axiosAuth(prevRequest);
+        }
+        Promise.reject(error);
+      }
+    );
+
+    return () => {
+      axiosAuth.interceptors.request.eject(requestIntercept);
+      axiosAuth.interceptors.response.eject(responseIntercept);
+    };
+  }, [session]);
+
+  useEffect(() => {
+    if (session) {
+      const renewTokenTask = setInterval(async () => {
+        await refreshToken();
+      }, config.refreshTokenIntervalInSeconds * 1000);
+      return () => {
+        clearTimeout(renewTokenTask);
+      };
+    }
+  }, []);
+
+  return axiosAuth;
+};
+
+export default useAxiosAuth;

@@ -1,7 +1,12 @@
 import config from "@/config";
 import axios from "axios";
 
-export const axiosUser= axios.create({
-    baseURL:config.backendUserUrl,
-    headers:{"Content-Type" : "application/json"}
-})
+export default axios.create({
+  baseURL: config.backendUrl,
+  headers: { "Content-Type": "application/json" },
+});
+
+export const axiosAuth = axios.create({
+  baseURL: config.backendUrl,
+  headers: { "Content-Type": "application/json" },
+});

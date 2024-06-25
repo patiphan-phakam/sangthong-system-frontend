@@ -1,4 +1,5 @@
-const config ={
-    backendUserUrl:process.env.BACKEND_USER_URL
-}
-export default config
+const config = {
+  backendUrl: process.env.BACKEND_URL,
+  refreshTokenIntervalInSeconds: 60,
+};
+export default config;
