@@ -1,7 +1,7 @@
 "use client";
 
-import { Form, Checkbox, Button, Input } from "antd";
-
+import { Form, Checkbox, Button, Input, Card } from "antd";
+import Image from 'next/image'
 export default function Login() {
   const onFinish = (values: any) => {
     console.log(values)
@@ -18,11 +18,12 @@ export default function Login() {
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 overflow-hidden">
-      <div className="flex justify-center items-center h-screen w-full">
+    <div className="grid grid-cols-1  overflow-hidden   " style={{backgroundColor:'#00a191'}}>
+      <div className="flex justify-center items-center h-screen w-full ">
+        <Card className=" p-5" >
         <Form initialValues={{ remember: false }} onFinish={onFinish} onFinishFailed={onFinishFailed} autoComplete="off" layout="vertical">
-          <div className="flex justify-center m-4">
-            {/* <img src="/images/sangthong-logo.png" alt="logo-page" className={`w-60 md:w-80 h-auto`} /> */}
+          <div className="flex justify-center m-5 mb-8">
+            <img src="/vercel.svg" alt="logo-page" className={`w-60 md:w-80 h-auto`} />
           </div>
           <Form.Item<FieldType> label="Username" name="username" rules={[{ required: true, message: "Please input your username!" }]}>
             <Input style={{ width: "100%" }} />
@@ -41,9 +42,9 @@ export default function Login() {
               Sign In
             </Button>
           </Form.Item>
-        </Form>
+        </Form></Card>
       </div>
-      <div className="w-full h-full hidden md:block"></div>
+      {/* <div className="w-full h-full hidden md:block "></div> */}
     </div>
   );
 }
