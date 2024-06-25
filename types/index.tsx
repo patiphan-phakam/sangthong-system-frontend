@@ -45,3 +45,13 @@ export type TUserDto = {
   createAt: Date | string;
   updateAt: Date | string;
 };
+
+export type UserProfileType = {
+  userId: string;
+  username: string;
+  fullName: string;
+  email: string;
+  groupRoles?: string[];
+  accessToken: string;
+  refreshToken: string;
+};
