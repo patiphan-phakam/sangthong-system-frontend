@@ -21,12 +21,12 @@ const UserTable: React.FC<prop> = ({
 }) => {
   const columns: TableColumnsType<any> = [
     {
-      title: "Name",
-      dataIndex: "name",
-      key: "name",
+      title: "User",
+      dataIndex: "username",
+      key: "username",
     },
     {
-      title: "Age",
+      title: "Name",
       dataIndex: "age",
       key: "age",
     },
