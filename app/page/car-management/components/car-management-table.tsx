@@ -1,5 +1,6 @@
 import { Button, Table, TableColumnsType, TablePaginationConfig } from "antd";
 import React from "react";
+import { ITypeCar } from "../common";
 
 export interface prop {
   dataSource: any[];
@@ -14,29 +15,19 @@ export const CarManagementTable: React.FC<prop> = ({
   onChangePagination,
   onShowEditModal,
 }): React.ReactElement => {
-  const columns: TableColumnsType<any> = [
+  const columns: TableColumnsType<ITypeCar> = [
     {
       title: "Name",
-      dataIndex: "name",
-      key: "name",
-      fixed: "right",
-    },
-    {
-      title: "Age",
-      dataIndex: "age",
-      key: "age",
-    },
-    {
-      title: "Address",
-      dataIndex: "address",
-      key: "address",
+      dataIndex: "carName",
+      key: "carName",
+      fixed: "left",
     },
     {
       title: "Actiion",
       dataIndex: "id",
       width: "10%",
       key: "id",
-      fixed: "left",
+      fixed: "right",
       align: "center",
       render: (id: number) => (
         <div className=" flex space-x-2 justify-center">
@@ -59,6 +50,8 @@ export const CarManagementTable: React.FC<prop> = ({
       ),
     },
   ];
+  console.log(pagination);
+
   return (
     <>
       <Table
@@ -67,6 +60,7 @@ export const CarManagementTable: React.FC<prop> = ({
         columns={columns}
         pagination={pagination}
         onChange={onChangePagination}
+        rowKey={(e: ITypeCar) => e.id}
       />
     </>
   );

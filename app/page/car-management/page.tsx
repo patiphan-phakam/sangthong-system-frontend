@@ -1,49 +1,41 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { Breadcrumb, Card, Divider, Spin, TablePaginationConfig } from "antd";
+import useAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
+import CarManagementService from "./services";
 import { CarManagementCreate } from "./components/car-management-create";
 import { CarManagementTable } from "./components/car-management-table";
+import { ITypeCar } from "./common";
 
 export default function Page() {
+  const useAuth = useAxiosAuth();
+  const carmanagementservice = CarManagementService(useAuth);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [dataSource, setDataSource] = useState<ITypeCar[]>([]);
   const [pagination, setPagination] = useState<TablePaginationConfig>({
     total: 0,
-    current: 1,
+    current: 0,
     pageSize: 10,
   });
-  const [loading, setLoading] = useState<boolean>(true);
-  const [dataSource, setDataSource] = useState<any[]>([]);
 
   useEffect(() => {
     if (loading) fecthData();
   }, [loading]);
 
-  const fecthData = () => {
-    const res = {
-      data: [
-        {
-          key: "1",
-          name: "Mike",
-          age: 32,
-          address: "10 Downing Street",
-        },
-        {
-          key: "2",
-          name: "John",
-          age: 42,
-          address: "10 Downing Street",
-        },
-      ],
-      total: 2,
-    };
-    setDataSource(res.data);
-    setPagination({ ...pagination, total: res.total });
+  const fecthData = async () => {
+    const result = await carmanagementservice.findAll(pagination);
+    setDataSource(result.data);
+    setPagination({ total: result.count });
     setLoading(false);
   };
   const onSubmitSave = () => {};
   const onSubmitEdit = () => {};
 
   function onChangePagination(pagination: TablePaginationConfig): void {
-    setPagination({ ...pagination });
+    console.log(pagination);
+    const skip = (Number(pagination.current) - 1) * Number(pagination.pageSize);
+    const take = pagination.pageSize;
+    setPagination({ ...pagination, pageSize: take, current: skip });
     setLoading(true);
   }
 
