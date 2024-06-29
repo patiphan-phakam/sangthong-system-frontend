@@ -17,6 +17,7 @@ import UserCreateForm from "./components/user-create-form";
 import { useForm } from "antd/es/form/Form";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import UserServices from "../services/index.service";
+import { ITUsersForm } from "../common";
 export default function CreateUserPage() {
   const router = useRouter();
   const useAxiosAuth = UseAxiosAuth();
@@ -24,7 +25,7 @@ export default function CreateUserPage() {
   const [addUserForm] = useForm();
   const [loading, setLoading] = useState<boolean>(false);
 
-  async function onCreateUser(createForm: any) {
+  async function onCreateUser(createForm: ITUsersForm) {
     await userServices
       .createUser(createForm)
       .then(() => {

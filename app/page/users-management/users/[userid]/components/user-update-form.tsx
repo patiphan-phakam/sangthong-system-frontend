@@ -1,0 +1,317 @@
+import {
+  Button,
+  Col,
+  DatePicker,
+  Divider,
+  Form,
+  Input,
+  InputNumber,
+  Modal,
+  Row,
+  Table,
+  TableColumnsType,
+  TablePaginationConfig,
+} from "antd";
+import { FormInstance, useForm } from "antd/es/form/Form";
+import TextArea from "antd/es/input/TextArea";
+import { ColumnType } from "antd/es/table";
+import React, { useEffect, useState } from "react";
+import { ITUsersForm } from "../../common";
+export interface prop {
+  updateUserForm: FormInstance<ITUsersForm>;
+  onUpdateUser: (createForm: ITUsersForm) => void;
+}
+const UserUpdateForm: React.FC<prop> = ({ updateUserForm, onUpdateUser }) => {
+  const [editStatus, setEditStatus] = useState<boolean>(false);
+  return (
+    <>
+      <Form
+        disabled={!editStatus}
+        layout="vertical"
+        size="small"
+        form={updateUserForm}
+        onFinish={onUpdateUser}
+      >
+        <Row gutter={[20, 0]}>
+          <Col span={24} md={8}>
+            <Form.Item
+              name={"username"}
+              label={"ชื่อผู้ใช้"}
+              rules={[{ required: true, message: "กรุณากรอก Username" }]}
+            >
+              <Input
+                className=" disabled:text-black disabled:bg-white"
+                placeholder="input text"
+              />
+            </Form.Item>
+          </Col>
+
+          <Col span={24} md={8}>
+            <Form.Item name={"firstName"} label={"ชื่อ"}>
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"lastName"} label={"นามสกุล"}>
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"nickname"} label={"ชื่อเล่น"}>
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+
+          <Col span={24} md={8}>
+            <Form.Item name={"email"} label={"อีเมล"}>
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"idCardCode"} label={"รหัสบัตรประชาชน"}>
+              <Input
+                className=" disabled:text-black disabled:bg-white"
+                maxLength={13}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"facebook"} label={"Facebook"}>
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"lineId"} label={"Line Id"}>
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+
+          <Col span={24} md={8}>
+            <Form.Item name={"liveWith"} label={"อาศัยอยู่กับครอบครัว"}>
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={24}>
+            <Form.Item name={"address"} label={"ที่อยู่"}>
+              <TextArea
+                maxLength={255}
+                showCount
+                disabled={!editStatus}
+                className=" disabled:text-black disabled:bg-white"
+              />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"dateOfBirth"} label={"วันเกิด"}>
+              <DatePicker
+                className="w-full disabled:text-black disabled:bg-white"
+                format={"DD/MM/YYYY"}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"height"} label={"ส่วนสูง"}>
+              <InputNumber
+                className=" w-full disabled:text-black disabled:bg-white"
+                min={0}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"weight"} label={"น้ำหนัก"}>
+              <InputNumber
+                className=" w-full disabled:text-black disabled:bg-white"
+                min={0}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"militaryCondition"} label={"สภาพทางทหาร"}>
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"status"} label={"สถานภาพ"}>
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"congenitalDisease"} label={"โรคประจำตัว"}>
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"smoking"} label={"สูบบุหรี่"}>
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"drinkAlcohol"} label={"ดื่มเหล้า"}>
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"monthlyExpenses"} label={"ค่าใช้จ่ายรายเดือน"}>
+              <InputNumber
+                className=" w-full disabled:text-black disabled:bg-white"
+                min={0}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"fatherName"} label={"ชื่อ-บิดา"}>
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"fatherAge"} label={"อายุ-บิดา"}>
+              <InputNumber
+                className=" w-full disabled:text-black disabled:bg-white"
+                min={0}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"fatherWork"} label={"อาชีพ-บิดา"}>
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"motherName"} label={"ชื่อ-มารดา"}>
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"motherAge"} label={"อายุ-มารดา"}>
+              <InputNumber
+                className=" w-full disabled:text-black disabled:bg-white"
+                min={0}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"motherWork"} label={"อาชีพ-มารดา"}>
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"boyfriendOrGirlfriend"} label={"ชื่อแฟน"}>
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"bogWorkplace"} label={"สถานที่ทำงาน"}>
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"bogPosition"} label={"ตำแหน่ง"}>
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"child"} label={"จำนวนบุตร"}>
+              <InputNumber
+                className="w-full disabled:text-black disabled:bg-white"
+                min={0}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item
+              name={"applicantIsSiblings"}
+              label={"พี่น้องของผู้สมัคร รวมผู้สมัคร"}
+            >
+              <InputNumber
+                className="w-full disabled:text-black disabled:bg-white"
+                min={0}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"man"} label={"พี่น้องผู้ชาย"}>
+              <InputNumber
+                className="w-full disabled:text-black disabled:bg-white"
+                min={0}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"female"} label={"พี่น้องผู้หญิง"}>
+              <InputNumber className=" text-black bg-white w-full" min={0} />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item
+              name={"seniorHighSchool"}
+              label={"ชื่อสถานศึกษาระดับการศึกษา มัธยม/สาขาวิชา"}
+            >
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item
+              name={"vocationalCertificate"}
+              label={"ชื่อสถานศึกษาระดับการศึกษา ปวช/สาขาวิชา"}
+            >
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item
+              name={"highVocationalCertificate"}
+              label={"ชื่อสถานศึกษาระดับการศึกษา ปวส/สาขาวิชา"}
+            >
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item
+              name={"bachelorDegree"}
+              label={"ชื่อสถานศึกษาระดับการศึกษา ป.ตรี/สาขาวิชา"}
+            >
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item
+              name={"nameJobApplicationPhoto"}
+              label={"ชื่อรูปสมัครงาน"}
+            >
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+          <Col span={24} md={8}>
+            <Form.Item name={"accountStatus"} label={"สถานะบัญชี"}>
+              <Input className=" disabled:text-black disabled:bg-white" />
+            </Form.Item>
+          </Col>
+        </Row>
+        {editStatus ? (
+          <div className="flex justify-end gap-4">
+            <Button onClick={() => setEditStatus(false)}>Cancel</Button>
+            <Button type="primary" htmlType="submit">
+              Save
+            </Button>
+          </div>
+        ) : (
+          ""
+        )}
+      </Form>
+      {!editStatus ? (
+        <div className="flex justify-end gap-4">
+          <Button
+            size="small"
+            type="primary"
+            onClick={() => setEditStatus(true)}
+          >
+            Edit
+          </Button>
+        </div>
+      ) : (
+        ""
+      )}
+    </>
+  );
+};
+export default UserUpdateForm;

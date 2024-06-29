@@ -16,9 +16,10 @@ import { FormInstance, useForm } from "antd/es/form/Form";
 import TextArea from "antd/es/input/TextArea";
 import { ColumnType } from "antd/es/table";
 import React from "react";
+import { ITUsersForm } from "../../common";
 export interface prop {
-  addUserForm: FormInstance<any>;
-  onCreateUser: (createForm: any) => void;
+  addUserForm: FormInstance<ITUsersForm>;
+  onCreateUser: (createForm: ITUsersForm) => void;
 }
 const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
   return (
