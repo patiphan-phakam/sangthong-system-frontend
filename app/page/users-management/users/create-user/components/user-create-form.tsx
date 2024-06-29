@@ -1,0 +1,286 @@
+import {
+  Button,
+  Col,
+  DatePicker,
+  Divider,
+  Form,
+  Input,
+  InputNumber,
+  Modal,
+  Row,
+  Table,
+  TableColumnsType,
+  TablePaginationConfig,
+} from "antd";
+import { FormInstance, useForm } from "antd/es/form/Form";
+import TextArea from "antd/es/input/TextArea";
+import { ColumnType } from "antd/es/table";
+import React from "react";
+import { ITUsersForm } from "../../common";
+export interface prop {
+  addUserForm: FormInstance<ITUsersForm>;
+  onCreateUser: (createForm: ITUsersForm) => void;
+}
+const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
+  return (
+    <Form
+      layout="vertical"
+      size="small"
+      form={addUserForm}
+      onFinish={onCreateUser}
+    >
+      <Row gutter={[20, 0]}>
+        <Col span={24} md={8}>
+          <Form.Item
+            name={"username"}
+            label={"ชื่อผู้ใช้"}
+            rules={[{ required: true, message: "กรุณากรอก Username" }]}
+          >
+            <Input placeholder="input text" />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item
+            name={"password"}
+            label={"รหัสผ่าน"}
+            rules={[{ required: true, message: "กรุณากรอก Password" }]}
+          >
+            <Input.Password placeholder="input text" />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item
+            // name={"confirmPassword"}
+            label={"ยืนยันรหัสผ่าน"}
+            rules={[
+              { required: true, message: "กรุณากรอก Password" },
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  const password = addUserForm.getFieldValue("password");
+                  if (password !== value) {
+                    return Promise.reject(new Error("รหัสผ่านไม่ถูกต้อง"));
+                  } else {
+                    return Promise.resolve();
+                  }
+                },
+              }),
+            ]}
+          >
+            <Input.Password placeholder="input text" />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"firstName"} label={"ชื่อ"}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"lastName"} label={"นามสกุล"}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"nickname"} label={"ชื่อเล่น"}>
+            <Input />
+          </Form.Item>
+        </Col>
+
+        <Col span={24} md={8}>
+          <Form.Item name={"email"} label={"อีเมล"}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"idCardCode"} label={"รหัสบัตรประชาชน"}>
+            <Input maxLength={13} />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"facebook"} label={"Facebook"}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"lineId"} label={"Line Id"}>
+            <Input />
+          </Form.Item>
+        </Col>
+
+        <Col span={24} md={8}>
+          <Form.Item name={"liveWith"} label={"อาศัยอยู่กับครอบครัว"}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={24}>
+          <Form.Item name={"address"} label={"ที่อยู่"}>
+            <TextArea maxLength={255} showCount />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"dateOfBirth"} label={"วันเกิด"}>
+            <DatePicker format={"DD/MM/YYYY"} className=" w-full" />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"height"} label={"ส่วนสูง"}>
+            <InputNumber min={0} className=" w-full" />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"weight"} label={"น้ำหนัก"}>
+            <InputNumber min={0} className=" w-full" />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"militaryCondition"} label={"สภาพทางทหาร"}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"status"} label={"สถานภาพ"}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"congenitalDisease"} label={"โรคประจำตัว"}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"smoking"} label={"สูบบุหรี่"}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"drinkAlcohol"} label={"ดื่มเหล้า"}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"monthlyExpenses"} label={"ค่าใช้จ่ายรายเดือน"}>
+            <InputNumber min={0} className=" w-full" />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"fatherName"} label={"ชื่อ-บิดา"}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"fatherAge"} label={"อายุ-บิดา"}>
+            <InputNumber min={0} className=" w-full" />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"fatherWork"} label={"อาชีพ-บิดา"}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"motherName"} label={"ชื่อ-มารดา"}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"motherAge"} label={"อายุ-มารดา"}>
+            <InputNumber min={0} className=" w-full" />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"motherWork"} label={"อาชีพ-มารดา"}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"boyfriendOrGirlfriend"} label={"ชื่อแฟน"}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"bogWorkplace"} label={"สถานที่ทำงาน"}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"bogPosition"} label={"ตำแหน่ง"}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"child"} label={"จำนวนบุตร"}>
+            <InputNumber min={0} className=" w-full" />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item
+            name={"applicantIsSiblings"}
+            label={"พี่น้องของผู้สมัคร รวมผู้สมัคร"}
+          >
+            <InputNumber min={0} className=" w-full" />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"man"} label={"พี่น้องผู้ชาย"}>
+            <InputNumber min={0} className=" w-full" />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"female"} label={"พี่น้องผู้หญิง"}>
+            <InputNumber min={0} className=" w-full" />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item
+            name={"seniorHighSchool"}
+            label={"ชื่อสถานศึกษาระดับการศึกษา มัธยม/สาขาวิชา"}
+          >
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item
+            name={"vocationalCertificate"}
+            label={"ชื่อสถานศึกษาระดับการศึกษา ปวช/สาขาวิชา"}
+          >
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item
+            name={"highVocationalCertificate"}
+            label={"ชื่อสถานศึกษาระดับการศึกษา ปวส/สาขาวิชา"}
+          >
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item
+            name={"bachelorDegree"}
+            label={"ชื่อสถานศึกษาระดับการศึกษา ป.ตรี/สาขาวิชา"}
+          >
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"nameJobApplicationPhoto"} label={"ชื่อรูปสมัครงาน"}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"accountStatus"} label={"สถานะบัญชี"}>
+            <Input />
+          </Form.Item>
+        </Col>
+      </Row>
+      <div className="flex justify-end gap-4">
+        <Button href="/page/users-management/users">Cancel</Button>
+
+        <Button type="primary" htmlType="submit">
+          Save
+        </Button>
+      </div>
+    </Form>
+    // </Modal>
+  );
+};
+export default UserCreateForm;

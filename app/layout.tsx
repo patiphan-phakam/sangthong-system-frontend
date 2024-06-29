@@ -32,7 +32,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       {/* <ConfigProvider theme={customTheme}> */}
-      <body>
+      <body className=" m-0" >
         <AuthProvider>{children}</AuthProvider>
       </body>
       {/* </ConfigProvider> */}

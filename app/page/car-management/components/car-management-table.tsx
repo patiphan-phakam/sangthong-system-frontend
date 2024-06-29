@@ -1,0 +1,107 @@
+import {
+  Button,
+  Table,
+  TableColumnsType,
+  TablePaginationConfig,
+  Tag,
+} from "antd";
+import React from "react";
+import { ITypeCar } from "../common";
+
+export interface prop {
+  dataSource: any[];
+  pagination: TablePaginationConfig;
+  loading: boolean;
+  onChangePagination: (pagination: TablePaginationConfig) => void;
+  onShowEditModal: (form: ITypeCar | undefined, status: boolean) => void;
+  onShowDeleteModal: (carId: string | undefined) => void;
+}
+
+export const CarManagementTable: React.FC<prop> = ({
+  dataSource,
+  pagination,
+  loading,
+  onChangePagination,
+  onShowEditModal,
+  onShowDeleteModal,
+}): React.ReactElement => {
+  const columns: TableColumnsType<ITypeCar> = [
+    {
+      title: "No.",
+      dataIndex: "id",
+      key: "id",
+      fixed: "left",
+      align: "center",
+      width: "5%",
+      render: (value: number, row: ITypeCar, index: number) => {
+        return (
+          index +
+          1 +
+          (Number(pagination.current) - 1) * Number(pagination.pageSize)
+        );
+      },
+    },
+    {
+      title: "Name",
+      dataIndex: "carName",
+      key: "carName",
+      fixed: "left",
+    },
+    {
+      title: "Status",
+      dataIndex: "status",
+      key: "status",
+      width: "10%",
+      align: "center",
+      render: (value: boolean) => {
+        return value === true ? (
+          <Tag color="green-inverse">{`พร้อมใช้งาน`}</Tag>
+        ) : (
+          <Tag color="volcano-inverse">{`ไม่พร้อมใช้งาน`}</Tag>
+        );
+      },
+    },
+    {
+      title: "Actiion",
+      dataIndex: "id",
+      width: "10%",
+      key: "id",
+      fixed: "right",
+      align: "center",
+      render: (id: number, row: ITypeCar) => (
+        <div className=" flex space-x-2 justify-center">
+          <Button
+            onClick={() => onShowEditModal(row, true)}
+            size="small"
+            type="primary"
+          >
+            Edit
+          </Button>
+          <Button
+            onClick={() => onShowDeleteModal(row.carId)}
+            size="small"
+            danger
+            type="primary"
+          >
+            Delete
+          </Button>
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <>
+      <Table
+        size="small"
+        dataSource={dataSource}
+        loading={loading}
+        columns={columns}
+        pagination={pagination}
+        onChange={onChangePagination}
+        rowKey={(e: ITypeCar) => e.id}
+        scroll={{ x: "max-content" }}
+      />
+    </>
+  );
+};

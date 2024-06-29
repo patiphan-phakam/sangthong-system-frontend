@@ -4,11 +4,13 @@ import {
   Table,
   TableColumnsType,
   TablePaginationConfig,
+  Tag,
 } from "antd";
 import { ColumnType } from "antd/es/table";
 import React from "react";
+import { ITUsers } from "../common";
 export interface prop {
-  dataSource: any[];
+  dataSource: ITUsers[];
   pagination: TablePaginationConfig;
   onChangePagination: (pagination: TablePaginationConfig) => void;
   onShowEditModal: (id: number | undefined) => void;
@@ -19,16 +21,33 @@ const UserTable: React.FC<prop> = ({
   onChangePagination,
   onShowEditModal,
 }) => {
-  const columns: TableColumnsType<any> = [
+  const columns: TableColumnsType<ITUsers> = [
     {
-      title: "Name",
-      dataIndex: "name",
-      key: "name",
+      title: "User",
+      dataIndex: "username",
+      key: "username",
     },
     {
-      title: "Age",
+      title: "Name",
       dataIndex: "age",
       key: "age",
+      render: (id: number, row) => `${row.firstName} ${row.lastName}`,
+    },
+    {
+      title: "Email",
+      dataIndex: "email",
+      key: "email",
+    },
+    {
+      title: "Status",
+      dataIndex: "activeStatus",
+      key: "activeStatus",
+      render: (data: string) =>
+        data === "Active" ? (
+          <Tag color="blue">Active</Tag>
+        ) : (
+          <Tag color="red">In Active</Tag>
+        ),
     },
     {
       title: "Address",
@@ -37,30 +56,31 @@ const UserTable: React.FC<prop> = ({
     },
     {
       title: "Actiion",
-      dataIndex: "id",
+      dataIndex: "userId",
       width: "200",
-      key: "id",
-      render: (id: number) => (
+      key: "userId",
+      render: (userId: string) => (
         <div className=" flex space-x-2">
           <Button
-            onClick={() => onShowEditModal(id)}
+            href={`/page/users-management/users/${userId}`}
             size="small"
             type="primary"
           >
             Edit
           </Button>
-          <Button
+          {/* <Button
             onClick={() => onShowEditModal(id)}
             size="small"
             danger
             type="primary"
           >
             Delete
-          </Button>
+          </Button> */}
         </div>
       ),
     },
   ];
+
   return (
     <>
       <Table
@@ -69,6 +89,7 @@ const UserTable: React.FC<prop> = ({
         columns={columns}
         pagination={pagination}
         onChange={onChangePagination}
+        rowKey={(data, index?: number) => (index ? index : 1)}
       />
     </>
   );

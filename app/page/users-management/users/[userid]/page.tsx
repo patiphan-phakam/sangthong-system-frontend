@@ -1,0 +1,95 @@
+"use client";
+import React, { useEffect, useState } from "react";
+import {
+  Breadcrumb,
+  Button,
+  Card,
+  Divider,
+  message,
+  Spin,
+  Tabs,
+  TablePaginationConfig,
+} from "antd";
+import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
+import { PaginationConfig } from "antd/es/config-provider/context";
+import { EuroOutlined } from "@ant-design/icons";
+import UserUpdateForm from "./components/user-update-form";
+import { useForm } from "antd/es/form/Form";
+import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
+import UserServices from "../services/index.service";
+import { ITUsers, ITUsersForm } from "../common";
+import dayjs from "dayjs";
+export default function DetailUserPage() {
+  const router = useRouter();
+  const useAxiosAuth = UseAxiosAuth();
+  const userServices = UserServices(useAxiosAuth);
+  const params = useParams<{ userid: string }>();
+  const [updateUserForm] = useForm();
+  const [loading, setLoading] = useState<boolean>(true);
+  const [userDetail, setUserDetail] = useState<ITUsers>();
+  useEffect(() => {
+    console.log(1);
+    if (loading === true) fetchData();
+  }, [loading]);
+  const fetchData = async () => {
+    const user = await userServices.findUserByUserId(params.userid);
+    const fomr = { ...user, dateOfBirth: dayjs(user?.dateOfBirth) };
+    updateUserForm.setFieldsValue(fomr);
+    setLoading(false);
+  };
+  async function onUpdateUser(updateForm: ITUsersForm) {
+    await userServices
+      .updateUser(params.userid, updateForm)
+      .then(() => {
+        message.success("อัพเดท User สำเร็จ");
+      })
+      .catch(() => {
+        message.error("ผิดพลาด กรุณาลองใหม่");
+      });
+  }
+
+  return (
+    <Spin spinning={loading} size="large">
+      <Breadcrumb
+        className=" mt-2"
+        items={[
+          {
+            href: "/page/",
+            title: "Home",
+          },
+          { title: "Users Management" },
+          { href: "/page/users-management/users", title: "Users" },
+          {
+            title: "User Profile",
+          },
+        ]}
+      />
+      <Divider orientation="left" orientationMargin="0">
+        <div className=" font-bold text-2xl ">User Profile</div>
+      </Divider>
+
+      <Card styles={{ body: { padding: 15 } }}>
+        <Tabs
+          items={[
+            {
+              key: "1",
+              label: "Detail",
+              children: (
+                <UserUpdateForm
+                  updateUserForm={updateUserForm}
+                  onUpdateUser={onUpdateUser}
+                />
+              ),
+            },
+            {
+              key: "2",
+              label: "Module",
+              children: <>Module</>,
+            },
+          ]}
+        />
+      </Card>
+    </Spin>
+  );
+}
