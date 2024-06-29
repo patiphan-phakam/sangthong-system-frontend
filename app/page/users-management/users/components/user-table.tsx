@@ -80,6 +80,7 @@ const UserTable: React.FC<prop> = ({
       ),
     },
   ];
+
   return (
     <>
       <Table
@@ -88,6 +89,7 @@ const UserTable: React.FC<prop> = ({
         columns={columns}
         pagination={pagination}
         onChange={onChangePagination}
+        rowKey={(data, index?: number) => (index ? index : 1)}
       />
     </>
   );

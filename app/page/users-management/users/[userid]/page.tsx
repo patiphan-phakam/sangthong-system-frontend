@@ -7,6 +7,7 @@ import {
   Divider,
   message,
   Spin,
+  Tabs,
   TablePaginationConfig,
 } from "antd";
 import { useParams, useRouter } from "next/navigation";
@@ -60,18 +61,33 @@ export default function DetailUserPage() {
           { title: "Users Management" },
           { href: "/page/users-management/users", title: "Users" },
           {
-            title: "User Detail",
+            title: "User Profile",
           },
         ]}
       />
       <Divider orientation="left" orientationMargin="0">
-        <div className=" font-bold text-2xl ">User Detail</div>
+        <div className=" font-bold text-2xl ">User Profile</div>
       </Divider>
 
       <Card styles={{ body: { padding: 15 } }}>
-        <UserUpdateForm
-          updateUserForm={updateUserForm}
-          onUpdateUser={onUpdateUser}
+        <Tabs
+          items={[
+            {
+              key: "1",
+              label: "Detail",
+              children: (
+                <UserUpdateForm
+                  updateUserForm={updateUserForm}
+                  onUpdateUser={onUpdateUser}
+                />
+              ),
+            },
+            {
+              key: "2",
+              label: "Module",
+              children: <>Module</>,
+            },
+          ]}
         />
       </Card>
     </Spin>

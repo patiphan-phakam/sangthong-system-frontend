@@ -32,11 +32,11 @@ export default function Page() {
   }, [loading]);
   async function fetchData() {
     const skip = (Number(pagination.current) - 1) * Number(pagination.pageSize);
-    const take = pagination.pageSize;
-    const res = await userServices.findUsers(0, 10);
-    setDataSource(res);
+    const take = Number(pagination.pageSize);
+    const res = await userServices.findUsers({}, skip, take);
+    setDataSource(res.data);
 
-    // setPagination({ ...pagination, total: res.total });
+    setPagination({ ...pagination, total: res.total });
     setLoading(false);
   }
 
