@@ -1,7 +1,11 @@
 import { AxiosInstance } from "axios";
 import { ITUsers, ITUsersForm } from "../common";
 export interface ITUserServices {
-  findUsers: (skip: number, take: number) => Promise<ITUsers[]>;
+  findUsers: (
+    query: object,
+    skip: number,
+    take: number
+  ) => Promise<{ data: ITUsers[]; total: number }>;
   findUserByUserId: (userId: string) => Promise<ITUsers>;
   createUser: (createForm: ITUsersForm) => Promise<ITUsersForm>;
   updateUser: (userId: string, createForm: ITUsersForm) => Promise<ITUsersForm>;
@@ -10,8 +14,12 @@ export interface ITUserServices {
 const UserServices = (axiosInstance: AxiosInstance): ITUserServices => {
   const userUrl = "/api/user";
   return {
-    findUsers: async (skip, take) => {
-      return await axiosInstance.get(`${userUrl}/`).then((res) => res.data);
+    findUsers: async (query, skip, take) => {
+      return await axiosInstance
+        .get(`${userUrl}/datatable`, {
+          params: { query: query, skip: skip, take: take },
+        })
+        .then((res) => res.data);
     },
     findUserByUserId: async (userId) => {
       return await axiosInstance
