@@ -1,19 +1,12 @@
 import {
   CarOutlined,
-  // CreditCardOutlined,
   DashboardOutlined,
-  // DownloadOutlined,
-  // FileAddOutlined,
-  // FileOutlined,
   FileTextOutlined,
-  // FormOutlined,
   LogoutOutlined,
-  // TagOutlined,
-  // ToolOutlined,
-  // UnorderedListOutlined,
   UserOutlined,
 } from "@ant-design/icons";
 import { MenuProps } from "antd";
+import { signOut } from "next-auth/react";
 import Link from "next/link";
 import React from "react";
 
@@ -25,7 +18,11 @@ const MenuNav: MenuProps["items"] = [
   },
   {
     key: "2",
-    label: <Link href={"/"}>Logout</Link>,
+    label: (
+      <Link href={"#"} onClick={() => signOut()}>
+        Logout
+      </Link>
+    ),
     icon: <LogoutOutlined />,
   },
 ];
