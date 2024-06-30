@@ -44,25 +44,29 @@ export const MenuSider: MenuProps["items"] = [
         label: "Users",
       },
       {
-        key:`users-management/rules`,
+        key: `users-management/rules`,
         icon: <FileTextOutlined />,
         label: "Rules",
-      }
+      },
+      {
+        key: `users-management/module`,
+        icon: <FileTextOutlined />,
+        label: "Module",
+      },
     ],
   },
   {
     key: `car-management`,
-    icon: <CarOutlined  />,
+    icon: <CarOutlined />,
     label: `Car Management`,
     children: [
       {
-        key:`car-management`,
+        key: `car-management`,
         icon: <FileTextOutlined />,
         label: "Car Management",
-      }
+      },
     ],
   },
- 
 ].map((item) => {
   if (!item.children) {
     return {
