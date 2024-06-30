@@ -7,16 +7,21 @@ export interface ITUserServices {
     take: number
   ) => Promise<{ data: ITUsers[]; total: number }>;
   findUserByUserId: (userId: string) => Promise<ITUsers>;
-  createUser: (createForm: ITUsersForm) => Promise<ITUsersForm>;
+  createUser: (createForm: ITUsersForm) => Promise<ITUsers>;
   updateUser: (userId: string, createForm: ITUsersForm) => Promise<ITUsersForm>;
+  resetPasswordByUserId: (form: {
+    username: string;
+    password: string;
+  }) => Promise<ITUsers>;
 }
 
 const UserServices = (axiosInstance: AxiosInstance): ITUserServices => {
-  const userUrl = "/api/user";
+  const userUrl = "api/user";
+  const authUrl = "api/auth";
   return {
     findUsers: async (query, skip, take) => {
       return await axiosInstance
-        .get(`${userUrl}/datatable`, {
+        .get(`${userUrl}`, {
           params: { query: query, skip: skip, take: take },
         })
         .then((res) => res.data);
@@ -27,10 +32,19 @@ const UserServices = (axiosInstance: AxiosInstance): ITUserServices => {
         .then((res) => res.data);
     },
     createUser: async (from) => {
-      return await axiosInstance.post(`${userUrl}/`, from);
+      return await axiosInstance
+        .post(`${userUrl}/`, from)
+        .then((res) => res.data);
     },
     updateUser: async (userId, from) => {
-      return await axiosInstance.patch(`${userUrl}/${userId}`, from);
+      return await axiosInstance
+        .patch(`${userUrl}/${userId}`, from)
+        .then((res) => res.data);
+    },
+    resetPasswordByUserId: async (form) => {
+      return await axiosInstance
+        .post(`${authUrl}/reset-password/`, form)
+        .then((res) => res.data);
     },
   };
 };

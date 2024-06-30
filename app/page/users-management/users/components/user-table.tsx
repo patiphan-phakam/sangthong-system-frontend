@@ -13,13 +13,11 @@ export interface prop {
   dataSource: ITUsers[];
   pagination: TablePaginationConfig;
   onChangePagination: (pagination: TablePaginationConfig) => void;
-  onShowEditModal: (id: number | undefined) => void;
 }
 const UserTable: React.FC<prop> = ({
   dataSource,
   pagination,
   onChangePagination,
-  onShowEditModal,
 }) => {
   const columns: TableColumnsType<ITUsers> = [
     {
@@ -40,8 +38,8 @@ const UserTable: React.FC<prop> = ({
     },
     {
       title: "Status",
-      dataIndex: "activeStatus",
-      key: "activeStatus",
+      dataIndex: "accountStatus",
+      key: "accountStatus",
       render: (data: string) =>
         data === "Active" ? (
           <Tag color="blue">Active</Tag>
@@ -54,6 +52,17 @@ const UserTable: React.FC<prop> = ({
       dataIndex: "address",
       key: "address",
     },
+    {
+      title: "Create Date",
+      dataIndex: "createAt",
+      key: "createAt",
+    },
+    {
+      title: "Update Date",
+      dataIndex: "updateAt",
+      key: "updateAt",
+    },
+
     {
       title: "Actiion",
       dataIndex: "userId",
@@ -90,6 +99,7 @@ const UserTable: React.FC<prop> = ({
         pagination={pagination}
         onChange={onChangePagination}
         rowKey={(data, index?: number) => (index ? index : 1)}
+        scroll={{ x: "max-content" }}
       />
     </>
   );

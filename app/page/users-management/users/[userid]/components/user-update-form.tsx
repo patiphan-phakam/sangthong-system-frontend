@@ -20,9 +20,21 @@ import { ITUsersForm } from "../../common";
 export interface prop {
   updateUserForm: FormInstance<ITUsersForm>;
   onUpdateUser: (createForm: ITUsersForm) => void;
+  resetPasswordForm: FormInstance<{ password: string }>;
+  onResetPassword: (form: { password: string }) => void;
+  resetPasswordStatus: boolean;
+  setResetPasswordStatus: (status: boolean) => void;
 }
-const UserUpdateForm: React.FC<prop> = ({ updateUserForm, onUpdateUser }) => {
+const UserUpdateForm: React.FC<prop> = ({
+  updateUserForm,
+  onUpdateUser,
+  resetPasswordForm,
+  onResetPassword,
+  resetPasswordStatus,
+  setResetPasswordStatus,
+}) => {
   const [editStatus, setEditStatus] = useState<boolean>(false);
+
   return (
     <>
       <Form
@@ -45,15 +57,27 @@ const UserUpdateForm: React.FC<prop> = ({ updateUserForm, onUpdateUser }) => {
               />
             </Form.Item>
           </Col>
-
+          <Col span={24} md={16}>
+            <Form.Item label={" "}>
+              <Button
+                type="primary"
+                disabled={false}
+                onClick={() => setResetPasswordStatus(true)}
+              >
+                Reset Password
+              </Button>
+            </Form.Item>
+          </Col>
           <Col span={24} md={8}>
             <Form.Item name={"firstName"} label={"ชื่อ"}>
               <Input className=" disabled:text-black disabled:bg-white" />
             </Form.Item>
+            6
           </Col>
           <Col span={24} md={8}>
             <Form.Item name={"lastName"} label={"นามสกุล"}>
               <Input className=" disabled:text-black disabled:bg-white" />
+              6d
             </Form.Item>
           </Col>
           <Col span={24} md={8}>
@@ -298,6 +322,7 @@ const UserUpdateForm: React.FC<prop> = ({ updateUserForm, onUpdateUser }) => {
           ""
         )}
       </Form>
+
       {!editStatus ? (
         <div className="flex justify-end gap-4">
           <Button
@@ -311,6 +336,54 @@ const UserUpdateForm: React.FC<prop> = ({ updateUserForm, onUpdateUser }) => {
       ) : (
         ""
       )}
+      <Modal
+        open={resetPasswordStatus}
+        title="Reset Password"
+        onCancel={() => setResetPasswordStatus(false)}
+        footer={[]}
+      >
+        <Form
+          form={resetPasswordForm}
+          onFinish={onResetPassword}
+          labelCol={{ sm: 6 }}
+        >
+          <Form.Item
+            name={"password"}
+            label={"รหัสผ่าน"}
+            rules={[{ required: true, message: "กรุณากรอก Password" }]}
+          >
+            <Input.Password placeholder="input text" />
+          </Form.Item>
+          <Form.Item
+            name={"confirmPassword"}
+            label={"ยืนยันรหัสผ่าน"}
+            rules={[
+              { required: true, message: "กรุณากรอก Password" },
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  const password = resetPasswordForm.getFieldValue("password");
+
+                  if (password !== value) {
+                    return Promise.reject(new Error("รหัสผ่านไม่ถูกต้อง"));
+                  } else {
+                    return Promise.resolve();
+                  }
+                },
+              }),
+            ]}
+          >
+            <Input.Password placeholder="input text" />
+          </Form.Item>
+          <div className=" flex justify-end space-x-4">
+            <Button onClick={() => setResetPasswordStatus(false)}>
+              Cancel
+            </Button>
+            <Button type="primary" htmlType="submit">
+              Confirm
+            </Button>
+          </div>
+        </Form>
+      </Modal>
     </>
   );
 };

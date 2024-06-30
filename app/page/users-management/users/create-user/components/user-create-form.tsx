@@ -50,13 +50,14 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
         </Col>
         <Col span={24} md={8}>
           <Form.Item
-            // name={"confirmPassword"}
+            name={"confirmPassword"}
             label={"ยืนยันรหัสผ่าน"}
             rules={[
               { required: true, message: "กรุณากรอก Password" },
               ({ getFieldValue }) => ({
                 validator(_, value) {
                   const password = addUserForm.getFieldValue("password");
+                  console.log(password, value);
                   if (password !== value) {
                     return Promise.reject(new Error("รหัสผ่านไม่ถูกต้อง"));
                   } else {

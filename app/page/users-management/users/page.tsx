@@ -59,7 +59,7 @@ export default function Page() {
           },
 
           {
-            title: "User",
+            title: "Users",
           },
         ]}
       />
@@ -67,11 +67,12 @@ export default function Page() {
         <div className=" font-bold text-2xl ">User</div>
       </Divider>
       <Card styles={{ body: { padding: 15 } }}>
-        <div className=" flex justify-end">
+        <div className=" flex justify-end mb-5">
           {/* <Link href={"/page/user/create-user"} className=" mb-5"> */}
           <Button
             href="/page/users-management/users/create-user"
             type="primary"
+            size="small"
           >
             Add User
           </Button>
@@ -81,9 +82,6 @@ export default function Page() {
           dataSource={dataSource}
           pagination={pagination}
           onChangePagination={onChangePagination}
-          onShowEditModal={function (id: number | undefined): void {
-            throw new Error("Function not implemented.");
-          }}
         />
       </Card>
     </Spin>

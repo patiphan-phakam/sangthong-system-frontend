@@ -9,6 +9,7 @@ import {
   Spin,
   Tabs,
   TablePaginationConfig,
+  Modal,
 } from "antd";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -26,16 +27,20 @@ export default function DetailUserPage() {
   const userServices = UserServices(useAxiosAuth);
   const params = useParams<{ userid: string }>();
   const [updateUserForm] = useForm();
+  const [resetPasswordForm] = useForm();
   const [loading, setLoading] = useState<boolean>(true);
-  const [userDetail, setUserDetail] = useState<ITUsers>();
+  const [userName, setUserName] = useState<string>();
+  const [resetPasswordStatus, setResetPasswordStatus] =
+    useState<boolean>(false);
   useEffect(() => {
     console.log(1);
     if (loading === true) fetchData();
   }, [loading]);
   const fetchData = async () => {
     const user = await userServices.findUserByUserId(params.userid);
-    const fomr = { ...user, dateOfBirth: dayjs(user?.dateOfBirth) };
-    updateUserForm.setFieldsValue(fomr);
+    const form = { ...user, dateOfBirth: dayjs(user?.dateOfBirth) };
+    updateUserForm.setFieldsValue(form);
+    setUserName(form.username);
     setLoading(false);
   };
   async function onUpdateUser(updateForm: ITUsersForm) {
@@ -47,6 +52,18 @@ export default function DetailUserPage() {
       .catch(() => {
         message.error("ผิดพลาด กรุณาลองใหม่");
       });
+  }
+
+  async function onResetPassword(form: { password: string }): Promise<void> {
+    if (userName) {
+      await userServices
+        .resetPasswordByUserId({ username: userName, password: form.password })
+        .then((data) => {
+          message.success("รีเซ็ตรหัสผ่านเสร็จสิ้น");
+          setResetPasswordStatus(false);
+        })
+        .catch(() => message.error("ผิดพลาด กรุณาลองใหม่"));
+    }
   }
 
   return (
@@ -78,7 +95,13 @@ export default function DetailUserPage() {
               children: (
                 <UserUpdateForm
                   updateUserForm={updateUserForm}
+                  resetPasswordForm={resetPasswordForm}
                   onUpdateUser={onUpdateUser}
+                  onResetPassword={onResetPassword}
+                  resetPasswordStatus={resetPasswordStatus}
+                  setResetPasswordStatus={(status: boolean) =>
+                    setResetPasswordStatus(status)
+                  }
                 />
               ),
             },

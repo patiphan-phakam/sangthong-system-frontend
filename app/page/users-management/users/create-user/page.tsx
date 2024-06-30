@@ -26,13 +26,14 @@ export default function CreateUserPage() {
   const [loading, setLoading] = useState<boolean>(false);
 
   async function onCreateUser(createForm: ITUsersForm) {
+    delete createForm["confirmPassword"];
     await userServices
       .createUser(createForm)
-      .then(() => {
+      .then((data) => {
         message.success("สร้าง User สำเร็จ");
         router.push("/page/users-management/users");
       })
-      .catch(() => {
+      .catch((err) => {
         message.error("ผิดพลาด กรุณาลองใหม่");
       });
   }
