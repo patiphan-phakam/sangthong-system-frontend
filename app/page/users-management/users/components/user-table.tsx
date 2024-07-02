@@ -26,7 +26,7 @@ const UserTable: React.FC<prop> = ({
       key: "username",
     },
     {
-      title: "Name",
+      title: "ชื่อ - สกุล",
       dataIndex: "age",
       key: "age",
       render: (id: number, row) => `${row.firstName} ${row.lastName}`,

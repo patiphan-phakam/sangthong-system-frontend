@@ -1,8 +1,10 @@
 import {
   CarOutlined,
+  ControlOutlined,
   DashboardOutlined,
   FileTextOutlined,
   LogoutOutlined,
+  TeamOutlined,
   UserOutlined,
 } from "@ant-design/icons";
 import { MenuProps } from "antd";
@@ -32,12 +34,12 @@ export default MenuNav;
 export const MenuSider: MenuProps["items"] = [
   {
     key: `users-management`,
-    icon: <DashboardOutlined />,
+    icon: <TeamOutlined />,
     label: `Users Management`,
     children: [
       {
         key: `users-management/users`,
-        icon: <FileTextOutlined />,
+        icon: <UserOutlined />,
         label: "Users",
       },
       {
@@ -47,8 +49,20 @@ export const MenuSider: MenuProps["items"] = [
       },
       {
         key: `users-management/module`,
-        icon: <FileTextOutlined />,
+        icon: <ControlOutlined />,
         label: "Module",
+      },
+    ],
+  },
+  {
+    key: `customers-management`,
+    icon: <DashboardOutlined />,
+    label: `Customers Management`,
+    children: [
+      {
+        key: `customers-management/customers`,
+        icon: <FileTextOutlined />,
+        label: "Customers",
       },
     ],
   },

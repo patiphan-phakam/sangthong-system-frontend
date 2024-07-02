@@ -4,6 +4,7 @@ import {
   Breadcrumb,
   Button,
   Card,
+  Collapse,
   Divider,
   Spin,
   TablePaginationConfig,
@@ -15,15 +16,20 @@ import { EuroOutlined } from "@ant-design/icons";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import UserServices from "./services/index.service";
 import { skip } from "node:test";
+import { useForm } from "antd/es/form/Form";
+import { UserFilter } from "./components/user-filter";
+import { ITUsersSearchForm } from "./common";
 
 export default function Page() {
   const useAxiosAuth = UseAxiosAuth();
   const userServices = UserServices(useAxiosAuth);
+  const [formFilter] = useForm();
   const [pagination, setPagination] = useState<TablePaginationConfig>({
     total: 0,
     current: 1,
     pageSize: 10,
   });
+  const [search, setSearch] = useState<object>({});
   const [loading, setLoading] = useState<boolean>(true);
   const [dataSource, setDataSource] = useState<any[]>([]);
 
@@ -33,7 +39,7 @@ export default function Page() {
   async function fetchData() {
     const skip = (Number(pagination.current) - 1) * Number(pagination.pageSize);
     const take = Number(pagination.pageSize);
-    const res = await userServices.findUsers({}, skip, take);
+    const res = await userServices.findUsers(search, skip, take);
     setDataSource(res.data);
 
     setPagination({ ...pagination, total: res.total });
@@ -44,7 +50,26 @@ export default function Page() {
     setPagination({ ...pagination });
     setLoading(true);
   }
-
+  const onFilter = async (event: ITUsersSearchForm) => {
+    let search = {};
+    if (event.name) {
+      search = {
+        ...search,
+        OR: [
+          { firstName: { contains: event.name } },
+          { lastName: { contains: event.name } },
+        ],
+      };
+    }
+    if (event.idCardCode) {
+      search = { ...search, idCardCode: { contains: event.idCardCode } };
+    }
+    setSearch({
+      ...search,
+    });
+    setPagination({ ...pagination, current: 1 });
+    setLoading(true);
+  };
   return (
     <Spin spinning={loading} size="large">
       <Breadcrumb
@@ -66,6 +91,21 @@ export default function Page() {
       <Divider orientation="left" orientationMargin="0">
         <div className=" font-bold text-2xl ">User</div>
       </Divider>
+      <Card styles={{ body: { padding: 5 } }}>
+        <Collapse
+          items={[
+            {
+              key: "1",
+              label: "Filter",
+              children: (
+                <UserFilter formFilter={formFilter} onFilter={onFilter} />
+              ),
+            },
+          ]}
+          defaultActiveKey={["1"]}
+          ghost
+        />
+      </Card>
       <Card styles={{ body: { padding: 15 } }}>
         <div className=" flex justify-end mb-5">
           {/* <Link href={"/page/user/create-user"} className=" mb-5"> */}
@@ -78,6 +118,7 @@ export default function Page() {
           </Button>
           {/* </Link> */}
         </div>
+
         <UserTable
           dataSource={dataSource}
           pagination={pagination}
