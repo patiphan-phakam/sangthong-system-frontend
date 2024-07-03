@@ -92,7 +92,19 @@ export default function Page() {
         <div className=" font-bold text-2xl ">User</div>
       </Divider>
       <Card styles={{ body: { padding: 5 } }}>
+        {" "}
+        <div className=" flex justify-end mb-5">
+          {/* <Link href={"/page/user/create-user"} className=" mb-5"> */}
+          <Button
+            href="/page/users-management/users/create-user"
+            type="primary"
+          >
+            Add User
+          </Button>
+          {/* </Link> */}
+        </div>
         <Collapse
+          className=" mb-5"
           items={[
             {
               key: "1",
@@ -105,20 +117,6 @@ export default function Page() {
           defaultActiveKey={["1"]}
           ghost
         />
-      </Card>
-      <Card styles={{ body: { padding: 15 } }}>
-        <div className=" flex justify-end mb-5">
-          {/* <Link href={"/page/user/create-user"} className=" mb-5"> */}
-          <Button
-            href="/page/users-management/users/create-user"
-            type="primary"
-            size="small"
-          >
-            Add User
-          </Button>
-          {/* </Link> */}
-        </div>
-
         <UserTable
           dataSource={dataSource}
           pagination={pagination}

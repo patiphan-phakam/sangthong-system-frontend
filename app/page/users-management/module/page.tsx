@@ -83,9 +83,7 @@ export default function Page() {
     setManagementData({ ...managementData, statusModal: false });
   };
 
-  const onFinish = async (
-    event: TdataModuleUpdateDto
-  ) => {
+  const onFinish = async (event: TdataModuleUpdateDto) => {
     if (managementData.titleModal === "edit") {
       await moduleServices
         .updateModule(String(event.id), event)
@@ -149,7 +147,13 @@ export default function Page() {
         <div className=" font-bold text-2xl ">Module</div>
       </Divider>
       <Card styles={{ body: { padding: 5 } }}>
+        <div className=" flex justify-end pb-2">
+          <Button type="primary" onClick={() => onClickModal("create", null)}>
+            Add Module
+          </Button>
+        </div>
         <Collapse
+          className="mb-5"
           items={[
             {
               key: "1",
@@ -162,13 +166,6 @@ export default function Page() {
           defaultActiveKey={["1"]}
           ghost
         />
-      </Card>
-      <Card styles={{ body: { padding: 15 } }}>
-        <div className=" flex justify-end pb-2">
-          <Button type="primary" onClick={() => onClickModal("create", null)}>
-            Add Module
-          </Button>
-        </div>
         <ModuleTable
           onClickModal={onClickModal}
           managementData={managementData}

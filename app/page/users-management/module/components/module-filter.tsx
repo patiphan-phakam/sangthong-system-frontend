@@ -10,7 +10,7 @@ type Props = {
 export const ModuleFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
   return (
     <Form form={formFilter} onFinish={onFilter}>
-      <div className=" grid grid-cols-2 gap-2">
+      <div className=" grid md:grid-cols-4   gap-2">
         <div>
           <Form.Item<TdataModuleCreateDto>
             label={`name`}
@@ -29,9 +29,11 @@ export const ModuleFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
             <Input />
           </Form.Item>
         </div>
+        <div></div>
+        <div></div>
       </div>
       <div className=" flex justify-end">
-        <Form.Item  className="m-0 pt-1" >
+        <Form.Item className="m-0 pt-1">
           <Space>
             <Button type="primary" htmlType="submit">
               Submit
