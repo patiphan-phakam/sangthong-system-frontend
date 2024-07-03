@@ -97,7 +97,7 @@ const CustomerTable: React.FC<prop> = ({
     //       </Button> */}
     //     </div>
     //   ),
-    },
+    // },
   ];
 
   return (
