@@ -1,0 +1,153 @@
+import { Button, Form, Input, Modal, Space, message } from "antd";
+import React, { useEffect, useState } from "react";
+import { TdataRole, TdataRoleCreateSubDto, TmanagementData } from "../common";
+import { useForm } from "antd/es/form/Form";
+import RoleServices from "../services/index.service";
+import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
+
+type Props = {
+  managementData: TmanagementData;
+  setManagementData: (data: TmanagementData) => void;
+};
+export const RoleDetail: React.FC<Props> = ({
+  managementData,
+  setManagementData,
+}) => {
+  const useAxiosAuth = UseAxiosAuth();
+  const roleServices = RoleServices(useAxiosAuth);
+  const [formCreateSub] = useForm();
+  const [formEdit] = useForm();
+  const [detailData, setDetailData] = useState<{
+    statusModal: boolean;
+    roleDetail: TdataRole | undefined;
+  }>({
+    statusModal: false,
+    roleDetail: {
+      id: 0,
+      roleId: "",
+      roleName: "",
+      description: "",
+      parent: [],
+      parentRoleId: "",
+      createAt: "",
+      updateAt: "",
+    },
+  });
+
+  useEffect(() => {
+    featchData();
+  }, [managementData.roleSelect]);
+
+  const featchData = async () => {
+    const resRoleOne = await roleServices.findRolesById(
+      managementData.roleSelect
+    );
+    formEdit.setFieldsValue(resRoleOne);
+    setDetailData({ ...detailData, roleDetail: resRoleOne });
+  };
+
+  const onClickCreateSub = async () => {
+    formCreateSub.setFieldsValue({ parentRoleId: managementData.roleSelect });
+    setDetailData({ ...detailData, statusModal: true });
+  };
+
+  const onCancelModal = async () => {
+    formCreateSub.resetFields();
+    setDetailData({ ...detailData, statusModal: false });
+  };
+
+  const onFinish = async (event: TdataRoleCreateSubDto) => {
+    await roleServices
+      .createRoleSub(event)
+      .then((response) => {
+        message.success("success");
+      })
+      .catch((err) => {
+        console.log(err);
+        message.error("error");
+      });
+    formCreateSub.resetFields();
+    setDetailData({ ...detailData, statusModal: false });
+    setManagementData({ ...managementData, loading: true, statusModal: false });
+  };
+
+  const editRole = async (event: TdataRole) => {
+    const resRoleOne = await roleServices.updateRole(event.roleId, event);
+    if (resRoleOne) {
+      message.success("update success");
+      setManagementData({ ...managementData, loading: true, statusModal: false });
+    }
+  };
+
+  return (
+    <>
+      <div>
+        <div className="flex justify-end pb-2">
+          <Button type="primary" onClick={onClickCreateSub}>
+            Create sub role
+          </Button>
+        </div>
+        <div>
+          <Form form={formEdit} labelCol={{ span: 4 }} onFinish={editRole}>
+            <Form.Item<TdataRole> name="roleId" hidden>
+              <Input />
+            </Form.Item>
+            <Form.Item<TdataRole>
+              name="roleName"
+              label="Role Name"
+              rules={[
+                { required: true, message: "Please input your Role Name!" },
+              ]}
+            >
+              <Input />
+            </Form.Item>
+            <Form.Item<TdataRole> name="description" label="Description">
+              <Input />
+            </Form.Item>
+            <Form.Item>
+              <div className="flex justify-end">
+                <Button type="primary" htmlType="submit">
+                  Save
+                </Button>
+              </div>
+            </Form.Item>
+          </Form>
+        </div>
+      </div>
+      <Modal
+        title={"Create sub role"}
+        open={detailData.statusModal}
+        onCancel={onCancelModal}
+        footer={[]}
+      >
+        <Form form={formCreateSub} onFinish={onFinish} labelCol={{ span: 6 }}>
+          <Form.Item<TdataRoleCreateSubDto> name="parentRoleId" label="Role Id">
+            <Input disabled />
+          </Form.Item>
+          <Form.Item<TdataRoleCreateSubDto>
+            name="roleName"
+            label="Role Name"
+            rules={[
+              { required: true, message: "Please input your Role Name!" },
+            ]}
+          >
+            <Input />
+          </Form.Item>
+          <Form.Item<TdataRoleCreateSubDto>
+            name="description"
+            label="Description"
+          >
+            <Input />
+          </Form.Item>
+          <div className=" flex justify-end">
+            <Form.Item className="m-0">
+              <Button type="primary" htmlType="submit">
+                Submit
+              </Button>
+            </Form.Item>
+          </div>
+        </Form>
+      </Modal>
+    </>
+  );
+};

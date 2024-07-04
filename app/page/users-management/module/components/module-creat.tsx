@@ -33,7 +33,11 @@ export const ModuleCreat: React.FC<Props> = ({
         onFinish={onFinish}
       >
         <div>
-          <Form.Item<TdataModuleCreateDto> label={`name`} name={`name`}>
+          <Form.Item<TdataModuleCreateDto>
+            label={`name`}
+            name={`name`}
+            rules={[{ required: true, message: "Please input your name!" }]}
+          >
             <Input />
           </Form.Item>
         </div>
