@@ -42,6 +42,10 @@ export type ITUsersForm = {
   nameJobApplicationPhoto?: string;
   accountStatus: string;
 };
+export type ITUsersSearchForm = {
+  name?: string;
+  idCardCode?: string;
+};
 export type ITUsers = {
   id: number;
   userId: String;

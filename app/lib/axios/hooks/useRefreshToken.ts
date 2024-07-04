@@ -8,7 +8,7 @@ export const useRefreshToken = () => {
 
   const refreshToken = async () => {
     if (session && session.user) {
-      const res = await axios.post("/auth/refresh", {
+      const res = await axios.post("/api/auth/refresh", {
         refreshToken: (session?.user as any).refreshToken,
       });
       if (session) {
