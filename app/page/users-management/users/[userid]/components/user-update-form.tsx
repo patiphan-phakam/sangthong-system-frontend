@@ -1,4 +1,5 @@
 import {
+  Avatar,
   Button,
   Col,
   DatePicker,
@@ -6,26 +7,32 @@ import {
   Form,
   Input,
   InputNumber,
+  message,
   Modal,
   Row,
   Table,
   TableColumnsType,
   TablePaginationConfig,
+  Upload,
+  UploadFile,
 } from "antd";
 import { FormInstance, useForm } from "antd/es/form/Form";
 import TextArea from "antd/es/input/TextArea";
 import { ColumnType } from "antd/es/table";
 import React, { useEffect, useState } from "react";
 import { ITUsersForm } from "../../common";
+import { RcFile, UploadChangeParam, UploadProps } from "antd/es/upload";
 export interface prop {
+  profileImage?: any;
   updateUserForm: FormInstance<ITUsersForm>;
-  onUpdateUser: (createForm: ITUsersForm) => void;
+  onUpdateUser: (createForm: ITUsersForm, imageFiles: UploadFile[]) => void;
   resetPasswordForm: FormInstance<{ password: string }>;
   onResetPassword: (form: { password: string }) => void;
   resetPasswordStatus: boolean;
   setResetPasswordStatus: (status: boolean) => void;
 }
 const UserUpdateForm: React.FC<prop> = ({
+  profileImage,
   updateUserForm,
   onUpdateUser,
   resetPasswordForm,
@@ -34,6 +41,26 @@ const UserUpdateForm: React.FC<prop> = ({
   setResetPasswordStatus,
 }) => {
   const [editStatus, setEditStatus] = useState<boolean>(false);
+  const [imageFiles, setImageFiles] = useState<UploadFile[]>([]);
+  useEffect(() => {
+    setImageFiles([]);
+    setEditStatus(false);
+  }, [profileImage]);
+  const handleChangeImageFiles: UploadProps["onChange"] = ({
+    fileList: newFile,
+  }) => {
+    return setImageFiles(newFile);
+  };
+
+  const beforUploadImageFiles = (file: RcFile) => {
+    if (
+      imageFiles.find((imageFile: UploadFile) => imageFile.name === file.name)
+    ) {
+      message.warning(`ชื่อไฟล์ ${file.name} ซ้ำ`);
+      return false;
+    }
+    return false;
+  };
 
   return (
     <>
@@ -42,9 +69,34 @@ const UserUpdateForm: React.FC<prop> = ({
         layout="vertical"
         size="small"
         form={updateUserForm}
-        onFinish={onUpdateUser}
+        onFinish={(data) => onUpdateUser(data, imageFiles)}
       >
         <Row gutter={[20, 0]}>
+          <Col span={24} md={24} className=" flex ml-5 mb-5 space-x-4">
+            <div>
+              <Avatar
+                size={120}
+                src={profileImage ? URL.createObjectURL(profileImage) : ""}
+              />
+            </div>
+            <Form.Item
+              // label={"รูปโปรไฟล์"}
+              rules={[{ required: true, message: "กรุณากรอก Username" }]}
+              hidden={!editStatus}
+            >
+              <Upload
+                accept="image/png, image/jpeg"
+                fileList={imageFiles}
+                onChange={handleChangeImageFiles}
+                beforeUpload={beforUploadImageFiles}
+                multiple={false}
+                maxCount={1}
+                listType="picture"
+              >
+                <Button type="primary">Upload Profile Image</Button>
+              </Upload>
+            </Form.Item>
+          </Col>
           <Col span={24} md={8}>
             <Form.Item
               name={"username"}

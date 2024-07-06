@@ -10,6 +10,7 @@ import {
   Tabs,
   TablePaginationConfig,
   Modal,
+  UploadFile,
 } from "antd";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -30,24 +31,39 @@ export default function DetailUserPage() {
   const [resetPasswordForm] = useForm();
   const [loading, setLoading] = useState<boolean>(true);
   const [userName, setUserName] = useState<string>();
+  const [profileImage, setProfileImage] = useState<any>();
   const [resetPasswordStatus, setResetPasswordStatus] =
     useState<boolean>(false);
   useEffect(() => {
-    console.log(1);
     if (loading === true) fetchData();
   }, [loading]);
   const fetchData = async () => {
     const user = await userServices.findUserByUserId(params.userid);
+    if (user.image !== null) {
+      const image = await userServices.getUserImageByUserId(user.userId);
+      if (image) {
+        setProfileImage(image);
+      }
+    }
     const form = { ...user, dateOfBirth: dayjs(user?.dateOfBirth) };
     updateUserForm.setFieldsValue(form);
     setUserName(form.username);
     setLoading(false);
   };
-  async function onUpdateUser(updateForm: ITUsersForm) {
+  async function onUpdateUser(
+    updateForm: ITUsersForm,
+    imageFiles: UploadFile[]
+  ) {
+    if (imageFiles && imageFiles.length > 0) {
+      let formData: any = new FormData();
+      formData.append("files", imageFiles[0].originFileObj);
+      await userServices.uploadImageFiles(params.userid, formData);
+    }
     await userServices
       .updateUser(params.userid, updateForm)
       .then(() => {
         message.success("อัพเดท User สำเร็จ");
+        setLoading(true);
       })
       .catch(() => {
         message.error("ผิดพลาด กรุณาลองใหม่");
@@ -102,6 +118,7 @@ export default function DetailUserPage() {
                   setResetPasswordStatus={(status: boolean) =>
                     setResetPasswordStatus(status)
                   }
+                  profileImage={profileImage}
                 />
               ),
             },

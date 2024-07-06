@@ -48,7 +48,8 @@ export type ITUsersSearchForm = {
 };
 export type ITUsers = {
   id: number;
-  userId: String;
+  userId: string;
   createAt: Date;
   updateAt: Date;
+  image?: string;
 } & ITUsersForm;

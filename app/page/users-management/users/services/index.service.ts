@@ -1,5 +1,6 @@
 import { AxiosInstance } from "axios";
 import { ITUsers, ITUsersForm } from "../common";
+import { error } from "console";
 export interface ITUserServices {
   findUsers: (
     query: object,
@@ -13,6 +14,8 @@ export interface ITUserServices {
     username: string;
     password: string;
   }) => Promise<ITUsers>;
+  uploadImageFiles: (userId: string, imageForm: any) => Promise<any>;
+  getUserImageByUserId: (userId: string) => Promise<any>;
 }
 
 const UserServices = (axiosInstance: AxiosInstance): ITUserServices => {
@@ -45,6 +48,24 @@ const UserServices = (axiosInstance: AxiosInstance): ITUserServices => {
       return await axiosInstance
         .post(`${authUrl}/reset-password/`, form)
         .then((res) => res.data);
+    },
+    uploadImageFiles: async (userId, imageForm) => {
+      console.log(imageForm);
+      return await axiosInstance
+        .post(`${userUrl}/upload-image/${userId}`, imageForm, {
+          headers: {
+            "Content-Type": " multipart/form-data",
+          },
+        })
+        .then((res) => res.data);
+    },
+    getUserImageByUserId: async (userId) => {
+      return await axiosInstance
+        .get(`${userUrl}/upload-image/${userId}`, {
+          responseType: "blob",
+        })
+        .then((res) => (res.data ? res.data : undefined))
+        .catch((error) => undefined);
     },
   };
 };
