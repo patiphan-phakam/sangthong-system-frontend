@@ -7,7 +7,7 @@ import {
 } from "../common";
 
 export interface ITroleServices {
-  findRoles: (query: any, skip: number, take: number) => Promise<TdataRole[]>;
+  findRoles: () => Promise<TdataRole[]>;
   findRolesById: (roleId: string | null) => Promise<TdataRole>;
   createRole: (createForm: TdataRoleUpdateDto) => Promise<TdataRole>;
   createRoleSub: (createForm: TdataRoleCreateSubDto) => Promise<TdataRole>;
@@ -17,12 +17,8 @@ export interface ITroleServices {
 const RoleServices = (axiosInstance: AxiosInstance): ITroleServices => {
   const roleUrl = "api/role";
   return {
-    findRoles: async (query, skip, take) => {
-      return await axiosInstance
-        .get(`${roleUrl}`, {
-          params: { query: query, skip: skip, take: take },
-        })
-        .then((res) => res.data);
+    findRoles: async () => {
+      return await axiosInstance.get(`${roleUrl}`).then((res) => res.data);
     },
     findRolesById: async (roleId) => {
       return await axiosInstance

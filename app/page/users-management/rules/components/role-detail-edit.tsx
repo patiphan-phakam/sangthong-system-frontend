@@ -1,9 +1,16 @@
-import { Button, Form, Input, Modal, Space, message } from "antd";
+import { Button, Form, Input, Modal, Select, Space, message } from "antd";
 import React, { useEffect, useState } from "react";
-import { TdataRole, TdataRoleCreateSubDto, TmanagementData } from "../common";
+import {
+  TdataRole,
+  TdataRoleCreateSubDto,
+  TdataRoleEditSubDto,
+  TmanagementData,
+} from "../common";
 import { useForm } from "antd/es/form/Form";
 import RoleServices from "../services/index.service";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
+import ModuleServices from "../../module/services/index.service";
+import { TdataModule } from "../../module/common";
 
 type Props = {
   managementData: TmanagementData;
@@ -15,11 +22,19 @@ export const RoleDetail: React.FC<Props> = ({
 }) => {
   const useAxiosAuth = UseAxiosAuth();
   const roleServices = RoleServices(useAxiosAuth);
+  const moduleServices = ModuleServices(useAxiosAuth);
+
   const [formCreateSub] = useForm();
   const [formEdit] = useForm();
   const [detailData, setDetailData] = useState<{
     statusModal: boolean;
     roleDetail: TdataRole | undefined;
+    optionModule: {
+      label: string;
+      value: string;
+      emoji?: string;
+      desc?: string;
+    }[];
   }>({
     statusModal: false,
     roleDetail: {
@@ -31,7 +46,9 @@ export const RoleDetail: React.FC<Props> = ({
       parentRoleId: "",
       createAt: "",
       updateAt: "",
+      RoleMapModule: [],
     },
+    optionModule: [],
   });
 
   useEffect(() => {
@@ -42,8 +59,23 @@ export const RoleDetail: React.FC<Props> = ({
     const resRoleOne = await roleServices.findRolesById(
       managementData.roleSelect
     );
-    formEdit.setFieldsValue(resRoleOne);
-    setDetailData({ ...detailData, roleDetail: resRoleOne });
+    console.log(resRoleOne);
+    const resModule = await moduleServices.findOptionSelect();
+    formEdit.setFieldsValue({
+      ...resRoleOne,
+      moduleId: resRoleOne.RoleMapModule.map(
+        (item: { moduleId: string }) => item.moduleId
+      ),
+    });
+    setDetailData({
+      ...detailData,
+      roleDetail: resRoleOne,
+      optionModule: resModule.map((item: TdataModule) => ({
+        label: item.name,
+        value: item.moduleId,
+        desc: item.description,
+      })),
+    });
   };
 
   const onClickCreateSub = async () => {
@@ -75,7 +107,11 @@ export const RoleDetail: React.FC<Props> = ({
     const resRoleOne = await roleServices.updateRole(event.roleId, event);
     if (resRoleOne) {
       message.success("update success");
-      setManagementData({ ...managementData, loading: true, statusModal: false });
+      setManagementData({
+        ...managementData,
+        loading: true,
+        statusModal: false,
+      });
     }
   };
 
@@ -103,6 +139,24 @@ export const RoleDetail: React.FC<Props> = ({
             </Form.Item>
             <Form.Item<TdataRole> name="description" label="Description">
               <Input />
+            </Form.Item>
+            <Form.Item<TdataRoleEditSubDto> name="moduleId" label="Modules">
+              <Select
+                mode="multiple"
+                allowClear
+                style={{ width: "100%" }}
+                placeholder="select"
+                // onChange={handleChange}
+                options={detailData.optionModule}
+                optionRender={(option) => (
+                  <Space>
+                    <span role="img" aria-label={option.data.label}>
+                      {option.data.emoji}
+                    </span>
+                    {option.data.desc}
+                  </Space>
+                )}
+              />
             </Form.Item>
             <Form.Item>
               <div className="flex justify-end">

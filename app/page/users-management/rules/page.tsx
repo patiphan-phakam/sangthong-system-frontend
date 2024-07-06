@@ -51,15 +51,7 @@ export default function Page() {
   }, [managementData.loading]);
 
   const featchData = async () => {
-    const skip =
-      (Number(managementData.pagination.current) - 1) *
-      Number(managementData.pagination.pageSize);
-    const take = Number(managementData.pagination.pageSize);
-    const resRoleAll = await roleServices.findRoles(
-      managementData.params,
-      skip,
-      take
-    );
+    const resRoleAll = await roleServices.findRoles();
     const treeData = createTree(resRoleAll, null);
     setManagementData({
       ...managementData,

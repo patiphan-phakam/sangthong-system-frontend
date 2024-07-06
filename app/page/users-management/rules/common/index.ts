@@ -11,6 +11,11 @@ export type TdataRoleCreateSubDto = {
   parentRoleId: string;
 };
 
+export type TdataRoleEditSubDto = {
+  roleId: string;
+  moduleId: string;
+};
+
 export type TdataRoleUpdateDto = {
   id: number;
   roleId: string;
@@ -41,4 +46,5 @@ export type TdataRole = {
   parentRoleId: string | null;
   createAt: string;
   updateAt: string;
+  RoleMapModule: { moduleId: string }[];
 };

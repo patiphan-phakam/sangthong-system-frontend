@@ -12,6 +12,7 @@ export type TmanagementData = {
 
 export type TdataModule = {
   id: number;
+  moduleId: string;
   name: string;
   description?: string;
   createAt: string;
