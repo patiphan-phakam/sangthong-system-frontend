@@ -10,6 +10,7 @@ export interface ITmoduleServices {
   ) => Promise<{ data: TdataModule[]; total: number }>;
   //   findmoduleBymoduleId: (moduleId: string) => Promise<ITmodules>;
   createModule: (createForm: TdataModuleCreateDto) => Promise<TdataModule>;
+  findOptionSelect: () => Promise<TdataModule[]>;
   updateModule: (
     moduleId: string,
     createForm: TdataModuleCreateDto
@@ -20,9 +21,16 @@ const ModuleServices = (axiosInstance: AxiosInstance): ITmoduleServices => {
   const moduleUrl = "api/module";
   return {
     findModules: async (query, skip, take) => {
-      return await axiosInstance.get(`${moduleUrl}`, {
-        params: { query: query,skip:skip,take:take },
-      }).then((res) => res.data);;
+      return await axiosInstance
+        .get(`${moduleUrl}`, {
+          params: { query: query, skip: skip, take: take },
+        })
+        .then((res) => res.data);
+    },
+    findOptionSelect: async () => {
+      return await axiosInstance
+        .get(`${moduleUrl}/findoptionselect`)
+        .then((res) => res.data);
     },
     // findModuleBymoduleId: async (moduleId) => {
     //   return await axiosInstance

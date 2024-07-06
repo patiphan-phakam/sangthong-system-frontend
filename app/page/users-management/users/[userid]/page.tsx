@@ -21,6 +21,8 @@ import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import UserServices from "../services/index.service";
 import { ITUsers, ITUsersForm } from "../common";
 import dayjs from "dayjs";
+import { AssignRole } from "./components/assign-role";
+
 export default function DetailUserPage() {
   const router = useRouter();
   const useAxiosAuth = UseAxiosAuth();
@@ -28,14 +30,21 @@ export default function DetailUserPage() {
   const params = useParams<{ userid: string }>();
   const [updateUserForm] = useForm();
   const [resetPasswordForm] = useForm();
+  const [formAssignRole] = useForm();
   const [loading, setLoading] = useState<boolean>(true);
   const [userName, setUserName] = useState<string>();
+  const [tabId, setTabId] = useState<string>("1");
   const [resetPasswordStatus, setResetPasswordStatus] =
     useState<boolean>(false);
+
   useEffect(() => {
-    console.log(1);
     if (loading === true) fetchData();
   }, [loading]);
+
+  const onChange = (key: string) => {
+    setTabId(key);
+  };
+
   const fetchData = async () => {
     const user = await userServices.findUserByUserId(params.userid);
     const form = { ...user, dateOfBirth: dayjs(user?.dateOfBirth) };
@@ -43,6 +52,7 @@ export default function DetailUserPage() {
     setUserName(form.username);
     setLoading(false);
   };
+
   async function onUpdateUser(updateForm: ITUsersForm) {
     await userServices
       .updateUser(params.userid, updateForm)
@@ -53,6 +63,18 @@ export default function DetailUserPage() {
         message.error("ผิดพลาด กรุณาลองใหม่");
       });
   }
+
+  const onFinishAssignRole = async (event: string[]) => {
+    console.log(event)
+    await userServices
+      .AssignRole(params.userid, event)
+      .then(() => {
+        message.success("อัพเดท User สำเร็จ");
+      })
+      .catch(() => {
+        message.error("ผิดพลาด กรุณาลองใหม่");
+      });
+  };
 
   async function onResetPassword(form: { password: string }): Promise<void> {
     if (userName) {
@@ -88,6 +110,7 @@ export default function DetailUserPage() {
 
       <Card styles={{ body: { padding: 15 } }}>
         <Tabs
+          onChange={onChange}
           items={[
             {
               key: "1",
@@ -107,8 +130,17 @@ export default function DetailUserPage() {
             },
             {
               key: "2",
-              label: "Module",
-              children: <>Module</>,
+              label: "Roles",
+              children: (
+                <AssignRole
+                  formAssignRole={formAssignRole}
+                  onFinishAssignRole={onFinishAssignRole}
+                  setLoading={setLoading}
+                  loading={loading}
+                  tabId={tabId}
+                  userId={params.userid}
+                />
+              ),
             },
           ]}
         />
