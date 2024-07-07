@@ -41,17 +41,22 @@ export default function Page() {
     const skip = (Number(pagination.current) - 1) * Number(pagination.pageSize);
     const take = pagination.pageSize;
     const result: ITypeRes = await carmanagementservice.findAll(take, skip);
-
     setDataSource(result?.data);
     setPagination({
       ...pagination,
-      total: result?.count,
+      total: result?.total,
     });
 
     setLoading(false);
   };
 
   const onSubmitSave = async (form: InForm) => {
+    if (form.status === undefined) {
+      form.status = true;
+    }
+    if (form.carMileage) {
+      form.carMileage = Number(form.carMileage);
+    }
     const result = await carmanagementservice.create(form);
     if (result) {
       message.success(`Create Data Success`);
@@ -61,6 +66,9 @@ export default function Page() {
     }
   };
   const onSubmitEdit = async (form: InForm) => {
+    if (form.carMileage) {
+      form.carMileage = Number(form.carMileage);
+    }
     const result = await carmanagementservice.update(
       formEdit.getFieldValue("carId"),
       form
@@ -137,6 +145,11 @@ export default function Page() {
                 formEdit.setFieldsValue({
                   carId: id?.carId,
                   carName: id?.carName,
+                  carBrand: id?.carBrand,
+                  carModel: id?.carModel,
+                  carRegistration: id?.carRegistration,
+                  carMileage: id?.carMileage,
+
                   status: id?.status,
                 });
                 setOpenModalEdit(status);
