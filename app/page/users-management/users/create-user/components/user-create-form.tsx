@@ -6,30 +6,69 @@ import {
   Form,
   Input,
   InputNumber,
+  message,
   Modal,
   Row,
   Table,
   TableColumnsType,
   TablePaginationConfig,
+  Upload,
+  UploadFile,
+  UploadProps,
 } from "antd";
 import { FormInstance, useForm } from "antd/es/form/Form";
 import TextArea from "antd/es/input/TextArea";
 import { ColumnType } from "antd/es/table";
-import React from "react";
+import React, { useState } from "react";
 import { ITUsersForm } from "../../common";
+import { RcFile } from "antd/es/upload";
 export interface prop {
   addUserForm: FormInstance<ITUsersForm>;
-  onCreateUser: (createForm: ITUsersForm) => void;
+  onCreateUser: (createForm: ITUsersForm, imageFiles: UploadFile[]) => void;
 }
 const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
+  const [imageFiles, setImageFiles] = useState<UploadFile[]>([]);
+  const handleChangeImageFiles: UploadProps["onChange"] = ({
+    fileList: newFile,
+  }) => {
+    return setImageFiles(newFile);
+  };
+
+  const beforUploadImageFiles = (file: RcFile) => {
+    if (
+      imageFiles.find((imageFile: UploadFile) => imageFile.name === file.name)
+    ) {
+      message.warning(`ชื่อไฟล์ ${file.name} ซ้ำ`);
+      return false;
+    }
+    return false;
+  };
   return (
     <Form
       layout="vertical"
       size="small"
       form={addUserForm}
-      onFinish={onCreateUser}
+      onFinish={(data: ITUsersForm) => onCreateUser(data, imageFiles)}
     >
       <Row gutter={[20, 0]}>
+        <Col span={24} md={24} className=" flex ml-5 mb-5 space-x-4">
+          <Form.Item
+            // label={"รูปโปรไฟล์"}
+            rules={[{ required: true, message: "กรุณากรอก Username" }]}
+          >
+            <Upload
+              accept="image/png, image/jpeg"
+              fileList={imageFiles}
+              onChange={handleChangeImageFiles}
+              beforeUpload={beforUploadImageFiles}
+              multiple={false}
+              maxCount={1}
+              listType="picture"
+            >
+              <Button type="primary">Upload Profile Image</Button>
+            </Upload>
+          </Form.Item>
+        </Col>
         <Col span={24} md={8}>
           <Form.Item
             name={"username"}
@@ -85,7 +124,6 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
             <Input />
           </Form.Item>
         </Col>
-
         <Col span={24} md={8}>
           <Form.Item name={"email"} label={"อีเมล"}>
             <Input />
@@ -106,7 +144,6 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
             <Input />
           </Form.Item>
         </Col>
-
         <Col span={24} md={8}>
           <Form.Item name={"liveWith"} label={"อาศัยอยู่กับครอบครัว"}>
             <Input />

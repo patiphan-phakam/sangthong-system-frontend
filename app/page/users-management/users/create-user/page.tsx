@@ -8,6 +8,7 @@ import {
   message,
   Spin,
   TablePaginationConfig,
+  UploadFile,
 } from "antd";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -25,11 +26,19 @@ export default function CreateUserPage() {
   const [addUserForm] = useForm();
   const [loading, setLoading] = useState<boolean>(false);
 
-  async function onCreateUser(createForm: ITUsersForm) {
+  async function onCreateUser(
+    createForm: ITUsersForm,
+    imageFiles: UploadFile[]
+  ) {
     delete createForm["confirmPassword"];
     await userServices
       .createUser(createForm)
-      .then((data) => {
+      .then(async (data) => {
+        if (imageFiles && imageFiles.length > 0) {
+          let formData: any = new FormData();
+          formData.append("files", imageFiles[0].originFileObj);
+          await userServices.uploadImageFiles(data.userId, formData);
+        }
         message.success("สร้าง User สำเร็จ");
         router.push("/page/users-management/users");
       })
