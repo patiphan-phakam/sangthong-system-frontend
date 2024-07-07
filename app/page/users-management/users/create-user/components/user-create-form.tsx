@@ -9,6 +9,7 @@ import {
   message,
   Modal,
   Row,
+  Select,
   Table,
   TableColumnsType,
   TablePaginationConfig,
@@ -52,10 +53,7 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
     >
       <Row gutter={[20, 0]}>
         <Col span={24} md={24} className=" flex ml-5 mb-5 space-x-4">
-          <Form.Item
-            // label={"รูปโปรไฟล์"}
-            rules={[{ required: true, message: "กรุณากรอก Username" }]}
-          >
+          <Form.Item label={"รูปภาพพนักงาน"}>
             <Upload
               accept="image/png, image/jpeg"
               fileList={imageFiles}
@@ -110,28 +108,44 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"firstName"} label={"ชื่อ"}>
-            <Input />
+          <Form.Item
+            name={"firstName"}
+            label={"ชื่อ"}
+            rules={[{ required: true, message: "โปรดระบุ" }]}
+          >
+            <Input placeholder="โปรดระบุ" />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"lastName"} label={"นามสกุล"}>
-            <Input />
+          <Form.Item
+            name={"lastName"}
+            label={"นามสกุล"}
+            rules={[{ required: true, message: "โปรดระบุ" }]}
+          >
+            <Input placeholder="โปรดระบุ" />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"nickname"} label={"ชื่อเล่น"}>
-            <Input />
+          <Form.Item
+            name={"nickname"}
+            label={"ชื่อเล่น"}
+            rules={[{ required: true, message: "โปรดระบุ" }]}
+          >
+            <Input placeholder="โปรดระบุ" />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item
+            name={"idCardCode"}
+            label={"รหัสบัตรประชาชน"}
+            rules={[{ required: true, message: "โปรดระบุ" }]}
+          >
+            <Input maxLength={13} placeholder="โปรดระบุตัวเลข 13 หลัก" />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
           <Form.Item name={"email"} label={"อีเมล"}>
             <Input />
-          </Form.Item>
-        </Col>
-        <Col span={24} md={8}>
-          <Form.Item name={"idCardCode"} label={"รหัสบัตรประชาชน"}>
-            <Input maxLength={13} />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
@@ -144,14 +158,36 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
             <Input />
           </Form.Item>
         </Col>
+        <Col span={24} md={24}>
+          <Form.Item
+            name={"address"}
+            label={"ที่อยู่"}
+            rules={[{ required: true, message: "โปรดระบุ" }]}
+          >
+            <TextArea maxLength={255} showCount placeholder="โปรดระบุ " />
+          </Form.Item>
+        </Col>
         <Col span={24} md={8}>
           <Form.Item name={"liveWith"} label={"อาศัยอยู่กับครอบครัว"}>
+            <Select
+              placeholder={"เลือก"}
+              options={[
+                { value: "อาศัยกับครอบครัว" },
+                { value: "บ้านตัวเอง" },
+                { value: "บ้านที่เช่า" },
+                { value: "หอพัก" },
+              ]}
+            />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item name={"homeNumber"} label={"เบอร์บ้าน"}>
             <Input />
           </Form.Item>
         </Col>
-        <Col span={24} md={24}>
-          <Form.Item name={"address"} label={"ที่อยู่"}>
-            <TextArea maxLength={255} showCount />
+        <Col span={24} md={8}>
+          <Form.Item name={"telephoneNumber"} label={"เบอร์โทรศัพท์"}>
+            <Input />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
@@ -171,27 +207,51 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
         </Col>
         <Col span={24} md={8}>
           <Form.Item name={"militaryCondition"} label={"สภาพทางทหาร"}>
-            <Input />
+            <Select
+              placeholder={"เลือก"}
+              options={[
+                { value: "ได้รับการยกเว้น" },
+                { value: "ปลดเป็นทหารกองหนุน" },
+                { value: "ยังไม่ได้รับการเกณฑ์" },
+              ]}
+            />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
           <Form.Item name={"status"} label={"สถานภาพ"}>
-            <Input />
+            <Select
+              placeholder={"เลือก"}
+              options={[
+                { value: "โสด" },
+                { value: "แต่งงาน" },
+                { value: "หม้าย" },
+                { value: "แยกกัน" },
+              ]}
+            />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
           <Form.Item name={"congenitalDisease"} label={"โรคประจำตัว"}>
-            <Input />
+            <Select
+              placeholder={"เลือก"}
+              options={[{ value: "ไม่มี" }, { value: "มี" }]}
+            />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
           <Form.Item name={"smoking"} label={"สูบบุหรี่"}>
-            <Input />
+            <Select
+              placeholder={"เลือก"}
+              options={[{ value: "ไม่สูบ" }, { value: "สูบ" }]}
+            />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
           <Form.Item name={"drinkAlcohol"} label={"ดื่มเหล้า"}>
-            <Input />
+            <Select
+              placeholder={"เลือก"}
+              options={[{ value: "ไม่ดื่ม" }, { value: "ดื่ม" }]}
+            />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
@@ -305,8 +365,12 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"accountStatus"} label={"สถานะบัญชี"}>
-            <Input />
+          <Form.Item
+            name={"accountStatus"}
+            label={"สถานะบัญชี"}
+            rules={[{ required: true, message: "โปรดระบุ" }]}
+          >
+            <Input placeholder="โปรดระบุ" />
           </Form.Item>
         </Col>
       </Row>
