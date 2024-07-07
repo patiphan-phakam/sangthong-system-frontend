@@ -8,7 +8,7 @@ export interface ITUserServices {
     take: number
   ) => Promise<{ data: ITUsers[]; total: number }>;
   findUserByUserId: (userId: string) => Promise<ITUsers>;
-  AssignRole: (userId: string, roleId: string[]) => Promise<ITUsers>;
+  AssignRole: (userId: string, roleId: string) => Promise<ITUsers>;
   createUser: (createForm: ITUsersForm) => Promise<ITUsers>;
   updateUser: (userId: string, createForm: ITUsersForm) => Promise<ITUsersForm>;
   findRoleByUserId: (userId: string) => Promise<

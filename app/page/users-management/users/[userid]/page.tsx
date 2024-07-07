@@ -80,8 +80,7 @@ export default function DetailUserPage() {
       });
   }
 
-  const onFinishAssignRole = async (event: string[]) => {
-    console.log(event);
+  const onFinishAssignRole = async (event: string) => {
     await userServices
       .AssignRole(params.userid, event)
       .then(() => {
