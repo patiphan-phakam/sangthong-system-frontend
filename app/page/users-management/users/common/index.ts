@@ -52,4 +52,5 @@ export type ITUsers = {
   createAt: Date;
   updateAt: Date;
   image?: string;
+  profileImage?: any;
 } & ITUsersForm;

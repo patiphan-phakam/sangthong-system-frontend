@@ -1,9 +1,11 @@
 import {
+  Avatar,
   Button,
   Divider,
   Table,
   TableColumnsType,
   TablePaginationConfig,
+  Image,
   Tag,
 } from "antd";
 import { ColumnType } from "antd/es/table";
@@ -19,7 +21,22 @@ const UserTable: React.FC<prop> = ({
   pagination,
   onChangePagination,
 }) => {
+  console.log(dataSource);
   const columns: TableColumnsType<ITUsers> = [
+    {
+      title: "Image",
+      dataIndex: "profileImage",
+      key: "profileImage",
+      align: "center",
+      render: (profileImage) => (
+        <div>
+          <Avatar
+            size={50}
+            src={profileImage ? URL.createObjectURL(profileImage) : ""}
+          />
+        </div>
+      ),
+    },
     {
       title: "User",
       dataIndex: "username",

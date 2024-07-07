@@ -40,7 +40,15 @@ export default function Page() {
     const skip = (Number(pagination.current) - 1) * Number(pagination.pageSize);
     const take = Number(pagination.pageSize);
     const res = await userServices.findUsers(search, skip, take);
-    setDataSource(res.data);
+    if (res.data) {
+      const datatable = await Promise.all(
+        res.data.map(async (data) => ({
+          ...data,
+          profileImage: await getImageFile(data.userId),
+        }))
+      );
+      setDataSource(datatable);
+    }
 
     setPagination({ ...pagination, total: res.total });
     setLoading(false);
@@ -70,6 +78,11 @@ export default function Page() {
     setPagination({ ...pagination, current: 1 });
     setLoading(true);
   };
+  async function getImageFile(userId: string) {
+    const image = await userServices.getUserImageByUserId(userId);
+    return image;
+  }
+
   return (
     <Spin spinning={loading} size="large">
       <Breadcrumb
