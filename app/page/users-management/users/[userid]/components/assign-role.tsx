@@ -71,7 +71,6 @@ export const AssignRole: React.FC<Props> = ({
               rules={[{ required: true, message: "กรุณาเลือก Role" }]}
             >
               <Select
-                mode="multiple"
                 allowClear
                 style={{ width: "100%" }}
                 placeholder="select"

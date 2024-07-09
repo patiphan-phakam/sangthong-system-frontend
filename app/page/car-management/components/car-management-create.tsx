@@ -48,6 +48,26 @@ export const CarManagementCreate: React.FC<props> = ({
           <Form.Item name={`carName`} label={`ชื่อรถยนต์ :`} required>
             <Input />
           </Form.Item>
+          <div className="grid grid-cols-2 gap-2">
+            <Form.Item name={`carBrand`} label={`ยี่ห้อ :`} required>
+              <Input />
+            </Form.Item>
+            <Form.Item name={`carModel`} label={`รุ่นที่ผลิต :`} required>
+              <Input />
+            </Form.Item>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <Form.Item
+              name={`carRegistration`}
+              label={`ป้ายทะเบียน :`}
+              required
+            >
+              <Input />
+            </Form.Item>
+            <Form.Item name={`carMileage`} label={`เลขไมล์ :`} required>
+              <Input type="number" />
+            </Form.Item>
+          </div>
           <Form.Item name={`status`} label={`สถานะของรถยนต์ :`}>
             <Switch
               checkedChildren="พร้อมใช้งาน"
