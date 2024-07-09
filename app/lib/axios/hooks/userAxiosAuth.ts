@@ -1,7 +1,7 @@
 "use client";
 
 import { axiosAuth } from "../axios";
-import { useSession } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 import { useEffect } from "react";
 import { useRefreshToken } from "./useRefreshToken";
 import config from "@/config";
@@ -34,6 +34,7 @@ const useAxiosAuth = () => {
           prevRequest.headers["Authorization"] = `Bearer ${
             (session?.user as any).accessToken
           }`;
+          signOut();
           return axiosAuth(prevRequest);
         }
         Promise.reject(error);
