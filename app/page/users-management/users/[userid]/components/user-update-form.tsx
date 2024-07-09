@@ -186,7 +186,6 @@ const UserUpdateForm: React.FC<prop> = ({
                 <Input className=" disabled:text-black disabled:bg-white" />
               </Form.Item>
             </Col>
-
             <Col span={24} md={8}>
               <Form.Item name={"facebook"} label={"Facebook"}>
                 <Input className=" disabled:text-black disabled:bg-white" />
@@ -236,7 +235,6 @@ const UserUpdateForm: React.FC<prop> = ({
                 <Input />
               </Form.Item>
             </Col>
-
             <Col span={24} md={8}>
               <Form.Item name={"dateOfBirth"} label={"วันเกิด"}>
                 <DatePicker
@@ -455,6 +453,36 @@ const UserUpdateForm: React.FC<prop> = ({
                 <Input
                   className=" disabled:text-black disabled:bg-white"
                   placeholder="โปรดระบุ"
+                />
+              </Form.Item>
+            </Col>
+            <Col span={24} md={24}>
+              <Form.Item
+                name={"workBefore"}
+                label={"รายละเอียดงานที่ผ่านมา"}
+                // rules={[{ required: true, message: "โปรดระบุ" }]}
+              >
+                <TextArea
+                  maxLength={255}
+                  showCount
+                  disabled={!editStatus}
+                  className=" disabled:text-black disabled:bg-white"
+                  // placeholder="โปรดระบุ "
+                />
+              </Form.Item>
+            </Col>
+            <Col span={24} md={24}>
+              <Form.Item
+                name={"talent"}
+                label={"ความสามาถพิเศษ"}
+                // rules={[{ required: true, message: "โปรดระบุ" }]}
+              >
+                <TextArea
+                  maxLength={255}
+                  showCount
+                  disabled={!editStatus}
+                  className=" disabled:text-black disabled:bg-white"
+                  // placeholder="โปรดระบุ "
                 />
               </Form.Item>
             </Col>

@@ -41,6 +41,8 @@ export type ITUsersForm = {
   bachelorDegree?: string;
   nameJobApplicationPhoto?: string;
   accountStatus: string;
+  workBefore?: string;
+  talent?: string;
 };
 export type ITUsersSearchForm = {
   name?: string;

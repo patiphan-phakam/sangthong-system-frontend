@@ -373,6 +373,16 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
             <Input placeholder="โปรดระบุ" />
           </Form.Item>
         </Col>
+        <Col span={24} md={24}>
+          <Form.Item name={"workBefore"} label={"รายละเอียดงานที่ผ่านมา"}>
+            <TextArea maxLength={255} showCount />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={24}>
+          <Form.Item name={"talent"} label={"ความสามาถพิเศษ"}>
+            <TextArea maxLength={255} showCount />
+          </Form.Item>
+        </Col>
       </Row>
       <div className="flex justify-end gap-4">
         <Button href="/page/users-management/users">Cancel</Button>
