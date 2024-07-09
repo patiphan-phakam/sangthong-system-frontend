@@ -19,8 +19,10 @@ import { skip } from "node:test";
 import { useForm } from "antd/es/form/Form";
 import { UserFilter } from "./components/user-filter";
 import { ITUsersSearchForm } from "./common";
+import { useSession } from "next-auth/react";
 
-export default function Page() {
+export default function UserPage() {
+  // const { data: sesson } = useSession();
   const useAxiosAuth = UseAxiosAuth();
   const userServices = UserServices(useAxiosAuth);
   const [formFilter] = useForm();
@@ -32,7 +34,6 @@ export default function Page() {
   const [search, setSearch] = useState<object>({});
   const [loading, setLoading] = useState<boolean>(true);
   const [dataSource, setDataSource] = useState<any[]>([]);
-
   useEffect(() => {
     if (loading === true) fetchData();
   }, [loading]);

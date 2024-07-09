@@ -22,7 +22,15 @@ export const authOptions = {
           if (!response) {
             return null;
           }
-          const user = response.data;
+          let user = response.data;
+          if (user.userId) {
+            const resModule = await axios.get(
+              `/api/auth/module/${user.userId}`
+            );
+
+            user = { ...user, module: resModule.data };
+          }
+
           return user;
         } catch (error) {
           return null;
