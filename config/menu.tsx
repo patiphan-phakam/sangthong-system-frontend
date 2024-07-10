@@ -69,24 +69,14 @@ export const MenuSider: MenuProps["items"] = [
     ],
   },
   {
-    key: `users-management`,
-    icon: <TeamOutlined />,
-    label: `Users Management`,
+    key: `order`,
+    icon: <CarOutlined />,
+    label: `Oders List`,
     children: [
       {
-        key: `users-management/users`,
-        icon: <UserOutlined />,
-        label: "Users",
-      },
-      {
-        key: `users-management/rules`,
+        key: `order-list`,
         icon: <FileTextOutlined />,
-        label: "Rules",
-      },
-      {
-        key: `users-management/module`,
-        icon: <ControlOutlined />,
-        label: "Module",
+        label: "Oders List",
       },
     ],
   },
