@@ -4,9 +4,10 @@ import React, { useState } from "react";
 import { usePathname } from "next/navigation";
 import Navigation from "@/components/Navigation";
 import { Layout, Menu, Breadcrumb, Spin, ConfigProvider } from "antd";
-import { MenuSider } from "@/config/menu";
+import { menuSider, MenuSider } from "@/config/menu";
 import { signIn, useSession } from "next-auth/react";
 import { UserProfileType } from "@/types";
+import Link from "next/link";
 
 export default function MainLayout({
   children,
@@ -26,7 +27,20 @@ export default function MainLayout({
   const currentPath = pathname.split("/")[2];
   const itemBreadcrumb = MenuSider?.filter(
     (menu: any) => menu.key === currentPath
-  ).map((item: any) => ({ title: item.label }));
+  ).map((item: any) => {
+    if (item.children.length > 1) {
+      const currentPath = pathname.split("/")[3];
+      const childPath = item.children.find(
+        (x: any) => x.label.toLowerCase() === currentPath.toLocaleLowerCase()
+      );
+      return [
+        { title: <Link href={"/page"}>Home</Link> },
+        { title: item.label },
+        { title: childPath.label },
+      ];
+    }
+    return [{ title: item.label }];
+  });
 
   if (!session) {
     return (
@@ -40,12 +54,8 @@ export default function MainLayout({
     <ConfigProvider
       theme={{
         token: {
-          // Seed Token
           colorPrimary: "#00a191",
           borderRadius: 2,
-
-          // Alias Token
-          // colorBgContainer: "#f6ffed",
         },
       }}
     >
@@ -60,12 +70,14 @@ export default function MainLayout({
           <div className="flex justify-center bg-white py-4">
             {/* <img src="/images/sangthong-logo.png" alt="logo-page" className={`${collapsed ? "w-14 h-auto" : "w-28 h-auto"}`} /> */}
           </div>
-          <Menu
-            mode="inline"
-            defaultSelectedKeys={[currentPath]}
-            style={{ height: "100%", borderRight: 0 }}
-            items={MenuSider}
-          />
+          {session.user && (
+            <Menu
+              mode="inline"
+              defaultSelectedKeys={[currentPath]}
+              style={{ height: "100%", borderRight: 0 }}
+              items={menuSider(session?.user)}
+            />
+          )}
         </Sider>
         <Layout>
           <div className="w-full">
@@ -76,11 +88,11 @@ export default function MainLayout({
               user={session.user as UserProfileType}
             />
           </div>
-          {/* <div className="flext justify-col w-full h-14 bg-white shadow">
-          <div className="mt-4 ml-4">
-            <Breadcrumb items={itemBreadcrumb} />
+          <div className="flext justify-col w-full h-14 bg-white shadow">
+            <div className="mt-4 ml-4">
+              <Breadcrumb items={itemBreadcrumb[0]} />
+            </div>
           </div>
-        </div> */}
           <Content
             style={{
               paddingBottom: 0,

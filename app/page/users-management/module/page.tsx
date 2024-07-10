@@ -1,6 +1,5 @@
 "use client";
 import {
-  Breadcrumb,
   Button,
   Card,
   Collapse,
@@ -127,22 +126,6 @@ export default function Page() {
 
   return (
     <Spin spinning={managementData.loading} size="large">
-      <Breadcrumb
-        className=" mt-2"
-        items={[
-          {
-            href: "/page/",
-            title: "Home",
-          },
-          {
-            title: "Module Management",
-          },
-
-          {
-            title: "Module",
-          },
-        ]}
-      />
       <Divider orientation="left" orientationMargin="0">
         <div className=" font-bold text-2xl ">Module</div>
       </Divider>

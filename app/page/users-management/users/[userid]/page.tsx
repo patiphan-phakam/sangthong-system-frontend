@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import {
-  Breadcrumb,
   Button,
   Card,
   Divider,
@@ -105,20 +104,6 @@ export default function DetailUserPage() {
 
   return (
     <Spin spinning={loading} size="large">
-      <Breadcrumb
-        className=" mt-2"
-        items={[
-          {
-            href: "/page/",
-            title: "Home",
-          },
-          { title: "Users Management" },
-          { href: "/page/users-management/users", title: "Users" },
-          {
-            title: "User Profile",
-          },
-        ]}
-      />
       <Divider orientation="left" orientationMargin="0">
         <div className=" font-bold text-2xl ">User Profile</div>
       </Divider>

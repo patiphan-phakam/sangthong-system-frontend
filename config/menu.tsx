@@ -31,26 +31,49 @@ const MenuNav: MenuProps["items"] = [
 
 export default MenuNav;
 
-export const MenuSider: MenuProps["items"] = [
+export interface IMenuChild {
+  key: string;
+  icon: React.ReactElement;
+  label: string;
+  roles: string[];
+}
+
+export interface IMenu {
+  key: string;
+  icon: React.ReactElement;
+  label: string;
+  roles: string[];
+  children?: IMenuChild[];
+}
+
+export const groupRolesConfig = {
+  admin: "admin",
+};
+
+export const MenuSider = [
   {
     key: `users-management`,
     icon: <TeamOutlined />,
     label: `Users Management`,
+    roles: [groupRolesConfig.admin],
     children: [
       {
         key: `users-management/users`,
         icon: <UserOutlined />,
         label: "Users",
+        roles: [groupRolesConfig.admin],
       },
       {
         key: `users-management/rules`,
         icon: <FileTextOutlined />,
         label: "Rules",
+        roles: [groupRolesConfig.admin],
       },
       {
         key: `users-management/module`,
         icon: <ControlOutlined />,
         label: "Module",
+        roles: [groupRolesConfig.admin],
       },
     ],
   },
@@ -58,11 +81,13 @@ export const MenuSider: MenuProps["items"] = [
     key: `customers-management`,
     icon: <DashboardOutlined />,
     label: `Customers Management`,
+    roles: [groupRolesConfig.admin],
     children: [
       {
         key: `customers-management/customers`,
         icon: <FileTextOutlined />,
         label: "Customers",
+        roles: [groupRolesConfig.admin],
       },
     ],
   },
@@ -70,46 +95,62 @@ export const MenuSider: MenuProps["items"] = [
     key: `car-management`,
     icon: <CarOutlined />,
     label: `Car Management`,
+    roles: [groupRolesConfig.admin],
     children: [
       {
         key: `car-management`,
         icon: <FileTextOutlined />,
-        label: "Car Management",
+        label: "Car",
+        roles: [groupRolesConfig.admin],
       },
     ],
   },
   {
-    key: `order`,
+    key: `order-list`,
     icon: <CarOutlined />,
     label: `Oders List`,
+    roles: [groupRolesConfig.admin],
     children: [
       {
         key: `order-list`,
         icon: <FileTextOutlined />,
         label: "Oders List",
+        roles: [groupRolesConfig.admin],
       },
     ],
   },
-].map((item) => {
-  if (!item.children) {
+];
+
+export const menuSider = (user: any) => {
+  const mapMenu = MenuSider.map((item: IMenu) => {
+    if (!item.children) {
+      return {
+        ...item,
+        label: (
+          <>
+            <Link href={`/page/${item.key}`}>{item.label}</Link>
+          </>
+        ),
+      };
+    }
     return {
       ...item,
-      label: (
-        <>
-          <Link href={`/page/${item.key}`}>{item.label}</Link>
-        </>
-      ),
+      children: item.children.map((itemChild: IMenuChild) => ({
+        ...itemChild,
+        label: (
+          <>
+            <Link href={`/page/${itemChild.key}`}>{itemChild.label}</Link>
+          </>
+        ),
+      })),
     };
-  }
-  return {
-    ...item,
-    children: item.children.map((itemChild) => ({
-      ...itemChild,
-      label: (
-        <>
-          <Link href={`/page/${itemChild.key}`}>{itemChild.label}</Link>
-        </>
-      ),
-    })),
-  };
-});
+  });
+  return mapMenu;
+
+  // if (user.groupRoles?.includes(groupRolesConfig.admin)) {
+  //   return mapMenu;
+  // }
+  // return mapMenu.filter((item) =>
+  //   item.roles.some((role) => user.groupRoles?.includes(role))
+  // );
+};
