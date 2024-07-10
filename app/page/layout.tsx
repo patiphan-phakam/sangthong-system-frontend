@@ -28,7 +28,7 @@ export default function MainLayout({
   const itemBreadcrumb = MenuSider?.filter(
     (menu: any) => menu.key === currentPath
   ).map((item: any) => {
-    if (item.children.length > 1) {
+    if (item.children && item.children.length > 1) {
       const currentPath = pathname.split("/")[3];
       const childPath = item.children.find(
         (x: any) => x.label.toLowerCase() === currentPath.toLocaleLowerCase()
@@ -39,7 +39,7 @@ export default function MainLayout({
         { title: childPath.label },
       ];
     }
-    return [{ title: item.label }];
+    return [{ title: <Link href={"/page"}>Home</Link> }, { title: item.label }];
   });
 
   if (!session) {
