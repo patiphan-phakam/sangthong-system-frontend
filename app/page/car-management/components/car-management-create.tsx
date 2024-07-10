@@ -18,7 +18,7 @@ export const CarManagementCreate: React.FC<props> = ({
 }) => {
   return (
     <>
-      <div className=" flex justify-end mb-5">
+      <div>
         <Button
           type="primary"
           onClick={() => {

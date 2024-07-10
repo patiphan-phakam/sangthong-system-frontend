@@ -76,6 +76,11 @@ export const MenuSider: MenuProps["items"] = [
         icon: <FileTextOutlined />,
         label: "Car Management",
       },
+      {
+        key: `car-management/car-management-activity`,
+        icon: <FileTextOutlined />,
+        label: "Car Activity",
+      },
     ],
   },
 ].map((item) => {

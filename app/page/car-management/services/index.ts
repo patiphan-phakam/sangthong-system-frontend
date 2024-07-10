@@ -4,7 +4,8 @@ import { ITypeRes, InForm } from "../common";
 export interface ITUserServices {
   findAll: (
     take: number | undefined,
-    skip: number | undefined
+    skip: number | undefined,
+    params: InForm
   ) => Promise<ITypeRes>;
   create: (form: InForm) => Promise<InForm>;
   update: (carId: string, form: InForm) => Promise<InForm>;
@@ -15,10 +16,13 @@ const CarManagementService = (axiosinstance: AxiosInstance): ITUserServices => {
   const bascarUrl = "api/car";
 
   return {
-    findAll: async (take, skip) => {
+    findAll: async (take, skip, params) => {
+      console.log(params);
+
       const condition = {
         take: take,
         skip: skip,
+        params: params,
       };
       return await axiosinstance
         .get(`${bascarUrl}`, { params: condition })

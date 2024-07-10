@@ -17,10 +17,13 @@ import { CarManagementCreate } from "./components/car-management-create";
 import { CarManagementTable } from "./components/car-management-table";
 import { CarManagementEdit } from "./components/car-management-edit";
 import { ExclamationCircleFilled } from "@ant-design/icons";
+import { CarManagementFilters } from "./components/car-management-filters";
+import dayjs from "dayjs";
 
 export default function Page() {
   const [formAdd] = Form.useForm();
   const [formEdit] = Form.useForm();
+  const [formFilter] = Form.useForm();
   const useAuth = useAxiosAuth();
   const carmanagementservice = CarManagementService(useAuth);
   const [loading, setLoading] = useState<boolean>(true);
@@ -32,22 +35,50 @@ export default function Page() {
     current: 1,
     pageSize: 10,
   });
+  const [params, setParams] = useState<InForm>({
+    carName: undefined,
+    createAt: undefined,
+    carBrand: undefined,
+    carModel: undefined,
+    carRegistration: undefined,
+  });
 
   useEffect(() => {
-    if (loading === true) fecthData();
-  }, [loading]);
+    if (loading) fecthData();
+  }, [loading, params]);
 
   const fecthData = async () => {
     const skip = (Number(pagination.current) - 1) * Number(pagination.pageSize);
     const take = pagination.pageSize;
-    const result: ITypeRes = await carmanagementservice.findAll(take, skip);
+    const result: ITypeRes = await carmanagementservice.findAll(
+      take,
+      skip,
+      params
+    );
     setDataSource(result?.data);
     setPagination({
       ...pagination,
       total: result?.total,
     });
-
     setLoading(false);
+  };
+
+  const onSubmitFilters = async (form: InForm) => {
+    let newParams: any = {};
+    const { carName, createAt, carBrand, carModel, carRegistration } = form;
+    if (carName && carName !== "") newParams.carName = carName;
+    // if (createAt && createAt !== undefined)
+    //   newParams.createAt = dayjs(createAt);
+    if (carBrand && carBrand !== "") newParams.carBrand = carBrand;
+    if (carModel && carModel !== "") newParams.carModel = carModel;
+    if (carRegistration && carRegistration !== "")
+      newParams.carRegistration = carRegistration;
+    setParams(newParams);
+    setPagination({
+      current: 1,
+      pageSize: 10,
+    });
+    setLoading(true);
   };
 
   const onSubmitSave = async (form: InForm) => {
@@ -107,7 +138,7 @@ export default function Page() {
 
   return (
     <div>
-      <Spin spinning={loading} size="large">
+      <Spin spinning={loading} size="large" >
         <Breadcrumb
           className=" mt-2"
           items={[
@@ -120,18 +151,34 @@ export default function Page() {
             },
           ]}
         />
-        <Divider orientation="left" orientationMargin="0">
-          <div className=" font-bold text-2xl ">{`Car Management`}</div>
-        </Divider>
-        <Card styles={{ body: { padding: 15 } }}>
+
+        <Card
+          styles={{ body: { padding: 15 } }}
+          title={
+            <div
+              className="flex justify-between text-center p-2 "
+              style={{ padding: "10px" }}
+            >
+              <div className="font-bold text-2xl flex items-center">{`Car Management`}</div>
+              <div className="flex items-center">
+                <CarManagementCreate
+                  formAdd={formAdd}
+                  onSubmitSave={onSubmitSave}
+                  setOpenModalAdd={setOpenModalAdd}
+                  openModalAdd={openModalAdd}
+                />
+              </div>
+            </div>
+          }
+        >
           <div>
-            <CarManagementCreate
-              formAdd={formAdd}
-              onSubmitSave={onSubmitSave}
-              setOpenModalAdd={setOpenModalAdd}
-              openModalAdd={openModalAdd}
+            <CarManagementFilters
+              formFilter={formFilter}
+              onSubmitFilters={onSubmitFilters}
             />
           </div>
+        </Card>
+        <Card styles={{ body: { padding: 15 } }}>
           <div>
             <CarManagementTable
               dataSource={dataSource}
