@@ -78,6 +78,18 @@ export const MenuSider: MenuProps["items"] = [
       },
     ],
   },
+  {
+    key: `order`,
+    icon: <CarOutlined />,
+    label: `Oders List`,
+    children: [
+      {
+        key: `order-list`,
+        icon: <FileTextOutlined />,
+        label: "Oders List",
+      },
+    ],
+  },
 ].map((item) => {
   if (!item.children) {
     return {

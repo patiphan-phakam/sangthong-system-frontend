@@ -28,7 +28,7 @@ export const authOptions = {
               `/api/auth/module/${user.userId}`
             );
 
-            user = { ...user, module: resModule.data ? resModule.data : [] };
+            user = { ...user, module: resModule.data ?? [] };
           }
 
           return user;
