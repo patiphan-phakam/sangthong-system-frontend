@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import {
-  Breadcrumb,
   Button,
   Card,
   Divider,
@@ -40,20 +39,6 @@ export default function CreateCustomerPage() {
 
   return (
     <Spin spinning={loading} size="large">
-      <Breadcrumb
-        className=" mt-2"
-        items={[
-          {
-            href: "/page/",
-            title: "Home",
-          },
-          { title: "Customers Management" },
-          { href: "/page/customers-management/customers", title: "Customers" },
-          {
-            title: "Create Customer",
-          },
-        ]}
-      />
       <Divider orientation="left" orientationMargin="0">
         <div className=" font-bold text-2xl ">Create Customer</div>
       </Divider>

@@ -1,6 +1,5 @@
 "use client";
 import {
-  Breadcrumb,
   Button,
   Card,
   Collapse,
@@ -127,31 +126,16 @@ export default function Page() {
 
   return (
     <Spin spinning={managementData.loading} size="large">
-      <Breadcrumb
-        className=" mt-2"
-        items={[
-          {
-            href: "/page/",
-            title: "Home",
-          },
-          {
-            title: "Module Management",
-          },
-
-          {
-            title: "Module",
-          },
-        ]}
-      />
-      <Divider orientation="left" orientationMargin="0">
-        <div className=" font-bold text-2xl ">Module</div>
-      </Divider>
       <Card styles={{ body: { padding: 5 } }}>
-        <div className=" flex justify-end pb-2">
+        <div className=" flex justify-between pb-2">
+          <div className=" font-bold text-2xl ">Module</div>
           <Button type="primary" onClick={() => onClickModal("create", null)}>
-            Add Module
+            Add
           </Button>
         </div>
+      </Card>
+
+      <Card styles={{ body: { padding: 5 } }}>
         <Collapse
           className="mb-5"
           items={[
@@ -166,6 +150,8 @@ export default function Page() {
           defaultActiveKey={["1"]}
           ghost
         />
+      </Card>
+      <Card styles={{ body: { padding: 5 } }}>
         <ModuleTable
           onClickModal={onClickModal}
           managementData={managementData}

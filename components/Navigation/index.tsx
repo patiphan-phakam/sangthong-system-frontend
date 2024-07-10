@@ -10,6 +10,7 @@ import {
 } from "@ant-design/icons";
 import { useState } from "react";
 import { UserProfileType } from "@/types";
+import { checkModle } from "@/utils/check-module";
 
 interface Prop {
   collapsed: boolean;

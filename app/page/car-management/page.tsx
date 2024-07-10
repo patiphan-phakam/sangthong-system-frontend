@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import {
-  Breadcrumb,
   Card,
   Divider,
   Form,
@@ -138,20 +137,7 @@ export default function Page() {
 
   return (
     <div>
-      <Spin spinning={loading} size="large" >
-        <Breadcrumb
-          className=" mt-2"
-          items={[
-            {
-              href: "/page/",
-              title: "Home",
-            },
-            {
-              title: "Car Management",
-            },
-          ]}
-        />
-
+      <Spin spinning={loading} size="large">
         <Card
           styles={{ body: { padding: 15 } }}
           title={
