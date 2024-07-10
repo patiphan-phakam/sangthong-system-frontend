@@ -11,6 +11,7 @@ import {
 import { ColumnType } from "antd/es/table";
 import React from "react";
 import { ITUsers } from "../common";
+import { checkModle } from "@/utils/check-module";
 export interface prop {
   dataSource: ITUsers[];
   pagination: TablePaginationConfig;
@@ -21,7 +22,7 @@ const UserTable: React.FC<prop> = ({
   pagination,
   onChangePagination,
 }) => {
-  console.log(dataSource);
+  const moduleUserEdit = checkModle("um-u-e");
   const columns: TableColumnsType<ITUsers> = [
     {
       title: "Image",
@@ -85,16 +86,17 @@ const UserTable: React.FC<prop> = ({
       dataIndex: "userId",
       width: "200",
       key: "userId",
-      render: (userId: string) => (
-        <div className=" flex space-x-2">
-          <Button
-            href={`/page/users-management/users/${userId}`}
-            size="small"
-            type="primary"
-          >
-            Edit
-          </Button>
-          {/* <Button
+      render: (userId: string) =>
+        moduleUserEdit ? (
+          <div className=" flex space-x-2">
+            <Button
+              href={`/page/users-management/users/${userId}`}
+              size="small"
+              type="primary"
+            >
+              Edit
+            </Button>
+            {/* <Button
             onClick={() => onShowEditModal(id)}
             size="small"
             danger
@@ -102,8 +104,10 @@ const UserTable: React.FC<prop> = ({
           >
             Delete
           </Button> */}
-        </div>
-      ),
+          </div>
+        ) : (
+          <></>
+        ),
     },
   ];
 

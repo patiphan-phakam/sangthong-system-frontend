@@ -52,6 +52,11 @@ export const groupRolesConfig = {
 
 export const MenuSider = [
   {
+    key: `product`,
+    icon: <DashboardOutlined />,
+    label: `Product`,
+  },
+  {
     key: `users-management`,
     icon: <TeamOutlined />,
     label: `Users Management`,
@@ -122,7 +127,7 @@ export const MenuSider = [
 ];
 
 export const menuSider = (user: any) => {
-  const mapMenu = MenuSider.map((item: IMenu) => {
+  const mapMenu = MenuSider.map((item: any) => {
     if (!item.children) {
       return {
         ...item,
