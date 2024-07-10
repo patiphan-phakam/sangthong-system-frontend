@@ -33,10 +33,14 @@ export default MenuNav;
 
 export const MenuSider: MenuProps["items"] = [
   {
+    key: `product`,
+    icon: <DashboardOutlined />,
+    label: `Product`,
+  },
+  {
     key: `users-management`,
     icon: <TeamOutlined />,
     label: `Users Management`,
-    module: "um",
     children: [
       {
         key: `users-management/users`,
