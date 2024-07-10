@@ -43,7 +43,6 @@ export default function MainLayout({
           // Seed Token
           colorPrimary: "#00a191",
           borderRadius: 2,
-
           // Alias Token
           // colorBgContainer: "#f6ffed",
         },
