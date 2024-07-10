@@ -30,9 +30,11 @@ export default function MainLayout({
   ).map((item: any) => {
     if (item.children && item.children.length > 1) {
       const currentPath = pathname.split("/")[3];
-      const childPath = item.children.find(
+      const childPath = item?.children.find(
         (x: any) => x.label.toLowerCase() === currentPath.toLocaleLowerCase()
       );
+      console.log(childPath);
+
       return [
         { title: <Link href={"/page"}>Home</Link> },
         { title: item.label },
