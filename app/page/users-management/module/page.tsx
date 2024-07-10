@@ -143,15 +143,19 @@ export default function Page() {
           },
         ]}
       />
-      <Divider orientation="left" orientationMargin="0">
+      {/* <Divider orientation="left" orientationMargin="0">
         <div className=" font-bold text-2xl ">Module</div>
-      </Divider>
+      </Divider> */}
       <Card styles={{ body: { padding: 5 } }}>
-        <div className=" flex justify-end pb-2">
+        <div className=" flex justify-between pb-2">
+        <div className=" font-bold text-2xl ">Module</div>
           <Button type="primary" onClick={() => onClickModal("create", null)}>
-            Add Module
+            Add
           </Button>
         </div>
+      </Card>
+
+      <Card styles={{ body: { padding: 5 } }}>
         <Collapse
           className="mb-5"
           items={[
@@ -166,6 +170,8 @@ export default function Page() {
           defaultActiveKey={["1"]}
           ghost
         />
+      </Card>
+      <Card styles={{ body: { padding: 5 } }}>
         <ModuleTable
           onClickModal={onClickModal}
           managementData={managementData}

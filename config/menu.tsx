@@ -33,24 +33,14 @@ export default MenuNav;
 
 export const MenuSider: MenuProps["items"] = [
   {
-    key: `users-management`,
-    icon: <TeamOutlined />,
-    label: `Users Management`,
+    key: `product`,
+    icon: <DashboardOutlined />,
+    label: `Product`,
     children: [
       {
-        key: `users-management/users`,
-        icon: <UserOutlined />,
-        label: "Users",
-      },
-      {
-        key: `users-management/rules`,
+        key: `product`,
         icon: <FileTextOutlined />,
-        label: "Rules",
-      },
-      {
-        key: `users-management/module`,
-        icon: <ControlOutlined />,
-        label: "Module",
+        label: "Product",
       },
     ],
   },
@@ -75,6 +65,28 @@ export const MenuSider: MenuProps["items"] = [
         key: `car-management`,
         icon: <FileTextOutlined />,
         label: "Car Management",
+      },
+    ],
+  },
+  {
+    key: `users-management`,
+    icon: <TeamOutlined />,
+    label: `Users Management`,
+    children: [
+      {
+        key: `users-management/users`,
+        icon: <UserOutlined />,
+        label: "Users",
+      },
+      {
+        key: `users-management/rules`,
+        icon: <FileTextOutlined />,
+        label: "Rules",
+      },
+      {
+        key: `users-management/module`,
+        icon: <ControlOutlined />,
+        label: "Module",
       },
     ],
   },

@@ -1,0 +1,93 @@
+import { Button, Form, FormInstance, Input, Modal, Space } from "antd";
+import React from "react";
+import {
+  TproductCreateDto,
+  TproductUpdateDto,
+  TmanageData,
+} from "../common";
+
+type Props = {
+  managementData: TmanageData;
+  onCancelModal: () => void;
+  form: FormInstance;
+  onFinish: (event: TproductUpdateDto) => void;
+};
+
+export const ModuleCreat: React.FC<Props> = ({
+  managementData,
+  onCancelModal,
+  form,
+  onFinish,
+}) => {
+  return (
+    <Modal
+      title={managementData.titleModal}
+      open={managementData.statusModal}
+      onCancel={onCancelModal}
+      footer={[]}
+    >
+      <Form
+        form={form}
+        labelCol={{ span: 6 }}
+        wrapperCol={{ span: 18 }}
+        onFinish={onFinish}
+      >
+        <div>
+          <Form.Item<TproductCreateDto>
+            label={`nameThai`}
+            name={`nameThai`}
+            rules={[{ required: true, message: "Please input your name!" }]}
+          >
+            <Input />
+          </Form.Item>
+        </div>
+        <div>
+          <Form.Item<TproductCreateDto>
+            label={`nameEnglish`}
+            name={`nameEnglish`}
+          >
+            <Input />
+          </Form.Item>
+        </div>
+        {/* {managementData.titleModal === "edit" ? (
+          <>
+            <div>
+              <Form.Item<TdataModuleUpdateDto> label={`id`} name={`id`} hidden>
+                <Input />
+              </Form.Item>
+            </div>
+            <div>
+              <Form.Item<TdataModuleUpdateDto>
+                label={`updateAt`}
+                name={`updateAt`}
+              >
+                <Input readOnly />
+              </Form.Item>
+            </div>
+            <div>
+              <Form.Item<TdataModuleUpdateDto>
+                label={`createAt`}
+                name={`createAt`}
+              >
+                <Input readOnly />
+              </Form.Item>
+            </div>
+          </>
+        ) : (
+          <></>
+        )} */}
+
+        <div className=" flex justify-end">
+          <Form.Item>
+            <Space>
+              <Button type="primary" htmlType="submit">
+                Submit
+              </Button>
+              <Button onClick={onCancelModal}>Cancel</Button>
+            </Space>
+          </Form.Item>
+        </div>
+      </Form>
+    </Modal>
+  );
+};
