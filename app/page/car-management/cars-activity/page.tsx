@@ -101,68 +101,69 @@ const page = () => {
   };
 
   return (
-    <div>
-      <Spin spinning={loading} size="large">
-        <Breadcrumb
-          className=" mt-2"
-          items={[
-            {
-              href: "/page/",
-              title: "Home",
-            },
-            {
-              title: "Car Management Activity",
-            },
-          ]}
-        />
-        <Divider orientation="left" orientationMargin="0">
-          <div className=" font-bold text-2xl ">{`Car Management Activity`}</div>
-        </Divider>
-        <Card styles={{ body: { padding: 15 } }}>
-          <div>
-            {/* <CarManagementCreate
+    <Spin spinning={loading} size="large">
+      <Card
+        styles={{ body: { padding: 15 } }}
+        title={
+          <div
+            className="flex justify-between text-center p-2 "
+            style={{ padding: "10px" }}
+          >
+            <div className="font-bold text-2xl flex items-center">{`Car Activity`}</div>
+            <div className="flex items-center">
+              {/* <CarManagementCreate
               formAdd={formAdd}
               onSubmitSave={onSubmitSave}
               setOpenModalAdd={setOpenModalAdd}
               openModalAdd={openModalAdd}
             /> */}
+            </div>
           </div>
-          <div>
-            {/* <CarManagementTable
-              dataSource={dataSource}
-              pagination={pagination}
-              loading={loading}
-              onChangePagination={onChangePagination}
-              onShowEditModal={function (
-                id: ITypeCar | undefined,
-                status: boolean
-              ): void {
-                formEdit.setFieldsValue({
-                  carId: id?.carId,
-                  carName: id?.carName,
-                  carBrand: id?.carBrand,
-                  carModel: id?.carModel,
-                  carRegistration: id?.carRegistration,
-                  carMileage: id?.carMileage,
+        }
+      >
+        <div>
+          {/* <CarManagementFilters
+          formFilter={formFilter}
+          onSubmitFilters={onSubmitFilters}
+        /> */}
+        </div>
+      </Card>
+      <Card styles={{ body: { padding: 15 } }}>
+        <div>
+          {/* <CarManagementTable
+          dataSource={dataSource}
+          pagination={pagination}
+          loading={loading}
+          onChangePagination={onChangePagination}
+          onShowEditModal={function (
+            id: ITypeCar | undefined,
+            status: boolean
+          ): void {
+            formEdit.setFieldsValue({
+              carId: id?.carId,
+              carName: id?.carName,
+              carBrand: id?.carBrand,
+              carModel: id?.carModel,
+              carRegistration: id?.carRegistration,
+              carMileage: id?.carMileage,
 
-                  status: id?.status,
-                });
-                setOpenModalEdit(status);
-              }}
-              onShowDeleteModal={onShowDeleteModal}
-            /> */}
-          </div>
-        </Card>
-        {/* {openModalEdit ? (
-          <CarManagementEdit
-            openModalEdit={openModalEdit}
-            formEdit={formEdit}
-            setOpenModalEdit={setOpenModalEdit}
-            onSubmitEdit={onSubmitEdit}
-          />
-        ) : null} */}
-      </Spin>
-    </div>
+              status: id?.status,
+            });
+            setOpenModalEdit(status);
+          }}
+          onShowDeleteModal={onShowDeleteModal}
+        /> */}
+        </div>
+      </Card>
+      {/* {openModalEdit ? (
+      <CarManagementEdit
+        openModalEdit={openModalEdit}
+        formEdit={formEdit}
+        setOpenModalEdit={setOpenModalEdit}
+        onSubmitEdit={onSubmitEdit}
+      />
+    ) : null} */}
+    </Spin>
   );
 };
 export default page;

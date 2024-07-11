@@ -55,6 +55,20 @@ export const MenuSider = [
     key: `product`,
     icon: <DashboardOutlined />,
     label: `Product`,
+    children: [
+      {
+        key: `products/product`,
+        icon: <FileTextOutlined />,
+        label: "Product",
+        roles: [groupRolesConfig.admin],
+      },
+      {
+        key: `products/product-type`,
+        icon: <ControlOutlined />,
+        label: "Product Type",
+        roles: [groupRolesConfig.admin],
+      },
+    ],
   },
   {
     key: `users-management`,
