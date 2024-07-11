@@ -86,17 +86,35 @@ const UserTable: React.FC<prop> = ({
       dataIndex: "userId",
       width: "200",
       key: "userId",
-      render: (userId: string) =>
-        moduleUserEdit ? (
-          <div className=" flex space-x-2">
-            <Button
-              href={`/page/users-management/users/${userId}`}
-              size="small"
-              type="primary"
-            >
-              Edit
-            </Button>
-            {/* <Button
+      render: (userId: string) => (
+        // moduleUserEdit && (
+        //   <div className=" flex space-x-2">
+        //     <Button
+        //       href={`/page/users-management/users/${userId}`}
+        //       size="small"
+        //       type="primary"
+        //     >
+        //       Edit
+        //     </Button>
+        //     {/* <Button
+        //     onClick={() => onShowEditModal(id)}
+        //     size="small"
+        //     danger
+        //     type="primary"
+        //   >
+        //     Delete
+        //   </Button> */}
+        //   </div>
+        // ),
+        <div className=" flex space-x-2">
+          <Button
+            href={`/page/users-management/users/${userId}`}
+            size="small"
+            type="primary"
+          >
+            Edit
+          </Button>
+          {/* <Button
             onClick={() => onShowEditModal(id)}
             size="small"
             danger
@@ -104,10 +122,8 @@ const UserTable: React.FC<prop> = ({
           >
             Delete
           </Button> */}
-          </div>
-        ) : (
-          <></>
-        ),
+        </div>
+      ),
     },
   ];
 

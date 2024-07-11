@@ -127,8 +127,8 @@ export default function Page() {
   return (
     <Spin spinning={managementData.loading} size="large">
       <Card styles={{ body: { padding: 5 } }}>
-        <div className=" flex justify-between pb-2">
-          <div className=" font-bold text-2xl ">Module</div>
+        <div className="flex justify-between pb-2">
+          <div className=" ont-bold text-2xl">Module</div>
           <Button type="primary" onClick={() => onClickModal("create", null)}>
             Add
           </Button>
