@@ -109,10 +109,15 @@ export const MenuSider = [
     roles: [groupRolesConfig.userManagment],
     children: [
       {
-        key: `car-management`,
+        key: `car-management/cars`,
         icon: <FileTextOutlined />,
-        label: "Car",
-        roles: [groupRolesConfig.userManagment],
+        label: "Cars",
+        roles: [groupRolesConfig.admin],
+      },
+      {
+        key: `car-management/cars-activity`,
+        icon: <FileTextOutlined />,
+        label: "Cars-Activity",
       },
     ],
   },

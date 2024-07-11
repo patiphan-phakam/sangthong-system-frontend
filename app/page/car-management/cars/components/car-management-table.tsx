@@ -42,13 +42,33 @@ export const CarManagementTable: React.FC<prop> = ({
       },
     },
     {
-      title: "Name",
+      title: "ชื่อรถยนต์",
       dataIndex: "carName",
       key: "carName",
       fixed: "left",
     },
     {
-      title: "Status",
+      title: "ยี่ห้อ",
+      dataIndex: "carBrand",
+      key: "carBrand",
+    },
+    {
+      title: "รุ่นที่ผลิต",
+      dataIndex: "carModel",
+      key: "carModel",
+    },
+    {
+      title: "ป้ายทะเบียน",
+      dataIndex: "carRegistration",
+      key: "carRegistration",
+    },
+    {
+      title: "เลขไมล์",
+      dataIndex: "carMileage",
+      key: "carMileage",
+    },
+    {
+      title: "สถานะของรถยนต์",
       dataIndex: "status",
       key: "status",
       width: "10%",
@@ -62,7 +82,7 @@ export const CarManagementTable: React.FC<prop> = ({
       },
     },
     {
-      title: "Actiion",
+      title: "Action",
       dataIndex: "id",
       width: "10%",
       key: "id",
@@ -95,7 +115,7 @@ export const CarManagementTable: React.FC<prop> = ({
       <Table
         size="small"
         dataSource={dataSource}
-        loading={loading}
+        // loading={loading}
         columns={columns}
         pagination={pagination}
         onChange={onChangePagination}

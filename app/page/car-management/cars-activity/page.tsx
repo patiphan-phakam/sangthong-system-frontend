@@ -1,31 +1,27 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import useAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
+import { ExclamationCircleFilled } from "@ant-design/icons";
 import {
+  Breadcrumb,
   Card,
   Divider,
   Form,
+  message,
   Modal,
   Spin,
   TablePaginationConfig,
-  message,
 } from "antd";
-import useAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
-import CarManagementService from "./services";
-import { ITypeCar, ITypeRes, InForm } from "./common";
-import { CarManagementCreate } from "./components/car-management-create";
-import { CarManagementTable } from "./components/car-management-table";
-import { CarManagementEdit } from "./components/car-management-edit";
-import { ExclamationCircleFilled } from "@ant-design/icons";
+import React, { useEffect, useState } from "react";
 
-export default function Page() {
+const page = () => {
   const [formAdd] = Form.useForm();
   const [formEdit] = Form.useForm();
   const useAuth = useAxiosAuth();
-  const carmanagementservice = CarManagementService(useAuth);
+  //   const carmanagementservice = CarManagementService(useAuth);
   const [loading, setLoading] = useState<boolean>(true);
   const [openModalAdd, setOpenModalAdd] = useState<boolean>(false);
   const [openModalEdit, setOpenModalEdit] = useState<boolean>(false);
-  const [dataSource, setDataSource] = useState<ITypeCar[]>([]);
+  const [dataSource, setDataSource] = useState<any[]>([]);
   const [pagination, setPagination] = useState<TablePaginationConfig>({
     total: 0,
     current: 1,
@@ -37,47 +33,47 @@ export default function Page() {
   }, [loading]);
 
   const fecthData = async () => {
-    const skip = (Number(pagination.current) - 1) * Number(pagination.pageSize);
-    const take = pagination.pageSize;
-    const result: ITypeRes = await carmanagementservice.findAll(take, skip);
-    setDataSource(result?.data);
+    // const skip = (Number(pagination.current) - 1) * Number(pagination.pageSize);
+    // const take = pagination.pageSize;
+    // const result: ITypeRes = await carmanagementservice.findAll(take, skip);
+    // setDataSource(result?.data);
     setPagination({
       ...pagination,
-      total: result?.total,
+      //   total: result?.total,
     });
 
     setLoading(false);
   };
 
-  const onSubmitSave = async (form: InForm) => {
+  const onSubmitSave = async (form: any) => {
     if (form.status === undefined) {
       form.status = true;
     }
     if (form.carMileage) {
       form.carMileage = Number(form.carMileage);
     }
-    const result = await carmanagementservice.create(form);
-    if (result) {
-      message.success(`Create Data Success`);
-      formAdd.resetFields();
-      setOpenModalAdd(false);
-      setLoading(true);
-    }
+    // const result = await carmanagementservice.create(form);
+    // if (result) {
+    //   message.success(`Create Data Success`);
+    //   formAdd.resetFields();
+    //   setOpenModalAdd(false);
+    //   setLoading(true);
+    // }
   };
-  const onSubmitEdit = async (form: InForm) => {
+  const onSubmitEdit = async (form: any) => {
     if (form.carMileage) {
       form.carMileage = Number(form.carMileage);
     }
-    const result = await carmanagementservice.update(
-      formEdit.getFieldValue("carId"),
-      form
-    );
-    if (result) {
-      message.success(`Update Data Success`);
-      formEdit.resetFields();
-      setOpenModalEdit(false);
-      setLoading(true);
-    }
+    // const result = await carmanagementservice.update(
+    //   formEdit.getFieldValue("carId"),
+    //   form
+    // );
+    // if (result) {
+    //   message.success(`Update Data Success`);
+    //   formEdit.resetFields();
+    //   setOpenModalEdit(false);
+    //   setLoading(true);
+    // }
   };
 
   const onShowDeleteModal = (id: string | undefined) => {
@@ -89,11 +85,11 @@ export default function Page() {
         danger: true,
       },
       onOk: async () => {
-        const result = await carmanagementservice.delete(id);
-        if (result) {
-          message.success(`Delete Data Success`);
-          setLoading(true);
-        }
+        // const result = await carmanagementservice.delete(id);
+        // if (result) {
+        //   message.success(`Delete Data Success`);
+        //   setLoading(true);
+        // }
       },
       onCancel() {},
     });
@@ -107,20 +103,32 @@ export default function Page() {
   return (
     <div>
       <Spin spinning={loading} size="large">
+        <Breadcrumb
+          className=" mt-2"
+          items={[
+            {
+              href: "/page/",
+              title: "Home",
+            },
+            {
+              title: "Car Management Activity",
+            },
+          ]}
+        />
         <Divider orientation="left" orientationMargin="0">
-          <div className=" font-bold text-2xl ">{`Car Management`}</div>
+          <div className=" font-bold text-2xl ">{`Car Management Activity`}</div>
         </Divider>
         <Card styles={{ body: { padding: 15 } }}>
           <div>
-            <CarManagementCreate
+            {/* <CarManagementCreate
               formAdd={formAdd}
               onSubmitSave={onSubmitSave}
               setOpenModalAdd={setOpenModalAdd}
               openModalAdd={openModalAdd}
-            />
+            /> */}
           </div>
           <div>
-            <CarManagementTable
+            {/* <CarManagementTable
               dataSource={dataSource}
               pagination={pagination}
               loading={loading}
@@ -142,18 +150,19 @@ export default function Page() {
                 setOpenModalEdit(status);
               }}
               onShowDeleteModal={onShowDeleteModal}
-            />
+            /> */}
           </div>
         </Card>
-        {openModalEdit ? (
+        {/* {openModalEdit ? (
           <CarManagementEdit
             openModalEdit={openModalEdit}
             formEdit={formEdit}
             setOpenModalEdit={setOpenModalEdit}
             onSubmitEdit={onSubmitEdit}
           />
-        ) : null}
+        ) : null} */}
       </Spin>
     </div>
   );
-}
+};
+export default page;
