@@ -88,8 +88,8 @@ export default function MainLayout({
               user={session.user as UserProfileType}
             />
           </div>
-          <div className="flext justify-col w-full h-14 bg-white shadow">
-            <div className="mt-4 ml-4">
+          <div className="flext justify-col w-full h-10 bg-white shadow mb-3">
+            <div className="mt-2 ml-2">
               <Breadcrumb items={itemBreadcrumb[0]} />
             </div>
           </div>

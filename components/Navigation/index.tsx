@@ -2,7 +2,7 @@
 
 import { Button, Drawer, Dropdown, Menu, Space } from "antd";
 import { Header } from "antd/es/layout/layout";
-import MenuNav, { MenuSider } from "@/config/menu";
+import MenuNav, { menuSider } from "@/config/menu";
 import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
@@ -10,7 +10,7 @@ import {
 } from "@ant-design/icons";
 import { useState } from "react";
 import { UserProfileType } from "@/types";
-import { checkModle } from "@/utils/check-module";
+import { signIn, useSession } from "next-auth/react";
 
 interface Prop {
   collapsed: boolean;
@@ -26,6 +26,13 @@ const Navigation: React.FC<Prop> = ({
   user,
 }) => {
   const [open, setOpen] = useState(false);
+  const { data: session } = useSession({
+    required: true,
+    onUnauthenticated() {
+      signIn();
+    },
+  });
+
   return (
     <>
       <Header
@@ -92,11 +99,10 @@ const Navigation: React.FC<Prop> = ({
         width={250}
       >
         <Menu
-          // theme="dark"
           mode="inline"
           defaultSelectedKeys={[currentPath]}
           style={{ height: "100%", borderRight: 0 }}
-          items={MenuSider}
+          items={menuSider(session?.user)}
           onClick={() => setOpen(!open)}
         />
       </Drawer>
