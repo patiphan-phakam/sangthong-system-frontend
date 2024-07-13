@@ -1,9 +1,26 @@
 "use client";
-import { Breadcrumb, Button, Card, Collapse, Divider, Spin } from "antd";
+import {
+  Breadcrumb,
+  Button,
+  Card,
+  Collapse,
+  Divider,
+  message,
+  Spin,
+  TablePaginationConfig,
+} from "antd";
 import React, { useEffect, useState } from "react";
-import { TmanageData } from "./common";
+import { TmanageData, TproductCreateDto, TproductData } from "./common";
+import { useForm } from "antd/es/form/Form";
+import { ProductCreate } from "./components/product-create";
+import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
+import ProductServices from "./services/product.service";
+import { ProductTable } from "./components/product-table";
 
 export default function ProductPage() {
+  const useAxiosAuth = UseAxiosAuth();
+  const productServices = ProductServices(useAxiosAuth);
+  const [form] = useForm();
   const [managementData, setManagementData] = useState<TmanageData>({
     pagination: {
       total: 0,
@@ -22,6 +39,20 @@ export default function ProductPage() {
     featchData();
   }, [managementData.loading]);
 
+  const onClickModal = async (
+    status: "create" | "edit",
+    record: TproductData | null
+  ) => {
+    if (status === "edit") {
+      form.setFieldsValue(record);
+    }
+    setManagementData({
+      ...managementData,
+      statusModal: true,
+      titleModal: status,
+    });
+  };
+
   const featchData = async () => {
     // const resRoleAll = await roleServices.findRoles();
     // const treeData = createTree(resRoleAll, null);
@@ -31,50 +62,72 @@ export default function ProductPage() {
     });
   };
 
+  const onCancelModal = async () => {
+    form.resetFields();
+    setManagementData({ ...managementData, statusModal: false });
+  };
+
+  const onFinish = async (event: TproductCreateDto) => {
+    if (managementData.titleModal === "edit") {
+      // await moduleServices
+      //   .updateModule(String(event.id), event)
+      //   .then((response) => {
+      //     message.success("success");
+      //   })
+      //   .catch((err) => {
+      //     console.log(err);
+      //     message.error("error");
+      //   });
+    } else {
+      await productServices
+        .createProduct(event)
+        .then((response) => {
+          message.success("success");
+        })
+        .catch((err) => {
+          console.log(err);
+          message.error("error");
+        });
+    }
+    form.resetFields();
+    setManagementData({ ...managementData, loading: true, statusModal: false });
+  };
+  
+  const onChangePagination = (pagination: TablePaginationConfig) => {
+    setManagementData({
+      ...managementData,
+      pagination: { ...pagination },
+      loading: true,
+    });
+  };
+
   return (
     <Spin spinning={managementData.loading} size="large">
-      <Breadcrumb
-        className=" mt-2"
-        items={[
-          {
-            href: "/page/",
-            title: "Home",
-          },
-          {
-            title: "Product",
-          },
-        ]}
-      />
-      <Divider orientation="left" orientationMargin="0">
-        <div className=" font-bold text-2xl ">Product</div>
-      </Divider>
+      <Card
+        styles={{ body: { padding: 5 } }}
+        title={
+          <div className=" flex justify-between pb-2">
+            <div className=" font-bold text-2xl ">Product</div>
+            <Button type="primary" onClick={() => onClickModal("create", null)}>
+              Add
+            </Button>
+          </div>
+        }
+      >
+        Filter
+      </Card>
       <Card styles={{ body: { padding: 5 } }}>
-        <Collapse
-          className="mb-5"
-          items={[
-            {
-              key: "1",
-              label: "Filter",
-              children: <></>,
-            },
-          ]}
-          defaultActiveKey={["1"]}
-          ghost
+        <ProductTable
+          onClickModal={onClickModal}
+          managementData={managementData}
+          onChangePagination={onChangePagination}
         />
-        <div className=" flex justify-end pb-2">
-          <Button
-            type="primary"
-            //   onClick={() => onClickModal("create", null)}
-          >
-            Add Module
-          </Button>
-        </div>
-        {/* <ProductCreate
-        form={form}
-        managementData={managementData}
-        onCancelModal={onCancelModal}
-        onFinish={onFinish}
-      /> */}
+        <ProductCreate
+          form={form}
+          managementData={managementData}
+          onCancelModal={onCancelModal}
+          onFinish={onFinish}
+        />
       </Card>
     </Spin>
   );

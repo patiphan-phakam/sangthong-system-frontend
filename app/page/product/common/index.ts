@@ -11,21 +11,24 @@ export type TmanageData = {
 };
 
 export type TproductCreateDto = {
-  nameThai: string;
-  nameEnglish: string;
-  nameKeyword: string;
-  barcode: string;
-  typeNo: string;
-  indications: string;
-  des1: string;
-  des2: string;
-  expired: string;
-  image: string;
-  proGenShow: number;
-  proSearch: string;
-  proSold: number;
-  coin: number;
-  doubleCoin: number;
+  proId?: string
+  nameThai: string
+  nameEnglish?: string | null
+  nameKeyword?: string | null
+  barcode?: string | null
+  typeNo: string
+  indications?: string | null
+  des1?: string | null
+  des2?: string | null
+  expired?: Date | string | null
+  image: string
+  proGenShow?: number | null
+  proSearch?: string | null
+  proSold: number
+  coin?: number | null
+  doubleCoin?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
 };
 
 export type TproductUpdateDto = {} & TproductCreateDto;
