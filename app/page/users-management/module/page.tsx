@@ -126,32 +126,19 @@ export default function Page() {
 
   return (
     <Spin spinning={managementData.loading} size="large">
-      <Card styles={{ body: { padding: 5 } }}>
-        <div className="flex justify-between pb-2">
-          <div className=" ont-bold text-2xl">Module</div>
-          <Button type="primary" onClick={() => onClickModal("create", null)}>
-            Add
-          </Button>
-        </div>
+      <Card
+        title={
+          <div className="flex justify-between pb-2">
+            <div className=" ont-bold text-2xl">Module</div>
+            <Button type="primary" onClick={() => onClickModal("create", null)}>
+              Add
+            </Button>
+          </div>
+        }
+      >
+        <ModuleFilter formFilter={formFilter} onFilter={onFilter} />
       </Card>
-
-      <Card styles={{ body: { padding: 5 } }}>
-        <Collapse
-          className="mb-5"
-          items={[
-            {
-              key: "1",
-              label: "Filter",
-              children: (
-                <ModuleFilter formFilter={formFilter} onFilter={onFilter} />
-              ),
-            },
-          ]}
-          defaultActiveKey={["1"]}
-          ghost
-        />
-      </Card>
-      <Card styles={{ body: { padding: 5 } }}>
+      <Card styles={{ body: { padding: 5 } }} title={`ข้อมูล`}>
         <ModuleTable
           onClickModal={onClickModal}
           managementData={managementData}

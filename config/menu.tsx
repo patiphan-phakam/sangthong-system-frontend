@@ -53,6 +53,7 @@ export const groupRolesConfig = {
   userManagmentRole: "um-r",
   userManagmentModule: "um-m",
   product: "pd",
+  bill: "b",
 };
 
 export const MenuSider = [
@@ -147,6 +148,12 @@ export const MenuSider = [
         roles: [groupRolesConfig.userManagment],
       },
     ],
+  },
+  {
+    key: `bill`,
+    icon: <CarOutlined />,
+    label: `Bill`,
+    roles: [groupRolesConfig.bill],
   },
 ];
 
