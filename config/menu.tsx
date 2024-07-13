@@ -178,8 +178,9 @@ export const menuSider = (user: any) => {
   if (user.groupRoles?.includes(groupRolesConfig.admin)) {
     return mapMenu;
   }
-
   return mapMenu.filter((item) =>
-    item.roles.some((role: any) => user.module?.includes(role))
+    item.roles
+      ? item.roles?.some((role: any) => user.module?.includes(role))
+      : false
   );
 };
