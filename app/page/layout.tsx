@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { usePathname } from "next/navigation";
+import { redirect, usePathname } from "next/navigation";
 import Navigation from "@/components/Navigation";
 import { Layout, Menu, Breadcrumb, Spin, ConfigProvider } from "antd";
 import { menuSider, MenuSider } from "@/config/menu";
@@ -33,8 +33,6 @@ export default function MainLayout({
       const childPath = item?.children.find(
         (x: any) => x.label.toLowerCase() === currentPath.toLocaleLowerCase()
       );
-      console.log(childPath);
-
       return [
         { title: <Link href={"/page"}>Home</Link> },
         { title: item.label },
@@ -50,6 +48,10 @@ export default function MainLayout({
         <Spin />
       </div>
     );
+  }
+
+  if (session.user.module.length === 0) {
+    redirect("/authorized");
   }
 
   return (
