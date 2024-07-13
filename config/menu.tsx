@@ -186,7 +186,9 @@ export const menuSider = (user: any) => {
     return mapMenu;
   }
 
-  return mapMenu.filter((item) =>
-    item.roles.some((role: any) => user.module?.includes(role))
-  );
+  return mapMenu.filter((item) => {
+    if (item.roles) {
+      return item.roles.some((role: any) => user.module?.includes(role));
+    }
+  });
 };
