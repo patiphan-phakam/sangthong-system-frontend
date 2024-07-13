@@ -1,27 +1,14 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import {
-  Button,
-  Card,
-  Collapse,
-  Divider,
-  Spin,
-  TablePaginationConfig,
-} from "antd";
+import { Button, Card, Collapse, Spin, TablePaginationConfig } from "antd";
 import UserTable from "./components/user-table";
-import Link from "next/link";
-import { PaginationConfig } from "antd/es/config-provider/context";
-import { EuroOutlined } from "@ant-design/icons";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import UserServices from "./services/index.service";
-import { skip } from "node:test";
 import { useForm } from "antd/es/form/Form";
 import { UserFilter } from "./components/user-filter";
 import { ITUsersSearchForm } from "./common";
-import { useSession } from "next-auth/react";
 
 export default function UserPage() {
-  // const { data: sesson } = useSession();
   const useAxiosAuth = UseAxiosAuth();
   const userServices = UserServices(useAxiosAuth);
   const [formFilter] = useForm();
@@ -33,9 +20,13 @@ export default function UserPage() {
   const [search, setSearch] = useState<object>({});
   const [loading, setLoading] = useState<boolean>(true);
   const [dataSource, setDataSource] = useState<any[]>([]);
+
   useEffect(() => {
-    if (loading === true) fetchData();
+    if (loading) {
+      fetchData();
+    }
   }, [loading]);
+
   async function fetchData() {
     const skip = (Number(pagination.current) - 1) * Number(pagination.pageSize);
     const take = Number(pagination.pageSize);
@@ -58,6 +49,7 @@ export default function UserPage() {
     setPagination({ ...pagination });
     setLoading(true);
   }
+
   const onFilter = async (event: ITUsersSearchForm) => {
     let search = {};
     if (event.name) {
@@ -78,6 +70,7 @@ export default function UserPage() {
     setPagination({ ...pagination, current: 1 });
     setLoading(true);
   };
+
   async function getImageFile(userId: string) {
     const image = await userServices.getUserImageByUserId(userId);
     return image;
@@ -85,20 +78,15 @@ export default function UserPage() {
 
   return (
     <Spin spinning={loading} size="large">
-      <Divider orientation="left" orientationMargin="0">
-        <div className=" font-bold text-2xl ">User</div>
-      </Divider>
       <Card styles={{ body: { padding: 5 } }}>
-        {" "}
-        <div className=" flex justify-end mb-5">
-          {/* <Link href={"/page/user/create-user"} className=" mb-5"> */}
+        <div className="flex justify-between pb-2">
+          <div className=" ont-bold text-2xl">User</div>
           <Button
             href="/page/users-management/users/create-user"
             type="primary"
           >
-            Add User
+            Add
           </Button>
-          {/* </Link> */}
         </div>
         <Collapse
           className=" mb-5"

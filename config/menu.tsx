@@ -48,6 +48,11 @@ export interface IMenu {
 
 export const groupRolesConfig = {
   admin: "admin",
+  userManagment: "um",
+  userManagmentUser: "um-u",
+  userManagmentRole: "um-r",
+  userManagmentModule: "um-m",
+  product: "pd",
 };
 
 export const MenuSider = [
@@ -55,30 +60,44 @@ export const MenuSider = [
     key: `product`,
     icon: <DashboardOutlined />,
     label: `Product`,
+    children: [
+      {
+        key: `products/product`,
+        icon: <FileTextOutlined />,
+        label: "Product",
+        roles: [groupRolesConfig.admin],
+      },
+      {
+        key: `products/product-type`,
+        icon: <ControlOutlined />,
+        label: "Product Type",
+        roles: [groupRolesConfig.admin],
+      },
+    ],
   },
   {
     key: `users-management`,
     icon: <TeamOutlined />,
     label: `Users Management`,
-    roles: [groupRolesConfig.admin],
+    roles: [groupRolesConfig.userManagment],
     children: [
       {
         key: `users-management/users`,
         icon: <UserOutlined />,
         label: "Users",
-        roles: [groupRolesConfig.admin],
+        roles: [groupRolesConfig.userManagmentUser],
       },
       {
         key: `users-management/rules`,
         icon: <FileTextOutlined />,
         label: "Rules",
-        roles: [groupRolesConfig.admin],
+        roles: [groupRolesConfig.userManagmentUser],
       },
       {
         key: `users-management/module`,
         icon: <ControlOutlined />,
         label: "Module",
-        roles: [groupRolesConfig.admin],
+        roles: [groupRolesConfig.userManagment],
       },
     ],
   },
@@ -86,13 +105,13 @@ export const MenuSider = [
     key: `customers-management`,
     icon: <DashboardOutlined />,
     label: `Customers Management`,
-    roles: [groupRolesConfig.admin],
+    roles: [groupRolesConfig.userManagment],
     children: [
       {
         key: `customers-management/customers`,
         icon: <FileTextOutlined />,
         label: "Customers",
-        roles: [groupRolesConfig.admin],
+        roles: [groupRolesConfig.userManagment],
       },
     ],
   },
@@ -100,7 +119,7 @@ export const MenuSider = [
     key: `car-management`,
     icon: <CarOutlined />,
     label: `Car Management`,
-    roles: [groupRolesConfig.admin],
+    roles: [groupRolesConfig.userManagment],
     children: [
       {
         key: `car-management/cars`,
@@ -119,13 +138,13 @@ export const MenuSider = [
     key: `order-list`,
     icon: <CarOutlined />,
     label: `Oders List`,
-    roles: [groupRolesConfig.admin],
+    roles: [groupRolesConfig.userManagment],
     children: [
       {
         key: `order-list`,
         icon: <FileTextOutlined />,
         label: "Oders List",
-        roles: [groupRolesConfig.admin],
+        roles: [groupRolesConfig.userManagment],
       },
     ],
   },
@@ -155,12 +174,12 @@ export const menuSider = (user: any) => {
       })),
     };
   });
-  return mapMenu;
 
-  // if (user.groupRoles?.includes(groupRolesConfig.admin)) {
-  //   return mapMenu;
-  // }
-  // return mapMenu.filter((item) =>
-  //   item.roles.some((role) => user.groupRoles?.includes(role))
-  // );
+  if (user.groupRoles?.includes(groupRolesConfig.admin)) {
+    return mapMenu;
+  }
+
+  return mapMenu.filter((item) =>
+    item.roles.some((role: any) => user.module?.includes(role))
+  );
 };
