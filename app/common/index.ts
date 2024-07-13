@@ -4,7 +4,8 @@ export type TypeDateFilter =
   | "thisWeek"
   | "lastWeek"
   | "thisMouth"
-  | "lastMonth";
+  | "lastMonth"
+  | "yearToDay";
 
 export const optionsDateFilter = [
   { value: "toDay", label: "ToDay" },
@@ -13,4 +14,5 @@ export const optionsDateFilter = [
   { value: "lastWeek", label: "Last week" },
   { value: "thisMouth", label: "This month" },
   { value: "lastMonth", label: "Last month" },
+  { value: "yearToDay", label: "Year to Day" },
 ];

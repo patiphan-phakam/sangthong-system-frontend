@@ -1,0 +1,85 @@
+import {
+  Button,
+  Card,
+  Divider,
+  Table,
+  TableColumnsType,
+  TablePaginationConfig,
+  Tag,
+} from "antd";
+import { ColumnType } from "antd/es/table";
+import React from "react";
+import { TmanagementData } from "../common";
+
+export interface prop {
+  managementData: TmanagementData;
+  onChangePagination: (pagination: TablePaginationConfig) => void;
+}
+const OrderListTable: React.FC<prop> = ({
+  managementData,
+  onChangePagination,
+}) => {
+  const columns: TableColumnsType = [
+    {
+      title: "Order Id",
+      dataIndex: "orderId",
+      key: "orderId",
+    },
+    {
+      title: "รหัสคำสั่งซื้อ",
+      dataIndex: "orderId",
+      key: "orderId",
+    },
+    {
+      title: "วันที่สั่งซื้อ",
+      dataIndex: "createdAt",
+      key: "createdAt",
+    },
+    {
+      title: "รหัสลูกค้า",
+      dataIndex: "cusNo",
+      key: "cusNo",
+    },
+    {
+      title: "ชื่อร้าน",
+      dataIndex: "storeName",
+      key: "storeName",
+    },
+    {
+      title: "ชื่อลูกค้า",
+      dataIndex: "cusName",
+      key: "cusName",
+    },
+
+    {
+      title: "รายละเอียด",
+      dataIndex: "orderId",
+      key: "orderId",
+      render: (orderId: string) => (
+        <Button
+          href={`/page/order-list/${orderId}`}
+          size="small"
+          type="primary"
+          ghost
+        >
+          รายละเอียด
+        </Button>
+      ),
+    },
+  ];
+
+  return (
+    <Card>
+      <Table
+        size="small"
+        dataSource={managementData.orders}
+        columns={columns}
+        pagination={managementData.pagination}
+        onChange={onChangePagination}
+        rowKey={(orderId: string) => orderId}
+        scroll={{ x: "max-content" }}
+      />
+    </Card>
+  );
+};
+export default OrderListTable;

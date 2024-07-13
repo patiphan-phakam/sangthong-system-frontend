@@ -1,0 +1,33 @@
+import dayjs from "dayjs";
+
+export const getRangeDate = (value: string) => {
+  if (value === "toDay") {
+    return [dayjs(new Date()), dayjs(new Date())];
+  } else if (value === "yesTerDay") {
+    return [
+      dayjs(new Date()).subtract(1, "day"),
+      dayjs(new Date()).subtract(1, "day"),
+    ];
+  } else if (value === "thisWeek") {
+    return [dayjs(new Date()).startOf("week"), dayjs(new Date()).endOf("week")];
+  } else if (value === "lastWeek") {
+    return [
+      dayjs(new Date()).subtract(1, "week").startOf("week"),
+      dayjs(new Date()).subtract(1, "week").endOf("week"),
+    ];
+  } else if (value === "thisMouth") {
+    return [
+      dayjs(new Date()).startOf("month"),
+      dayjs(new Date()).endOf("month"),
+    ];
+  } else if (value === "lastMonth") {
+    return [
+      dayjs(new Date()).subtract(1, "month").startOf("month"),
+      dayjs(new Date()).subtract(1, "month").endOf("month"),
+    ];
+  } else if (value === "yearToDay") {
+    return [dayjs(new Date()).startOf("year"), dayjs(new Date())];
+  } else {
+    return undefined;
+  }
+};
