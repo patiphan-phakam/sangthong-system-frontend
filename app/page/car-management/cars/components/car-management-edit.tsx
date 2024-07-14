@@ -22,7 +22,7 @@ export const CarManagementEdit: React.FC<props> = ({
         title={
           <div className="flex justify-start gap-2">
             <CarOutlined />
-            {` Update Car`}
+            {`แก้ไขข้อมูล`}
           </div>
         }
         open={openModalEdit}

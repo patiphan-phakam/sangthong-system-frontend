@@ -9,10 +9,11 @@ import {
 } from "antd";
 import { ColumnType } from "antd/es/table";
 import React from "react";
-import { TmanagementData } from "../common";
+import { TmanagementOrder } from "../common";
+import { formatNumberWithCommas } from "@/utils";
 
 export interface prop {
-  managementData: TmanagementData;
+  managementData: TmanagementOrder;
   onChangePagination: (pagination: TablePaginationConfig) => void;
 }
 const OrderListTable: React.FC<prop> = ({
@@ -20,11 +21,6 @@ const OrderListTable: React.FC<prop> = ({
   onChangePagination,
 }) => {
   const columns: TableColumnsType = [
-    {
-      title: "Order Id",
-      dataIndex: "orderId",
-      key: "orderId",
-    },
     {
       title: "รหัสคำสั่งซื้อ",
       dataIndex: "orderId",
@@ -49,6 +45,14 @@ const OrderListTable: React.FC<prop> = ({
       title: "ชื่อลูกค้า",
       dataIndex: "cusName",
       key: "cusName",
+    },
+    {
+      title: "ราคารวม",
+      dataIndex: "totalPrice",
+      key: "totalPrice",
+      render(value: number) {
+        return formatNumberWithCommas(value);
+      },
     },
 
     {
