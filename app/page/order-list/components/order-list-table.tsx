@@ -10,6 +10,7 @@ import {
 import { ColumnType } from "antd/es/table";
 import React from "react";
 import { TmanagementOrder } from "../common";
+import { formatNumberWithCommas } from "@/utils";
 
 export interface prop {
   managementData: TmanagementOrder;
@@ -44,6 +45,14 @@ const OrderListTable: React.FC<prop> = ({
       title: "ชื่อลูกค้า",
       dataIndex: "cusName",
       key: "cusName",
+    },
+    {
+      title: "ราคารวม",
+      dataIndex: "totalPrice",
+      key: "totalPrice",
+      render(value: number) {
+        return formatNumberWithCommas(value);
+      },
     },
 
     {

@@ -11,7 +11,7 @@ import {
 import React from "react";
 import { TOrder, TOrderFormSearch } from "../../common";
 import dayjs from "dayjs";
-import { getRangeDate } from "@/utils";
+import { formatNumberWithCommas, getRangeDate } from "@/utils";
 import { optionsDateFilter } from "@/app/common";
 const { RangePicker } = DatePicker;
 type Props = {
@@ -46,8 +46,14 @@ export const OrderDescription: React.FC<Props> = ({ order }) => {
         <div className=" col-span-2">{order?.storeName}</div>
       </div>
       <div className=" grid grid-cols-3">
+        <div>Payment :</div>
+        <div className=" col-span-2">{order?.payment}</div>
+      </div>
+      <div className=" grid grid-cols-3">
         <div>ราคารวม :</div>
-        <div className=" col-span-2">{order?.totalPrice}</div>
+        <div className=" col-span-2">
+          {formatNumberWithCommas(order?.totalPrice)}
+        </div>
       </div>
       <div className=" grid grid-cols-3">
         <div>ที่อยู่ :</div>

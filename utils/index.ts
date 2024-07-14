@@ -31,3 +31,16 @@ export const getRangeDate = (value: string) => {
     return undefined;
   }
 };
+export function formatNumberWithCommas(number: number | undefined) {
+  if (number) {
+    const formatter = new Intl.NumberFormat("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+    const formattedNumber = formatter.format(number);
+    console.log(formattedNumber);
+    return formattedNumber;
+  } else {
+    return "";
+  }
+}
