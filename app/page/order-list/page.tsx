@@ -1,11 +1,11 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import OrderListTable from "./components/order-list-table";
-import { TmanagementData, TOrderFormSearch } from "./common";
+import OrderTable from "./components/order-list-table";
+import { TmanagementOrder, TOrderFormSearch } from "./common";
 import { Button, Card, Collapse, Spin, TablePaginationConfig } from "antd";
 import OrderServices from "./services/index.service";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
-import { ModuleFilter } from "./components/order-filter";
+import { OrderFilter } from "./components/order-filter";
 import { useForm } from "antd/es/form/Form";
 import dayjs from "dayjs";
 
@@ -13,7 +13,7 @@ export default function Page() {
   const [formFilter] = useForm();
   const useAxiosAuth = UseAxiosAuth();
   const orderServices = OrderServices(useAxiosAuth);
-  const [managementData, setManagementData] = useState<TmanagementData>({
+  const [managementData, setManagementData] = useState<TmanagementOrder>({
     pagination: {
       total: 0,
       current: 1,
@@ -98,7 +98,7 @@ export default function Page() {
                 key: "1",
                 label: "Filter",
                 children: (
-                  <ModuleFilter formFilter={formFilter} onFilter={onFilter} />
+                  <OrderFilter formFilter={formFilter} onFilter={onFilter} />
                 ),
               },
             ]}
@@ -108,7 +108,7 @@ export default function Page() {
         </Card>
       </Card>
       <Card styles={{ body: { padding: 5 } }}>
-        <OrderListTable
+        <OrderTable
           // dataSource={managementData.orders}
           managementData={managementData}
           onChangePagination={onChangePagination}

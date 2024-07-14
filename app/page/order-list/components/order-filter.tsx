@@ -19,7 +19,7 @@ type Props = {
   onFilter: (event: TOrderFormSearch) => void;
 };
 
-export const ModuleFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
+export const OrderFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
   function changeRangeDate(value: string): void {
     const range = getRangeDate(value);
     formFilter.setFieldValue("createdAt", range);
@@ -27,7 +27,8 @@ export const ModuleFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
 
   return (
     <Form form={formFilter} onFinish={onFilter}>
-      <div className=" grid md:grid-cols-4   gap-2">
+      ๅ
+      <div className=" grid grid-cols-1 md:grid-cols-4   gap-2">
         <div>
           <Form.Item<TOrderFormSearch>
             label={`รหัสคำสั่งซื้อ`}

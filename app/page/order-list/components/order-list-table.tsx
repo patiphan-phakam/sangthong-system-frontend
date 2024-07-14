@@ -9,10 +9,10 @@ import {
 } from "antd";
 import { ColumnType } from "antd/es/table";
 import React from "react";
-import { TmanagementData } from "../common";
+import { TmanagementOrder } from "../common";
 
 export interface prop {
-  managementData: TmanagementData;
+  managementData: TmanagementOrder;
   onChangePagination: (pagination: TablePaginationConfig) => void;
 }
 const OrderListTable: React.FC<prop> = ({
@@ -20,11 +20,6 @@ const OrderListTable: React.FC<prop> = ({
   onChangePagination,
 }) => {
   const columns: TableColumnsType = [
-    {
-      title: "Order Id",
-      dataIndex: "orderId",
-      key: "orderId",
-    },
     {
       title: "รหัสคำสั่งซื้อ",
       dataIndex: "orderId",

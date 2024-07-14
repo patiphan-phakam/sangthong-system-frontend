@@ -1,5 +1,10 @@
 import { TablePaginationConfig } from "antd";
-export type TOrderFormDto = {
+
+export type TOrder = {
+  id: number;
+  orderId: string;
+  createdAt: Date;
+  updatedAt: Date;
   cusId: string;
   cusNo: string;
   cusName: string;
@@ -13,24 +18,39 @@ export type TOrderFormDto = {
   lineNoti: string;
   coin: number;
 };
-export type TOrder = {
+export type TOrderDetail = {
   id: number;
+  orderDetailId: string;
   orderId: string;
+  orderNum: string;
+  proId: string;
+  proNo?: string;
+  proName?: string;
+  proNum?: number;
+  proUnit?: string;
+  proPrice?: string;
+  proPriceTotal?: string;
   createdAt: Date;
   updatedAt: Date;
-} & TOrderFormDto;
-export type TOrderUpdateDto = {
-  id: number;
-  orderName: string;
 };
-export type TmanagementData = {
+export type TmanagementOrder = {
   pagination: TablePaginationConfig;
-  params: TOrderFormDto | {};
+  params: TOrderFormSearch | {};
   loading: boolean;
   titleModal: string;
   statusModal: boolean;
   orders: TOrder[];
   orderCount: number;
+};
+export type TmanagementOrderDetail = {
+  pagination: TablePaginationConfig;
+  params: TOrderFormSearch | {};
+  loading: boolean;
+  titleModal: string;
+  statusModal: boolean;
+  order?: TOrder;
+  orderDetails: TOrderDetail[];
+  orderDetailCount: number;
 };
 export type TOrderFormSearch = {
   orderId?: string;
@@ -38,4 +58,8 @@ export type TOrderFormSearch = {
   cusName?: string;
   storeName?: string;
   createdAt?: Date[];
+};
+export type TOrderDetailFormSearch = {
+  proNo?: string;
+  proName?: string;
 };
