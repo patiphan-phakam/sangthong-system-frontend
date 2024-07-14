@@ -1,13 +1,26 @@
-import { Button, Form, FormInstance, Input, Modal, Switch } from "antd";
+import {
+  Button,
+  Form,
+  FormInstance,
+  Input,
+  Modal,
+  Switch,
+  Upload,
+  UploadProps,
+} from "antd";
 import React from "react";
 import { InForm } from "../common";
 import { CarOutlined } from "@ant-design/icons";
+import { RcFile, UploadFile } from "antd/es/upload";
 
 export interface props {
   formAdd: FormInstance;
   onSubmitSave: (form: InForm) => void;
   setOpenModalAdd: (status: boolean) => void;
   openModalAdd: boolean;
+  handleChangeImageFiles: (fielslist: any) => void;
+  beforUploadImageFiles: (value: RcFile) => void;
+  imageFiles: UploadFile[];
 }
 
 export const CarManagementCreate: React.FC<props> = ({
@@ -15,6 +28,9 @@ export const CarManagementCreate: React.FC<props> = ({
   setOpenModalAdd,
   openModalAdd,
   formAdd,
+  handleChangeImageFiles,
+  beforUploadImageFiles,
+  imageFiles,
 }) => {
   return (
     <>
@@ -24,13 +40,13 @@ export const CarManagementCreate: React.FC<props> = ({
           onClick={() => {
             setOpenModalAdd(true);
           }}
-        >{`Add Car`}</Button>
+        >{`เพิ่ม`}</Button>
       </div>
       <Modal
         title={
           <div className="flex justify-start gap-2">
             <CarOutlined />
-            {` New Car`}
+            {`สร้าง`}
           </div>
         }
         open={openModalAdd}
@@ -45,6 +61,19 @@ export const CarManagementCreate: React.FC<props> = ({
           autoComplete="off"
           onFinish={onSubmitSave}
         >
+          <Form.Item label={"รูปภาพ"}>
+            <Upload
+              accept="image/png, image/jpeg"
+              fileList={imageFiles}
+              onChange={handleChangeImageFiles}
+              beforeUpload={beforUploadImageFiles}
+              multiple={true}
+              maxCount={6}
+              listType="picture"
+            >
+              <Button type="primary">Upload Image</Button>
+            </Upload>
+          </Form.Item>
           <Form.Item name={`carName`} label={`ชื่อรถยนต์ :`} required>
             <Input />
           </Form.Item>

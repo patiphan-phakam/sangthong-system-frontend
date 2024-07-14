@@ -1,4 +1,5 @@
 import {
+  Avatar,
   Button,
   Table,
   TableColumnsType,
@@ -9,7 +10,7 @@ import React from "react";
 import { ITypeCar } from "../common";
 
 export interface prop {
-  dataSource: any[];
+  dataSource: ITypeCar[];
   pagination: TablePaginationConfig;
   loading: boolean;
   onChangePagination: (pagination: TablePaginationConfig) => void;
@@ -48,6 +49,23 @@ export const CarManagementTable: React.FC<prop> = ({
       fixed: "left",
     },
     {
+      title: "รูปรถยนต์",
+      dataIndex: "id",
+      key: "id",
+      width: "10%",
+      render: (values: number, events: ITypeCar, index: number) => {
+        return (
+          <Avatar
+            shape="square"
+            size={150}
+            src={
+              events?.pathImage ? URL.createObjectURL(events?.pathImage) : ""
+            }
+          />
+        );
+      },
+    },
+    {
       title: "ยี่ห้อ",
       dataIndex: "carBrand",
       key: "carBrand",
@@ -82,7 +100,7 @@ export const CarManagementTable: React.FC<prop> = ({
       },
     },
     {
-      title: "Action",
+      title: "การจัดการ",
       dataIndex: "id",
       width: "10%",
       key: "id",
@@ -95,7 +113,7 @@ export const CarManagementTable: React.FC<prop> = ({
             size="small"
             type="primary"
           >
-            Edit
+            {`แก้ไข`}
           </Button>
           <Button
             onClick={() => onShowDeleteModal(row.carId)}
@@ -103,7 +121,7 @@ export const CarManagementTable: React.FC<prop> = ({
             danger
             type="primary"
           >
-            Delete
+            {`ลบ`}
           </Button>
         </div>
       ),

@@ -2,11 +2,12 @@
 import React, { useEffect, useState } from "react";
 import {
   Card,
-  Divider,
   Form,
   Modal,
   Spin,
   TablePaginationConfig,
+  UploadFile,
+  UploadProps,
   message,
 } from "antd";
 import useAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
@@ -17,7 +18,7 @@ import { CarManagementTable } from "./components/car-management-table";
 import { CarManagementEdit } from "./components/car-management-edit";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { CarManagementFilters } from "./components/car-management-filters";
-import dayjs from "dayjs";
+import { RcFile } from "antd/es/upload";
 
 export default function Page() {
   const [formAdd] = Form.useForm();
@@ -41,7 +42,7 @@ export default function Page() {
     carModel: undefined,
     carRegistration: undefined,
   });
-
+  const [imageFiles, setImageFiles] = useState<UploadFile[]>([]);
   useEffect(() => {
     if (loading) fecthData();
   }, [loading, params]);
@@ -49,12 +50,19 @@ export default function Page() {
   const fecthData = async () => {
     const skip = (Number(pagination.current) - 1) * Number(pagination.pageSize);
     const take = pagination.pageSize;
-    const result: ITypeRes = await carmanagementservice.findAll(
-      take,
-      skip,
-      params
+    const result = await carmanagementservice.findAll(take, skip, params);
+    const bese = await Promise.all(
+      result?.data.map(async (event: ITypeCar) => {
+        const path = await dataImages(event.carId);
+        const mapData = {
+          ...event,
+          pathImage: path,
+        };
+
+        return mapData;
+      })
     );
-    setDataSource(result?.data);
+    setDataSource(bese);
     setPagination({
       ...pagination,
       total: result?.total,
@@ -62,12 +70,15 @@ export default function Page() {
     setLoading(false);
   };
 
+  const dataImages = async (values: string) => {
+    const resImage = await carmanagementservice.getUserImageByUserId(values);
+    return resImage ? resImage : [];
+  };
+
   const onSubmitFilters = async (form: InForm) => {
     let newParams: any = {};
-    const { carName, createAt, carBrand, carModel, carRegistration } = form;
+    const { carName, carBrand, carModel, carRegistration } = form;
     if (carName && carName !== "") newParams.carName = carName;
-    // if (createAt && createAt !== undefined)
-    //   newParams.createAt = dayjs(createAt);
     if (carBrand && carBrand !== "") newParams.carBrand = carBrand;
     if (carModel && carModel !== "") newParams.carModel = carModel;
     if (carRegistration && carRegistration !== "")
@@ -87,13 +98,22 @@ export default function Page() {
     if (form.carMileage) {
       form.carMileage = Number(form.carMileage);
     }
-    const result = await carmanagementservice.create(form);
-    if (result) {
-      message.success(`Create Data Success`);
-      formAdd.resetFields();
-      setOpenModalAdd(false);
-      setLoading(true);
-    }
+    await carmanagementservice.create(form).then(async (res) => {
+      if (res) {
+        if (imageFiles && imageFiles.length > 0) {
+          let formData: any = new FormData();
+          imageFiles.forEach((file) => {
+            formData.append("files", file.originFileObj);
+          });
+          await carmanagementservice.uploadImageFiles(res.carId, formData);
+        }
+        message.success(`Create Data Success`);
+        formAdd.resetFields();
+        setImageFiles([]);
+        setOpenModalAdd(false);
+        setLoading(true);
+      }
+    });
   };
   const onSubmitEdit = async (form: InForm) => {
     if (form.carMileage) {
@@ -135,6 +155,22 @@ export default function Page() {
     setLoading(true);
   };
 
+  const handleChangeImageFiles: UploadProps["onChange"] = ({
+    fileList: newFile,
+  }) => {
+    return setImageFiles(newFile);
+  };
+
+  const beforUploadImageFiles = (file: RcFile) => {
+    if (
+      imageFiles.find((imageFile: UploadFile) => imageFile.name === file.name)
+    ) {
+      message.warning(`ชื่อไฟล์ ${file.name} ซ้ำ`);
+      return false;
+    }
+    return false;
+  };
+
   return (
     <div>
       <Spin spinning={loading} size="large">
@@ -152,6 +188,9 @@ export default function Page() {
                   onSubmitSave={onSubmitSave}
                   setOpenModalAdd={setOpenModalAdd}
                   openModalAdd={openModalAdd}
+                  handleChangeImageFiles={handleChangeImageFiles}
+                  beforUploadImageFiles={beforUploadImageFiles}
+                  imageFiles={imageFiles}
                 />
               </div>
             </div>
