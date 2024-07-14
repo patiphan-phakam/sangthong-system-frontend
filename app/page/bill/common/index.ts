@@ -3,12 +3,22 @@ import { TablePaginationConfig } from "antd";
 
 export type TdataBill = {
   id: number;
-  date: Date | string;
   billId: string;
   cusId: string;
-  marketName: string;
-  cusName: string;
-  sum: string | number;
+  cusIdMembersoft?: string | null;
+  cusName?: string;
+  storeName: string;
+  totalPrice: number;
+  remark?: string | null;
+  billStatus: "NEW" | "INPROGRESS" | "CLOSE";
+  billWithdrawStatus: string | null;
+  billCheckStatus: string | null;
+  packingStatus: string | null;
+  paymentType: string;
+  paymentPeriod: string;
+  shippingAddress: string;
+  createdAt: Date | string;
+  updatedAt: Date | string;
 };
 export type TdataBillCreateDto = {};
 export type TbillFilter = {
@@ -16,8 +26,6 @@ export type TbillFilter = {
   date?: Date | string;
   billId?: string;
   cusId?: string;
-  skip?: number;
-  take?: number;
 };
 export type TdataBillUpdateDto = {};
 export type TmanagementData = {
@@ -28,4 +36,15 @@ export type TmanagementData = {
   statusModal: boolean;
   dataBill: TdataBill[];
   dataBillCount: number;
+};
+
+export type TmanagementDataDetail = {
+  pagination: TablePaginationConfig;
+  params: TdataBillCreateDto | {};
+  loading: boolean;
+  dataBillDetail: TdataBillDetail | {};
+};
+
+export type TdataBillDetail = {
+  id: number;
 };
