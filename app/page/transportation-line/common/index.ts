@@ -1,0 +1,31 @@
+import { TablePaginationConfig } from "antd";
+
+export type TmanagementData = {
+  pagination: TablePaginationConfig;
+  params: TdataTransportCreateDto | {};
+  loading: boolean;
+  titleModal: string;
+  statusModal: boolean;
+  dataTransport: TdataTransport[];
+  dataTransportCount: number;
+};
+
+export type TdataTransport = {
+  id: number;
+  tptlId: string;
+  name: string;
+  level: number;
+  createdAt?: Date;
+  updatedAt?: Date;
+};
+
+export type TdataTransportCreateDto = {
+  name: string;
+  level: number;
+};
+
+export type TdataTransportUpdateDto = TdataTransportCreateDto & {
+  tptlId: string;
+  createdAt: Date;
+  updatedAt: Date;
+};

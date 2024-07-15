@@ -59,6 +59,7 @@ export default function MainLayout({
       theme={{
         token: {
           colorPrimary: "#00a191",
+          colorLink: "#00a191",
           borderRadius: 2,
         },
       }}
