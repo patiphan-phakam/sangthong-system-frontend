@@ -1,8 +1,16 @@
 import { Button, Space, Table, TablePaginationConfig, TableProps } from "antd";
 import React from "react";
+import { TdataBillDetail, TmanagementDataDetail } from "../../../common";
 
-export const BillDetailTable: React.FC = () => {
-  const columns: TableProps<any>["columns"] = [
+type Props = {
+  managementData: TmanagementDataDetail;
+  onChangePagination: (pagination: TablePaginationConfig) => void;
+};
+export const BillDetailTable: React.FC<Props> = ({
+  managementData,
+  onChangePagination,
+}) => {
+  const columns: TableProps<TdataBillDetail>["columns"] = [
     {
       title: "ลำดับ",
       dataIndex: "id",
@@ -10,94 +18,76 @@ export const BillDetailTable: React.FC = () => {
       width: "5%",
     },
     {
-      title: "รหัส",
-      dataIndex: "createdAt",
-      key: "createdAt",
+      title: "รหัสสินค้า",
+      dataIndex: "proId",
+      key: "proId",
       width: "10%",
     },
     {
-      title: "รายการ",
-      dataIndex: "billId",
-      key: "billId",
+      title: "ชื่อสินค้า",
+      dataIndex: "proName",
+      key: "proName",
       width: "10%",
-    },
-    {
-      title: "รูป",
-      dataIndex: "cusId",
-      key: "cusId",
-      width: "15%",
     },
     {
       title: "จำนวน",
-      dataIndex: "storeName",
-      key: "storeName",
+      dataIndex: "proNum",
+      key: "proNum",
       width: "10%",
     },
     {
       title: "หน่วย",
-      dataIndex: "cusName",
-      key: "cusName",
+      dataIndex: "proUnit",
+      key: "proUnit",
       width: "10%",
     },
     {
-      title: "ราคา",
-      dataIndex: "totalPrice",
-      key: "totalPrice",
+      title: "ราคาต่อหน่วย",
+      dataIndex: "proPrice",
+      key: "proPrice",
       width: "10%",
     },
     {
-      title: "จำนวนหน่วย",
-      dataIndex: "totalPrice",
-      key: "totalPrice",
+      title: "ราคารวมต่อสินค้า",
+      dataIndex: "proPriceTotal",
+      key: "proPriceTotal",
       width: "10%",
     },
-    {
-      title: "สถานะเช็คของ",
-      dataIndex: "billId",
-      width: "20%",
-      key: "billId",
-      fixed: "right",
-      render: (billId: number, record: any) => (
-        <div className=" flex space-x-2">
-          <Space>
-            <Button size="small" type="primary" href={`bill/${billId}/NEW`}>
-              เบิกบิล
-            </Button>
-            <Button
-              size="small"
-              type="primary"
-              href={`bill/${billId}/INPROGRESS`}
-            >
-              เช็คของ
-            </Button>
-            <Button size="small" type="primary" href={`bill/${billId}/CLOSE`}>
-              แพ็กของ
-            </Button>
-          </Space>
-        </div>
-      ),
-    },
-  ];
-
-  const dataSource = [
-    {
-      id: 1,
-      date: "2024-07-20",
-      billId: "string",
-      cusId: "string",
-      marketName: "string",
-      cusName: "string",
-      sum: 20,
-    },
+    // {
+    //   title: "สถานะเช็คของ",
+    //   dataIndex: "billId",
+    //   width: "20%",
+    //   key: "billId",
+    //   fixed: "right",
+    //   render: (billId: number, record: TdataBillDetail) => (
+    //     <div className=" flex space-x-2">
+    //       <Space>
+    //         <Button size="small" type="primary" href={`bill/${billId}/NEW`}>
+    //           เบิกบิล
+    //         </Button>
+    //         <Button
+    //           size="small"
+    //           type="primary"
+    //           href={`bill/${billId}/INPROGRESS`}
+    //         >
+    //           เช็คของ
+    //         </Button>
+    //         <Button size="small" type="primary" href={`bill/${billId}/CLOSE`}>
+    //           แพ็กของ
+    //         </Button>
+    //       </Space>
+    //     </div>
+    //   ),
+    // },
   ];
 
   return (
     <Table
       size="small"
-      dataSource={[]}
+      dataSource={managementData.dataBillDetail}
       columns={columns}
-      // pagination={managementData.pagination}
-      // onChange={onChangePagination}
+      pagination={managementData.pagination}
+      onChange={onChangePagination}
       rowKey={(data, index?: number) => data.id}
       scroll={{ x: 1500 }}
     />

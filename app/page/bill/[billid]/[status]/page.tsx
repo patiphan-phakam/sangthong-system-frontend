@@ -18,7 +18,7 @@ import React, { useEffect, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
 import BillServices from "../../services/bill.service";
-import { TmanagementDataDetail } from "../../common";
+import { TbillDetailFilter, TmanagementDataDetail } from "../../common";
 import { useParams } from "next/navigation";
 import { BillDetailTable } from "./components/bill-detail-table";
 import { BillDetailFilter } from "./components/bill-detail-filter";
@@ -40,9 +40,10 @@ export default function PageDetail() {
       current: 1,
       pageSize: 10,
     },
-    params: {},
+    params: { billId: params.billid },
     loading: true,
-    dataBillDetail: {},
+    dataBillDetail: [],
+    dataBillDetailCount: 0,
   });
 
   useEffect(() => {
@@ -50,15 +51,23 @@ export default function PageDetail() {
   }, [managementData.loading]);
 
   const featchData = async () => {
-    const resbillAll = await billServices.findBillById(params.billid);
+    const skip =
+      (Number(managementData.pagination.current) - 1) *
+      Number(managementData.pagination.pageSize);
+    const take = Number(managementData.pagination.pageSize);
+    const resbillAll = await billServices.findBillDetails(
+      managementData.params,
+      skip,
+      take
+    );
     setManagementData({
       ...managementData,
       loading: false,
-      //   dataBill: resbillAll.data,
-      //   dataBillCount: resbillAll.total,
+      dataBillDetail: resbillAll.data,
+      dataBillDetailCount: resbillAll.total,
     });
   };
-  const onFilter = async (event: any) => {
+  const onFilter = async (event: TbillDetailFilter) => {
     setManagementData({
       ...managementData,
       params: event,
@@ -96,7 +105,7 @@ export default function PageDetail() {
               : "แพ็กของ"}
           </Title>
         </div>
-        <Form size="small">
+        <Form size="small" labelCol={{ sm: 4, md: 6 }}>
           <Row gutter={[20, 0]}>
             <Col span={12} md={9}>
               <Form.Item label="รหัสลูกค้า">
@@ -127,7 +136,10 @@ export default function PageDetail() {
         <BillDetailFilter formFilter={formFilter} onFilter={onFilter} />
       </Card>
       <Card title="ข้อมูล">
-        <BillDetailTable />
+        <BillDetailTable
+          managementData={managementData}
+          onChangePagination={onChangePagination}
+        />
       </Card>
     </Spin>
   );

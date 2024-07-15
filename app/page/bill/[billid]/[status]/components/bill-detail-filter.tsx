@@ -1,23 +1,20 @@
 import {
   Button,
   DatePicker,
-  DatePickerProps,
   Form,
   FormInstance,
   Input,
-  Modal,
   Select,
   Space,
-  TimePicker,
-  TimePickerProps,
 } from "antd";
-import React, { useState } from "react";
+import React from "react";
 import { optionsDateFilter, TypeDateFilter } from "@/app/common";
 import { getRangeDate } from "@/utils";
+import { TbillDetailFilter } from "../../../common";
 
 type Props = {
   formFilter: FormInstance;
-  onFilter: (event: any) => void;
+  onFilter: (event: TbillDetailFilter) => void;
 };
 const { RangePicker } = DatePicker;
 
@@ -41,17 +38,17 @@ export const BillDetailFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
           </Form.Item>
         </div>
         <div>
-          <Form.Item<any> name={`date`} className="m-0">
+          <Form.Item<TbillDetailFilter> name={`date`} className="m-0">
             <RangePicker className="w-full" allowClear />
           </Form.Item>
         </div>
         <div>
-          <Form.Item<any> name={`billId`} className="m-0">
+          <Form.Item<TbillDetailFilter> name={`billDetailId`} className="m-0">
             <Input placeholder="รหัสบิล" />
           </Form.Item>
         </div>
         <div>
-          <Form.Item<any> name={`cusId`} className="m-0">
+          <Form.Item<TbillDetailFilter> name={`proId`} className="m-0">
             <Input placeholder="รหัสลูกค้า" />
           </Form.Item>
         </div>

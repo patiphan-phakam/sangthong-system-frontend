@@ -1,5 +1,10 @@
 import { AxiosInstance } from "axios";
-import { TbillFilter, TdataBill, TdataBillCreateDto } from "../common";
+import {
+  TbillFilter,
+  TdataBill,
+  TdataBillCreateDto,
+  TdataBillDetail,
+} from "../common";
 
 export interface ITBillServices {
   findBills: (
@@ -10,10 +15,16 @@ export interface ITBillServices {
   findBillById: (billId: string) => Promise<any>;
   createBill: (createForm: TdataBillCreateDto) => Promise<TdataBill>;
   updateBill: (billId: string, createForm: TdataBillCreateDto) => Promise<any>;
+  findBillDetails: (
+    query: TbillFilter,
+    skip?: number,
+    take?: number
+  ) => Promise<{ data: TdataBillDetail[]; total: number }>;
 }
 
 const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
   const billUrl = "api/bill";
+  const billDetailUrl = "api/bill-detail";
   return {
     findBills: async (query, skip, take) => {
       return await axiosInstance
@@ -32,6 +43,13 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
     },
     updateBill: async (billId, from) => {
       return await axiosInstance.patch(`${billUrl}/${billId}`, from);
+    },
+    findBillDetails: async (query, skip, take) => {
+      return await axiosInstance
+        .get(`${billDetailUrl}`, {
+          params: { query: query, take: take, skip: skip },
+        })
+        .then((res) => res.data);
     },
   };
 };
