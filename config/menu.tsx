@@ -136,6 +136,20 @@ export const MenuSider = [
     ],
   },
   {
+    key: `transportation-line`,
+    icon: <CarOutlined />,
+    label: `Transportation Line`,
+    roles: [groupRolesConfig.userManagment],
+    children: [
+      {
+        key: `transportation-line`,
+        icon: <FileTextOutlined />,
+        label: "Transportation Line",
+        roles: [groupRolesConfig.admin],
+      },
+    ],
+  },
+  {
     key: `order-list`,
     icon: <CarOutlined />,
     label: `Oders List`,

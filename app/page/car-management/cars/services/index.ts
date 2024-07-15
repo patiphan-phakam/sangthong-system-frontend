@@ -1,6 +1,7 @@
-import { TablePaginationConfig, message } from "antd";
+import { message } from "antd";
 import { AxiosInstance } from "axios";
-import { ITypeRes, InForm } from "../common";
+import { IDocument, ITypeCar, ITypeRes, InForm } from "../common";
+import { RcFile } from "antd/es/upload";
 export interface ITUserServices {
   findAll: (
     take: number | undefined,
@@ -10,6 +11,11 @@ export interface ITUserServices {
   create: (form: InForm) => Promise<InForm>;
   update: (carId: string, form: InForm) => Promise<InForm>;
   delete: (carId: string | undefined) => Promise<string>;
+  uploadImageFiles: (
+    carId: string | undefined,
+    imageForm: IDocument
+  ) => Promise<RcFile>;
+  getUserImageByUserId: (carId: string) => Promise<any>;
 }
 
 const CarManagementService = (axiosinstance: AxiosInstance): ITUserServices => {
@@ -62,6 +68,24 @@ const CarManagementService = (axiosinstance: AxiosInstance): ITUserServices => {
         .catch((err) => {
           return message.error(`${err}`);
         });
+    },
+    uploadImageFiles: async (carId, imageForm) => {
+      console.log(imageForm);
+      return await axiosinstance
+        .post(`${bascarUrl}/upload-image/${carId}`, imageForm, {
+          headers: {
+            "Content-Type": " multipart/form-data",
+          },
+        })
+        .then((res) => res.data);
+    },
+    getUserImageByUserId: async (carId) => {
+      return await axiosinstance
+        .get(`${bascarUrl}/upload-image/${carId}`, {
+          responseType: "blob",
+        })
+        .then((res) => (res.data ? res.data : undefined))
+        .catch((error) => undefined);
     },
   };
 };

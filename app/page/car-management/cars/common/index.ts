@@ -9,10 +9,17 @@ export interface ITypeCar {
   status: boolean;
   createAt: Date;
   updateAt: Date;
+  pathImage: Blob;
 }
 export interface ITypeRes {
   data: ITypeCar[];
   total: number;
+}
+
+export interface IDocument {
+  document_title: string;
+  file: File | null;
+  document_language: number;
 }
 
 export interface InForm {

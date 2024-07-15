@@ -14,6 +14,7 @@ import {
 import React, { useState } from "react";
 import { TbillFilter, TdataBillCreateDto, TmanagementData } from "../common";
 import { optionsDateFilter, TypeDateFilter } from "@/app/common";
+import { getRangeDate } from "@/utils";
 
 type Props = {
   formFilter: FormInstance;
@@ -22,14 +23,17 @@ type Props = {
 const { RangePicker } = DatePicker;
 
 export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
-  const onChangTypeDateFilter = async (event: TypeDateFilter) => {};
+  const onChangTypeDateFilter = async (event: TypeDateFilter) => {
+    const range = getRangeDate(event);
+    formFilter.setFieldValue("date", range);
+  };
+
   return (
     <Form form={formFilter} onFinish={onFilter}>
       <div className=" grid md:grid-cols-4 gap-2">
         <div>
-          <Form.Item<TbillFilter> name={`typeDateFilter`} className="m-0">
+          <Form.Item className="m-0">
             <Select
-              //   value={type}
               onChange={onChangTypeDateFilter}
               placeholder="Choose Date"
               allowClear

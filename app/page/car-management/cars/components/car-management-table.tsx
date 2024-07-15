@@ -1,15 +1,17 @@
 import {
+  Avatar,
   Button,
   Table,
   TableColumnsType,
   TablePaginationConfig,
   Tag,
+  Tooltip,
 } from "antd";
 import React from "react";
 import { ITypeCar } from "../common";
 
 export interface prop {
-  dataSource: any[];
+  dataSource: ITypeCar[];
   pagination: TablePaginationConfig;
   loading: boolean;
   onChangePagination: (pagination: TablePaginationConfig) => void;
@@ -48,6 +50,40 @@ export const CarManagementTable: React.FC<prop> = ({
       fixed: "left",
     },
     {
+      title: "รูปรถยนต์",
+      dataIndex: "id",
+      key: "id",
+      width: "10%",
+      render: (values: number, events: ITypeCar, index: number) => {
+        return (
+          <Tooltip
+            placement="top"
+            title={
+              <>
+                <Avatar
+                  shape="square"
+                  size={150}
+                  src={
+                    events?.pathImage
+                      ? URL.createObjectURL(events?.pathImage)
+                      : ""
+                  }
+                />
+              </>
+            }
+          >
+            <Avatar
+              shape="square"
+              size={50}
+              src={
+                events?.pathImage ? URL.createObjectURL(events?.pathImage) : ""
+              }
+            />
+          </Tooltip>
+        );
+      },
+    },
+    {
       title: "ยี่ห้อ",
       dataIndex: "carBrand",
       key: "carBrand",
@@ -75,14 +111,14 @@ export const CarManagementTable: React.FC<prop> = ({
       align: "center",
       render: (value: boolean) => {
         return value === true ? (
-          <Tag color="green-inverse">{`พร้อมใช้งาน`}</Tag>
+          <Tag>{`พร้อมใช้งาน`}</Tag>
         ) : (
           <Tag color="volcano-inverse">{`ไม่พร้อมใช้งาน`}</Tag>
         );
       },
     },
     {
-      title: "Action",
+      title: "การจัดการ",
       dataIndex: "id",
       width: "10%",
       key: "id",
@@ -95,7 +131,7 @@ export const CarManagementTable: React.FC<prop> = ({
             size="small"
             type="primary"
           >
-            Edit
+            {`แก้ไข`}
           </Button>
           <Button
             onClick={() => onShowDeleteModal(row.carId)}
@@ -103,7 +139,7 @@ export const CarManagementTable: React.FC<prop> = ({
             danger
             type="primary"
           >
-            Delete
+            {`ลบ`}
           </Button>
         </div>
       ),

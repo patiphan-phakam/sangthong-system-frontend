@@ -3,12 +3,10 @@ import React from "react";
 import { TdataBill, TmanagementData } from "../common";
 
 type Props = {
-  onClickModal: (status: "create" | "edit", record: TdataBill) => void;
   managementData: TmanagementData;
   onChangePagination: (pagination: TablePaginationConfig) => void;
 };
 export const BillTable: React.FC<Props> = ({
-  onClickModal,
   managementData,
   onChangePagination,
 }) => {
@@ -21,8 +19,8 @@ export const BillTable: React.FC<Props> = ({
     },
     {
       title: "วันที่",
-      dataIndex: "date",
-      key: "date",
+      dataIndex: "createdAt",
+      key: "createdAt",
       width: "15%",
     },
     {
@@ -39,8 +37,8 @@ export const BillTable: React.FC<Props> = ({
     },
     {
       title: "ชื่อร้าน",
-      dataIndex: "marketName",
-      key: "marketName",
+      dataIndex: "storeName",
+      key: "storeName",
       width: "10%",
     },
     {
@@ -51,38 +49,26 @@ export const BillTable: React.FC<Props> = ({
     },
     {
       title: "ยอดรวม",
-      dataIndex: "sum",
-      key: "sum",
+      dataIndex: "totalPrice",
+      key: "totalPrice",
       width: "10%",
     },
     {
       title: "Actiion",
-      dataIndex: "id",
+      dataIndex: "billId",
       width: "20%",
-      key: "id",
+      key: "billId",
       fixed: "right",
-      render: (id: number, record: TdataBill) => (
+      render: (billId: number, record: TdataBill) => (
         <div className=" flex space-x-2">
           <Space>
-            <Button
-              size="small"
-              type="primary"
-              // onClick={() => onClickModal("edit", record)}
-            >
+            <Button size="small" type="primary" href={`bill/${billId}/NEW`}>
               เบิกบิล
             </Button>
-            <Button
-              size="small"
-              type="primary"
-              // onClick={() => onClickModal("edit", record)}
-            >
+            <Button size="small" type="primary" href={`bill/${billId}/INPROGRESS`}>
               เช็คของ
             </Button>
-            <Button
-              size="small"
-              type="primary"
-              // onClick={() => onClickModal("edit", record)}
-            >
+            <Button size="small" type="primary" href={`bill/${billId}/CLOSE`}>
               แพ็กของ
             </Button>
           </Space>
@@ -106,7 +92,7 @@ export const BillTable: React.FC<Props> = ({
   return (
     <Table
       size="small"
-      dataSource={dataSource}
+      dataSource={managementData.dataBill}
       columns={columns}
       pagination={managementData.pagination}
       onChange={onChangePagination}

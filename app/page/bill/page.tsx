@@ -45,67 +45,23 @@ export default function Page() {
   }, [managementData.loading]);
 
   const featchData = async () => {
-    // const skip =
-    //   (Number(managementData.pagination.current) - 1) *
-    //   Number(managementData.pagination.pageSize);
-    // const take = Number(managementData.pagination.pageSize);
-    // const resbillAll = await billServices.findBills({
-    //   ...managementData.params,
-    //   skip,
-    //   take
-    // });
+    const skip =
+      (Number(managementData.pagination.current) - 1) *
+      Number(managementData.pagination.pageSize);
+    const take = Number(managementData.pagination.pageSize);
+    const resBillAll = await billServices.findBills(
+      managementData.params,
+      skip,
+      take
+    );
     setManagementData({
       ...managementData,
       loading: false,
-    //   dataBill: resbillAll.data,
-    //   dataBillCount: resbillAll.total,
+      dataBill: resBillAll.data,
+      dataBillCount: resBillAll.total,
     });
   };
 
-  const onClickModal = async (
-    status: "create" | "edit",
-    record: TdataBill | null
-  ) => {
-    if (status === "edit") {
-      form.setFieldsValue(record);
-    }
-    setManagementData({
-      ...managementData,
-      statusModal: true,
-      titleModal: status,
-    });
-  };
-
-  const onCancelModal = async () => {
-    form.resetFields();
-    setManagementData({ ...managementData, statusModal: false });
-  };
-
-  const onFinish = async (event: TdataBillUpdateDto) => {
-    // if (managementData.titleModal === "edit") {
-    //   await billServices
-    //     .updateBill(String(event.id), event)
-    //     .then((response) => {
-    //       message.success("success");
-    //     })
-    //     .catch((err) => {
-    //       console.log(err);
-    //       message.error("error");
-    //     });
-    // } else {
-    //   await billServices
-    //     .createBill(event)
-    //     .then((response) => {
-    //       message.success("success");
-    //     })
-    //     .catch((err) => {
-    //       console.log(err);
-    //       message.error("error");
-    //     });
-    // }
-    // form.resetFields();
-    // setManagementData({ ...managementData, loading: true, statusModal: false });
-  };
 
   const onFilter = async (event: TdataBillCreateDto) => {
     setManagementData({
@@ -139,16 +95,9 @@ export default function Page() {
       </Card>
       <Card styles={{ body: { padding: 5 } }}>
         <BillTable
-          onClickModal={onClickModal}
           managementData={managementData}
           onChangePagination={onChangePagination}
         />
-        {/* <BillCreat
-          form={form}
-          managementData={managementData}
-          onCancelModal={onCancelModal}
-          onFinish={onFinish}
-        /> */}
       </Card>
     </Spin>
   );

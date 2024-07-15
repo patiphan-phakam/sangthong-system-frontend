@@ -50,14 +50,9 @@ export const CarManagementFilters: React.FC<props> = ({
               <Input />
             </Form.Item>
           </Col>
-          {/* <Col span={6}>
-            <Form.Item label={`Create Date`} name={`createAt`}>
-              <DatePicker className="w-full" />
-            </Form.Item>
-          </Col> */}
           <Col span={24} className="flex justify-start">
             <Form.Item>
-              <Button type="primary" htmlType="submit">{`Confirm`}</Button>
+              <Button type="primary" htmlType="submit">{`ยืนยัน`}</Button>
             </Form.Item>
           </Col>
         </Row>
