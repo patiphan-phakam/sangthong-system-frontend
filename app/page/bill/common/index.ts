@@ -50,6 +50,7 @@ export type TmanagementDataDetail = {
   loading: boolean;
   dataBillDetail: TdataBillDetail[];
   dataBillDetailCount: number;
+  dataBill: TdataBill | null;
 };
 
 export type TbillDetailFilter = {
