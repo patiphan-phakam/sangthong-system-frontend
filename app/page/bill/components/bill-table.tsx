@@ -54,7 +54,7 @@ export const BillTable: React.FC<Props> = ({
       width: "10%",
     },
     {
-      title: "Actiion",
+      title: "สถานะเช็คของ",
       dataIndex: "billId",
       width: "20%",
       key: "billId",
@@ -62,13 +62,17 @@ export const BillTable: React.FC<Props> = ({
       render: (billId: number, record: TdataBill) => (
         <div className=" flex space-x-2">
           <Space>
-            <Button size="small" type="primary" href={`bill/${billId}/NEW`}>
+            <Button size="small" type="primary" href={`bill/${billId}/bill`}>
               เบิกบิล
             </Button>
-            <Button size="small" type="primary" href={`bill/${billId}/INPROGRESS`}>
+            <Button
+              size="small"
+              type="primary"
+              href={`bill/${billId}/inprogress`}
+            >
               เช็คของ
             </Button>
-            <Button size="small" type="primary" href={`bill/${billId}/CLOSE`}>
+            <Button size="small" type="primary" href={`bill/${billId}/pack`}>
               แพ็กของ
             </Button>
           </Space>
