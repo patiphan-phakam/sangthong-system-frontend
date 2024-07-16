@@ -206,3 +206,26 @@ export const menuSider = (user: any) => {
     }
   });
 };
+
+export const itemBreadcrumbMenu = (pathname: string) => {
+  const currentPath = pathname.split("/")[2] ?? pathname.split("/")[1];
+  return MenuSider?.filter((menu: any) => menu.key === currentPath).map(
+    (item: any) => {
+      if (item.children && item.children.length > 1) {
+        const currentPath = pathname.split("/")[3];
+        const childPath = item?.children.find(
+          (x: any) => x.label.toLowerCase() === currentPath.toLocaleLowerCase()
+        );
+        return [
+          { title: <Link href={"/page"}>Home</Link> },
+          { title: item.label },
+          { title: childPath.label },
+        ];
+      }
+      return [
+        { title: <Link href={"/page"}>Home</Link> },
+        { title: item.label },
+      ];
+    }
+  )[0];
+};
