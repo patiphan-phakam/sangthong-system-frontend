@@ -12,12 +12,19 @@ import {
   TablePaginationConfig,
 } from "antd";
 import React, { useEffect, useState } from "react";
+import { CarActivityCreate } from "./components/car-activity-create";
+import { CarActivitytFilters } from "./components/car-activity-filters";
+import { InForm, ITypeCarActivity, ITypeRes } from "./common";
+import { CarActivityTable } from "./components/car-activity-table";
+import CarActivityService from "./services";
+import { CarActivityEdit } from "./components/car-activity-edit";
 
 const page = () => {
   const [formAdd] = Form.useForm();
   const [formEdit] = Form.useForm();
+  const [formFilter] = Form.useForm();
   const useAuth = useAxiosAuth();
-  //   const carmanagementservice = CarManagementService(useAuth);
+  const caractivityservice = CarActivityService(useAuth);
   const [loading, setLoading] = useState<boolean>(true);
   const [openModalAdd, setOpenModalAdd] = useState<boolean>(false);
   const [openModalEdit, setOpenModalEdit] = useState<boolean>(false);
@@ -27,16 +34,24 @@ const page = () => {
     current: 1,
     pageSize: 10,
   });
-
+  const [params, setParams] = useState<InForm>({
+    acId: undefined,
+    name: undefined,
+    wayOfCalculator: undefined,
+  });
   useEffect(() => {
     if (loading === true) fecthData();
   }, [loading]);
 
   const fecthData = async () => {
-    // const skip = (Number(pagination.current) - 1) * Number(pagination.pageSize);
-    // const take = pagination.pageSize;
-    // const result: ITypeRes = await carmanagementservice.findAll(take, skip);
-    // setDataSource(result?.data);
+    const skip = (Number(pagination.current) - 1) * Number(pagination.pageSize);
+    const take = pagination.pageSize;
+    const result: ITypeRes = await caractivityservice.findAll(
+      take,
+      skip,
+      params
+    );
+    setDataSource(result?.data);
     setPagination({
       ...pagination,
       //   total: result?.total,
@@ -45,35 +60,38 @@ const page = () => {
     setLoading(false);
   };
 
+  const onSubmitFilters = async (form: InForm) => {
+    let newParams: any = {};
+    const { name } = form;
+    if (name && name !== "") newParams.name = name;
+    setParams(newParams);
+    setPagination({
+      current: 1,
+      pageSize: 10,
+    });
+    setLoading(true);
+  };
+
   const onSubmitSave = async (form: any) => {
-    if (form.status === undefined) {
-      form.status = true;
+    const result = await caractivityservice.create(form);
+    if (result) {
+      message.success(`Create Data Success`);
+      formAdd.resetFields();
+      setOpenModalAdd(false);
+      setLoading(true);
     }
-    if (form.carMileage) {
-      form.carMileage = Number(form.carMileage);
-    }
-    // const result = await carmanagementservice.create(form);
-    // if (result) {
-    //   message.success(`Create Data Success`);
-    //   formAdd.resetFields();
-    //   setOpenModalAdd(false);
-    //   setLoading(true);
-    // }
   };
   const onSubmitEdit = async (form: any) => {
-    if (form.carMileage) {
-      form.carMileage = Number(form.carMileage);
+    const result = await caractivityservice.update(
+      formEdit.getFieldValue("acId"),
+      form
+    );
+    if (result) {
+      message.success(`Update Data Success`);
+      formEdit.resetFields();
+      setOpenModalEdit(false);
+      setLoading(true);
     }
-    // const result = await carmanagementservice.update(
-    //   formEdit.getFieldValue("carId"),
-    //   form
-    // );
-    // if (result) {
-    //   message.success(`Update Data Success`);
-    //   formEdit.resetFields();
-    //   setOpenModalEdit(false);
-    //   setLoading(true);
-    // }
   };
 
   const onShowDeleteModal = (id: string | undefined) => {
@@ -85,11 +103,11 @@ const page = () => {
         danger: true,
       },
       onOk: async () => {
-        // const result = await carmanagementservice.delete(id);
-        // if (result) {
-        //   message.success(`Delete Data Success`);
-        //   setLoading(true);
-        // }
+        const result = await caractivityservice.delete(id);
+        if (result) {
+          message.success(`Delete Data Success`);
+          setLoading(true);
+        }
       },
       onCancel() {},
     });
@@ -111,58 +129,52 @@ const page = () => {
           >
             <div className="font-bold text-2xl flex items-center">{`Car Activity`}</div>
             <div className="flex items-center">
-              {/* <CarManagementCreate
-              formAdd={formAdd}
-              onSubmitSave={onSubmitSave}
-              setOpenModalAdd={setOpenModalAdd}
-              openModalAdd={openModalAdd}
-            /> */}
+              <CarActivityCreate
+                formAdd={formAdd}
+                onSubmitSave={onSubmitSave}
+                setOpenModalAdd={setOpenModalAdd}
+                openModalAdd={openModalAdd}
+              />
             </div>
           </div>
         }
       >
         <div>
-          {/* <CarManagementFilters
-          formFilter={formFilter}
-          onSubmitFilters={onSubmitFilters}
-        /> */}
+          <CarActivitytFilters
+            formFilter={formFilter}
+            onSubmitFilters={onSubmitFilters}
+          />
         </div>
       </Card>
       <Card styles={{ body: { padding: 15 } }}>
         <div>
-          {/* <CarManagementTable
-          dataSource={dataSource}
-          pagination={pagination}
-          loading={loading}
-          onChangePagination={onChangePagination}
-          onShowEditModal={function (
-            id: ITypeCar | undefined,
-            status: boolean
-          ): void {
-            formEdit.setFieldsValue({
-              carId: id?.carId,
-              carName: id?.carName,
-              carBrand: id?.carBrand,
-              carModel: id?.carModel,
-              carRegistration: id?.carRegistration,
-              carMileage: id?.carMileage,
-
-              status: id?.status,
-            });
-            setOpenModalEdit(status);
-          }}
-          onShowDeleteModal={onShowDeleteModal}
-        /> */}
+          <CarActivityTable
+            dataSource={dataSource}
+            pagination={pagination}
+            onChangePagination={onChangePagination}
+            onShowEditModal={function (
+              id: ITypeCarActivity | undefined,
+              status: boolean
+            ): void {
+              formEdit.setFieldsValue({
+                acId: id?.acId,
+                name: id?.name,
+                wayOfCalculator: id?.wayOfCalculator,
+              });
+              setOpenModalEdit(status);
+            }}
+            onShowDeleteModal={onShowDeleteModal}
+          />
         </div>
       </Card>
-      {/* {openModalEdit ? (
-      <CarManagementEdit
-        openModalEdit={openModalEdit}
-        formEdit={formEdit}
-        setOpenModalEdit={setOpenModalEdit}
-        onSubmitEdit={onSubmitEdit}
-      />
-    ) : null} */}
+      {openModalEdit ? (
+        <CarActivityEdit
+          openModalEdit={openModalEdit}
+          formEdit={formEdit}
+          setOpenModalEdit={setOpenModalEdit}
+          onSubmitEdit={onSubmitEdit}
+        />
+      ) : null}
     </Spin>
   );
 };
