@@ -132,6 +132,13 @@ export const MenuSider = [
         key: `car-management/cars-activity`,
         icon: <FileTextOutlined />,
         label: "Cars-Activity",
+        roles: [groupRolesConfig.admin],
+      },
+      {
+        key: `car-management/cars-activity-log`,
+        icon: <FileTextOutlined />,
+        label: "Cars-Activity-log",
+        roles: [groupRolesConfig.admin],
       },
     ],
   },

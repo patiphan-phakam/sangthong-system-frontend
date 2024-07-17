@@ -28,7 +28,7 @@ const page = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [openModalAdd, setOpenModalAdd] = useState<boolean>(false);
   const [openModalEdit, setOpenModalEdit] = useState<boolean>(false);
-  const [dataSource, setDataSource] = useState<any[]>([]);
+  const [dataSource, setDataSource] = useState<ITypeCarActivity[]>([]);
   const [pagination, setPagination] = useState<TablePaginationConfig>({
     total: 0,
     current: 1,

@@ -8,6 +8,7 @@ export interface ITUserServices {
     skip: number | undefined,
     params: InForm
   ) => Promise<ITypeRes>;
+  findAllCarActivity: () => Promise<[]>;
   create: (form: InForm) => Promise<InForm>;
   update: (acId: string, form: InForm) => Promise<InForm>;
   delete: (acId: string | undefined) => Promise<string>;
@@ -25,6 +26,16 @@ const CarActivityService = (axiosinstance: AxiosInstance): ITUserServices => {
       };
       return await axiosinstance
         .get(`${bascaractivityUrl}`, { params: condition })
+        .then(({ data }) => {
+          return data;
+        })
+        .catch((err) => {
+          return message.error(`${err}`);
+        });
+    },
+    findAllCarActivity: async () => {
+      return await axiosinstance
+        .get(`${bascaractivityUrl}/options`)
         .then(({ data }) => {
           return data;
         })
