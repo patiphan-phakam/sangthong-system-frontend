@@ -3,13 +3,17 @@
 import { Form, Checkbox, Button, Input, Card, Spin } from "antd";
 import { useForm } from "antd/es/form/Form";
 import { signIn } from "next-auth/react";
-import Image from "next/image";
 import { useEffect, useState } from "react";
+
 export default function Login() {
   const [form] = useForm();
   const [loading, setLoading] = useState<boolean>(true);
-
+  const [remember, setRemember] = useState<boolean>(false);
+  const [username, setUsername] = useState<string>("");
   const onFinish = () => {
+    if (remember) {
+      localStorage.setItem("username", username);
+    }
     form.validateFields().then(async (values) => {
       await signIn("username-login", {
         username: values.username,
@@ -26,10 +30,27 @@ export default function Login() {
     remember?: string;
   };
 
+  const handleRemember = (event: any) => {
+    setRemember(event.target.checked);
+    localStorage.setItem("remember", event.target.checked);
+  };
+
   useEffect(() => {
     setTimeout(() => {
       setLoading(false);
     }, 1000);
+  }, []);
+
+  useEffect(() => {
+    const remember = localStorage.getItem("remember");
+    if (remember === "true") {
+      setRemember(true);
+      const getUsername = localStorage.getItem("username") as string;
+      form.setFieldsValue({
+        username: getUsername,
+        remember: true,
+      });
+    }
   }, []);
 
   if (loading) {
@@ -68,7 +89,10 @@ export default function Login() {
                 { required: true, message: "Please input your username!" },
               ]}
             >
-              <Input style={{ width: "100%" }} />
+              <Input
+                style={{ width: "100%" }}
+                onChange={(event) => setUsername(event.target.value)}
+              />
             </Form.Item>
 
             <Form.Item<FieldType>
@@ -82,7 +106,7 @@ export default function Login() {
             </Form.Item>
 
             <Form.Item<FieldType> name="remember" valuePropName="checked">
-              <Checkbox>Remember me</Checkbox>
+              <Checkbox onClick={handleRemember}>Remember me</Checkbox>
             </Form.Item>
 
             <Form.Item className="flex justify-center">
@@ -93,7 +117,6 @@ export default function Login() {
           </Form>
         </Card>
       </div>
-      {/* <div className="w-full h-full hidden md:block "></div> */}
     </div>
   );
 }
