@@ -1,12 +1,14 @@
 import { AxiosInstance } from "axios";
 import { ITUsers, ITUsersForm } from "../common";
 import { error } from "console";
+import { message } from "antd";
 export interface ITUserServices {
   findUsers: (
     query: object,
     skip: number,
     take: number
   ) => Promise<{ data: ITUsers[]; total: number }>;
+  findAllUser: () => Promise<[]>;
   findUserByUserId: (userId: string) => Promise<ITUsers>;
   AssignRole: (userId: string, roleId: string) => Promise<ITUsers>;
   createUser: (createForm: ITUsersForm) => Promise<ITUsers>;
@@ -38,6 +40,16 @@ const UserServices = (axiosInstance: AxiosInstance): ITUserServices => {
           params: { query: query, skip: skip, take: take },
         })
         .then((res) => res.data);
+    },
+    findAllUser: async () => {
+      return await axiosInstance
+        .get(`${userUrl}/options`)
+        .then(({ data }) => {
+          return data;
+        })
+        .catch((err) => {
+          return message.error(`${err}`);
+        });
     },
     findUserByUserId: async (userId) => {
       return await axiosInstance

@@ -39,7 +39,7 @@ export const ProductTable: React.FC<Props> = ({
       width: "10%",
     },
     {
-      title: "Actiion",
+      title: "Action",
       dataIndex: "id",
       width: "20%",
       key: "id",

@@ -9,6 +9,7 @@ import {
 } from "antd";
 import React from "react";
 import { ITypeCar } from "../common";
+import { CarManagementModalDetail } from "./car-management-modal-detail";
 
 export interface prop {
   dataSource: ITypeCar[];
@@ -111,10 +112,20 @@ export const CarManagementTable: React.FC<prop> = ({
       align: "center",
       render: (value: boolean) => {
         return value === true ? (
-          <Tag>{`พร้อมใช้งาน`}</Tag>
+          <Tag color="success">{`พร้อมใช้งาน`}</Tag>
         ) : (
-          <Tag color="volcano-inverse">{`ไม่พร้อมใช้งาน`}</Tag>
+          <Tag color="error">{`ไม่พร้อมใช้งาน`}</Tag>
         );
+      },
+    },
+    {
+      title: "รายละเอียด",
+      dataIndex: "id",
+      key: "id",
+      width: "10%",
+      align: "center",
+      render: (value: string, events: ITypeCar, index: number) => {
+        return <CarManagementModalDetail detail={events} />;
       },
     },
     {

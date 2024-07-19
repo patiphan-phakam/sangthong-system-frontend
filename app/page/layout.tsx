@@ -1,13 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { redirect, usePathname } from "next/navigation";
 import Navigation from "@/components/Navigation";
 import { Layout, Menu, Breadcrumb, Spin, ConfigProvider } from "antd";
-import { menuSider, MenuSider } from "@/config/menu";
+import { itemBreadcrumbMenu, menuSider } from "@/config/menu";
 import { signIn, useSession } from "next-auth/react";
 import { UserProfileType } from "@/types";
-import Link from "next/link";
+import config from "@/config";
+import { useRefreshToken } from "../lib/axios/hooks/useRefreshToken";
 
 export default function MainLayout({
   children,
@@ -21,26 +22,27 @@ export default function MainLayout({
     },
   });
 
+  if (session?.user.module.length === 0) {
+    redirect("/authorized");
+  }
+
+  const refreshToken = useRefreshToken();
+
+  useEffect(() => {
+    if (session) {
+      const renewTokenTask = setInterval(async () => {
+        await refreshToken();
+      }, config.refreshTokenIntervalInSeconds);
+      return () => {
+        clearTimeout(renewTokenTask);
+      };
+    }
+  }, []);
+
   const [collapsed, setCollapsed] = useState(false);
   const { Content, Sider } = Layout;
   const pathname = usePathname();
   const currentPath = pathname.split("/")[2];
-  const itemBreadcrumb = MenuSider?.filter(
-    (menu: any) => menu.key === currentPath
-  ).map((item: any) => {
-    if (item.children && item.children.length > 1) {
-      const currentPath = pathname.split("/")[3];
-      const childPath = item?.children.find(
-        (x: any) => x.label.toLowerCase() === currentPath.toLocaleLowerCase()
-      );
-      return [
-        { title: <Link href={"/page"}>Home</Link> },
-        { title: item.label },
-        { title: childPath.label },
-      ];
-    }
-    return [{ title: <Link href={"/page"}>Home</Link> }, { title: item.label }];
-  });
 
   if (!session) {
     return (
@@ -50,17 +52,12 @@ export default function MainLayout({
     );
   }
 
-  if (session.user.module.length === 0) {
-    redirect("/authorized");
-  }
-
   return (
     <ConfigProvider
       theme={{
         token: {
           colorPrimary: "#00a191",
           colorLink: "#00a191",
-          borderRadius: 2,
         },
       }}
     >
@@ -93,9 +90,9 @@ export default function MainLayout({
               user={session.user as UserProfileType}
             />
           </div>
-          <div className="flext justify-col w-full h-10 bg-white shadow mb-3">
+          <div className="flext justify-col w-full h-14 bg-white shadow mb-3">
             <div className="mt-2 ml-2">
-              <Breadcrumb items={itemBreadcrumb[0]} />
+              <Breadcrumb items={itemBreadcrumbMenu(pathname)} />
             </div>
           </div>
           <Content

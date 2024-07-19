@@ -74,7 +74,7 @@ const CustomerTable: React.FC<prop> = ({
     },
 
     // {
-    //   title: "Actiion",
+    //   title: "Action",
     //   dataIndex: "customerId",
     //   width: "200",
     //   key: "customerId",

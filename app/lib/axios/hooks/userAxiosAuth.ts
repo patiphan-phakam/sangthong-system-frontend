@@ -8,7 +8,6 @@ import config from "@/config";
 
 const useAxiosAuth = () => {
   const { data: session } = useSession();
-  const refreshToken = useRefreshToken();
 
   useEffect(() => {
     const requestIntercept = axiosAuth.interceptors.request.use(
@@ -46,17 +45,6 @@ const useAxiosAuth = () => {
       axiosAuth.interceptors.response.eject(responseIntercept);
     };
   }, [session]);
-
-  useEffect(() => {
-    if (session) {
-      const renewTokenTask = setInterval(async () => {
-        await refreshToken();
-      }, config.refreshTokenIntervalInSeconds * 1000);
-      return () => {
-        clearTimeout(renewTokenTask);
-      };
-    }
-  }, []);
 
   return axiosAuth;
 };

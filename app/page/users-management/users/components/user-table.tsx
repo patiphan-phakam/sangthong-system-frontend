@@ -82,7 +82,7 @@ const UserTable: React.FC<prop> = ({
     },
 
     {
-      title: "Actiion",
+      title: "Action",
       dataIndex: "userId",
       width: "200",
       key: "userId",

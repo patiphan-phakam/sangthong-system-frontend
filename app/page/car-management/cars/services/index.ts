@@ -8,6 +8,8 @@ export interface ITUserServices {
     skip: number | undefined,
     params: InForm
   ) => Promise<ITypeRes>;
+
+  findAllCar: () => Promise<[]>;
   create: (form: InForm) => Promise<InForm>;
   update: (carId: string, form: InForm) => Promise<InForm>;
   delete: (carId: string | undefined) => Promise<string>;
@@ -23,8 +25,6 @@ const CarManagementService = (axiosinstance: AxiosInstance): ITUserServices => {
 
   return {
     findAll: async (take, skip, params) => {
-      console.log(params);
-
       const condition = {
         take: take,
         skip: skip,
@@ -32,8 +32,18 @@ const CarManagementService = (axiosinstance: AxiosInstance): ITUserServices => {
       };
       return await axiosinstance
         .get(`${bascarUrl}`, { params: condition })
-        .then((res) => {
-          return res.data;
+        .then(({ data }) => {
+          return data;
+        })
+        .catch((err) => {
+          return message.error(`${err}`);
+        });
+    },
+    findAllCar: async () => {
+      return await axiosinstance
+        .get(`${bascarUrl}/options`)
+        .then(({ data }) => {
+          return data;
         })
         .catch((err) => {
           return message.error(`${err}`);
@@ -42,8 +52,8 @@ const CarManagementService = (axiosinstance: AxiosInstance): ITUserServices => {
     create: async (form) => {
       return await axiosinstance
         .post(`${bascarUrl}`, form)
-        .then((res) => {
-          return res.data;
+        .then(({ data }) => {
+          return data;
         })
         .catch((err) => {
           return message.error(`${err}`);
@@ -52,8 +62,8 @@ const CarManagementService = (axiosinstance: AxiosInstance): ITUserServices => {
     update: async (carId, form) => {
       return await axiosinstance
         .patch(`${bascarUrl}/${carId}`, form)
-        .then((res) => {
-          return res.data;
+        .then(({ data }) => {
+          return data;
         })
         .catch((err) => {
           return message.error(`${err}`);
@@ -62,30 +72,29 @@ const CarManagementService = (axiosinstance: AxiosInstance): ITUserServices => {
     delete: async (carId) => {
       return await axiosinstance
         .delete(`${bascarUrl}/${carId}`)
-        .then((res) => {
-          return res.data;
+        .then(({ data }) => {
+          return data;
         })
         .catch((err) => {
           return message.error(`${err}`);
         });
     },
     uploadImageFiles: async (carId, imageForm) => {
-      console.log(imageForm);
       return await axiosinstance
         .post(`${bascarUrl}/upload-image/${carId}`, imageForm, {
           headers: {
             "Content-Type": " multipart/form-data",
           },
         })
-        .then((res) => res.data);
+        .then(({ data }) => data);
     },
     getUserImageByUserId: async (carId) => {
       return await axiosinstance
         .get(`${bascarUrl}/upload-image/${carId}`, {
           responseType: "blob",
         })
-        .then((res) => (res.data ? res.data : undefined))
-        .catch((error) => undefined);
+        .then(({ data }) => data)
+        .catch((error) => error);
     },
   };
 };

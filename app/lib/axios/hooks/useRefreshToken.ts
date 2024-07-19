@@ -20,6 +20,7 @@ export const useRefreshToken = () => {
           }
         })
         .catch((error) => {
+          console.error("🚀 ~ refreshToken ~ error:", error);
           signOut();
         });
     }
