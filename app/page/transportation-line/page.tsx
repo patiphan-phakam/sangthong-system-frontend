@@ -10,6 +10,9 @@ import {
 } from "antd";
 import React, { useEffect, useState } from "react";
 import {
+  ITCustomer,
+  ITTransport,
+  ITTransportForm,
   TdataTransport,
   TdataTransportCreateDto,
   TdataTransportUpdateDto,
@@ -21,12 +24,14 @@ import { TransportCreat } from "./components/transportion-create";
 import { TransportFilter } from "./components/transportion-filter";
 import { useForm } from "antd/es/form/Form";
 import TransportServices from "./services/index.service";
+import TransportionManage from "./components/transportion-manage";
 
 export default function Page() {
   const useAxiosAuth = UseAxiosAuth();
-  const moduleServices = TransportServices(useAxiosAuth);
+  const transportServices = TransportServices(useAxiosAuth);
   const [form] = useForm();
   const [formFilter] = useForm();
+  const [customerList, setCustomerList] = useState<ITCustomer[]>([]);
   const [managementData, setManagementData] = useState<TmanagementData>({
     pagination: {
       total: 0,
@@ -40,6 +45,13 @@ export default function Page() {
     dataTransport: [],
     dataTransportCount: 0,
   });
+  const [transpotLineManage, setTranspotLineManage] = useState<
+    | {
+        tptlId: string;
+        transpotLine: ITTransport[];
+      }
+    | undefined
+  >();
 
   useEffect(() => {
     if (managementData.loading) featchData();
@@ -50,7 +62,7 @@ export default function Page() {
       (Number(managementData.pagination.current) - 1) *
       Number(managementData.pagination.pageSize);
     const take = Number(managementData.pagination.pageSize);
-    const resTransportAll = await moduleServices.findTransports(
+    const resTransportAll = await transportServices.findTransports(
       managementData.params,
       skip,
       take
@@ -84,7 +96,7 @@ export default function Page() {
 
   const onFinish = async (event: TdataTransportUpdateDto) => {
     if (managementData.titleModal === "edit") {
-      await moduleServices
+      await transportServices
         .updateTransport(String(event.tptlId), {
           ...event,
           updatedAt: new Date(),
@@ -97,7 +109,7 @@ export default function Page() {
           message.error("error");
         });
     } else {
-      await moduleServices
+      await transportServices
         .createTransport(event)
         .then((response) => {
           message.success("success");
@@ -127,6 +139,41 @@ export default function Page() {
     });
   };
 
+  async function onSaveRoadMap(
+    transpotId: string,
+    trabspotLine: ITTransportForm[]
+  ): Promise<void> {
+    const form = trabspotLine.map((data, index) => ({
+      cusId: data.cusId,
+      level: index + 1,
+      cusName: data.cusName,
+      tptlId: transpotId,
+    }));
+    await transportServices
+      .setTranspotLine(transpotId, form)
+      .then(({ data, err }) => {
+        message.success("success");
+        onManageLine(transpotId);
+      })
+      .catch((err) => {
+        console.log(err);
+        message.error("error");
+      });
+  }
+
+  async function onManageLine(tptlId: string): Promise<void> {
+    const customers = await transportServices.findCustomerList();
+
+    const lines = await transportServices.findTransportsLineByTptlId(tptlId);
+    const selectedList = lines.data.map((line) => line.cusId);
+    const customersOpt = customers.filter(
+      (cus) => !selectedList.includes(cus.cusId)
+    );
+
+    setCustomerList(customersOpt);
+    setTranspotLineManage({ tptlId: tptlId, transpotLine: lines.data });
+  }
+
   return (
     <Spin spinning={managementData.loading} size="large">
       <Card
@@ -146,6 +193,7 @@ export default function Page() {
           onClickModal={onClickModal}
           managementData={managementData}
           onChangePagination={onChangePagination}
+          onManageLine={onManageLine}
         />
         <TransportCreat
           form={form}
@@ -153,6 +201,18 @@ export default function Page() {
           onCancelModal={onCancelModal}
           onFinish={onFinish}
         />
+        {transpotLineManage ? (
+          <TransportionManage
+            customerList={customerList}
+            onSaveRoadMap={onSaveRoadMap}
+            transpotLineManage={transpotLineManage}
+            handleCloseModal={function (): void {
+              setTranspotLineManage(undefined);
+            }}
+          />
+        ) : (
+          <></>
+        )}
       </Card>
     </Spin>
   );

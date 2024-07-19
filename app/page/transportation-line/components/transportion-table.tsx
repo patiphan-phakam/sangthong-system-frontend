@@ -4,17 +4,19 @@ import { TdataTransport, TmanagementData } from "../common";
 
 type Props = {
   onClickModal: (status: "create" | "edit", record: TdataTransport) => void;
+  onManageLine: (tptlId: string) => void;
   managementData: TmanagementData;
   onChangePagination: (pagination: TablePaginationConfig) => void;
 };
 export const TransportTable: React.FC<Props> = ({
   onClickModal,
+  onManageLine,
   managementData,
   onChangePagination,
 }) => {
   const columns = [
     {
-      title: "Name",
+      title: "No",
       dataIndex: "name",
       key: "name",
       width: "10%",
@@ -51,6 +53,17 @@ export const TransportTable: React.FC<Props> = ({
       width: "10%",
     },
     {
+      title: "View",
+      dataIndex: "tptlId",
+      key: "tptlId",
+      width: "10%",
+      render: (tptlId: string) => (
+        <Button type="link" href={`/page/transportation-line/${tptlId}`}>
+          Show
+        </Button>
+      ),
+    },
+    {
       title: "Actiion",
       dataIndex: "id",
       width: "20%",
@@ -63,6 +76,13 @@ export const TransportTable: React.FC<Props> = ({
             onClick={() => onClickModal("edit", record)}
           >
             Edit
+          </Button>
+          <Button
+            size="small"
+            type="primary"
+            onClick={() => onManageLine(record.tptlId)}
+          >
+            Manage
           </Button>
         </div>
       ),

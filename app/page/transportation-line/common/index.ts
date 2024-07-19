@@ -29,3 +29,19 @@ export type TdataTransportUpdateDto = TdataTransportCreateDto & {
   createdAt: Date;
   updatedAt: Date;
 };
+export type ITTransportForm = {
+  cusId: string;
+  cusName?: string;
+  level: number;
+};
+export type ITTransport = {
+  id: number;
+} & ITTransportForm;
+
+export type ITCustomer = {
+  id: number;
+  cusId: string;
+  titleName: string;
+  firstName: string;
+  lastName: string;
+};

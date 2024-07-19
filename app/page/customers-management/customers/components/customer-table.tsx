@@ -37,8 +37,8 @@ const CustomerTable: React.FC<prop> = ({
       key: "cusTypeNo",
     },
     {
-      title: "Email",
-      dataIndex: "ประเภทราคา",
+      title: "รหัสราคา",
+      dataIndex: "cusPriceNo",
       key: "cusPriceNo",
     },
     {
