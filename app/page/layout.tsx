@@ -4,10 +4,10 @@ import React, { useEffect, useState } from "react";
 import { redirect, usePathname } from "next/navigation";
 import Navigation from "@/components/Navigation";
 import { Layout, Menu, Breadcrumb, Spin, ConfigProvider } from "antd";
-import { itemBreadcrumbMenu, menuSider, MenuSider } from "@/config/menu";
+import { itemBreadcrumbMenu, menuSider } from "@/config/menu";
 import { signIn, useSession } from "next-auth/react";
 import { UserProfileType } from "@/types";
-import Link from "next/link";
+import config from "@/config";
 import { useRefreshToken } from "../lib/axios/hooks/useRefreshToken";
 
 export default function MainLayout({
@@ -32,7 +32,7 @@ export default function MainLayout({
     if (session) {
       const renewTokenTask = setInterval(async () => {
         await refreshToken();
-      }, 10 * 1000);
+      }, config.refreshTokenIntervalInSeconds);
       return () => {
         clearTimeout(renewTokenTask);
       };
