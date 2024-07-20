@@ -100,19 +100,29 @@ const TransportionManage: React.FC<prop> = ({
 
   const columns: TableColumnsType<ITTransportForm> = [
     {
-      title: "level",
+      title: "ลำดับ",
       dataIndex: "level",
       key: "level",
+      width: 20,
+      align: "center",
+    },
+    // {
+    //   title: "Customer",
+    //   dataIndex: "cusName",
+    //   key: "cusName",
+    // },
+    {
+      title: "ร้านค้า",
+      dataIndex: ["Customer", "storeName"],
+      key: "Customer",
+      width: 70,
     },
     {
-      title: "Customer",
-      dataIndex: "cusName",
-      key: "cusName",
-    },
-    {
-      title: "Delete",
+      title: "ลบ",
       dataIndex: "level",
       key: "level",
+      width: 10,
+      align: "center",
       render: (data, record, index) => (
         <Button onClick={() => deleteLine(data)} type="primary" danger>
           ลบ
@@ -132,12 +142,6 @@ const TransportionManage: React.FC<prop> = ({
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     if (active.id !== over?.id) {
-      // setDataSource((prev) => {
-      //   const activeIndex = prev.findIndex((i) => i.level === active.id);
-      //   const overIndex = prev.findIndex((i) => i.level === over?.id);
-      //   return arrayMove(prev, activeIndex, overIndex);
-      // });
-
       const activeIndex = dataSource.findIndex((i) => i.level === active.id);
       const overIndex = dataSource.findIndex((i) => i.level === over?.id);
       const data = arrayMove(dataSource, activeIndex, overIndex);
@@ -181,7 +185,7 @@ const TransportionManage: React.FC<prop> = ({
       </div>
       <div className="flex justify-end">
         <Button onClick={onAddRoadMap} type="primary">
-          Add
+          เพิ่มร้านค้า
         </Button>
         {/* <Button type="primary">Save</Button> */}
       </div>
@@ -202,7 +206,7 @@ const TransportionManage: React.FC<prop> = ({
             columns={columns}
             pagination={false}
             rowKey="level"
-            scroll={{ x: "max-content" }}
+            scroll={{ x: 100 }}
             components={{
               body: {
                 row: Row,
@@ -216,22 +220,25 @@ const TransportionManage: React.FC<prop> = ({
       </Card>
 
       <Modal
-        title={"Add Shop"}
+        title={"เพิ่มร้านค้า"}
         open={addShopStatus}
         footer={[]}
         onCancel={() => setAddShopStatus(false)}
       >
         <Form onFinish={addShopToLine} form={addCusForm}>
-          <Form.Item label="Customer Name" name="cusId">
+          <Form.Item label="ร้านค้า" name="cusId">
             <Select
               options={customerList.map((cus) => ({
                 value: cus.cusId,
-                label: `${cus.titleName}${cus.firstName} ${cus.lastName}`,
+                label: `${cus.storeName} `,
+                // label: `${cus.titleName}${cus.firstName} ${cus.lastName} ${
+                //   cus.storeName
+                // } ${cus.storeName ? `(${cus.storeName})` : ``} `,
               }))}
             />
           </Form.Item>
           <Button type="primary" htmlType="submit">
-            Save
+            เพิ่ม
           </Button>
         </Form>
       </Modal>

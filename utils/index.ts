@@ -44,3 +44,34 @@ export function formatNumberWithCommas(number: number | undefined) {
     return "";
   }
 }
+export function formatDate(date: string) {
+  if (date !== null && date !== "-" && date !== "") {
+    return dayjs(date).locale("th").format("DD-MM-YYYY");
+  } else {
+    return "";
+  }
+}
+export function formatDateTime(date: string) {
+  if (date !== null && date !== "-" && date !== "") {
+    return dayjs(date).locale("th").format("DD-MM-YYYY HH:mm:ss น.");
+  } else {
+    return "";
+  }
+}
+export function formatDateTh(date: string) {
+  if (date !== null && date !== "-" && date !== "") {
+    return dayjs(date).locale("th").add(543, "year").format("DD-MM-YYYY");
+  } else {
+    return "";
+  }
+}
+export function formatDateTimeTh(date: string) {
+  if (date !== null && date !== "-" && date !== "") {
+    return dayjs(date)
+      .locale("th")
+      .add(543, "year")
+      .format("DD-MM-YYYY HH:mm:ss น.");
+  } else {
+    return "";
+  }
+}

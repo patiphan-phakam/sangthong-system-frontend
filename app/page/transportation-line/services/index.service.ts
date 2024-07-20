@@ -24,7 +24,6 @@ export interface ITtransportServices {
   createTransport: (
     createForm: TdataTransportCreateDto
   ) => Promise<TdataTransport>;
-  // findOptionSelect: () => Promise<TdataTransport[]>;
   updateTransport: (
     transportId: string,
     createForm: TdataTransportUpdateDto

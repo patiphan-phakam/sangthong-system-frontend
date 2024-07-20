@@ -124,9 +124,10 @@ export default function Page() {
   };
 
   const onFilter = async (event: TdataTransportCreateDto) => {
+    const filter = { nmae: { contains: event.name } };
     setManagementData({
       ...managementData,
-      params: event,
+      params: filter,
       loading: true,
     });
   };
@@ -179,9 +180,9 @@ export default function Page() {
       <Card
         title={
           <div className="flex justify-between pb-2">
-            <div className=" ont-bold text-2xl">Transport</div>
+            <div className=" ont-bold text-2xl">สายการขนส่ง</div>
             <Button type="primary" onClick={() => onClickModal("create", null)}>
-              Add
+              เพิ่ม
             </Button>
           </div>
         }

@@ -15,6 +15,7 @@ export type TdataTransport = {
   tptlId: string;
   name: string;
   level: number;
+
   createdAt?: Date;
   updatedAt?: Date;
 };
@@ -33,6 +34,7 @@ export type ITTransportForm = {
   cusId: string;
   cusName?: string;
   level: number;
+  Customer?: ITCustomer;
 };
 export type ITTransport = {
   id: number;
@@ -44,4 +46,5 @@ export type ITCustomer = {
   titleName: string;
   firstName: string;
   lastName: string;
+  storeName?: string;
 };

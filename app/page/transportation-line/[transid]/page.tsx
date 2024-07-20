@@ -58,7 +58,7 @@ export default function Page() {
     // setTranspotLineManage({ tptlId: tptlId, transpotLine: lines.data });
     if (lines.data && lines.data.length > 0) {
       const items = lines.data.map((line, index) => ({
-        children: line.cusName,
+        children: line.Customer?.storeName ? line.Customer?.storeName : "",
         // color: "green",
         dot: <div style={{ fontSize: "25px" }}>{index + 1}</div>,
       }));
@@ -101,7 +101,7 @@ export default function Page() {
         title={
           <div className="flex justify-between pb-2">
             <div className=" ont-bold text-2xl">
-              Transport Line :{transport?.name}
+              สายการขนส่ง :{transport?.name}
             </div>
             <div></div>
           </div>

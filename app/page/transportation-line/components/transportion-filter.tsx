@@ -21,7 +21,7 @@ export const TransportFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
       <div className=" grid md:grid-cols-4   gap-2">
         <div>
           <Form.Item<TdataTransportCreateDto>
-            label={`name`}
+            label={`ชื่อสายขนส่ง`}
             name={`name`}
             className="m-0"
           >
@@ -44,7 +44,7 @@ export const TransportFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
         <Form.Item className="m-0 pt-1">
           <Space>
             <Button type="primary" htmlType="submit">
-              Submit
+              ค้นหา
             </Button>
           </Space>
         </Form.Item>
