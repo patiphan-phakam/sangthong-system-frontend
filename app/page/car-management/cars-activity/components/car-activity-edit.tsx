@@ -1,6 +1,15 @@
 import { CarOutlined } from "@ant-design/icons";
-import { Button, Form, FormInstance, Input, Modal, Switch } from "antd";
-import React from "react";
+import {
+  Button,
+  Form,
+  FormInstance,
+  Input,
+  Modal,
+  Select,
+  Switch,
+  Typography,
+} from "antd";
+import React, { useState } from "react";
 import { InForm } from "../common";
 
 export interface props {
@@ -16,6 +25,9 @@ export const CarActivityEdit: React.FC<props> = ({
   setOpenModalEdit,
   onSubmitEdit,
 }): React.ReactElement => {
+  const [checktypeactivity, setCheckTypeActivity] = useState<string>(
+    formEdit.getFieldValue("wayOfCalculator")
+  );
   return (
     <>
       <Modal
@@ -45,8 +57,31 @@ export const CarActivityEdit: React.FC<props> = ({
             label={`ระยะเวลา / เลขไมล์ :`}
             required
           >
-            <Input />
+            <Select
+              placeholder="โปรดเลือก"
+              options={[
+                { value: "day", label: "ระยะเวลา" },
+                { value: "miles", label: "เลขไมล์" },
+              ]}
+              onChange={(e) => {
+                setCheckTypeActivity(e);
+              }}
+            />
           </Form.Item>
+          {checktypeactivity ? (
+            <Form.Item
+              name={`numbersOrDays`}
+              label={checktypeactivity === "day" ? `เดือน :` : `รอบไมล์ :`}
+              required
+            >
+              <Input />
+            </Form.Item>
+          ) : null}
+          {checktypeactivity === "day" ? (
+            <div className="w-full flex justify-center mb-4 ">
+              <Typography className="text-red-500">{`หมายเหตุ : ระยะเวลาให้กรอกเป็นเดือน หาก 1 ปี ให้กรอก 12 เดือน`}</Typography>
+            </div>
+          ) : null}
           <div className="flex justify-end gap-2">
             <Form.Item>
               <Button
