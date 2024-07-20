@@ -2,9 +2,11 @@ import {
   CarOutlined,
   ControlOutlined,
   DashboardOutlined,
+  FileSyncOutlined,
   FileTextOutlined,
   LogoutOutlined,
   TeamOutlined,
+  TruckOutlined,
   UserOutlined,
 } from "@ant-design/icons";
 import { MenuProps } from "antd";
@@ -54,6 +56,8 @@ export const groupRolesConfig = {
   userManagmentModule: "um-m",
   product: "pd",
   bill: "b",
+  transportationLine: "tl",
+  orderList: "ol",
 };
 
 export const MenuSider = [
@@ -142,33 +146,18 @@ export const MenuSider = [
       },
     ],
   },
+
   {
     key: `transportation-line`,
-    icon: <CarOutlined />,
+    icon: <TruckOutlined />,
     label: `Transportation Line`,
-    roles: [groupRolesConfig.userManagment],
-    children: [
-      {
-        key: `transportation-line`,
-        icon: <FileTextOutlined />,
-        label: "Transportation Line",
-        roles: [groupRolesConfig.admin],
-      },
-    ],
+    roles: [groupRolesConfig.transportationLine],
   },
   {
     key: `order-list`,
-    icon: <CarOutlined />,
+    icon: <FileSyncOutlined />,
     label: `Oders List`,
-    roles: [groupRolesConfig.userManagment],
-    children: [
-      {
-        key: `order-list`,
-        icon: <FileTextOutlined />,
-        label: "Oders List",
-        roles: [groupRolesConfig.userManagment],
-      },
-    ],
+    roles: [groupRolesConfig.orderList],
   },
   {
     key: `bill`,
