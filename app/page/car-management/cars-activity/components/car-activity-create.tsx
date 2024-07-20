@@ -4,11 +4,13 @@ import {
   FormInstance,
   Input,
   Modal,
+  Select,
   Switch,
+  Typography,
   Upload,
   UploadProps,
 } from "antd";
-import React from "react";
+import React, { useState } from "react";
 import { InForm } from "../common";
 import { CarOutlined } from "@ant-design/icons";
 import { RcFile, UploadFile } from "antd/es/upload";
@@ -26,6 +28,7 @@ export const CarActivityCreate: React.FC<props> = ({
   openModalAdd,
   formAdd,
 }) => {
+  const [checktypeactivity, setCheckTypeActivity] = useState<string>("");
   return (
     <>
       <div>
@@ -56,15 +59,38 @@ export const CarActivityCreate: React.FC<props> = ({
           onFinish={onSubmitSave}
         >
           <Form.Item name={`name`} label={`ชื่อการจัดการ :`} required>
-            <Input />
+            <Input placeholder="กรอกข้อมูล" />
           </Form.Item>
           <Form.Item
             name={`wayOfCalculator`}
             label={`ระยะเวลา / เลขไมล์ :`}
             required
           >
-            <Input />
+            <Select
+              placeholder="โปรดเลือก"
+              options={[
+                { value: "day", label: "ระยะเวลา" },
+                { value: "miles", label: "เลขไมล์" },
+              ]}
+              onChange={(e) => {
+                setCheckTypeActivity(e);
+              }}
+            />
           </Form.Item>
+          {checktypeactivity ? (
+            <Form.Item
+              name={`numbersOrDays`}
+              label={checktypeactivity === "day" ? `เดือน :` : `รอบไมล์ :`}
+              required
+            >
+              <Input />
+            </Form.Item>
+          ) : null}
+          {checktypeactivity === "day" ? (
+            <div className="w-full flex justify-center mb-4 ">
+              <Typography className="text-red-500">{`หมายเหตุ : ระยะเวลาให้กรอกเป็นเดือน หาก 1 ปี ให้กรอก 12 เดือน`}</Typography>
+            </div>
+          ) : null}
           <div className="flex justify-end gap-2">
             <Form.Item>
               <Button

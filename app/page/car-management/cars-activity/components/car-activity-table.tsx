@@ -53,9 +53,17 @@ export const CarActivityTable: React.FC<prop> = ({
     },
 
     {
-      title: "เลขไมล์",
+      title: "รอบที่เลือก",
       dataIndex: "wayOfCalculator",
       key: "wayOfCalculator",
+      render: (e: string) => (e === "day" ? "เดือน" : "เลขไมล์"),
+    },
+    {
+      title: "เลขไมล์ / เดือน",
+      dataIndex: "numbersOrDays",
+      key: "numbersOrDays",
+      render: (e: number, event: ITypeCarActivity) =>
+        event.wayOfCalculator === "day" ? `${e} เดือน` : e,
     },
 
     {

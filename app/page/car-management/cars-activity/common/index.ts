@@ -2,6 +2,7 @@ export interface ITypeCarActivity {
   acId: string;
   name: string;
   wayOfCalculator: string;
+  numbersOrDays: number;
 }
 export interface ITypeRes {
   data: ITypeCarActivity[];
@@ -19,4 +20,5 @@ export interface InForm {
   name?: string;
   wayOfCalculator?: string;
   createAt?: Date;
+  numbersOrDays?: number;
 }
