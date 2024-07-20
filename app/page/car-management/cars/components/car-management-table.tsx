@@ -14,7 +14,6 @@ import { CarManagementModalDetail } from "./car-management-modal-detail";
 export interface prop {
   dataSource: ITypeCar[];
   pagination: TablePaginationConfig;
-  loading: boolean;
   onChangePagination: (pagination: TablePaginationConfig) => void;
   onShowEditModal: (form: ITypeCar | undefined, status: boolean) => void;
   onShowDeleteModal: (carId: string | undefined) => void;
@@ -23,7 +22,6 @@ export interface prop {
 export const CarManagementTable: React.FC<prop> = ({
   dataSource,
   pagination,
-  loading,
   onChangePagination,
   onShowEditModal,
   onShowDeleteModal,
