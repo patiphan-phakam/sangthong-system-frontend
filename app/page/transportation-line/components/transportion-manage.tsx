@@ -228,6 +228,7 @@ const TransportionManage: React.FC<prop> = ({
         <Form onFinish={addShopToLine} form={addCusForm}>
           <Form.Item label="ร้านค้า" name="cusId">
             <Select
+              showSearch
               options={customerList.map((cus) => ({
                 value: cus.cusId,
                 label: `${cus.storeName} `,
