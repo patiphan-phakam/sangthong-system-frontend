@@ -1,6 +1,12 @@
 "use client";
 import "./globals.css";
 import AuthProvider from "@/provider/AuthProvider";
+import { Prompt } from "next/font/google";
+
+const prompt = Prompt({
+  subsets: ["latin", "thai"],
+  weight: "100",
+});
 
 export default function RootLayout({
   children,
@@ -8,8 +14,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className=" m-0">
+    <html>
+      <body className={prompt.className}>
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

@@ -1,6 +1,14 @@
 "use client";
 
-import { Form, Checkbox, Button, Input, Card, Spin } from "antd";
+import {
+  Form,
+  Checkbox,
+  Button,
+  Input,
+  Card,
+  Spin,
+  ConfigProvider,
+} from "antd";
 import { useForm } from "antd/es/form/Form";
 import { signIn } from "next-auth/react";
 import { useEffect, useState } from "react";
@@ -62,61 +70,71 @@ export default function Login() {
   }
 
   return (
-    <div
-      className="grid grid-cols-1  overflow-hidden   "
-      style={{ backgroundColor: "#00a191" }}
-    >
-      <div className="flex justify-center items-center h-screen w-full ">
-        <Card className=" p-5">
-          <Form
-            form={form}
-            initialValues={{ remember: false }}
-            onFinish={onFinish}
-            autoComplete="off"
-            layout="vertical"
-          >
-            <div className="flex justify-center m-5 mb-8">
-              <img
-                src="/vercel.svg"
-                alt="logo-page"
-                className={`w-60 md:w-80 h-auto`}
-              />
-            </div>
-            <Form.Item<FieldType>
-              label="Username"
-              name="username"
-              rules={[
-                { required: true, message: "Please input your username!" },
-              ]}
-            >
-              <Input
-                style={{ width: "100%" }}
-                onChange={(event) => setUsername(event.target.value)}
-              />
-            </Form.Item>
+    <>
+      <ConfigProvider
+        theme={{
+          token: {
+            colorPrimary: "#00a191",
+          },
+        }}
+      >
+        <div
+          className="grid grid-cols-1  overflow-hidden"
+          style={{ backgroundColor: "#00a191" }}
+        >
+          <div className="flex justify-center items-center h-screen w-full ">
+            <Card className="p-5">
+              <Form
+                form={form}
+                initialValues={{ remember: false }}
+                onFinish={onFinish}
+                autoComplete="off"
+                layout="vertical"
+              >
+                <div className="flex justify-center m-5 mb-8">
+                  <img
+                    src="/vercel.svg"
+                    alt="logo-page"
+                    className={`w-60 md:w-80 h-auto`}
+                  />
+                </div>
+                <Form.Item<FieldType>
+                  label="Username"
+                  name="username"
+                  rules={[
+                    { required: true, message: "Please input your username!" },
+                  ]}
+                >
+                  <Input
+                    style={{ width: "100%" }}
+                    onChange={(event) => setUsername(event.target.value)}
+                  />
+                </Form.Item>
 
-            <Form.Item<FieldType>
-              label="Password"
-              name="password"
-              rules={[
-                { required: true, message: "Please input your password!" },
-              ]}
-            >
-              <Input.Password />
-            </Form.Item>
+                <Form.Item<FieldType>
+                  label="Password"
+                  name="password"
+                  rules={[
+                    { required: true, message: "Please input your password!" },
+                  ]}
+                >
+                  <Input.Password />
+                </Form.Item>
 
-            <Form.Item<FieldType> name="remember" valuePropName="checked">
-              <Checkbox onClick={handleRemember}>Remember me</Checkbox>
-            </Form.Item>
+                <Form.Item<FieldType> name="remember" valuePropName="checked">
+                  <Checkbox onClick={handleRemember}>Remember me</Checkbox>
+                </Form.Item>
 
-            <Form.Item className="flex justify-center">
-              <Button type="primary" htmlType="submit">
-                Sign In
-              </Button>
-            </Form.Item>
-          </Form>
-        </Card>
-      </div>
-    </div>
+                <Form.Item className="flex justify-center">
+                  <Button type="primary" htmlType="submit">
+                    Sign In
+                  </Button>
+                </Form.Item>
+              </Form>
+            </Card>
+          </div>
+        </div>
+      </ConfigProvider>
+    </>
   );
 }

@@ -32,8 +32,8 @@ export const authOptions = {
           }
 
           return user;
-        } catch (error) {
-          return null;
+        } catch (error: any) {
+          throw new Error(error);
         }
       },
     }),

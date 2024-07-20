@@ -57,7 +57,7 @@ export const BillDetailFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
         <Form.Item className="m-0 pt-1">
           <Space>
             <Button type="primary" htmlType="submit">
-              Submit
+              ค้นหา
             </Button>
           </Space>
         </Form.Item>

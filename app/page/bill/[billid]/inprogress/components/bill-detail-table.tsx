@@ -90,6 +90,7 @@ export const BillDetailTable: React.FC<Props> = ({
       onChange={onChangePagination}
       rowKey={(data, index?: number) => data.id}
       scroll={{ x: 1500 }}
+      bordered
     />
   );
 };
