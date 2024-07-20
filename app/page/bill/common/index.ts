@@ -51,13 +51,11 @@ export type TmanagementDataDetail = {
   dataBillDetail: TdataBillDetail[];
   dataBillDetailCount: number;
   dataBill: TdataBill | null;
+  dataBillWithdraw: TdataBillWithdraw | null;
 };
 
 export type TbillDetailFilter = {
-  typeDateFilter?: TypeDateFilter;
-  date?: Date | string;
-  billDetailId?: string;
-  proId?: string;
+  product: string;
 };
 
 export type TdataBillDetail = {
@@ -69,10 +67,43 @@ export type TdataBillDetail = {
   proId: string;
   proNo: string;
   proName: string;
-  proNum: string;
+  proNum: number;
   proUnit: string;
   proPrice: string;
   proPriceTotal: string;
   createdAt: string | Date;
   updatedAt: string | Date;
+};
+
+//--->>bill Withdraw<<---//
+
+export type TdataBillWithdrawCreate = {
+  billId: string;
+  status: string;
+};
+
+export type TdataBillWithdraw = {
+  id: number;
+  billWithdrawId: string;
+  billId: string;
+  status: "NEW" | "INPROGRESS" | "COMPLETE";
+  userId: string;
+  completeAt: string | Date | null;
+  createdAt: string | Date | null;
+  updatedAt: string | Date | null;
+};
+
+//--->>bill Withdraw detail<<---//
+
+export type TdataBillWithdrawDetailCreate = {
+  billId: string;
+  orderNum: string;
+  proId: string;
+  proNo?: string | null;
+  proName?: string | null;
+  proNum?: number | string | null;
+  proUnit?: string | null;
+  proPrice?: string | null;
+  proPriceTotal?: string | null;
+  status?: string | null;
 };
