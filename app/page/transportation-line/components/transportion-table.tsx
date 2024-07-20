@@ -1,23 +1,27 @@
 import { Button, Table, TablePaginationConfig } from "antd";
 import React from "react";
 import { TdataTransport, TmanagementData } from "../common";
+import { formatDate } from "@/utils";
 
 type Props = {
   onClickModal: (status: "create" | "edit", record: TdataTransport) => void;
+  onManageLine: (tptlId: string) => void;
   managementData: TmanagementData;
   onChangePagination: (pagination: TablePaginationConfig) => void;
 };
 export const TransportTable: React.FC<Props> = ({
   onClickModal,
+  onManageLine,
   managementData,
   onChangePagination,
 }) => {
-  const columns = [
+  const columns: any = [
     {
-      title: "Name",
+      title: "ลำดับ",
       dataIndex: "name",
       key: "name",
-      width: "10%",
+      width: 50,
+      align: "center",
       render: (id: number, record: TdataTransport, index: number) =>
         managementData.pagination.current && managementData.pagination.pageSize
           ? (managementData.pagination.current - 1) *
@@ -27,42 +31,67 @@ export const TransportTable: React.FC<Props> = ({
           : "",
     },
     {
-      title: "Name",
+      title: "ชื่อสายขนส่ง",
       dataIndex: "name",
       key: "name",
-      width: "30%",
+      width: 200,
     },
     {
-      title: "Level",
+      title: "ลำดับสาย",
       dataIndex: "level",
       key: "level",
-      width: "10%",
+      align: "center",
+      width: 100,
     },
     {
-      title: "Create Date",
+      title: "วันที่สร้าง",
       dataIndex: "createdAt",
       key: "createdAt",
-      width: "10%",
+      align: "center",
+      render: (date: string) => formatDate(date),
+      width: 100,
     },
     {
-      title: "Update Date",
+      title: "วันที่แก้ไข",
       dataIndex: "updatedAt",
       key: "updatedAt",
-      width: "10%",
+      align: "center",
+      width: 100,
+      render: (date: string) => formatDate(date),
     },
     {
-      title: "Action",
+      title: "เส้นทาง",
+      dataIndex: "tptlId",
+      key: "tptlId",
+      align: "center",
+      width: 100,
+      render: (tptlId: string) => (
+        <Button type="link" href={`/page/transportation-line/${tptlId}`}>
+          แสดง
+        </Button>
+      ),
+    },
+    {
+      title: "ดำเนินการ",
       dataIndex: "id",
-      width: "20%",
+      width: 100,
+      align: "center",
       key: "id",
       render: (id: number, record: TdataTransport) => (
-        <div className=" flex space-x-2">
+        <div className=" justify-center flex space-x-2">
           <Button
             size="small"
             type="primary"
             onClick={() => onClickModal("edit", record)}
           >
-            Edit
+            แก้ไข
+          </Button>
+          <Button
+            size="small"
+            type="primary"
+            onClick={() => onManageLine(record.tptlId)}
+          >
+            จัดการ
           </Button>
         </div>
       ),
@@ -77,6 +106,7 @@ export const TransportTable: React.FC<Props> = ({
       pagination={managementData.pagination}
       onChange={onChangePagination}
       rowKey={(data, index?: number) => data.id}
+      scroll={{ x: 750 }}
     />
   );
 };

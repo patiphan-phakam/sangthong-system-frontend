@@ -10,6 +10,20 @@ export interface ITypeCar {
   createAt: Date;
   updateAt: Date;
   pathImage: Blob;
+  carActivityLog?: [];
+  pathImageAny: any;
+  carImage: ITypeCarImage[];
+}
+
+export interface ITypeCarImage {
+  carId: string;
+  carImageId: string;
+  carImageName: string;
+  createdAt: string;
+  fileExtension: string;
+  id: 50;
+  level: string;
+  updatedAt: string;
 }
 export interface ITypeRes {
   data: ITypeCar[];

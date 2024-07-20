@@ -195,12 +195,12 @@ const CustomerCreateForm: React.FC<prop> = ({
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item<ITCustomerForm> name={"coin"} label={"Confirm"}>
+          <Form.Item<ITCustomerForm> name={"coin"} label={"Coin"}>
             <InputNumber />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item<ITCustomerForm> name={"coinUpdate"} label={"Confirm"}>
+          <Form.Item<ITCustomerForm> name={"coinUpdate"} label={"Coin Update"}>
             <DatePicker format={"DD/MM/YYYY"} />
           </Form.Item>
         </Col>
