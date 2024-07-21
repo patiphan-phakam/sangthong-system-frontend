@@ -92,7 +92,7 @@ export default function ProductPage() {
     form.resetFields();
     setManagementData({ ...managementData, loading: true, statusModal: false });
   };
-  
+
   const onChangePagination = (pagination: TablePaginationConfig) => {
     setManagementData({
       ...managementData,

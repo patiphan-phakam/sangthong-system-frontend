@@ -113,7 +113,7 @@ const TransportionManage: React.FC<prop> = ({
     // },
     {
       title: "ร้านค้า",
-      dataIndex: ["Customer", "storeName"],
+      dataIndex: ["customer", "storeName"],
       key: "Customer",
       width: 70,
     },
@@ -229,9 +229,11 @@ const TransportionManage: React.FC<prop> = ({
           <Form.Item label="ร้านค้า" name="cusId">
             <Select
               showSearch
+              optionFilterProp="label"
               options={customerList.map((cus) => ({
                 value: cus.cusId,
                 label: `${cus.storeName} `,
+
                 // label: `${cus.titleName}${cus.firstName} ${cus.lastName} ${
                 //   cus.storeName
                 // } ${cus.storeName ? `(${cus.storeName})` : ``} `,

@@ -29,23 +29,23 @@ export const CarManagementModalDetail: React.FC<
 
   const columns = [
     {
-      key: ["CarActivity", "name"],
-      dataIndex: ["CarActivity", "name"],
+      key: ["carActivity", "name"],
+      dataIndex: ["carActivity", "name"],
       title: "ประเภทการซ่อมบำรุง",
     },
     {
-      key: ["CarActivity", "wayOfCalculator"],
-      dataIndex: ["CarActivity", "wayOfCalculator"],
+      key: ["carActivity", "wayOfCalculator"],
+      dataIndex: ["carActivity", "wayOfCalculator"],
       title: "รอบตรวจเช็ค",
     },
     {
-      key: ["User", "username"],
-      dataIndex: ["User", "username"],
+      key: ["user", "username"],
+      dataIndex: ["user", "username"],
       title: "คนทำรายการ",
     },
     {
-      key: ["CarActivity", "createdAt"],
-      dataIndex: ["CarActivity", "createdAt"],
+      key: ["carActivity", "createdAt"],
+      dataIndex: ["carActivity", "createdAt"],
       title: "วันที่ทำรายการ",
     },
   ];
