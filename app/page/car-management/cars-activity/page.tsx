@@ -160,6 +160,7 @@ const page = () => {
                 acId: id?.acId,
                 name: id?.name,
                 wayOfCalculator: id?.wayOfCalculator,
+                numbersOrDays: id?.numbersOrDays,
               });
               setOpenModalEdit(status);
             }}

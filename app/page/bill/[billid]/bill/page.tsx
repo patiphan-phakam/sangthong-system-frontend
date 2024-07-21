@@ -14,16 +14,20 @@ import {
   Image,
   Typography,
   DatePicker,
+  Space,
+  Modal,
+  Select,
 } from "antd";
 import React, { useEffect, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
 import BillServices from "../../services/bill.service";
-import { TbillDetailFilter, TmanagementDataDetail } from "../../common";
+import { TbillDetailFilter, TdataBillWithdrawDetailCreate, TmanagementDataDetail } from "../../common";
 import { useParams } from "next/navigation";
 import { BillDetailTable } from "./components/bill-detail-table";
 import { BillDetailFilter } from "./components/bill-detail-filter";
 import dayjs from "dayjs";
+import { ExclamationCircleOutlined } from "@ant-design/icons";
 
 const { Title, Text } = Typography;
 
@@ -35,6 +39,7 @@ export default function PageDetail() {
   }>();
   const [form] = useForm();
   const [formFilter] = useForm();
+  const [modal, contextHolder] = Modal.useModal();
   const [managementData, setManagementData] = useState<TmanagementDataDetail>({
     pagination: {
       total: 0,
@@ -46,6 +51,7 @@ export default function PageDetail() {
     dataBillDetail: [],
     dataBillDetailCount: 0,
     dataBill: null,
+    dataBillWithdraw: null,
   });
 
   useEffect(() => {
@@ -57,6 +63,9 @@ export default function PageDetail() {
       (Number(managementData.pagination.current) - 1) *
       Number(managementData.pagination.pageSize);
     const take = Number(managementData.pagination.pageSize);
+    const resBillWithdraw = await billServices.findWithdrawByBillId(
+      params.billid
+    );
     const resBill = await billServices.findBillById(params.billid);
     const resbillDetailAll = await billServices.findBillDetails(
       managementData.params,
@@ -69,14 +78,16 @@ export default function PageDetail() {
       dataBillDetail: resbillDetailAll.data,
       dataBillDetailCount: resbillDetailAll.total,
       dataBill: resBill,
+      dataBillWithdraw: resBillWithdraw,
     });
   };
-  const onFilter = async (event: TbillDetailFilter) => {
-    setManagementData({
-      ...managementData,
-      params: event,
-      loading: true,
-    });
+  const onSubmitProduct = async (event: TdataBillWithdrawDetailCreate) => {
+    console.log(event)
+    // setManagementData({
+    //   ...managementData,
+    //   params: event,
+    //   loading: true,
+    // });
   };
 
   const onChangePagination = (pagination: TablePaginationConfig) => {
@@ -87,13 +98,50 @@ export default function PageDetail() {
     });
   };
 
+  const confirm = () => {
+    modal.confirm({
+      title: "เริ่มเดินบิล",
+      icon: <ExclamationCircleOutlined />,
+      content: "เริ่มเดินบิล",
+      okText: "ยืนยัน",
+      cancelText: "ยกเลิก",
+      onOk: async () => {
+        const dataCreate = {
+          billId: params.billid,
+          status: "NEW",
+        };
+        const resStartBill = await billServices.createBillWithdraw(dataCreate);
+      },
+    });
+  };
+
   return (
     <Spin spinning={managementData.loading} size="large">
       <Card
         title={
           <div className="flex justify-between pb-2">
             <div className=" text-1xl">รายละเอียดบิล</div>
-            <Button type="primary">บันทึก</Button>
+            <div>
+              <Space>
+                <Button
+                  type="primary"
+                  onClick={confirm}
+                  disabled={
+                    managementData.dataBillWithdraw === null ? false : true
+                  }
+                >
+                  เริ่มบิล
+                </Button>
+                <Button
+                  type="primary"
+                  disabled={
+                    managementData.dataBillWithdraw === null ? true : false
+                  }
+                >
+                  บันทึก
+                </Button>
+              </Space>
+            </div>
           </div>
         }
         styles={{ body: { paddingTop: "0px" } }}
@@ -105,35 +153,40 @@ export default function PageDetail() {
         </div>
         <Form size="small" labelCol={{ sm: 4, md: 6 }}>
           <Row gutter={[20, 0]}>
-            <Col span={12} md={9}>
+            <Col span={24} md={8}>
               <Form.Item label="รหัสลูกค้า">
                 <Text>{managementData.dataBill?.cusId}</Text>
               </Form.Item>
-              <Form.Item label="เลขที่บิล">
+            </Col>
+            <Col span={24} md={8}>
+              <Form.Item label="ชื่อร้าน">
                 <Text>{managementData.dataBill?.billId}</Text>
               </Form.Item>
             </Col>
-            <Col span={12} md={9}>
-              <Form.Item label="ชื่อลูกค้า">
+            <Col span={24} md={8}>
+              <Form.Item label="เลขที่บิล">
                 <Text>{managementData.dataBill?.cusName}</Text>
               </Form.Item>
+            </Col>
+            <Col span={24} md={8}>
               <Form.Item label="วันที่">
                 <Text>
                   {dayjs(managementData.dataBill?.createdAt).toString()}
                 </Text>
               </Form.Item>
             </Col>
-            <Col span={12} md={6}>
-              <Image
-                width={150}
-                src="https://zos.alipayobjects.com/rmsportal/jkjgkEfvpUPVyRjUImniVslZfWPnJuuZ.png"
-              />
+            <Col span={24} md={8}>
+              <Form.Item label="หมายเหตุ">
+                <Text>
+                  {dayjs(managementData.dataBill?.createdAt).toString()}
+                </Text>
+              </Form.Item>
             </Col>
           </Row>
         </Form>
       </Card>
-      <Card title="ค้นหาข้อมูล">
-        <BillDetailFilter formFilter={formFilter} onFilter={onFilter} />
+      <Card>
+        <BillDetailFilter formFilter={formFilter} onSubmitProduct={onSubmitProduct} />
       </Card>
       <Card title="ข้อมูล">
         <BillDetailTable
@@ -141,6 +194,8 @@ export default function PageDetail() {
           onChangePagination={onChangePagination}
         />
       </Card>
+
+      {contextHolder}
     </Spin>
   );
 }
