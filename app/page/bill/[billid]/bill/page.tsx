@@ -71,8 +71,8 @@ export default function PageDetail() {
       params.billid
     );
     const resBill = await billServices.findBillById(params.billid);
-    const resbillDetailAll = await billServices.findBillDetails(
-      managementData.params,
+    const resbillDetailAll = await billServices.findBysql(
+      params.billid,
       skip,
       take
     );
@@ -106,7 +106,7 @@ export default function PageDetail() {
           billId: params.billid,
           status: "NEW",
         };
-        const resStartBill = await billServices.createBillWithdraw(dataCreate);
+        await billServices.createBillWithdraw(dataCreate);
       },
     });
   };

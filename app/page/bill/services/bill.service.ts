@@ -22,6 +22,11 @@ export interface ITBillServices {
     skip?: number,
     take?: number
   ) => Promise<{ data: TdataBillDetail[]; total: number }>;
+  findBysql: (
+    billId: string,
+    skip?: number,
+    take?: number
+  ) => Promise<{ data: TdataBillDetail[]; total: number }>;
   findBillDetailById: (billDetailId: string) => Promise<any>;
   searchBillDetails: (billDetailId: string) => Promise<any>;
   validateProNum: (billDetailId: string, proNum: number) => Promise<any>;
@@ -67,6 +72,13 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
       return await axiosInstance
         .get(`${billDetailUrl}`, {
           params: { query: query, take: take, skip: skip },
+        })
+        .then((res) => res.data);
+    },
+    findBysql: async (billId, skip, take) => {
+      return await axiosInstance
+        .get(`${billDetailUrl}/findbysql/${billId}`, {
+          params: { take: take, skip: skip },
         })
         .then((res) => res.data);
     },
