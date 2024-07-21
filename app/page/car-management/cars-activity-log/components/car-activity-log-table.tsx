@@ -52,12 +52,12 @@ export const CarActivityLogTable: React.FC<prop> = ({
     },
     {
       title: "ชื่อการจัดการ",
-      dataIndex: ["CarActivity", "name"],
+      dataIndex: ["carActivity", "name"],
       key: "id",
     },
     {
       title: "ชื่อผู้ใช้",
-      dataIndex: ["User", "nickname"],
+      dataIndex: ["user", "nickname"],
       key: "id",
     },
     {
