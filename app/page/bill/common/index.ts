@@ -73,6 +73,7 @@ export type TdataBillDetail = {
   proPriceTotal: string;
   createdAt: string | Date;
   updatedAt: string | Date;
+  status?: string | null;
 };
 
 //--->>bill Withdraw<<---//

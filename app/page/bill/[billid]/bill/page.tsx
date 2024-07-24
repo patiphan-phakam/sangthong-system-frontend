@@ -22,7 +22,11 @@ import React, { useEffect, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
 import BillServices from "../../services/bill.service";
-import { TbillDetailFilter, TdataBillWithdrawDetailCreate, TmanagementDataDetail } from "../../common";
+import {
+  TbillDetailFilter,
+  TdataBillWithdrawDetailCreate,
+  TmanagementDataDetail,
+} from "../../common";
 import { useParams } from "next/navigation";
 import { BillDetailTable } from "./components/bill-detail-table";
 import { BillDetailFilter } from "./components/bill-detail-filter";
@@ -67,8 +71,8 @@ export default function PageDetail() {
       params.billid
     );
     const resBill = await billServices.findBillById(params.billid);
-    const resbillDetailAll = await billServices.findBillDetails(
-      managementData.params,
+    const resbillDetailAll = await billServices.findBysql(
+      params.billid,
       skip,
       take
     );
@@ -80,14 +84,6 @@ export default function PageDetail() {
       dataBill: resBill,
       dataBillWithdraw: resBillWithdraw,
     });
-  };
-  const onSubmitProduct = async (event: TdataBillWithdrawDetailCreate) => {
-    console.log(event)
-    // setManagementData({
-    //   ...managementData,
-    //   params: event,
-    //   loading: true,
-    // });
   };
 
   const onChangePagination = (pagination: TablePaginationConfig) => {
@@ -110,7 +106,7 @@ export default function PageDetail() {
           billId: params.billid,
           status: "NEW",
         };
-        const resStartBill = await billServices.createBillWithdraw(dataCreate);
+        await billServices.createBillWithdraw(dataCreate);
       },
     });
   };
@@ -186,7 +182,11 @@ export default function PageDetail() {
         </Form>
       </Card>
       <Card>
-        <BillDetailFilter formFilter={formFilter} onSubmitProduct={onSubmitProduct} />
+        <BillDetailFilter
+          formFilter={formFilter}
+          managementData={managementData}
+          setManagementData={setManagementData}
+        />
       </Card>
       <Card title="ข้อมูล">
         <BillDetailTable

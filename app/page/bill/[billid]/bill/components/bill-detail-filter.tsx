@@ -11,56 +11,32 @@ import {
   Space,
 } from "antd";
 import React, { useState } from "react";
-import { TdataBillWithdrawDetailCreate, TdataBillDetail } from "../../../common";
+import {
+  TdataBillWithdrawDetailCreate,
+  TdataBillDetail,
+  TmanagementDataDetail,
+} from "../../../common";
 import BillServices from "../../../services/bill.service";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
+import { useForm } from "antd/es/form/Form";
 
 type Props = {
   formFilter: FormInstance;
-  onSubmitProduct: (event: TdataBillWithdrawDetailCreate) => void;
+  managementData: TmanagementDataDetail;
+  setManagementData: (data: TmanagementDataDetail) => void;
 };
 
 export const BillDetailFilter: React.FC<Props> = ({
   formFilter,
-  onSubmitProduct,
+  managementData,
+  setManagementData,
 }) => {
   const useAxiosAuth = UseAxiosAuth();
   const billServices = BillServices(useAxiosAuth);
+  const [formSearch] = useForm();
   const [modalConfrim, setModalConfrim] = useState<boolean>(false);
-  const dataMock: TdataBillDetail[] = [
-    {
-      id: 1,
-      billDetailId: "0002",
-      billId: "ac659859-784c-4195-8c49-819e7aec1ed7",
-      orderId: "OR1720860678942",
-      orderNum: "1",
-      proId: "2",
-      proNo: "ก298",
-      proName: "โกเฟ้น",
-      proNum: 5,
-      proUnit: "กล่องเล็ก",
-      proPrice: "78.00",
-      proPriceTotal: "390.00",
-      createdAt: "2024-07-15T15:43:04.901Z",
-      updatedAt: "2024-07-15T15:43:04.901Z",
-    },
-    {
-      id: 2,
-      billDetailId: "0003",
-      billId: "ac659859-784c-4195-8c49-819e7aec1ed7",
-      orderId: "OR1720860678942",
-      orderNum: "1",
-      proId: "3",
-      proNo: "ก299",
-      proName: "คอลเกต",
-      proNum: 5,
-      proUnit: "กล่องเล็ก",
-      proPrice: "78.00",
-      proPriceTotal: "390.00",
-      createdAt: "2024-07-20T14:40:33.653Z",
-      updatedAt: "2024-07-20T14:40:33.653Z",
-    },
-  ];
+  const [dataSearch, setDataSearch] = useState<TdataBillDetail[]>([]);
+  const [loading, setLoading] = useState<boolean>(false);
 
   const mockDataUnit = [
     {
@@ -78,19 +54,23 @@ export const BillDetailFilter: React.FC<Props> = ({
   ];
 
   const conFrimSelect = async (billDetailId: string) => {
+    if (billDetailId === undefined) return;
+    formFilter.resetFields();
     setModalConfrim(true);
-    const data = dataMock.filter(
+    const data = dataSearch.filter(
       (item: TdataBillDetail) => item.billDetailId === billDetailId
     );
-    console.log(data[0]);
     formFilter.setFieldsValue({
       billDetailId: data[0].billDetailId,
+      billId: data[0].billId,
       proName: data[0].proName,
       proId: data[0].proId,
       proNum: 0,
       proUnit: mockDataUnit[0].name,
       proPrice: data[0].proPrice,
       proPriceTotal: data[0].proPriceTotal,
+      orderNum: data[0].orderNum,
+      proNo: data[0].proNo,
     });
   };
 
@@ -106,18 +86,37 @@ export const BillDetailFilter: React.FC<Props> = ({
       value
     );
 
-  const onChangUnit = async (value: number, option: any) => {
-    const validationFailReason = await onValidateProUnit(option.label);
-    if (validationFailReason) {
-      return message.error(validationFailReason);
-    }
+  const findDataBillDetail = async (event: string) => {
+    setLoading(true);
+    const resSearch = await billServices.searchBillDetails("0002");
+    setDataSearch(resSearch);
+    setLoading(false);
+  };
+
+  const onSubmitProduct = async (event: TdataBillWithdrawDetailCreate) => {
+    await billServices.updateBillWithdraw(event.billId, "INPROGRESS");
+    await billServices.createBillWithdrawDetail(event);
+
+    setManagementData({
+      ...managementData,
+      loading: true,
+    });
+    message.success("สำเร็จ");
+    formSearch.resetFields();
+    setDataSearch([]);
+    setModalConfrim(false);
   };
 
   return (
     <>
-      <Form>
+      <Form form={formSearch}>
         <div className=" grid grid-cols-2 pb-2">
-          <Input placeholder="ค้นหาข้อมูล" />
+          <Form.Item name={"search"}>
+            <Input
+              placeholder="ค้นหาข้อมูล"
+              onChange={(e) => findDataBillDetail(e.target.value)}
+            />
+          </Form.Item>
         </div>
         <div className=" grid grid-cols-2">
           <Form.Item
@@ -125,12 +124,13 @@ export const BillDetailFilter: React.FC<Props> = ({
             rules={[{ required: true, message: "โปรดเลือกข้อมูล!" }]}
           >
             <Select
+              loading={loading}
               showSearch
               allowClear
               placeholder="Select a person"
               optionFilterProp="label"
               onChange={conFrimSelect}
-              options={dataMock.map((item: TdataBillDetail) => ({
+              options={dataSearch.map((item: TdataBillDetail) => ({
                 value: item.billDetailId,
                 label: item.proName,
               }))}
@@ -151,15 +151,32 @@ export const BillDetailFilter: React.FC<Props> = ({
           onFinish={onSubmitProduct}
         >
           <Col span={24} md={20}>
+            <Form.Item name={"orderNum"} hidden>
+              <Input />
+            </Form.Item>
+            <Form.Item name={"proNo"} hidden>
+              <Input />
+            </Form.Item>
+            <Form.Item name={"billId"} hidden>
+              <Input />
+            </Form.Item>
             <Form.Item name={"billDetailId"} hidden>
               <Input />
             </Form.Item>
-            <Form.Item<TdataBillWithdrawDetailCreate> name={"proName"} label="ชื่อสินค้า" className=" m-2">
+            <Form.Item<TdataBillWithdrawDetailCreate>
+              name={"proName"}
+              label="ชื่อสินค้า"
+              className=" m-2"
+            >
               <Input className=" border-none" readOnly />
             </Form.Item>
           </Col>
           <Col span={24} md={20}>
-            <Form.Item<TdataBillWithdrawDetailCreate> name={"proId"} label="รหัสสินค้า" className=" m-2">
+            <Form.Item<TdataBillWithdrawDetailCreate>
+              name={"proId"}
+              label="รหัสสินค้า"
+              className=" m-2"
+            >
               <Input className=" border-none" readOnly />
             </Form.Item>
           </Col>
@@ -209,7 +226,11 @@ export const BillDetailFilter: React.FC<Props> = ({
             </Form.Item>
           </Col>
           <Col span={24} md={20}>
-            <Form.Item<TdataBillWithdrawDetailCreate> name={"proPrice"} label="ราคาต่อหน่วย" className=" m-2">
+            <Form.Item<TdataBillWithdrawDetailCreate>
+              name={"proPrice"}
+              label="ราคาต่อหน่วย"
+              className=" m-2"
+            >
               <InputNumber className=" w-full" />
             </Form.Item>
           </Col>

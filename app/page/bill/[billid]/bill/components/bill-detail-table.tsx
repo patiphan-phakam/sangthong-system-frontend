@@ -1,6 +1,7 @@
 import { Button, Space, Table, TablePaginationConfig, TableProps } from "antd";
 import React from "react";
 import { TdataBillDetail, TmanagementDataDetail } from "../../../common";
+import { CheckCircleFilled, CloseCircleFilled } from "@ant-design/icons";
 
 type Props = {
   managementData: TmanagementDataDetail;
@@ -16,6 +17,18 @@ export const BillDetailTable: React.FC<Props> = ({
       dataIndex: "id",
       key: "id",
       width: "5%",
+    },
+    {
+      title: "สถานะ",
+      dataIndex: "status",
+      key: "status",
+      width: "5%",
+      render: (value, record, index) =>
+        value ? (
+          <CheckCircleFilled style={{ color: "green" }} />
+        ) : (
+          <CloseCircleFilled style={{ color: "red" }} />
+        ),
     },
     {
       title: "รหัสสินค้า",
