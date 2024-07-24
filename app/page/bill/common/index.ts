@@ -100,11 +100,11 @@ export type TdataBillWithdrawDetailCreate = {
   billId: string;
   orderNum: string;
   proId: string;
-  proNo?: string | null;
-  proName?: string | null;
-  proNum?: number | string | null;
-  proUnit?: string | null;
-  proPrice?: string | null;
-  proPriceTotal?: string | null;
-  status?: string | null;
+  proNo: string;
+  proName: string;
+  proNum: number | string | null;
+  proUnit: string;
+  proPrice: string;
+  proPriceTotal: string;
+  status: string;
 };
