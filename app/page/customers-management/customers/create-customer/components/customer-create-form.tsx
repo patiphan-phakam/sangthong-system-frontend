@@ -92,6 +92,9 @@ const CustomerCreateForm: React.FC<prop> = ({
             <Input />
           </Form.Item>
         </Col>
+        <Col span={24} md={24}>
+          <Divider orientation="left">ข้อมูลส่วนตัว</Divider>
+        </Col>
         <Col span={24} md={8}>
           <Form.Item<ITCustomerForm>
             name={"titleName"}
@@ -137,6 +140,9 @@ const CustomerCreateForm: React.FC<prop> = ({
             <Input />
           </Form.Item>
         </Col>
+        <Col span={24} md={24}>
+          <Divider orientation="left">ข้อมูลการติดต่อ</Divider>
+        </Col>
         <Col span={24} md={8}>
           <Form.Item<ITCustomerForm>
             name={"phone"}
@@ -161,6 +167,9 @@ const CustomerCreateForm: React.FC<prop> = ({
             <Input />
           </Form.Item>
         </Col>
+        <Col span={24} md={24}>
+          <Divider orientation="left">ข้อมูลร้านค้า</Divider>
+        </Col>
         <Col span={24} md={8}>
           <Form.Item<ITCustomerForm>
             name={"businessLicense"}
@@ -178,7 +187,7 @@ const CustomerCreateForm: React.FC<prop> = ({
           >
             <Input />
           </Form.Item>
-        </Col>{" "}
+        </Col>
         <Col span={24} md={8}>
           <Form.Item<ITCustomerForm> name={"confirm"} label={"Confirm"}>
             <Input />
@@ -196,12 +205,12 @@ const CustomerCreateForm: React.FC<prop> = ({
         </Col>
         <Col span={24} md={8}>
           <Form.Item<ITCustomerForm> name={"coin"} label={"Coin"}>
-            <InputNumber />
+            <InputNumber className="w-full" />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
           <Form.Item<ITCustomerForm> name={"coinUpdate"} label={"Coin Update"}>
-            <DatePicker format={"DD/MM/YYYY"} />
+            <DatePicker format={"DD/MM/YYYY"} className="w-full" />
           </Form.Item>
         </Col>
       </Row>
