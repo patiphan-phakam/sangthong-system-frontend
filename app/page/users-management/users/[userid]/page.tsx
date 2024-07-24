@@ -105,7 +105,7 @@ export default function DetailUserPage() {
   return (
     <Spin spinning={loading} size="large">
       <Divider orientation="left" orientationMargin="0">
-        <div className=" font-bold text-2xl ">User Profile</div>
+        <div className=" font-bold text-2xl ">ข้อมูลผู้ใช้งาน</div>
       </Divider>
 
       <Card styles={{ body: { padding: 15 } }}>
