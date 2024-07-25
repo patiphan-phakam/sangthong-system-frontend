@@ -13,6 +13,7 @@ import {
   Tag,
   Typography,
 } from "antd";
+import { formatDate } from "@/utils";
 
 interface CarManagementModalDetailProps {
   detail: ITypeCar;
@@ -47,6 +48,7 @@ export const CarManagementModalDetail: React.FC<
       key: ["carActivity", "createdAt"],
       dataIndex: ["carActivity", "createdAt"],
       title: "วันที่ทำรายการ",
+      render: (e: string) => formatDate(e),
     },
   ];
 
