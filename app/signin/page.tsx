@@ -78,60 +78,78 @@ export default function Login() {
           },
         }}
       >
-        <div
-          className="grid grid-cols-1  overflow-hidden"
-          style={{ backgroundColor: "#00a191" }}
-        >
-          <div className="flex justify-center items-center h-screen w-full ">
-            <Card className="p-5">
-              <Form
-                form={form}
-                initialValues={{ remember: false }}
-                onFinish={onFinish}
-                autoComplete="off"
-                layout="vertical"
-              >
-                <div className="flex justify-center m-5 mb-8">
-                  <img
-                    src="/vercel.svg"
-                    alt="logo-page"
-                    className={`w-60 md:w-80 h-auto`}
-                  />
-                </div>
-                <Form.Item<FieldType>
-                  label="Username"
-                  name="username"
-                  rules={[
-                    { required: true, message: "Please input your username!" },
-                  ]}
+        <div className="grid grid-cols-1 md:grid-cols-2">
+          <div
+            className=" hidden md:block  overflow-hidden"
+            style={{ backgroundColor: "#fff" }}
+          >
+            <img
+              src="/drug.jpg"
+              // alt="logo-page"
+              // className={`object-contain h-full `}
+            />
+          </div>
+          <div
+            className="  overflow-hidden"
+            style={{ backgroundColor: "#00a191" }}
+          >
+            <div className="flex justify-center items-center h-screen w-full ">
+              <Card className="p-5">
+                <Form
+                  form={form}
+                  initialValues={{ remember: false }}
+                  onFinish={onFinish}
+                  autoComplete="off"
+                  layout="vertical"
                 >
-                  <Input
-                    style={{ width: "100%" }}
-                    onChange={(event) => setUsername(event.target.value)}
-                  />
-                </Form.Item>
+                  <div className="flex justify-center m-5 mb-8">
+                    <img
+                      src="/sangthong.png"
+                      alt="logo-page"
+                      className={`w-60 md:w-80 h-auto`}
+                    />
+                  </div>
+                  <Form.Item<FieldType>
+                    label="Username"
+                    name="username"
+                    rules={[
+                      {
+                        required: true,
+                        message: "Please input your username!",
+                      },
+                    ]}
+                  >
+                    <Input
+                      style={{ width: "100%" }}
+                      onChange={(event) => setUsername(event.target.value)}
+                    />
+                  </Form.Item>
 
-                <Form.Item<FieldType>
-                  label="Password"
-                  name="password"
-                  rules={[
-                    { required: true, message: "Please input your password!" },
-                  ]}
-                >
-                  <Input.Password />
-                </Form.Item>
+                  <Form.Item<FieldType>
+                    label="Password"
+                    name="password"
+                    rules={[
+                      {
+                        required: true,
+                        message: "Please input your password!",
+                      },
+                    ]}
+                  >
+                    <Input.Password />
+                  </Form.Item>
 
-                <Form.Item<FieldType> name="remember" valuePropName="checked">
-                  <Checkbox onClick={handleRemember}>Remember me</Checkbox>
-                </Form.Item>
+                  <Form.Item<FieldType> name="remember" valuePropName="checked">
+                    <Checkbox onClick={handleRemember}>Remember me</Checkbox>
+                  </Form.Item>
 
-                <Form.Item className="flex justify-center">
-                  <Button type="primary" htmlType="submit">
-                    Sign In
-                  </Button>
-                </Form.Item>
-              </Form>
-            </Card>
+                  <Form.Item className="flex justify-center">
+                    <Button type="primary" htmlType="submit">
+                      Sign In
+                    </Button>
+                  </Form.Item>
+                </Form>
+              </Card>
+            </div>
           </div>
         </div>
       </ConfigProvider>
