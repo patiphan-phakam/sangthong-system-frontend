@@ -8,7 +8,7 @@ import {
 } from "antd";
 import React from "react";
 import { TdataBill, TmanagementData } from "../common";
-import { checkBillStatus, checkStatusBill } from "@/utils";
+import { checkBillStatus, checkStatusBill } from "@/utils/check-status";
 
 type Props = {
   onClickModal: (status: "detail", record: TdataBill) => void;
@@ -76,14 +76,7 @@ export const BillTable: React.FC<Props> = ({
       key: "billStatus",
       fixed: "right",
       align: "center",
-      render: (values: string, record: TdataBill) => {
-        let billCheckStatus = checkBillStatus(record.billStatus);
-        return (
-          <div className=" flex justify-center">
-            <Tag color={`${billCheckStatus}`}>{`${values}`}</Tag>
-          </div>
-        );
-      },
+      render: checkBillStatus,
     },
     {
       title: "รายละเอียด",
@@ -111,41 +104,8 @@ export const BillTable: React.FC<Props> = ({
       key: "billId",
       fixed: "right",
       align: "center",
-      render: (billId: number, record: TdataBill) => {
-        let billCheckStatus = checkStatusBill(record.billCheckStatus);
-        let billWithdrawStatus = checkStatusBill(record.billWithdrawStatus);
-        let billPackingStatus = checkStatusBill(record.billPackingStatus);
-        return (
-          <div className=" flex justify-center">
-            <Space>
-              <Button
-                className={billWithdrawStatus}
-                size="small"
-                type="primary"
-                href={`bill/${billId}/bill`}
-              >
-                เบิกบิล
-              </Button>
-              <Button
-                className={billCheckStatus}
-                size="small"
-                type="primary"
-                href={`bill/${billId}/inprogress`}
-              >
-                เช็คของ
-              </Button>
-              <Button
-                className={billPackingStatus}
-                size="small"
-                type="primary"
-                href={`bill/${billId}/pack`}
-              >
-                แพ็กของ
-              </Button>
-            </Space>
-          </div>
-        );
-      },
+      render: (billId: string, record: TdataBill) =>
+        checkStatusBill(record, billId),
     },
   ];
 

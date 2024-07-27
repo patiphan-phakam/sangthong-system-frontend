@@ -75,33 +75,3 @@ export function formatDateTimeTh(date: string) {
     return "";
   }
 }
-
-export function checkStatusBill(status: string | null) {
-  if (status) {
-    if (status === "INPROGRESS") {
-      return "bg-blue-important";
-    } else if (status === "NEW") {
-      return "bg-yellow-important";
-    } else if (status === "SUCCESS") {
-      return "bg-green-important";
-    } else {
-      return "bg-red-important";
-    }
-  }
-  return "";
-}
-
-export function checkBillStatus(status: string | null) {
-  if (status) {
-    if (status === "INPROGRESS") {
-      return "blue";
-    } else if (status === "NEW") {
-      return "yellow";
-    } else if (status === "SUCCESS") {
-      return "grenn";
-    } else {
-      return "volcano";
-    }
-  }
-  return "";
-}
