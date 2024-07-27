@@ -5,7 +5,7 @@ import { Prompt } from "next/font/google";
 
 const prompt = Prompt({
   subsets: ["latin", "thai"],
-  weight: "100",
+  weight: "300",
 });
 
 export default function RootLayout({
