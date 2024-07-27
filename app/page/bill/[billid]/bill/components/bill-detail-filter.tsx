@@ -235,7 +235,7 @@ export const BillDetailFilter: React.FC<Props> = ({
               label="ราคาต่อหน่วย"
               className=" m-2"
             >
-              <InputNumber className=" w-full" />
+              <InputNumber className=" w-full" readOnly />
             </Form.Item>
           </Col>
           <Col span={24} md={20}>
@@ -244,7 +244,7 @@ export const BillDetailFilter: React.FC<Props> = ({
               label="ราคารวมต่อสินค้า"
               className=" m-2"
             >
-              <InputNumber className=" w-full" />
+              <InputNumber className=" w-full" readOnly />
             </Form.Item>
           </Col>
           <div className=" flex justify-end">
