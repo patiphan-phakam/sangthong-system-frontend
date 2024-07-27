@@ -13,6 +13,7 @@ export type TdataBill = {
   billStatus: "NEW" | "INPROGRESS" | "CLOSE";
   billWithdrawStatus: string | null;
   billCheckStatus: string | null;
+  billPackingStatus: string | null;
   packingStatus: string | null;
   paymentType: string;
   paymentPeriod: string;

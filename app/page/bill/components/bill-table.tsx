@@ -1,6 +1,14 @@
-import { Button, Space, Table, TablePaginationConfig, TableProps } from "antd";
+import {
+  Button,
+  Space,
+  Table,
+  TablePaginationConfig,
+  TableProps,
+  Tag,
+} from "antd";
 import React from "react";
 import { TdataBill, TmanagementData } from "../common";
+import { checkBillStatus, checkStatusBill } from "@/utils";
 
 type Props = {
   onClickModal: (status: "detail", record: TdataBill) => void;
@@ -23,7 +31,7 @@ export const BillTable: React.FC<Props> = ({
       title: "วันที่",
       dataIndex: "createdAt",
       key: "createdAt",
-      width: "15%",
+      width: "10%",
     },
     {
       title: "รหัสบิล",
@@ -62,9 +70,25 @@ export const BillTable: React.FC<Props> = ({
       width: "10%",
     },
     {
+      title: "สถานะบิล",
+      dataIndex: "billStatus",
+      width: "7%",
+      key: "billStatus",
+      fixed: "right",
+      align: "center",
+      render: (values: string, record: TdataBill) => {
+        let billCheckStatus = checkBillStatus(record.billStatus);
+        return (
+          <div className=" flex justify-center">
+            <Tag color={`${billCheckStatus}`}>{`${values}`}</Tag>
+          </div>
+        );
+      },
+    },
+    {
       title: "รายละเอียด",
       dataIndex: "billId",
-      width: "5%",
+      width: "7%",
       key: "billId",
       fixed: "right",
       render: (billId: number, record: TdataBill) => (
@@ -79,43 +103,49 @@ export const BillTable: React.FC<Props> = ({
         </div>
       ),
     },
+
     {
-      title: "สถานะ",
+      title: "...",
       dataIndex: "billId",
       width: "20%",
       key: "billId",
       fixed: "right",
-      render: (billId: number, record: TdataBill) => (
-        <div className=" flex space-x-2">
-          <Space>
-            <Button size="small" type="primary" href={`bill/${billId}/bill`}>
-              เบิกบิล
-            </Button>
-            <Button
-              size="small"
-              type="primary"
-              href={`bill/${billId}/inprogress`}
-            >
-              เช็คของ
-            </Button>
-            <Button size="small" type="primary" href={`bill/${billId}/pack`}>
-              แพ็กของ
-            </Button>
-          </Space>
-        </div>
-      ),
-    },
-  ];
-
-  const dataSource = [
-    {
-      id: 1,
-      date: "2024-07-20",
-      billId: "string",
-      cusId: "string",
-      marketName: "string",
-      cusName: "string",
-      sum: 20,
+      align: "center",
+      render: (billId: number, record: TdataBill) => {
+        let billCheckStatus = checkStatusBill(record.billCheckStatus);
+        let billWithdrawStatus = checkStatusBill(record.billWithdrawStatus);
+        let billPackingStatus = checkStatusBill(record.billPackingStatus);
+        return (
+          <div className=" flex justify-center">
+            <Space>
+              <Button
+                className={billWithdrawStatus}
+                size="small"
+                type="primary"
+                href={`bill/${billId}/bill`}
+              >
+                เบิกบิล
+              </Button>
+              <Button
+                className={billCheckStatus}
+                size="small"
+                type="primary"
+                href={`bill/${billId}/inprogress`}
+              >
+                เช็คของ
+              </Button>
+              <Button
+                className={billPackingStatus}
+                size="small"
+                type="primary"
+                href={`bill/${billId}/pack`}
+              >
+                แพ็กของ
+              </Button>
+            </Space>
+          </div>
+        );
+      },
     },
   ];
 
@@ -127,7 +157,7 @@ export const BillTable: React.FC<Props> = ({
       pagination={managementData.pagination}
       onChange={onChangePagination}
       rowKey={(data, index?: number) => data.id}
-      scroll={{ x: 1500 }}
+      scroll={{ x: "max-content" }}
     />
   );
 };
