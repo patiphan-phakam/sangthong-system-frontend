@@ -22,6 +22,7 @@ const OrderServices = (axiosInstance: AxiosInstance): ITOrderServices => {
   const orderDetallUrl = "api/order-detail";
   return {
     findOrders: async (query, skip, take) => {
+      console.log({ query: query, skip: skip, take: take });
       return await axiosInstance
         .get(`${orderUrl}`, {
           params: { query: query, skip: skip, take: take },

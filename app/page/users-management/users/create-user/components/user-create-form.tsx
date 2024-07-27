@@ -107,6 +107,11 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
             <Input.Password placeholder="input text" />
           </Form.Item>
         </Col>
+        <Col span={24} md={24}>
+          <Divider orientation="left" orientationMargin={0}>
+            ข้อมูลส่วนตัว
+          </Divider>
+        </Col>
         <Col span={24} md={8}>
           <Form.Item
             name={"firstName"}
@@ -142,6 +147,11 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
           >
             <Input maxLength={13} placeholder="โปรดระบุตัวเลข 13 หลัก" />
           </Form.Item>
+        </Col>
+        <Col span={24} md={24}>
+          <Divider orientation="left" orientationMargin={0}>
+            ข้อมูลการติดต่อ
+          </Divider>
         </Col>
         <Col span={24} md={8}>
           <Form.Item name={"email"} label={"อีเมล"}>
@@ -259,6 +269,11 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
             <InputNumber min={0} className=" w-full" />
           </Form.Item>
         </Col>
+        <Col span={24} md={24}>
+          <Divider orientation="left" orientationMargin={0}>
+            ประวัติครอบครัว
+          </Divider>
+        </Col>
         <Col span={24} md={8}>
           <Form.Item name={"fatherName"} label={"ชื่อ-บิดา"}>
             <Input />
@@ -326,6 +341,11 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
           <Form.Item name={"female"} label={"พี่น้องผู้หญิง"}>
             <InputNumber min={0} className=" w-full" />
           </Form.Item>
+        </Col>
+        <Col span={24} md={24}>
+          <Divider orientation="left" orientationMargin={0}>
+            ประวัติการศึกษา
+          </Divider>
         </Col>
         <Col span={24} md={8}>
           <Form.Item

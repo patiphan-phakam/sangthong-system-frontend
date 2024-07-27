@@ -31,6 +31,7 @@ export interface ITBillServices {
   searchBillDetails: (billDetailId: string) => Promise<any>;
   validateProNum: (billDetailId: string, proNum: number) => Promise<any>;
   validateProUnit: (billDetailId: string, proUnit: string) => Promise<any>;
+  validateDuplicate: (billId: string, proNo: string) => Promise<any>;
   findWithdrawByBillWithdrawId: (billWithdrawId: string) => Promise<any>;
   findWithdrawByBillId: (billId: string) => Promise<any>;
   createBillWithdraw: (
@@ -103,6 +104,13 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
       return await axiosInstance
         .post(`${billDetailUrl}/validate_productunit/${billDetailId}`, {
           proUnit: value,
+        })
+        .then((res) => res.data.message);
+    },
+    validateDuplicate: async (billId, proNo) => {
+      return await axiosInstance
+        .post(`${billDetailUrl}/validate_duplicate/${billId}`, {
+          proNo: proNo,
         })
         .then((res) => res.data.message);
     },

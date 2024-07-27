@@ -78,30 +78,22 @@ export default function UserPage() {
 
   return (
     <Spin spinning={loading} size="large">
+      <Card
+        title={
+          <div className="flex justify-between pb-2">
+            <div className=" ont-bold text-2xl">จัดการผู้ใช้งาน</div>
+            <Button
+              href="/page/users-management/users/create-user"
+              type="primary"
+            >
+              เพิ่ม
+            </Button>
+          </div>
+        }
+      >
+        <UserFilter formFilter={formFilter} onFilter={onFilter} />
+      </Card>
       <Card styles={{ body: { padding: 5 } }}>
-        <div className="flex justify-between pb-2">
-          <div className=" ont-bold text-2xl">User</div>
-          <Button
-            href="/page/users-management/users/create-user"
-            type="primary"
-          >
-            Add
-          </Button>
-        </div>
-        <Collapse
-          className=" mb-5"
-          items={[
-            {
-              key: "1",
-              label: "Filter",
-              children: (
-                <UserFilter formFilter={formFilter} onFilter={onFilter} />
-              ),
-            },
-          ]}
-          defaultActiveKey={["1"]}
-          ghost
-        />
         <UserTable
           dataSource={dataSource}
           pagination={pagination}

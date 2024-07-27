@@ -88,15 +88,26 @@ export const BillDetailFilter: React.FC<Props> = ({
 
   const findDataBillDetail = async (event: string) => {
     setLoading(true);
-    const resSearch = await billServices.searchBillDetails("0002");
-    setDataSearch(resSearch);
+    const billId = formSearch.getFieldValue("billId");
+    const query = {
+      billId: billId,
+      search: event,
+    };
+    const resSearch = await billServices.findBillDetails(query);
+    setDataSearch(resSearch.data);
     setLoading(false);
   };
 
   const onSubmitProduct = async (event: TdataBillWithdrawDetailCreate) => {
+    const validationFailReason = await billServices.validateDuplicate(
+      event.billId,
+      event.proNo
+    );
+    if (validationFailReason) {
+      return message.error(validationFailReason);
+    }
     await billServices.updateBillWithdraw(event.billId, "INPROGRESS");
     await billServices.createBillWithdrawDetail(event);
-
     setManagementData({
       ...managementData,
       loading: true,
@@ -110,14 +121,6 @@ export const BillDetailFilter: React.FC<Props> = ({
   return (
     <>
       <Form form={formSearch}>
-        <div className=" grid grid-cols-2 pb-2">
-          <Form.Item name={"search"}>
-            <Input
-              placeholder="ค้นหาข้อมูล"
-              onChange={(e) => findDataBillDetail(e.target.value)}
-            />
-          </Form.Item>
-        </div>
         <div className=" grid grid-cols-2">
           <Form.Item
             name={"billDetailId"}
@@ -129,6 +132,7 @@ export const BillDetailFilter: React.FC<Props> = ({
               allowClear
               placeholder="Select a person"
               optionFilterProp="label"
+              onSearch={findDataBillDetail}
               onChange={conFrimSelect}
               options={dataSearch.map((item: TdataBillDetail) => ({
                 value: item.billDetailId,

@@ -82,31 +82,17 @@ export default function Page() {
   };
   return (
     <Spin spinning={managementData.loading} size="large">
-      <Card styles={{ body: { padding: 5 } }}>
-        <div className=" flex justify-between pb-2">
-          <div className=" font-bold text-2xl ">Orders List</div>
-          {/* <Button type="primary">Add</Button> */}
-        </div>
+      <Card
+        title={
+          <div className="flex justify-between pb-2">
+            <div className=" ont-bold text-2xl">รายการออเดอร์</div>
+            <div></div>
+          </div>
+        }
+      >
+        <OrderFilter formFilter={formFilter} onFilter={onFilter} />
       </Card>
 
-      <Card styles={{ body: { padding: 5 } }}>
-        <Card styles={{ body: { padding: 5 } }}>
-          <Collapse
-            className="mb-5"
-            items={[
-              {
-                key: "1",
-                label: "Filter",
-                children: (
-                  <OrderFilter formFilter={formFilter} onFilter={onFilter} />
-                ),
-              },
-            ]}
-            defaultActiveKey={["1"]}
-            ghost
-          />
-        </Card>
-      </Card>
       <Card styles={{ body: { padding: 5 } }}>
         <OrderTable
           // dataSource={managementData.orders}

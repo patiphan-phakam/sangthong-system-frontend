@@ -13,6 +13,7 @@ import {
   Tag,
   Typography,
 } from "antd";
+import { formatDate } from "@/utils";
 
 interface CarManagementModalDetailProps {
   detail: ITypeCar;
@@ -47,6 +48,7 @@ export const CarManagementModalDetail: React.FC<
       key: ["carActivity", "createdAt"],
       dataIndex: ["carActivity", "createdAt"],
       title: "วันที่ทำรายการ",
+      render: (e: string) => formatDate(e),
     },
   ];
 
@@ -56,30 +58,36 @@ export const CarManagementModalDetail: React.FC<
         {`รายละเอียด`}
       </Button>
       <Modal
-        title="รายละเอียด"
+        style={{ top: 20 }}
         onCancel={() => setModalOpen(false)}
         open={modalOpen}
         footer={false}
         width={1000}
       >
         <Divider orientation="left" plain>
-          <Typography className="font-bold"> {`รายละเอียดรถยนต์`}</Typography>
+          <Typography className="font-bold text-lg">
+            {`รายละเอียดรถยนต์`}
+          </Typography>
         </Divider>
         <Form
           name={`detail-car`}
-          layout="horizontal"
+          layout="vertical"
           autoComplete="off"
           form={formDetail}
         >
           <Row gutter={[8, 8]}>
-            <Col span={24}>
-              <Form.Item name={"carImage"} label={`รูปภาพ :`}>
+            <Col md={24} sm={24}>
+              <Form.Item
+                name={"carImage"}
+                label={<div className="font-bold">{`รูปภาพ :`}</div>}
+                className="text-center"
+              >
                 {detail?.pathImageAny.length > 0
                   ? detail?.pathImageAny.map((event: Blob) => {
                       return (
                         <Avatar
                           shape="square"
-                          size={150}
+                          size={200}
                           src={event ? URL.createObjectURL(event) : ""}
                         />
                       );
@@ -87,28 +95,43 @@ export const CarManagementModalDetail: React.FC<
                   : null}
               </Form.Item>
             </Col>
-            <Col span={6}>
-              <Form.Item name={"carName"} label={`ชื่อรถยนต์ :`}>
+            <Col md={6} sm={12} xs={12}>
+              <Form.Item
+                name={"carName"}
+                label={<div className="font-bold">{`ชื่อรถยนต์ :`}</div>}
+              >
                 <Input className="border-none" />
               </Form.Item>
             </Col>
-            <Col span={6}>
-              <Form.Item name={"carBrand"} label={`ยี่ห้อรถยนต์`}>
+            <Col md={6} sm={12} xs={12}>
+              <Form.Item
+                name={"carBrand"}
+                label={<div className="font-bold">{`ยี่ห้อรถยนต์ :`}</div>}
+              >
                 <Input className="border-none" />
               </Form.Item>
             </Col>
-            <Col span={6}>
-              <Form.Item name={"carModel"} label={`รุ่นที่ผลิต`}>
+            <Col md={6} sm={12} xs={12}>
+              <Form.Item
+                name={"carModel"}
+                label={<div className="font-bold">{`รุ่นที่ผลิต :`}</div>}
+              >
                 <Input className="border-none" />
               </Form.Item>
             </Col>
-            <Col span={6}>
-              <Form.Item name={"carMileage"} label={`ระยะไมล์ที่ใช้งาน`}>
+            <Col md={6} sm={12} xs={12}>
+              <Form.Item
+                name={"carMileage"}
+                label={<div className="font-bold">{`ระยะไมล์ที่ใช้งาน :`}</div>}
+              >
                 <Input className="border-none" />
               </Form.Item>
             </Col>
-            <Col span={6}>
-              <Form.Item name={"status"} label={`สถานะรถยนต์`}>
+            <Col md={6} sm={12} xs={12}>
+              <Form.Item
+                name={"status"}
+                label={<div className="font-bold">{`สถานะรถยนต์ :`}</div>}
+              >
                 <Tag color={detail.status === true ? "green" : "red"}>
                   {detail.status === true ? "พร้อมใช้งาน" : "ไม่พร้อมใช้งาน"}
                 </Tag>
@@ -117,13 +140,14 @@ export const CarManagementModalDetail: React.FC<
           </Row>
         </Form>
         <Divider orientation="left" plain>
-          <Typography className="font-bold">{`ตารางประวัติการซ่อมบำรุง`}</Typography>
+          <Typography className="font-bold  text-lg">{`ตารางประวัติการซ่อมบำรุง`}</Typography>
         </Divider>
         <Table
           dataSource={detail?.carActivityLog}
           columns={columns as any}
           rowKey={(e: ITypeCar) => e.id}
           size="small"
+          scroll={{ x: "max-content" }}
         />
       </Modal>
     </>
