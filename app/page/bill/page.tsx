@@ -20,6 +20,7 @@ import { useForm } from "antd/es/form/Form";
 import BillServices from "./services/bill.service";
 import { BillTable } from "./components/bill-table";
 import { BillFilter } from "./components/bill-filter";
+import { BillDetail } from "./components/bill-detail";
 
 export default function Page() {
   const useAxiosAuth = UseAxiosAuth();
@@ -62,7 +63,6 @@ export default function Page() {
     });
   };
 
-
   const onFilter = async (event: TdataBillCreateDto) => {
     setManagementData({
       ...managementData,
@@ -78,6 +78,50 @@ export default function Page() {
       loading: true,
     });
   };
+
+  const onClickModal = async (status: "detail", record: TdataBill | null) => {
+    console.log(record);
+
+    if (status === "detail") {
+      form.setFieldsValue(record);
+    }
+    setManagementData({
+      ...managementData,
+      statusModal: true,
+      titleModal: status,
+    });
+  };
+
+  // const onCancelModal = async () => {
+  //   form.resetFields();
+  //   setManagementData({ ...managementData, statusModal: false });
+  // };
+
+  // const onFinish = async (event: TdataModuleUpdateDto) => {
+  //   if (managementData.titleModal === "edit") {
+  //     await moduleServices
+  //       .updateModule(String(event.id), event)
+  //       .then((response) => {
+  //         message.success("success");
+  //       })
+  //       .catch((err) => {
+  //         console.log(err);
+  //         message.error("error");
+  //       });
+  //   } else {
+  //     await moduleServices
+  //       .createModule(event)
+  //       .then((response) => {
+  //         message.success("success");
+  //       })
+  //       .catch((err) => {
+  //         console.log(err);
+  //         message.error("error");
+  //       });
+  //   }
+  //   form.resetFields();
+  //   setManagementData({ ...managementData, loading: true, statusModal: false });
+  // };
 
   return (
     <Spin spinning={managementData.loading} size="large">
@@ -95,9 +139,11 @@ export default function Page() {
       </Card>
       <Card styles={{ body: { padding: 5 } }}>
         <BillTable
+          onClickModal={onClickModal}
           managementData={managementData}
           onChangePagination={onChangePagination}
         />
+        <BillDetail form={form} managementData={managementData} />
       </Card>
     </Spin>
   );

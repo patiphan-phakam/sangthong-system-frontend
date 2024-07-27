@@ -3,10 +3,12 @@ import React from "react";
 import { TdataBill, TmanagementData } from "../common";
 
 type Props = {
+  onClickModal: (status: "detail", record: TdataBill) => void;
   managementData: TmanagementData;
   onChangePagination: (pagination: TablePaginationConfig) => void;
 };
 export const BillTable: React.FC<Props> = ({
+  onClickModal,
   managementData,
   onChangePagination,
 }) => {
@@ -54,7 +56,31 @@ export const BillTable: React.FC<Props> = ({
       width: "10%",
     },
     {
-      title: "สถานะเช็คของ",
+      title: "หมายเหตุ",
+      dataIndex: "remark",
+      key: "remark",
+      width: "10%",
+    },
+    {
+      title: "รายละเอียด",
+      dataIndex: "billId",
+      width: "5%",
+      key: "billId",
+      fixed: "right",
+      render: (billId: number, record: TdataBill) => (
+        <div className=" flex space-x-2">
+          <Button
+            size="small"
+            type="primary"
+            onClick={() => onClickModal("detail", record)}
+          >
+            รายละเอียด
+          </Button>
+        </div>
+      ),
+    },
+    {
+      title: "สถานะ",
       dataIndex: "billId",
       width: "20%",
       key: "billId",
