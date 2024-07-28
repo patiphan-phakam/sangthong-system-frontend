@@ -8,7 +8,7 @@ export function checkBillStatus(status: string | null) {
       color = "blue";
     } else if (status === "NEW") {
       color = "yellow";
-    } else if (status === "COMPLATE") {
+    } else if (status === "COMPLETE") {
       color = "green";
     } else {
       color = "volcano";

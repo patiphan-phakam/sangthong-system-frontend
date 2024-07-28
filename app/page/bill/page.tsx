@@ -41,6 +41,8 @@ export default function Page() {
     dataBill: [],
     dataBillCount: 0,
   });
+  const [dataDetail, setDataDetail] = useState<any>();
+  const [dataBillDetail, setDataBillDetail] = useState<any>();
 
   useEffect(() => {
     if (managementData.loading) featchData();
@@ -82,11 +84,12 @@ export default function Page() {
   };
 
   const onClickModal = async (status: "detail", record: TdataBill | null) => {
-    console.log(record);
-
     if (status === "detail") {
+      setDataDetail(record);
+      setDataBillDetail(record?.billDetail);
       form.setFieldsValue(record);
     }
+
     setManagementData({
       ...managementData,
       statusModal: true,
@@ -94,46 +97,17 @@ export default function Page() {
     });
   };
 
-  // const onCancelModal = async () => {
-  //   form.resetFields();
-  //   setManagementData({ ...managementData, statusModal: false });
-  // };
-
-  // const onFinish = async (event: TdataModuleUpdateDto) => {
-  //   if (managementData.titleModal === "edit") {
-  //     await moduleServices
-  //       .updateModule(String(event.id), event)
-  //       .then((response) => {
-  //         message.success("success");
-  //       })
-  //       .catch((err) => {
-  //         console.log(err);
-  //         message.error("error");
-  //       });
-  //   } else {
-  //     await moduleServices
-  //       .createModule(event)
-  //       .then((response) => {
-  //         message.success("success");
-  //       })
-  //       .catch((err) => {
-  //         console.log(err);
-  //         message.error("error");
-  //       });
-  //   }
-  //   form.resetFields();
-  //   setManagementData({ ...managementData, loading: true, statusModal: false });
-  // };
+  const onCancelModal = async () => {
+    form.resetFields();
+    setManagementData({ ...managementData, statusModal: false });
+  };
 
   return (
     <Spin spinning={managementData.loading} size="large">
       <Card
         title={
           <div className="flex justify-between pb-2">
-            <div className=" ont-bold text-2xl">Bill</div>
-            {/* <Button type="primary" onClick={() => onClickModal("create", null)}>
-              Add
-            </Button> */}
+            <div className=" ont-bold text-2xl">{`Bill`}</div>
           </div>
         }
       >
@@ -145,7 +119,12 @@ export default function Page() {
           managementData={managementData}
           onChangePagination={onChangePagination}
         />
-        <BillDetail form={form} managementData={managementData} />
+        <BillDetail
+          form={dataDetail}
+          managementData={managementData}
+          onCancelModal={onCancelModal}
+          dataBillDetail={dataBillDetail}
+        />
       </Card>
     </Spin>
   );
