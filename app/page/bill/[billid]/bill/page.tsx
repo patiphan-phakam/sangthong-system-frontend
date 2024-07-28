@@ -169,7 +169,11 @@ export default function PageDetail() {
                   type="primary"
                   onClick={submitBillWithdraw}
                   disabled={
-                    managementData.dataBillWithdraw === null ? true : false
+                    managementData.dataBillWithdraw === null
+                      ? true
+                      : managementData.dataBillWithdraw.status === "COMPLETE"
+                      ? true
+                      : false
                   }
                 >
                   บันทึก
