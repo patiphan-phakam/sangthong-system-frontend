@@ -1,6 +1,27 @@
 import { TypeDateFilter } from "@/app/common";
 import { TablePaginationConfig } from "antd";
 
+export type TmanagementData = {
+  pagination: TablePaginationConfig;
+  params: TdataBillCreateDto | {};
+  loading: boolean;
+  titleModal: string;
+  statusModal: boolean;
+  dataBill: TdataBill[];
+  dataBillCount: number;
+};
+
+export type TmanagementDataDetail = {
+  pagination: TablePaginationConfig;
+  params: TdataBillCreateDto | {};
+  loading: boolean;
+  dataBillDetail: TdataBillDetail[];
+  dataBillDetailCount: number;
+  dataBill: TdataBill | null;
+  dataBillWithdraw: TdataBillWithdraw | null;
+};
+
+//--->>bill<<---//
 export type TdataBill = {
   id: number;
   billId: string;
@@ -24,6 +45,25 @@ export type TdataBill = {
 
 export type TdataBillCreateDto = {};
 
+export type TdataBillUpdateDto = {
+  billId?: string;
+  cusId?: string;
+  cusIdMembersoft?: string | null;
+  cusName?: string | null;
+  storeName?: string;
+  totalPrice?: number;
+  remark?: string | null;
+  billStatus?: string;
+  billWithdrawStatus?: string | null;
+  billCheckStatus?: string | null;
+  billPackingStatus?: string | null;
+  paymentType?: string;
+  paymentPeriod?: string;
+  shippingAddress?: string;
+  createdAt?: Date | string | null;
+  updatedAt?: Date | string | null;
+};
+
 export type TbillFilter = {
   typeDateFilter?: TypeDateFilter;
   date?: Date | string;
@@ -31,29 +71,7 @@ export type TbillFilter = {
   cusId?: string;
 };
 
-export type TdataBillUpdateDto = {};
-
-export type TmanagementData = {
-  pagination: TablePaginationConfig;
-  params: TdataBillCreateDto | {};
-  loading: boolean;
-  titleModal: string;
-  statusModal: boolean;
-  dataBill: TdataBill[];
-  dataBillCount: number;
-};
-
 //--->>bill detail<<---//
-
-export type TmanagementDataDetail = {
-  pagination: TablePaginationConfig;
-  params: TdataBillCreateDto | {};
-  loading: boolean;
-  dataBillDetail: TdataBillDetail[];
-  dataBillDetailCount: number;
-  dataBill: TdataBill | null;
-  dataBillWithdraw: TdataBillWithdraw | null;
-};
 
 export type TbillDetailFilter = {
   product: string;
@@ -95,6 +113,10 @@ export type TdataBillWithdraw = {
   updatedAt: string | Date | null;
 };
 
+export type TdataBillWithdrawUpdate = {
+  status: "NEW" | "INPROGRESS" | "COMPLETE";
+  completeAt?: string | Date | null;
+};
 //--->>bill Withdraw detail<<---//
 
 export type TdataBillWithdrawDetailCreate = {

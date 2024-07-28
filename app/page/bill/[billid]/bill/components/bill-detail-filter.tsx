@@ -87,6 +87,7 @@ export const BillDetailFilter: React.FC<Props> = ({
     );
 
   const findDataBillDetail = async (event: string) => {
+    if (event === "") return setDataSearch([]);
     setLoading(true);
     const billId = formSearch.getFieldValue("billId");
     const query = {
@@ -106,7 +107,12 @@ export const BillDetailFilter: React.FC<Props> = ({
     if (validationFailReason) {
       return message.error(validationFailReason);
     }
-    await billServices.updateBillWithdraw(event.billId, "INPROGRESS");
+    await billServices.updateBill(event.billId, {
+      billWithdrawStatus: "INPROGRESS",
+    });
+    await billServices.updateBillWithdraw(event.billId, {
+      status: "INPROGRESS",
+    });
     await billServices.createBillWithdrawDetail(event);
     setManagementData({
       ...managementData,
@@ -128,9 +134,14 @@ export const BillDetailFilter: React.FC<Props> = ({
           >
             <Select
               loading={loading}
+              disabled={managementData.dataBillWithdraw === null ? true : false}
               showSearch
               allowClear
-              placeholder="Select a person"
+              placeholder={
+                managementData.dataBillWithdraw === null
+                  ? "กรุณากดเริ่มบิล!"
+                  : "ค้นหาสินค้า"
+              }
               optionFilterProp="label"
               onSearch={findDataBillDetail}
               onChange={conFrimSelect}
