@@ -27,43 +27,37 @@ export const getRangeDate = (value: string) => {
     ];
   } else if (value === "yearToDay") {
     return [dayjs(new Date()).startOf("year"), dayjs(new Date())];
-  } else {
-    return undefined;
   }
+  return undefined;
 };
+
 export function formatNumberWithCommas(number: number | undefined) {
-  if (number) {
-    const formatter = new Intl.NumberFormat("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-    const formattedNumber = formatter.format(number);
-    console.log(formattedNumber);
-    return formattedNumber;
-  } else {
-    return "";
-  }
+  if (!number) return "";
+  const formatter = new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const formattedNumber = formatter.format(number);
+  return formattedNumber;
 }
+
 export function formatDate(date: string) {
   if (date !== null && date !== "-" && date !== "") {
     return dayjs(date).locale("th").format("DD-MM-YYYY");
-  } else {
-    return "";
   }
+  return "";
 }
 export function formatDateTime(date: string) {
   if (date !== null && date !== "-" && date !== "") {
     return dayjs(date).locale("th").format("DD-MM-YYYY HH:mm:ss น.");
-  } else {
-    return "";
   }
+  return "";
 }
 export function formatDateTh(date: string) {
   if (date !== null && date !== "-" && date !== "") {
     return dayjs(date).locale("th").add(543, "year").format("DD-MM-YYYY");
-  } else {
-    return "";
   }
+  return "";
 }
 export function formatDateTimeTh(date: string) {
   if (date !== null && date !== "-" && date !== "") {
@@ -71,7 +65,6 @@ export function formatDateTimeTh(date: string) {
       .locale("th")
       .add(543, "year")
       .format("DD-MM-YYYY HH:mm:ss น.");
-  } else {
-    return "";
   }
+  return "";
 }
