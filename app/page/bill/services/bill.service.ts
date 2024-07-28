@@ -1,11 +1,14 @@
 import { AxiosInstance } from "axios";
 import {
+  TbillDetailLog,
   TbillFilter,
+  TBillWithDrawDetail,
   TdataBill,
   TdataBillCreateDto,
   TdataBillDetail,
   TdataBillUpdateDto,
   TdataBillWithdrawCreate,
+  TdataBillWithDrawDetail,
   TdataBillWithdrawDetailCreate,
   TdataBillWithdrawUpdate,
 } from "../common";
@@ -25,15 +28,15 @@ export interface ITBillServices {
     take?: number
   ) => Promise<{ data: TdataBillDetail[]; total: number }>;
   findBysql: (
-    billId: string,
+    query: string,
     skip?: number,
     take?: number
   ) => Promise<{ data: TdataBillDetail[]; total: number }>;
   findBillDetailById: (billDetailId: string) => Promise<any>;
   searchBillDetails: (billDetailId: string) => Promise<any>;
-  validateProNum: (billDetailId: string, proNum: number) => Promise<any>;
-  validateProUnit: (billDetailId: string, proUnit: string) => Promise<any>;
-  validateDuplicate: (billId: string, proNo: string) => Promise<any>;
+  validateProNum: (bwddId: string, proNum: number) => Promise<any>;
+  validateProUnit: (bwddId: string, proUnit: string) => Promise<any>;
+  validateDuplicate: (bwddId: string) => Promise<any>;
   findWithdrawByBillWithdrawId: (billWithdrawId: string) => Promise<any>;
   findWithdrawByBillId: (billId: string) => Promise<any>;
   createBillWithdraw: (
@@ -44,9 +47,25 @@ export interface ITBillServices {
     updateBillWithdraw: TdataBillWithdrawUpdate
   ) => Promise<TdataBill>;
   validateEndBillWithDraw: (billId: string) => Promise<any>;
+  findBillWithDrawDetail: (
+    query: { billId: string },
+    skip?: number,
+    take?: number
+  ) => Promise<{ data: TdataBillWithDrawDetail[]; total: number }>;
+  findBillWithDrawDetailByBillId: (
+    query: TBillWithDrawDetail,
+    skip?: number,
+    take?: number
+  ) => Promise<{ data: TdataBillWithDrawDetail[]; total: number }>;
   createBillWithdrawDetail: (
     createForm: TdataBillWithdrawDetailCreate
   ) => Promise<any>;
+  updateBillWithdrawDetail: (
+    bwddId: string,
+    status: "NEW" | "INPROGRESS" | "COMPLETE"
+  ) => Promise<any>;
+  createManyBillWithdrawDetail: (billId: string) => Promise<any>;
+  createBillLog: (createForm: TbillDetailLog) => Promise<any>;
 }
 
 const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
@@ -54,6 +73,7 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
   const billDetailUrl = "api/bill-detail";
   const billWithdrawUrl = "api/bill-withdraw";
   const billWithdrawDetailUrl = "api/bill-withdraw-detail";
+  const billLog = "api/bill-log";
   return {
     //Bill
     findBills: async (query, skip, take) => {
@@ -99,20 +119,6 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
         .get(`${billDetailUrl}/search/${billDetailId}`)
         .then((res) => res.data);
     },
-    validateProNum: async (billDetailId, value) => {
-      return await axiosInstance
-        .post(`${billDetailUrl}/validate_productnum/${billDetailId}`, {
-          proNum: value,
-        })
-        .then((res) => res.data.message);
-    },
-    validateProUnit: async (billDetailId, value) => {
-      return await axiosInstance
-        .post(`${billDetailUrl}/validate_productunit/${billDetailId}`, {
-          proUnit: value,
-        })
-        .then((res) => res.data.message);
-    },
     //Withdraw
     findWithdrawByBillWithdrawId: async (billWithdrawId) => {
       return await axiosInstance
@@ -140,16 +146,58 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
         .then((res) => res.data.message);
     },
     //Withdraw Detail
+    findBillWithDrawDetail: async (query, skip, take) => {
+      return await axiosInstance
+        .get(`${billWithdrawDetailUrl}`, {
+          params: { query: query, take: take, skip: skip },
+        })
+        .then((res) => res.data);
+    },
     createBillWithdrawDetail: async (body) => {
       return await axiosInstance
         .post(`${billWithdrawDetailUrl}`, body)
         .then((res) => res.data);
     },
-    validateDuplicate: async (billId, proNo) => {
+    findBillWithDrawDetailByBillId: async (query, skip, take) => {
       return await axiosInstance
-        .post(`${billWithdrawDetailUrl}/validate_duplicate/${billId}`, {
-          proNo: proNo,
+        .get(`${billWithdrawDetailUrl}`, {
+          params: { query: query, take: take, skip: skip },
         })
+        .then((res) => res.data);
+    },
+    updateBillWithdrawDetail: async (bwddId, status) => {
+      return await axiosInstance
+        .patch(`${billWithdrawDetailUrl}/${bwddId}`, { status: status })
+        .then((res) => res.data);
+    },
+    createManyBillWithdrawDetail: async (billId) => {
+      return await axiosInstance
+        .post(`${billWithdrawDetailUrl}/${billId}`)
+        .then((res) => res.data);
+    },
+    validateDuplicate: async (bwddId) => {
+      return await axiosInstance
+        .post(`${billWithdrawDetailUrl}/validate_duplicate/${bwddId}`)
+        .then((res) => res.data.message);
+    },
+    validateProNum: async (bwddId, value) => {
+      return await axiosInstance
+        .post(`${billWithdrawDetailUrl}/validate_productnum/${bwddId}`, {
+          proNum: value,
+        })
+        .then((res) => res.data.message);
+    },
+    validateProUnit: async (bwddId, value) => {
+      return await axiosInstance
+        .post(`${billWithdrawDetailUrl}/validate_productunit/${bwddId}`, {
+          proUnit: value,
+        })
+        .then((res) => res.data.message);
+    },
+    //bill log
+    createBillLog: async (logData) => {
+      return await axiosInstance
+        .post(`${billLog}`, logData)
         .then((res) => res.data.message);
     },
   };

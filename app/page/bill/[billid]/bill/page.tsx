@@ -52,8 +52,8 @@ export default function PageDetail() {
     },
     params: { billId: params.billid },
     loading: true,
-    dataBillDetail: [],
-    dataBillDetailCount: 0,
+    dataBillWithDrawDetail: [],
+    dataBillWithDrawDetailCount: 0,
     dataBill: null,
     dataBillWithdraw: null,
   });
@@ -71,16 +71,33 @@ export default function PageDetail() {
       params.billid
     );
     const resBill = await billServices.findBillById(params.billid);
-    const resbillDetailAll = await billServices.findBysql(
-      params.billid,
+    const resbBillWithDrawDetiil = await billServices.findBillWithDrawDetail(
+      { billId: params.billid },
       skip,
       take
     );
+    if (!resBillWithdraw) {
+      await billServices.updateBill(params.billid, {
+        billWithdrawStatus: "NEW",
+      });
+      await billServices.createBillWithdraw({
+        billId: params.billid,
+        status: "NEW",
+      });
+      await billServices.createManyBillWithdrawDetail(params.billid);
+      await billServices.createBillLog({
+        billId: params.billid,
+        action: "CREATE",
+        cusId: managementData.dataBill?.cusId,
+        storeName: managementData.dataBill?.storeName,
+        detail: "เบิคบิล",
+      });
+    }
     setManagementData({
       ...managementData,
       loading: false,
-      dataBillDetail: resbillDetailAll.data,
-      dataBillDetailCount: resbillDetailAll.total,
+      dataBillWithDrawDetail: resbBillWithDrawDetiil.data,
+      dataBillWithDrawDetailCount: resbBillWithDrawDetiil.total,
       dataBill: resBill,
       dataBillWithdraw: resBillWithdraw ? resBillWithdraw : null,
     });
@@ -102,13 +119,18 @@ export default function PageDetail() {
       okText: "ยืนยัน",
       cancelText: "ยกเลิก",
       onOk: async () => {
-        await billServices.updateBill(params.billid, {
-          billStatus: "INPROGRESS",
-          billWithdrawStatus: "NEW",
-        });
-        await billServices.createBillWithdraw({
+        await billServices.createBillLog({
           billId: params.billid,
-          status: "NEW",
+          action: "CREATE",
+          cusId: managementData.dataBill?.cusId,
+          storeName: managementData.dataBill?.storeName,
+          detail: "start bill withdraw",
+        });
+        await billServices.updateBillWithdraw(params.billid, {
+          status: "INPROGRESS",
+        });
+        await billServices.updateBill(params.billid, {
+          billWithdrawStatus: "INPROGRESS",
         });
         setManagementData({
           ...managementData,
@@ -132,8 +154,15 @@ export default function PageDetail() {
       okText: "ยืนยัน",
       cancelText: "ยกเลิก",
       onOk: async () => {
+        await billServices.createBillLog({
+          billId: params.billid,
+          action: "UPDATE",
+          cusId: managementData.dataBill?.cusId,
+          storeName: managementData.dataBill?.storeName,
+          detail: "บันทึกบิล",
+        });
         await billServices.updateBill(params.billid, {
-          billWithdrawStatus: "SUCCESS",
+          billWithdrawStatus: "COMPLETE",
         });
         await billServices.updateBillWithdraw(params.billid, {
           status: "COMPLETE",
@@ -160,7 +189,9 @@ export default function PageDetail() {
                   type="primary"
                   onClick={confirm}
                   disabled={
-                    managementData.dataBillWithdraw === null ? false : true
+                    managementData.dataBillWithdraw?.status === "NEW"
+                      ? false
+                      : true
                   }
                 >
                   เริ่มบิล
@@ -169,11 +200,9 @@ export default function PageDetail() {
                   type="primary"
                   onClick={submitBillWithdraw}
                   disabled={
-                    managementData.dataBillWithdraw === null
-                      ? true
-                      : managementData.dataBillWithdraw.status === "COMPLETE"
-                      ? true
-                      : false
+                    managementData.dataBillWithdraw?.status === "INPROGRESS"
+                      ? false
+                      : true
                   }
                 >
                   บันทึก

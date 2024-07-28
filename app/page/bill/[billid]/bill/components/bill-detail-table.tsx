@@ -1,6 +1,13 @@
-import { Button, Space, Table, TablePaginationConfig, TableProps } from "antd";
+import {
+  Button,
+  Space,
+  Table,
+  TablePaginationConfig,
+  TableProps,
+  Image,
+} from "antd";
 import React from "react";
-import { TdataBillDetail, TmanagementDataDetail } from "../../../common";
+import { TdataBillWithDrawDetail, TmanagementDataDetail } from "../../../common";
 import { CheckCircleFilled, CloseCircleFilled } from "@ant-design/icons";
 
 type Props = {
@@ -11,7 +18,7 @@ export const BillDetailTable: React.FC<Props> = ({
   managementData,
   onChangePagination,
 }) => {
-  const columns: TableProps<TdataBillDetail>["columns"] = [
+  const columns: TableProps<TdataBillWithDrawDetail>["columns"] = [
     {
       title: "ลำดับ",
       dataIndex: "id",
@@ -24,11 +31,23 @@ export const BillDetailTable: React.FC<Props> = ({
       key: "status",
       width: "5%",
       render: (value, record, index) =>
-        value ? (
+        value === "COMPLETE" ? (
           <CheckCircleFilled style={{ color: "green" }} />
         ) : (
           <CloseCircleFilled style={{ color: "red" }} />
         ),
+    },
+    {
+      title: "ลำดับ",
+      dataIndex: "id",
+      key: "id",
+      width: "5%",
+      render: (value, record, index) => (
+        <Image
+          width={75}
+          src={`http://sangthongsaraburi.com/images/products/8858682900185.jpg`}
+        />
+      ),
     },
     {
       title: "รหัสสินค้า",
@@ -97,7 +116,7 @@ export const BillDetailTable: React.FC<Props> = ({
   return (
     <Table
       size="small"
-      dataSource={managementData.dataBillDetail}
+      dataSource={managementData.dataBillWithDrawDetail}
       columns={columns}
       pagination={managementData.pagination}
       onChange={onChangePagination}

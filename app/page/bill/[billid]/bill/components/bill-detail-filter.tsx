@@ -13,7 +13,7 @@ import {
 import React, { useState } from "react";
 import {
   TdataBillWithdrawDetailCreate,
-  TdataBillDetail,
+  TdataBillWithDrawDetail,
   TmanagementDataDetail,
 } from "../../../common";
 import BillServices from "../../../services/bill.service";
@@ -35,7 +35,7 @@ export const BillDetailFilter: React.FC<Props> = ({
   const billServices = BillServices(useAxiosAuth);
   const [formSearch] = useForm();
   const [modalConfrim, setModalConfrim] = useState<boolean>(false);
-  const [dataSearch, setDataSearch] = useState<TdataBillDetail[]>([]);
+  const [dataSearch, setDataSearch] = useState<TdataBillWithDrawDetail[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
 
   const mockDataUnit = [
@@ -53,15 +53,15 @@ export const BillDetailFilter: React.FC<Props> = ({
     },
   ];
 
-  const conFrimSelect = async (billDetailId: string) => {
-    if (billDetailId === undefined) return;
+  const conFrimSelect = async (bwddId: string) => {
+    if (bwddId === undefined) return;
     formFilter.resetFields();
     setModalConfrim(true);
     const data = dataSearch.filter(
-      (item: TdataBillDetail) => item.billDetailId === billDetailId
+      (item: TdataBillWithDrawDetail) => item.bwddId === bwddId
     );
     formFilter.setFieldsValue({
-      billDetailId: data[0].billDetailId,
+      bwddId: data[0].bwddId,
       billId: data[0].billId,
       proName: data[0].proName,
       proId: data[0].proId,
@@ -76,13 +76,13 @@ export const BillDetailFilter: React.FC<Props> = ({
 
   const onValidateProNum = (value: number): Promise<string | undefined> =>
     billServices.validateProNum(
-      formFilter.getFieldValue("billDetailId"),
+      formFilter.getFieldValue("bwddId"),
       value
     );
 
   const onValidateProUnit = (value: string): Promise<string | undefined> =>
     billServices.validateProUnit(
-      formFilter.getFieldValue("billDetailId"),
+      formFilter.getFieldValue("bwddId"),
       value
     );
 
@@ -94,26 +94,19 @@ export const BillDetailFilter: React.FC<Props> = ({
       billId: billId,
       search: event,
     };
-    const resSearch = await billServices.findBillDetails(query);
+    const resSearch = await billServices.findBillWithDrawDetailByBillId(query);
     setDataSearch(resSearch.data);
     setLoading(false);
   };
 
   const onSubmitProduct = async (event: TdataBillWithdrawDetailCreate) => {
     const validationFailReason = await billServices.validateDuplicate(
-      event.billId,
-      event.proNo
+      event.bwddId
     );
     if (validationFailReason) {
       return message.error(validationFailReason);
     }
-    await billServices.updateBill(event.billId, {
-      billWithdrawStatus: "INPROGRESS",
-    });
-    await billServices.updateBillWithdraw(event.billId, {
-      status: "INPROGRESS",
-    });
-    await billServices.createBillWithdrawDetail(event);
+    await billServices.updateBillWithdrawDetail(event.bwddId, "COMPLETE");
     setManagementData({
       ...managementData,
       loading: true,
@@ -134,19 +127,21 @@ export const BillDetailFilter: React.FC<Props> = ({
           >
             <Select
               loading={loading}
-              disabled={managementData.dataBillWithdraw === null ? true : false}
+              disabled={
+                managementData.dataBillWithdraw?.status === "NEW" ? true : false
+              }
               showSearch
               allowClear
               placeholder={
-                managementData.dataBillWithdraw === null
+                managementData.dataBillWithdraw?.status === "NEW"
                   ? "กรุณากดเริ่มบิล!"
                   : "ค้นหาสินค้า"
               }
               optionFilterProp="label"
               onSearch={findDataBillDetail}
               onChange={conFrimSelect}
-              options={dataSearch.map((item: TdataBillDetail) => ({
-                value: item.billDetailId,
+              options={dataSearch.map((item: TdataBillWithDrawDetail) => ({
+                value: item.bwddId,
                 label: item.proName,
               }))}
             />
@@ -167,6 +162,9 @@ export const BillDetailFilter: React.FC<Props> = ({
         >
           <Col span={24} md={20}>
             <Form.Item name={"orderNum"} hidden>
+              <Input />
+            </Form.Item>
+            <Form.Item name={"bwddId"} hidden>
               <Input />
             </Form.Item>
             <Form.Item name={"proNo"} hidden>

@@ -15,8 +15,8 @@ export type TmanagementDataDetail = {
   pagination: TablePaginationConfig;
   params: TdataBillCreateDto | {};
   loading: boolean;
-  dataBillDetail: TdataBillDetail[];
-  dataBillDetailCount: number;
+  dataBillWithDrawDetail: TdataBillWithDrawDetail[];
+  dataBillWithDrawDetailCount: number;
   dataBill: TdataBill | null;
   dataBillWithdraw: TdataBillWithdraw | null;
 };
@@ -27,11 +27,11 @@ export type TdataBill = {
   billId: string;
   cusId: string;
   cusIdMembersoft?: string | null;
-  cusName?: string;
+  cusName: string;
   storeName: string;
   totalPrice: number;
   remark?: string | null;
-  billStatus: "NEW" | "INPROGRESS" | "CLOSE";
+  billStatus: "NEW" | "INPROGRESS" | "CANCEL";
   billWithdrawStatus: string | null;
   billCheckStatus: string | null;
   billPackingStatus: string | null;
@@ -120,6 +120,7 @@ export type TdataBillWithdrawUpdate = {
 //--->>bill Withdraw detail<<---//
 
 export type TdataBillWithdrawDetailCreate = {
+  bwddId: string;
   billId: string;
   orderNum: string;
   proId: string;
@@ -130,4 +131,35 @@ export type TdataBillWithdrawDetailCreate = {
   proPrice: string;
   proPriceTotal: string;
   status: string;
+};
+
+export type TdataBillWithDrawDetail = {
+  id: number;
+  bwddId?: string;
+  billId: string;
+  orderNum: string;
+  proId: string;
+  proNo?: string | null;
+  proName?: string | null;
+  proNum?: number;
+  proUnit?: string | null;
+  proPrice?: string | null;
+  proPriceTotal?: string | null;
+  status?: string | null;
+  createdAt?: Date | string | null;
+  updatedAt?: Date | string | null;
+};
+
+export type TbillDetailLog = {
+  billLogId?: string;
+  billId: string;
+  action?: string | null;
+  cusId?: string | null;
+  storeName?: string | null;
+  detail?: string | null;
+  completeAt?: Date | string | null;
+};
+
+export type TBillWithDrawDetail = {
+  billId: string;
 };
