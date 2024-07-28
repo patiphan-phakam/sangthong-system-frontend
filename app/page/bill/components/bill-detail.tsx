@@ -1,5 +1,6 @@
 import {
   Col,
+  Divider,
   Modal,
   Row,
   Space,
@@ -150,6 +151,9 @@ export const BillDetail: React.FC<Props> = ({
           </Col>
         </Row>
       </div>
+      <Divider orientation="left" plain>
+        {`ตารางสินค้า`}
+      </Divider>
       <div className="mt-5">
         <Table
           dataSource={dataBillDetail}
