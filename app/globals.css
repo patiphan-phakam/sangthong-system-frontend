@@ -35,7 +35,7 @@
 }
 
 .bg-green-important {
-  @apply bg-green-500 text-white !important;
+  @apply bg-green-600 text-white !important;
 }
 
 .bg-red-important {
