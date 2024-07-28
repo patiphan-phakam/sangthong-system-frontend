@@ -41,6 +41,7 @@ export type TdataBill = {
   shippingAddress: string;
   createdAt: Date | string;
   updatedAt: Date | string;
+  billDetail: any[] | null;
 };
 
 export type TdataBillCreateDto = {};
