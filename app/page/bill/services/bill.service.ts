@@ -4,8 +4,10 @@ import {
   TdataBill,
   TdataBillCreateDto,
   TdataBillDetail,
+  TdataBillUpdateDto,
   TdataBillWithdrawCreate,
   TdataBillWithdrawDetailCreate,
+  TdataBillWithdrawUpdate,
 } from "../common";
 
 export interface ITBillServices {
@@ -16,7 +18,7 @@ export interface ITBillServices {
   ) => Promise<{ data: TdataBill[]; total: number }>;
   findBillById: (billId: string) => Promise<any>;
   createBill: (createForm: TdataBillCreateDto) => Promise<TdataBill>;
-  updateBill: (billId: string, createForm: TdataBillCreateDto) => Promise<any>;
+  updateBill: (billId: string, createForm: TdataBillUpdateDto) => Promise<any>;
   findBillDetails: (
     query: TbillFilter,
     skip?: number,
@@ -37,7 +39,11 @@ export interface ITBillServices {
   createBillWithdraw: (
     createForm: TdataBillWithdrawCreate
   ) => Promise<TdataBill>;
-  updateBillWithdraw: (billId: string, status: string) => Promise<TdataBill>;
+  updateBillWithdraw: (
+    billId: string,
+    updateBillWithdraw: TdataBillWithdrawUpdate
+  ) => Promise<TdataBill>;
+  validateEndBillWithDraw: (billId: string) => Promise<any>;
   createBillWithdrawDetail: (
     createForm: TdataBillWithdrawDetailCreate
   ) => Promise<any>;
@@ -107,13 +113,6 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
         })
         .then((res) => res.data.message);
     },
-    validateDuplicate: async (billId, proNo) => {
-      return await axiosInstance
-        .post(`${billDetailUrl}/validate_duplicate/${billId}`, {
-          proNo: proNo,
-        })
-        .then((res) => res.data.message);
-    },
     //Withdraw
     findWithdrawByBillWithdrawId: async (billWithdrawId) => {
       return await axiosInstance
@@ -130,16 +129,28 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
         .post(`${billWithdrawUrl}`, body)
         .then((res) => res.data);
     },
-    updateBillWithdraw: async (billId, status) => {
+    updateBillWithdraw: async (billId, updateBillWithdraw) => {
       return await axiosInstance
-        .patch(`${billWithdrawUrl}/${billId}`, { status: status })
+        .patch(`${billWithdrawUrl}/${billId}`, updateBillWithdraw)
         .then((res) => res.data);
+    },
+    validateEndBillWithDraw: async (billId) => {
+      return await axiosInstance
+        .post(`${billWithdrawUrl}/validate_endbill/${billId}`)
+        .then((res) => res.data.message);
     },
     //Withdraw Detail
     createBillWithdrawDetail: async (body) => {
       return await axiosInstance
         .post(`${billWithdrawDetailUrl}`, body)
         .then((res) => res.data);
+    },
+    validateDuplicate: async (billId, proNo) => {
+      return await axiosInstance
+        .post(`${billWithdrawDetailUrl}/validate_duplicate/${billId}`, {
+          proNo: proNo,
+        })
+        .then((res) => res.data.message);
     },
   };
 };

@@ -82,7 +82,7 @@ export default function PageDetail() {
       dataBillDetail: resbillDetailAll.data,
       dataBillDetailCount: resbillDetailAll.total,
       dataBill: resBill,
-      dataBillWithdraw: resBillWithdraw,
+      dataBillWithdraw: resBillWithdraw ? resBillWithdraw : null,
     });
   };
 
@@ -102,11 +102,48 @@ export default function PageDetail() {
       okText: "ยืนยัน",
       cancelText: "ยกเลิก",
       onOk: async () => {
-        const dataCreate = {
+        await billServices.updateBill(params.billid, {
+          billStatus: "INPROGRESS",
+          billWithdrawStatus: "NEW",
+        });
+        await billServices.createBillWithdraw({
           billId: params.billid,
           status: "NEW",
-        };
-        await billServices.createBillWithdraw(dataCreate);
+        });
+        setManagementData({
+          ...managementData,
+          loading: true,
+        });
+      },
+    });
+  };
+
+  const submitBillWithdraw = async () => {
+    const validationFailReason = await billServices.validateEndBillWithDraw(
+      params.billid
+    );
+    if (validationFailReason) {
+      return message.error(validationFailReason);
+    }
+    modal.confirm({
+      title: "ยินยัน",
+      icon: <ExclamationCircleOutlined />,
+      content: "ยินยันการเบิกบิล",
+      okText: "ยืนยัน",
+      cancelText: "ยกเลิก",
+      onOk: async () => {
+        await billServices.updateBill(params.billid, {
+          billWithdrawStatus: "SUCCESS",
+        });
+        await billServices.updateBillWithdraw(params.billid, {
+          status: "COMPLETE",
+          completeAt: new Date(),
+        });
+        message.success("ดำเนินการเบิลบิลสำเร็จ");
+        setManagementData({
+          ...managementData,
+          loading: true,
+        });
       },
     });
   };
@@ -130,8 +167,13 @@ export default function PageDetail() {
                 </Button>
                 <Button
                   type="primary"
+                  onClick={submitBillWithdraw}
                   disabled={
-                    managementData.dataBillWithdraw === null ? true : false
+                    managementData.dataBillWithdraw === null
+                      ? true
+                      : managementData.dataBillWithdraw.status === "COMPLETE"
+                      ? true
+                      : false
                   }
                 >
                   บันทึก
@@ -156,12 +198,12 @@ export default function PageDetail() {
             </Col>
             <Col span={24} md={8}>
               <Form.Item label="ชื่อร้าน">
-                <Text>{managementData.dataBill?.billId}</Text>
+                <Text>{managementData.dataBill?.cusName}</Text>
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
               <Form.Item label="เลขที่บิล">
-                <Text>{managementData.dataBill?.cusName}</Text>
+                <Text>{managementData.dataBill?.billId}</Text>
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
@@ -173,9 +215,7 @@ export default function PageDetail() {
             </Col>
             <Col span={24} md={8}>
               <Form.Item label="หมายเหตุ">
-                <Text>
-                  {dayjs(managementData.dataBill?.createdAt).toString()}
-                </Text>
+                <Text>{managementData.dataBill?.remark}</Text>
               </Form.Item>
             </Col>
           </Row>

@@ -1,5 +1,6 @@
 import {
   CarOutlined,
+  ContainerOutlined,
   ControlOutlined,
   DashboardOutlined,
   FileSyncOutlined,
@@ -164,7 +165,7 @@ export const MenuSider = [
   },
   {
     key: `bill`,
-    icon: <CarOutlined />,
+    icon: <ContainerOutlined />,
     label: `Bill`,
     roles: [groupRolesConfig.bill, groupRolesConfig.admin],
   },

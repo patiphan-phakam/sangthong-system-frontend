@@ -25,3 +25,19 @@
 .ant-table-cell {
   padding: 6px !important;
 }
+
+.bg-blue-important {
+  @apply bg-blue-500 text-white !important;
+}
+
+.bg-yellow-important {
+  @apply bg-yellow-500 text-white !important;
+}
+
+.bg-green-important {
+  @apply bg-green-500 text-white !important;
+}
+
+.bg-red-important {
+  @apply bg-red-500 text-white !important;
+}

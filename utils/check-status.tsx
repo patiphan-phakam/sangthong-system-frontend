@@ -1,0 +1,70 @@
+import { TdataBill } from "@/app/page/bill/common";
+import { Button, Space, Tag } from "antd";
+
+export function checkBillStatus(status: string | null) {
+  let color;
+  if (status) {
+    if (status === "INPROGRESS") {
+      color = "blue";
+    } else if (status === "NEW") {
+      color = "yellow";
+    } else if (status === "SUCCESS") {
+      color = "grenn";
+    } else {
+      color = "volcano";
+    }
+  }
+  return (
+    <div className=" flex justify-center">
+      <Tag color={color}>{`${status}`}</Tag>
+    </div>
+  );
+}
+
+export function checkStatusBill(values: TdataBill, billId: string | null) {
+  const { billCheckStatus, billPackingStatus, billWithdrawStatus } = values;
+  return (
+    <div className=" flex justify-center">
+      <Space>
+        <Button
+          className={checkstatusColor(billCheckStatus)}
+          size="small"
+          type="primary"
+          href={`bill/${billId}/bill`}
+        >
+          เบิกบิล
+        </Button>
+        <Button
+          className={checkstatusColor(billPackingStatus)}
+          size="small"
+          type="primary"
+          href={`bill/${billId}/inprogress`}
+        >
+          เช็คของ
+        </Button>
+        <Button
+          className={checkstatusColor(billWithdrawStatus)}
+          size="small"
+          type="primary"
+          href={`bill/${billId}/pack`}
+        >
+          แพ็กของ
+        </Button>
+      </Space>
+    </div>
+  );
+}
+
+const checkstatusColor = (status: string | null) => {
+  if (status) {
+    if (status === "INPROGRESS") {
+      return "bg-blue-important";
+    } else if (status === "NEW") {
+      return "bg-yellow-important";
+    } else if (status === "SUCCESS") {
+      return "bg-green-important";
+    } else {
+      return "bg-red-important";
+    }
+  }
+};

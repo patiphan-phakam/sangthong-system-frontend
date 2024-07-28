@@ -1,12 +1,22 @@
-import { Button, Space, Table, TablePaginationConfig, TableProps } from "antd";
+import {
+  Button,
+  Space,
+  Table,
+  TablePaginationConfig,
+  TableProps,
+  Tag,
+} from "antd";
 import React from "react";
 import { TdataBill, TmanagementData } from "../common";
+import { checkBillStatus, checkStatusBill } from "@/utils/check-status";
 
 type Props = {
+  onClickModal: (status: "detail", record: TdataBill) => void;
   managementData: TmanagementData;
   onChangePagination: (pagination: TablePaginationConfig) => void;
 };
 export const BillTable: React.FC<Props> = ({
+  onClickModal,
   managementData,
   onChangePagination,
 }) => {
@@ -21,7 +31,7 @@ export const BillTable: React.FC<Props> = ({
       title: "วันที่",
       dataIndex: "createdAt",
       key: "createdAt",
-      width: "15%",
+      width: "10%",
     },
     {
       title: "รหัสบิล",
@@ -54,42 +64,48 @@ export const BillTable: React.FC<Props> = ({
       width: "10%",
     },
     {
-      title: "สถานะเช็คของ",
+      title: "หมายเหตุ",
+      dataIndex: "remark",
+      key: "remark",
+      width: "10%",
+    },
+    {
+      title: "สถานะบิล",
+      dataIndex: "billStatus",
+      width: "7%",
+      key: "billStatus",
+      fixed: "right",
+      align: "center",
+      render: checkBillStatus,
+    },
+    {
+      title: "รายละเอียด",
       dataIndex: "billId",
-      width: "20%",
+      width: "7%",
       key: "billId",
       fixed: "right",
       render: (billId: number, record: TdataBill) => (
         <div className=" flex space-x-2">
-          <Space>
-            <Button size="small" type="primary" href={`bill/${billId}/bill`}>
-              เบิกบิล
-            </Button>
-            <Button
-              size="small"
-              type="primary"
-              href={`bill/${billId}/inprogress`}
-            >
-              เช็คของ
-            </Button>
-            <Button size="small" type="primary" href={`bill/${billId}/pack`}>
-              แพ็กของ
-            </Button>
-          </Space>
+          <Button
+            size="small"
+            type="primary"
+            onClick={() => onClickModal("detail", record)}
+          >
+            รายละเอียด
+          </Button>
         </div>
       ),
     },
-  ];
 
-  const dataSource = [
     {
-      id: 1,
-      date: "2024-07-20",
-      billId: "string",
-      cusId: "string",
-      marketName: "string",
-      cusName: "string",
-      sum: 20,
+      title: "...",
+      dataIndex: "billId",
+      width: "20%",
+      key: "billId",
+      fixed: "right",
+      align: "center",
+      render: (billId: string, record: TdataBill) =>
+        checkStatusBill(record, billId),
     },
   ];
 
@@ -101,7 +117,7 @@ export const BillTable: React.FC<Props> = ({
       pagination={managementData.pagination}
       onChange={onChangePagination}
       rowKey={(data, index?: number) => data.id}
-      scroll={{ x: 1500 }}
+      scroll={{ x: "max-content" }}
     />
   );
 };

@@ -50,6 +50,9 @@ export const authOptions = {
     async jwt({ token, user }: { token: any; user: any }) {
       return { ...token, ...user };
     },
+    async redirect({ url, baseUrl }: { url: any; baseUrl: string }) {
+      return baseUrl;
+    },
   },
   secret: process.env.AUTH_SECRET_KEY,
   pages: {
