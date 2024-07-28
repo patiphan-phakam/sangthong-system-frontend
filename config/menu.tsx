@@ -55,9 +55,11 @@ export const groupRolesConfig = {
   userManagmentRole: "um-r",
   userManagmentModule: "um-m",
   product: "pd",
+  customer: "c",
   bill: "b",
   transportationLine: "tl",
   orderList: "ol",
+  car: "car",
 };
 
 export const MenuSider = [
@@ -65,18 +67,19 @@ export const MenuSider = [
     key: `product`,
     icon: <DashboardOutlined />,
     label: `Product`,
+    roles: [groupRolesConfig.admin, groupRolesConfig.product],
     children: [
       {
         key: `products/product`,
         icon: <FileTextOutlined />,
         label: "Product",
-        roles: [groupRolesConfig.admin],
+        roles: [groupRolesConfig.admin, groupRolesConfig.product],
       },
       {
         key: `products/product-type`,
         icon: <ControlOutlined />,
         label: "Product Type",
-        roles: [groupRolesConfig.admin],
+        roles: [groupRolesConfig.admin, groupRolesConfig.product],
       },
     ],
   },
@@ -84,25 +87,25 @@ export const MenuSider = [
     key: `users-management`,
     icon: <TeamOutlined />,
     label: `Users Management`,
-    roles: [groupRolesConfig.userManagment],
+    roles: [groupRolesConfig.userManagment, groupRolesConfig.admin],
     children: [
       {
         key: `users-management/users`,
         icon: <UserOutlined />,
         label: "Users",
-        roles: [groupRolesConfig.userManagmentUser],
+        roles: [groupRolesConfig.userManagmentUser, groupRolesConfig.admin],
       },
       {
         key: `users-management/rules`,
         icon: <FileTextOutlined />,
         label: "Rules",
-        roles: [groupRolesConfig.userManagmentUser],
+        roles: [groupRolesConfig.userManagmentUser, groupRolesConfig.admin],
       },
       {
         key: `users-management/module`,
         icon: <ControlOutlined />,
         label: "Module",
-        roles: [groupRolesConfig.userManagment],
+        roles: [groupRolesConfig.userManagment, groupRolesConfig.admin],
       },
     ],
   },
@@ -110,13 +113,13 @@ export const MenuSider = [
     key: `customers-management`,
     icon: <DashboardOutlined />,
     label: `Customers Management`,
-    roles: [groupRolesConfig.userManagment],
+    roles: [groupRolesConfig.customer, groupRolesConfig.admin],
     children: [
       {
         key: `customers-management/customers`,
         icon: <FileTextOutlined />,
         label: "Customers",
-        roles: [groupRolesConfig.userManagment],
+        roles: [groupRolesConfig.customer, groupRolesConfig.admin],
       },
     ],
   },
@@ -124,25 +127,25 @@ export const MenuSider = [
     key: `car-management`,
     icon: <CarOutlined />,
     label: `Car Management`,
-    roles: [groupRolesConfig.userManagment],
+    roles: [groupRolesConfig.car, groupRolesConfig.admin],
     children: [
       {
         key: `car-management/cars`,
         icon: <FileTextOutlined />,
         label: "Cars",
-        roles: [groupRolesConfig.admin],
+        roles: [groupRolesConfig.car, groupRolesConfig.admin],
       },
       {
         key: `car-management/cars-activity`,
         icon: <FileTextOutlined />,
         label: "Cars-Activity",
-        roles: [groupRolesConfig.admin],
+        roles: [groupRolesConfig.car, groupRolesConfig.admin],
       },
       {
         key: `car-management/cars-activity-log`,
         icon: <FileTextOutlined />,
         label: "Cars-Activity-log",
-        roles: [groupRolesConfig.admin],
+        roles: [groupRolesConfig.car, groupRolesConfig.admin],
       },
     ],
   },
@@ -151,19 +154,19 @@ export const MenuSider = [
     key: `transportation-line`,
     icon: <TruckOutlined />,
     label: `Transportation Line`,
-    roles: [groupRolesConfig.transportationLine],
+    roles: [groupRolesConfig.transportationLine, groupRolesConfig.admin],
   },
   {
     key: `order-list`,
     icon: <FileSyncOutlined />,
     label: `Oders List`,
-    roles: [groupRolesConfig.orderList],
+    roles: [groupRolesConfig.orderList, groupRolesConfig.admin],
   },
   {
     key: `bill`,
     icon: <CarOutlined />,
     label: `Bill`,
-    roles: [groupRolesConfig.bill],
+    roles: [groupRolesConfig.bill, groupRolesConfig.admin],
   },
 ];
 
