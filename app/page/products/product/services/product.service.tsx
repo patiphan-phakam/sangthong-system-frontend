@@ -7,7 +7,9 @@ export interface ITproductervices {
     skip: number,
     take: number
   ) => Promise<{ data: TproductData[]; total: number }>;
-  createProduct: (createForm: TproductCreateDto) => Promise<TproductData>;
+  createProduct: (
+    createForm: TproductCreateDto
+  ) => Promise<{ data: TproductData }>;
   updateProduct: (
     productId: string,
     createForm: TproductUpdateDto

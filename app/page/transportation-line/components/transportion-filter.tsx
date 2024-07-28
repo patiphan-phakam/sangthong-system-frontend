@@ -17,7 +17,7 @@ type Props = {
 
 export const TransportFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
   return (
-    <Form form={formFilter} onFinish={onFilter}>
+    <Form form={formFilter} onFinish={onFilter} layout="vertical">
       <div className=" grid md:grid-cols-4   gap-2">
         <div>
           <Form.Item<TdataTransportCreateDto>

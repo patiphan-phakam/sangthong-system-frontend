@@ -124,7 +124,12 @@ const TransportionManage: React.FC<prop> = ({
       width: 10,
       align: "center",
       render: (data, record, index) => (
-        <Button onClick={() => deleteLine(data)} type="primary" danger>
+        <Button
+          size="small"
+          onClick={() => deleteLine(data)}
+          type="primary"
+          danger
+        >
           ลบ
         </Button>
       ),
@@ -184,7 +189,7 @@ const TransportionManage: React.FC<prop> = ({
         <br />
       </div>
       <div className="flex justify-end">
-        <Button onClick={onAddRoadMap} type="primary">
+        <Button size="small" onClick={onAddRoadMap} type="primary">
           เพิ่มร้านค้า
         </Button>
         {/* <Button type="primary">Save</Button> */}

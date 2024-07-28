@@ -9,7 +9,7 @@ type Props = {
 
 export const CustomerFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
   return (
-    <Form form={formFilter} onFinish={onFilter}>
+    <Form form={formFilter} onFinish={onFilter} layout="vertical">
       <div className=" grid md:grid-cols-4 gap-4">
         <div>
           <Form.Item<ITCustomerSearchForm>
