@@ -10,6 +10,7 @@ import {
 } from "antd";
 import React, { useEffect, useState } from "react";
 import {
+  TbillFilter,
   TdataBill,
   TdataBillCreateDto,
   TdataBillUpdateDto,
@@ -50,6 +51,7 @@ export default function Page() {
       (Number(managementData.pagination.current) - 1) *
       Number(managementData.pagination.pageSize);
     const take = Number(managementData.pagination.pageSize);
+
     const resBillAll = await billServices.findBills(
       managementData.params,
       skip,
@@ -63,7 +65,7 @@ export default function Page() {
     });
   };
 
-  const onFilter = async (event: TdataBillCreateDto) => {
+  const onFilter = async (event: TbillFilter) => {
     setManagementData({
       ...managementData,
       params: event,

@@ -55,7 +55,7 @@ export default function ProductPage() {
 
   const featchData = async () => {
     // const resRoleAll = await roleServices.findRoles();
-    // const treeData = createTree(resRoleAll, null);
+    // const treeData = findProduct(resRoleAll, null);
     setManagementData({
       ...managementData,
       loading: false,
@@ -81,7 +81,7 @@ export default function ProductPage() {
     } else {
       await productServices
         .createProduct(event)
-        .then((response) => {
+        .then(({ data }) => {
           message.success("success");
         })
         .catch((err) => {

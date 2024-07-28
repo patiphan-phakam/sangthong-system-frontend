@@ -94,13 +94,14 @@ export const ProductCreate: React.FC<Props> = ({
         <Form.Item<TproductCreateDto> label={`ProSearch`} name={`proSearch`}>
           <Input />
         </Form.Item>
-        <Form.Item<TproductCreateDto> label={`ProSold`} name={`proSold`}>
+        <Form.Item<TproductCreateDto>
+          label={`ProSold`}
+          name={`proSold`}
+          rules={[{ required: true, message: "Please input your Name Thai!" }]}
+        >
           <InputNumber />
         </Form.Item>
         <Form.Item<TproductCreateDto> label={`coin`} name={`coin`}>
-          <InputNumber />
-        </Form.Item>
-        <Form.Item<TproductCreateDto> label={`doubleCoin`} name={`doubleCoin`}>
           <InputNumber />
         </Form.Item>
         <Form.Item<TproductCreateDto> label={`doubleCoin`} name={`doubleCoin`}>

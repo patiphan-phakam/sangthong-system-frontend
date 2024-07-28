@@ -64,7 +64,6 @@ const OrderListTable: React.FC<prop> = ({
           href={`/page/order-list/${orderId}`}
           size="small"
           type="primary"
-          ghost
         >
           รายละเอียด
         </Button>

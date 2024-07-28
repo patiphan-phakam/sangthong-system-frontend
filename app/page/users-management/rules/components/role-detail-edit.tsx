@@ -59,13 +59,14 @@ export const RoleDetail: React.FC<Props> = ({
     const resRoleOne = await roleServices.findRolesById(
       managementData.roleSelect
     );
-    console.log(resRoleOne);
     const resModule = await moduleServices.findOptionSelect();
     formEdit.setFieldsValue({
       ...resRoleOne,
-      moduleId: resRoleOne.RoleMapModule.map(
-        (item: { moduleId: string }) => item.moduleId
-      ),
+      moduleId: resRoleOne.RoleMapModule
+        ? resRoleOne.RoleMapModule.map(
+            (item: { moduleId: string }) => item.moduleId
+          )
+        : [],
     });
     setDetailData({
       ...detailData,

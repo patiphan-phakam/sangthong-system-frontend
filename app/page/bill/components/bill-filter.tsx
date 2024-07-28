@@ -8,6 +8,7 @@ import {
   Modal,
   Select,
   Space,
+  Tag,
   TimePicker,
   TimePickerProps,
 } from "antd";
@@ -27,12 +28,20 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
     const range = getRangeDate(event);
     formFilter.setFieldValue("date", range);
   };
-
+  // const filterFormat = (value: TbillFilter) => {
+  //   const filter = {
+  //     ...value,
+  //     ...(value.billId && { billId: { contains: value.billId } }),
+  //     ...(value.cusId && { cusId: { contains: value.cusId } }),
+  //     ...(value.storeName && { storeName: { contains: value.storeName } }),
+  //   };
+  //   onFilter(filter);
+  // };
   return (
-    <Form form={formFilter} onFinish={onFilter}>
+    <Form form={formFilter} onFinish={onFilter} layout="vertical">
       <div className=" grid md:grid-cols-4 gap-2">
         <div>
-          <Form.Item className="m-0">
+          <Form.Item className="m-0" label="ช่วงเวลา">
             <Select
               onChange={onChangTypeDateFilter}
               placeholder="Choose Date"
@@ -42,18 +51,56 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
           </Form.Item>
         </div>
         <div>
-          <Form.Item<TbillFilter> name={`date`} className="m-0">
+          <Form.Item<TbillFilter> name={`date`} className="m-0" label="วันที่">
             <RangePicker className="w-full" allowClear />
           </Form.Item>
         </div>
         <div>
-          <Form.Item<TbillFilter> name={`billId`} className="m-0">
-            <Input placeholder="รหัสบิล" />
+          <Form.Item<TbillFilter>
+            name={`billId`}
+            className="m-0"
+            label="รหัสบิล"
+          >
+            <Input placeholder="รหัสบิล" allowClear />
           </Form.Item>
         </div>
         <div>
-          <Form.Item<TbillFilter> name={`cusId`} className="m-0">
-            <Input placeholder="รหัสลูกค้า" />
+          <Form.Item<TbillFilter>
+            name={`cusId`}
+            className="m-0"
+            label="รหัสลูกค้า"
+          >
+            <Input placeholder="รหัสลูกค้า" allowClear />
+          </Form.Item>
+        </div>
+        <div>
+          <Form.Item<TbillFilter>
+            name={`storeName`}
+            className="m-0"
+            label="ชื่อร้านค้า"
+          >
+            <Input placeholder="ชื่อร้านค้า" allowClear />
+          </Form.Item>
+        </div>
+        <div>
+          <Form.Item<TbillFilter>
+            name={`billStatus`}
+            className="m-0"
+            label="สถานะบิล"
+          >
+            <Select
+              placeholder="สถานะบิล"
+              allowClear
+              options={[
+                { value: "NEW", label: <Tag color="yellow">NEW</Tag> },
+                {
+                  value: "INPROGRESS",
+                  label: <Tag color="blue">INPROGRESS</Tag>,
+                },
+                { value: "COMPLATE", label: <Tag color="green">COMPLATE</Tag> },
+                { value: "CANCEL", label: <Tag color="volcano">CANCEL</Tag> },
+              ]}
+            />
           </Form.Item>
         </div>
       </div>

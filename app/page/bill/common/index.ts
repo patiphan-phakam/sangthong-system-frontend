@@ -69,6 +69,8 @@ export type TbillFilter = {
   date?: Date | string;
   billId?: string;
   cusId?: string;
+  storeName?: string;
+  billStatus?: string;
 };
 
 //--->>bill detail<<---//

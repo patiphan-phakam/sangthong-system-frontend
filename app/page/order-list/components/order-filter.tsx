@@ -26,7 +26,7 @@ export const OrderFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
   }
 
   return (
-    <Form form={formFilter} onFinish={onFilter}>
+    <Form form={formFilter} onFinish={onFilter} layout="vertical">
       <div className=" grid grid-cols-1 md:grid-cols-4   gap-2">
         <div>
           <Form.Item<TOrderFormSearch>

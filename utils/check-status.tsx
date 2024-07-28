@@ -8,8 +8,8 @@ export function checkBillStatus(status: string | null) {
       color = "blue";
     } else if (status === "NEW") {
       color = "yellow";
-    } else if (status === "SUCCESS") {
-      color = "grenn";
+    } else if (status === "COMPLATE") {
+      color = "green";
     } else {
       color = "volcano";
     }
