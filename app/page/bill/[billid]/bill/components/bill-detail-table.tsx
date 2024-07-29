@@ -21,7 +21,6 @@ export const BillDetailTable: React.FC<Props> = ({
   managementData,
   onChangePagination,
 }) => {
-  console.log(managementData.dataBillWithDrawDetail);
   const columns: TableProps<TdataBillWithDrawDetail>["columns"] = [
     {
       title: "ลำดับ",

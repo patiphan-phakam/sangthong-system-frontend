@@ -24,6 +24,7 @@ import { useForm } from "antd/es/form/Form";
 import BillServices from "../../services/bill.service";
 import {
   TbillDetailFilter,
+  TdataBillWithdraw,
   TdataBillWithdrawDetailCreate,
   TmanagementDataDetail,
 } from "../../common";
@@ -67,16 +68,12 @@ export default function PageDetail() {
       (Number(managementData.pagination.current) - 1) *
       Number(managementData.pagination.pageSize);
     const take = Number(managementData.pagination.pageSize);
-    const resBillWithdraw = await billServices.findWithdrawByBillId(
+    const checkFristBillWithDraw = await billServices.findWithdrawByBillId(
       params.billid
     );
     const resBill = await billServices.findBillById(params.billid);
-    const resbBillWithDrawDetiil = await billServices.findBillWithDrawDetail(
-      { billId: params.billid },
-      skip,
-      take
-    );
-    if (!resBillWithdraw) {
+
+    if (!checkFristBillWithDraw) {
       await billServices.updateBill(params.billid, {
         billWithdrawStatus: "NEW",
       });
@@ -93,13 +90,22 @@ export default function PageDetail() {
         detail: "เบิคบิล",
       });
     }
+
+    const resbBillWithDrawDetiil = await billServices.findBillWithDrawDetail(
+      { billId: params.billid },
+      skip,
+      take
+    );
+    const resBillWithdraw = await billServices.findWithdrawByBillId(
+      params.billid
+    );
     setManagementData({
       ...managementData,
-      loading: false,
       dataBillWithDrawDetail: resbBillWithDrawDetiil.data,
       dataBillWithDrawDetailCount: resbBillWithDrawDetiil.total,
       dataBill: resBill,
-      dataBillWithdraw: resBillWithdraw ? resBillWithdraw : null,
+      dataBillWithdraw: resBillWithdraw || null,
+      loading: false,
     });
   };
 
@@ -184,30 +190,32 @@ export default function PageDetail() {
           <div className="flex justify-between pb-2">
             <div className=" text-1xl">รายละเอียดบิล</div>
             <div>
-              <Space>
-                <Button
-                  type="primary"
-                  onClick={confirm}
-                  disabled={
-                    managementData.dataBillWithdraw?.status === "NEW"
-                      ? false
-                      : true
-                  }
-                >
-                  เริ่มบิล
-                </Button>
-                <Button
-                  type="primary"
-                  onClick={submitBillWithdraw}
-                  disabled={
-                    managementData.dataBillWithdraw?.status === "INPROGRESS"
-                      ? false
-                      : true
-                  }
-                >
-                  บันทึก
-                </Button>
-              </Space>
+              {managementData.dataBillWithdraw && (
+                <Space>
+                  <Button
+                    type="primary"
+                    onClick={confirm}
+                    disabled={
+                      managementData.dataBillWithdraw.status === "NEW"
+                        ? false
+                        : true
+                    }
+                  >
+                    เริ่มบิล
+                  </Button>
+                  <Button
+                    type="primary"
+                    onClick={submitBillWithdraw}
+                    disabled={
+                      managementData.dataBillWithdraw.status === "INPROGRESS"
+                        ? false
+                        : true
+                    }
+                  >
+                    บันทึก
+                  </Button>
+                </Space>
+              )}
             </div>
           </div>
         }
