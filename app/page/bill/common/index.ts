@@ -142,6 +142,7 @@ export type TdataBillWithDrawDetail = {
   billId: string;
   orderNum: string;
   proId: string;
+  proImage: string;
   proNo?: string | null;
   proName?: string | null;
   proNum?: number;

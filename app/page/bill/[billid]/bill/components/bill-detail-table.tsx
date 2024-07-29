@@ -7,7 +7,10 @@ import {
   Image,
 } from "antd";
 import React from "react";
-import { TdataBillWithDrawDetail, TmanagementDataDetail } from "../../../common";
+import {
+  TdataBillWithDrawDetail,
+  TmanagementDataDetail,
+} from "../../../common";
 import { CheckCircleFilled, CloseCircleFilled } from "@ant-design/icons";
 
 type Props = {
@@ -18,6 +21,7 @@ export const BillDetailTable: React.FC<Props> = ({
   managementData,
   onChangePagination,
 }) => {
+  console.log(managementData.dataBillWithDrawDetail);
   const columns: TableProps<TdataBillWithDrawDetail>["columns"] = [
     {
       title: "ลำดับ",
@@ -44,8 +48,9 @@ export const BillDetailTable: React.FC<Props> = ({
       width: "5%",
       render: (value, record, index) => (
         <Image
-          width={75}
-          src={`http://sangthongsaraburi.com/images/products/8858682900185.jpg`}
+          width={"50%"}
+          height={"50%"}
+          src={`http://sangthongsaraburi.com/images/products/${record.proImage}`}
         />
       ),
     },
