@@ -9,6 +9,7 @@ import {
 import React from "react";
 import { TdataBill, TmanagementData } from "../common";
 import { checkBillStatus, checkStatusBill } from "@/utils/check-status";
+import { formatDateTh, formatNumberWithCommas } from "@/utils";
 
 type Props = {
   onClickModal: (status: "detail", record: TdataBill) => void;
@@ -32,6 +33,7 @@ export const BillTable: React.FC<Props> = ({
       dataIndex: "createdAt",
       key: "createdAt",
       width: "10%",
+      render: formatDateTh,
     },
     {
       title: "รหัสบิล",
@@ -51,17 +53,19 @@ export const BillTable: React.FC<Props> = ({
       key: "storeName",
       width: "10%",
     },
-    {
-      title: "ชื่อผู้สั่ง",
-      dataIndex: "cusName",
-      key: "cusName",
-      width: "10%",
-    },
+    // {
+    //   title: "ชื่อผู้สั่ง",
+    //   dataIndex: "cusName",
+    //   key: "cusName",
+    //   width: "10%",
+    // },
     {
       title: "ยอดรวม",
       dataIndex: "totalPrice",
       key: "totalPrice",
       width: "10%",
+      align: "right",
+      render: formatNumberWithCommas,
     },
     {
       title: "หมายเหตุ",

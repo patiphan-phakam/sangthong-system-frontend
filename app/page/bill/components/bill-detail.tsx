@@ -32,6 +32,7 @@ export const BillDetail: React.FC<Props> = ({
       title: "ลำดับ",
       dataIndex: "id",
       key: "id",
+      render: (value: number, row: TdataBillDetail, index: number) => index + 1,
     },
     {
       title: "สถานะ",
