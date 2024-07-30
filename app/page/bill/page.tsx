@@ -84,6 +84,8 @@ export default function Page() {
   };
 
   const onClickModal = async (status: "detail", record: TdataBill | null) => {
+    console.log(record);
+
     if (status === "detail") {
       setDataDetail(record);
       setDataBillDetail(record?.billDetail);
