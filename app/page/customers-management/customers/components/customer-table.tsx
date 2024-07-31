@@ -26,10 +26,15 @@ const CustomerTable: React.FC<prop> = ({
       key: "cusIdMembersoft",
     },
     {
-      title: "Name",
-      dataIndex: "age",
-      key: "age",
+      title: "ชื่อ",
+      dataIndex: "firstName",
+      key: "firstName",
       render: (id: number, row) => `${row.firstName} ${row.lastName}`,
+    },
+    {
+      title: " ร้านค้า",
+      dataIndex: "storeName",
+      key: "storeName",
     },
     {
       title: "ประเภทลูกค้า",
@@ -108,7 +113,7 @@ const CustomerTable: React.FC<prop> = ({
         columns={columns}
         pagination={pagination}
         onChange={onChangePagination}
-        rowKey={(data, index?: number) => (index ? index : 1)}
+        rowKey={"id"}
         scroll={{ x: "max-content" }}
       />
     </>

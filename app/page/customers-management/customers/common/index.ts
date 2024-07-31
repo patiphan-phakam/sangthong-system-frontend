@@ -30,4 +30,5 @@ export type ITCustomer = {
 } & ITCustomerForm;
 export type ITCustomerSearchForm = {
   name?: string;
+  storeName?: string;
 };

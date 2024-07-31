@@ -20,7 +20,15 @@ export const CustomerFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
             <Input />
           </Form.Item>
         </div>
-        <div></div>
+        <div>
+          <Form.Item<ITCustomerSearchForm>
+            label={`ร้านค้า`}
+            name={`storeName`}
+            className="m-0"
+          >
+            <Input />
+          </Form.Item>
+        </div>
         <div></div>
       </div>
       <div className=" flex justify-end">

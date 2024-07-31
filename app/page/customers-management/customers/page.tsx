@@ -37,7 +37,7 @@ export default function Page() {
   async function fetchData() {
     const skip = (Number(pagination.current) - 1) * Number(pagination.pageSize);
     const take = Number(pagination.pageSize);
-    const res = await customerServices.findCustomers({}, skip, take);
+    const res = await customerServices.findCustomers(search, skip, take);
     setDataSource(res.data);
     setPagination({ ...pagination, total: res.total });
     setLoading(false);
@@ -58,7 +58,13 @@ export default function Page() {
         ],
       };
     }
-
+    if (event.storeName) {
+      search = {
+        ...search,
+        storeName: { contains: event.storeName },
+      };
+    }
+    console.log(search);
     setSearch({
       ...search,
     });
@@ -66,42 +72,6 @@ export default function Page() {
     setLoading(true);
   };
   return (
-    // <Spin spinning={loading} size="large">
-    //   <Divider orientation="left" orientationMargin="0">
-    //     <div className=" font-bold text-2xl ">Customer</div>
-    //   </Divider>
-    //   <Card styles={{ body: { padding: 5 } }}>
-    //     <div className=" flex justify-end mb-5">
-    //       {/* <Link href={"/page/customer/create-customer"} className=" mb-5"> */}
-    //       <Button
-    //         href="/page/customers-management/customers/create-customer"
-    //         type="primary"
-    //       >
-    //         Add Customer
-    //       </Button>
-    //       {/* </Link> */}
-    //     </div>
-    //     <Collapse
-    //       className="mb-5"
-    //       items={[
-    //         {
-    //           key: "1",
-    //           label: "Filter",
-    //           children: (
-    //             <CustomerFilter formFilter={formFilter} onFilter={onFilter} />
-    //           ),
-    //         },
-    //       ]}
-    //       defaultActiveKey={["1"]}
-    //       ghost
-    //     />
-    //     <CustomerTable
-    //       dataSource={dataSource}
-    //       pagination={pagination}
-    //       onChangePagination={onChangePagination}
-    //     />
-    //   </Card>
-    // </Spin>
     <Spin spinning={loading} size="large">
       <Card
         title={
