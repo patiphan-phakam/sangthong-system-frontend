@@ -38,21 +38,20 @@ export const BillDetailFilter: React.FC<Props> = ({
   const [modalConfrim, setModalConfrim] = useState<boolean>(false);
   const [dataSearch, setDataSearch] = useState<TdataBillWithDrawDetail[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
-
-  const mockDataUnit = [
+  const [optionProductUnit, setOptionProductUnit] = useState<
     {
-      name: "โหล",
-    },
-    {
-      name: "ขวด",
-    },
-    {
-      name: "ลัง",
-    },
-    {
-      name: "กล่องเล็ก",
-    },
-  ];
+      id: number;
+      unitId: null;
+      orderUnit: number;
+      unitName: string;
+      unitNum: number;
+      unitNumPrice: number;
+      unitNumCheck: number;
+      createdAt: string;
+      updatedAt: null;
+      proId: string;
+    }[]
+  >([]);
 
   const conFrimSelect = async (bwddId: string) => {
     if (bwddId === undefined) return;
@@ -61,13 +60,15 @@ export const BillDetailFilter: React.FC<Props> = ({
     const data = dataSearch.filter(
       (item: TdataBillWithDrawDetail) => item.bwddId === bwddId
     );
+    const resProductUnit = await billServices.findProductUnit(data[0].proId);
+    setOptionProductUnit(resProductUnit);
     formFilter.setFieldsValue({
       bwddId: data[0].bwddId,
       billId: data[0].billId,
       proName: data[0].proName,
       proId: data[0].proId,
       proNum: 0,
-      proUnit: mockDataUnit[0].name,
+      proUnit: resProductUnit[0].unitName,
       proPrice: data[0].proPrice,
       proPriceTotal: data[0].proPriceTotal,
       orderNum: data[0].orderNum,
@@ -126,6 +127,7 @@ export const BillDetailFilter: React.FC<Props> = ({
               disabled={
                 managementData.dataBillWithdraw?.status === "NEW" ? true : false
               }
+              allowClear
               filterOption={false}
               showSearch
               placeholder={
@@ -226,10 +228,20 @@ export const BillDetailFilter: React.FC<Props> = ({
               ]}
             >
               <Select
-                options={mockDataUnit.map((item: { name: string }) => ({
-                  value: item.name,
-                  label: item.name,
-                }))}
+                options={optionProductUnit.map(
+                  (item: {
+                    id: number;
+                    unitId: null;
+                    orderUnit: number;
+                    unitName: string;
+                    unitNum: number;
+                    unitNumPrice: number;
+                    unitNumCheck: number;
+                    createdAt: string;
+                    updatedAt: null;
+                    proId: string;
+                  }) => ({ value: item.unitName, label: item.unitName })
+                )}
               />
             </Form.Item>
           </Col>
