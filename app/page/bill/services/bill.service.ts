@@ -66,6 +66,7 @@ export interface ITBillServices {
   ) => Promise<any>;
   createManyBillWithdrawDetail: (billId: string) => Promise<any>;
   createBillLog: (createForm: TbillDetailLog) => Promise<any>;
+  findProductUnit: (proId: string) => Promise<any>;
 }
 
 const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
@@ -74,6 +75,7 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
   const billWithdrawUrl = "api/bill-withdraw";
   const billWithdrawDetailUrl = "api/bill-withdraw-detail";
   const billLog = "api/bill-log";
+  const productUnit = `api/product-unit`;
   return {
     //Bill
     findBills: async (query, skip, take) => {
@@ -140,11 +142,6 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
         .patch(`${billWithdrawUrl}/${billId}`, updateBillWithdraw)
         .then((res) => res.data);
     },
-    validateEndBillWithDraw: async (billId) => {
-      return await axiosInstance
-        .post(`${billWithdrawUrl}/validate_endbill/${billId}`)
-        .then((res) => res.data.message);
-    },
     //Withdraw Detail
     findBillWithDrawDetail: async (query, skip, take) => {
       return await axiosInstance
@@ -194,11 +191,22 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
         })
         .then((res) => res.data.message);
     },
+    validateEndBillWithDraw: async (billId) => {
+      return await axiosInstance
+        .post(`${billWithdrawDetailUrl}/validate_endbill/${billId}`)
+        .then((res) => res.data.message);
+    },
     //bill log
     createBillLog: async (logData) => {
       return await axiosInstance
         .post(`${billLog}`, logData)
         .then((res) => res.data.message);
+    },
+    //product unit
+    findProductUnit: async (proId) => {
+      return await axiosInstance
+        .get(`${productUnit}/products/${proId}`)
+        .then((res) => res.data);
     },
   };
 };
