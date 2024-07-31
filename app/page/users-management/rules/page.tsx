@@ -136,7 +136,7 @@ export default function Page() {
       <Divider orientation="left" orientationMargin="0">
         <div className=" font-bold text-2xl ">Role</div>
       </Divider>
-      <div className=" grid grid-cols-2">
+      <div className=" grid grid-cols-2  gap-2">
         <Card styles={{ body: { padding: 15 } }} title="Role">
           <div className=" flex justify-end">
             <Button type="primary" onClick={() => onClickModal("create", null)}>
