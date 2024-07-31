@@ -9,6 +9,7 @@ import {
   Modal,
   Select,
   Space,
+  Spin,
 } from "antd";
 import React, { useState } from "react";
 import {
@@ -75,27 +76,22 @@ export const BillDetailFilter: React.FC<Props> = ({
   };
 
   const onValidateProNum = (value: number): Promise<string | undefined> =>
-    billServices.validateProNum(
-      formFilter.getFieldValue("bwddId"),
-      value
-    );
+    billServices.validateProNum(formFilter.getFieldValue("bwddId"), value);
 
   const onValidateProUnit = (value: string): Promise<string | undefined> =>
-    billServices.validateProUnit(
-      formFilter.getFieldValue("bwddId"),
-      value
-    );
+    billServices.validateProUnit(formFilter.getFieldValue("bwddId"), value);
 
   const findDataBillDetail = async (event: string) => {
-    if (event === "") return setDataSearch([]);
     setLoading(true);
-    const billId = formSearch.getFieldValue("billId");
+    if (event === "") {
+      return setLoading(false);
+    }
     const query = {
-      billId: billId,
+      billId: managementData.params.billId,
       search: event,
     };
-    const resSearch = await billServices.findBillWithDrawDetailByBillId(query);
-    setDataSearch(resSearch.data);
+    const { data } = await billServices.findBillWithDrawDetailByBillId(query);
+    setDataSearch(data);
     setLoading(false);
   };
 
@@ -130,14 +126,13 @@ export const BillDetailFilter: React.FC<Props> = ({
               disabled={
                 managementData.dataBillWithdraw?.status === "NEW" ? true : false
               }
+              filterOption={false}
               showSearch
-              allowClear
               placeholder={
                 managementData.dataBillWithdraw?.status === "NEW"
                   ? "กรุณากดเริ่มบิล!"
                   : "ค้นหาสินค้า"
               }
-              optionFilterProp="label"
               onSearch={findDataBillDetail}
               onChange={conFrimSelect}
               options={dataSearch.map((item: TdataBillWithDrawDetail) => ({

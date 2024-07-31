@@ -13,7 +13,7 @@ export type TmanagementData = {
 
 export type TmanagementDataDetail = {
   pagination: TablePaginationConfig;
-  params: TdataBillCreateDto | {};
+  params: TdataBillCreateDto;
   loading: boolean;
   dataBillWithDrawDetail: TdataBillWithDrawDetail[];
   dataBillWithDrawDetailCount: number;
@@ -44,7 +44,7 @@ export type TdataBill = {
   billDetail: any[] | null;
 };
 
-export type TdataBillCreateDto = {};
+export type TdataBillCreateDto = { billId: string };
 
 export type TdataBillUpdateDto = {
   billId?: string;
