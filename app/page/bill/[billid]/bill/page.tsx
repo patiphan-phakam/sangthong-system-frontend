@@ -146,6 +146,68 @@ export default function PageDetail() {
     });
   };
 
+  const stopBillWithdraw = async () => {
+    modal.confirm({
+      title: "ยินยัน",
+      icon: <ExclamationCircleOutlined />,
+      content: "ยินยันการหยุด",
+      okText: "ยืนยัน",
+      cancelText: "ยกเลิก",
+      onOk: async () => {
+        await billServices.createBillLog({
+          billId: params.billid,
+          action: "UPDATE",
+          cusId: managementData.dataBill?.cusId,
+          storeName: managementData.dataBill?.storeName,
+          detail: "หยุดบิล",
+        });
+        await billServices.updateBill(params.billid, {
+          billWithdrawStatus: "PAUSE",
+        });
+        await billServices.updateBillWithdraw(params.billid, {
+          status: "PAUSE",
+          completeAt: new Date(),
+        });
+        message.success("ดำเนินการเบิลบิลสำเร็จ");
+        setManagementData({
+          ...managementData,
+          loading: true,
+        });
+      },
+    });
+  };
+
+  const resetBillWithdraw = async () => {
+    modal.confirm({
+      title: "ยินยัน",
+      icon: <ExclamationCircleOutlined />,
+      content: "ยินยันการรีเซ็ต",
+      okText: "ยืนยัน",
+      cancelText: "ยกเลิก",
+      onOk: async () => {
+        await billServices.createBillLog({
+          billId: params.billid,
+          action: "UPDATE",
+          cusId: managementData.dataBill?.cusId,
+          storeName: managementData.dataBill?.storeName,
+          detail: "รีเซ็ตบิล",
+        });
+        await billServices.updateBill(params.billid, {
+          billWithdrawStatus: "NEW",
+        });
+        await billServices.updateBillWithdraw(params.billid, {
+          status: "NEW",
+        });
+        await billServices.resetBillWithdrawDetail(params.billid);
+        message.success("ดำเนินการเบิลบิลสำเร็จ");
+        setManagementData({
+          ...managementData,
+          loading: true,
+        });
+      },
+    });
+  };
+
   const submitBillWithdraw = async () => {
     const validationFailReason = await billServices.validateEndBillWithDraw(
       params.billid
@@ -196,12 +258,37 @@ export default function PageDetail() {
                     type="primary"
                     onClick={confirm}
                     disabled={
-                      managementData.dataBillWithdraw.status === "NEW"
+                      managementData.dataBillWithdraw.status === "NEW" ||
+                      managementData.dataBillWithdraw.status === "EDIT" ||
+                      managementData.dataBillWithdraw.status === "PAUSE"
                         ? false
                         : true
                     }
                   >
                     เริ่มบิล
+                  </Button>
+                  <Button
+                    type="primary"
+                    disabled={
+                      managementData.dataBillWithdraw.status === "INPROGRESS"
+                        ? false
+                        : true
+                    }
+                    onClick={stopBillWithdraw}
+                  >
+                    หยุด
+                  </Button>
+                  <Button
+                    type="primary"
+                    disabled={
+                      managementData.dataBillWithdraw.status === "INPROGRESS" ||
+                      managementData.dataBillWithdraw.status === "COMPLETE"
+                        ? false
+                        : true
+                    }
+                    onClick={resetBillWithdraw}
+                  >
+                    รีเซ็ต
                   </Button>
                   <Button
                     type="primary"

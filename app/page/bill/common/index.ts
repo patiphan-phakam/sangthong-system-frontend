@@ -109,7 +109,7 @@ export type TdataBillWithdraw = {
   id: number;
   billWithdrawId: string;
   billId: string;
-  status: "NEW" | "INPROGRESS" | "COMPLETE";
+  status: "NEW" | "INPROGRESS" | "COMPLETE" | "PAUSE" | "EDIT";
   userId: string;
   completeAt: string | Date | null;
   createdAt: string | Date | null;
@@ -117,7 +117,7 @@ export type TdataBillWithdraw = {
 };
 
 export type TdataBillWithdrawUpdate = {
-  status: "NEW" | "INPROGRESS" | "COMPLETE";
+  status: "NEW" | "INPROGRESS" | "COMPLETE" | "PAUSE";
   completeAt?: string | Date | null;
 };
 //--->>bill Withdraw detail<<---//
