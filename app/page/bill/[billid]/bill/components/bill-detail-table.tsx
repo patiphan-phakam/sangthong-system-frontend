@@ -5,6 +5,7 @@ import {
   TablePaginationConfig,
   TableProps,
   Image,
+  Pagination,
 } from "antd";
 import React from "react";
 import {
@@ -89,37 +90,17 @@ export const BillDetailTable: React.FC<Props> = ({
       width: "10%",
     },
     {
+      title: "ดิสเคาท์",
+      dataIndex: "discount",
+      key: "discount",
+      width: "10%",
+    },
+    {
       title: "ราคารวมต่อสินค้า",
       dataIndex: "proPriceTotal",
       key: "proPriceTotal",
       width: "10%",
     },
-    // {
-    //   title: "สถานะเช็คของ",
-    //   dataIndex: "billId",
-    //   width: "20%",
-    //   key: "billId",
-    //   fixed: "right",
-    //   render: (billId: number, record: TdataBillDetail) => (
-    //     <div className=" flex space-x-2">
-    //       <Space>
-    //         <Button size="small" type="primary" href={`bill/${billId}/NEW`}>
-    //           เบิกบิล
-    //         </Button>
-    //         <Button
-    //           size="small"
-    //           type="primary"
-    //           href={`bill/${billId}/INPROGRESS`}
-    //         >
-    //           เช็คของ
-    //         </Button>
-    //         <Button size="small" type="primary" href={`bill/${billId}/CLOSE`}>
-    //           แพ็กของ
-    //         </Button>
-    //       </Space>
-    //     </div>
-    //   ),
-    // },
   ];
 
   return (
@@ -127,7 +108,7 @@ export const BillDetailTable: React.FC<Props> = ({
       size="small"
       dataSource={managementData.dataBillWithDrawDetail}
       columns={columns}
-      pagination={managementData.pagination}
+      pagination={{ pageSize: 100, ...managementData.pagination }}
       onChange={onChangePagination}
       rowKey={(data, index?: number) => data.id}
       scroll={{ x: 1500 }}

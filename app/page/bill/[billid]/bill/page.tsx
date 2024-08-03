@@ -49,7 +49,7 @@ export default function PageDetail() {
     pagination: {
       total: 0,
       current: 1,
-      pageSize: 10,
+      pageSize: 100,
     },
     params: { billId: params.billid },
     loading: true,
@@ -72,7 +72,6 @@ export default function PageDetail() {
       params.billid
     );
     const resBill = await billServices.findBillById(params.billid);
-
     if (!checkFristBillWithDraw) {
       await billServices.updateBill(params.billid, {
         billWithdrawStatus: "NEW",
@@ -85,8 +84,8 @@ export default function PageDetail() {
       await billServices.createBillLog({
         billId: params.billid,
         action: "CREATE",
-        cusId: managementData.dataBill?.cusId,
-        storeName: managementData.dataBill?.storeName,
+        cusId: resBill.cusId,
+        storeName: resBill.storeName,
         detail: "เบิคบิล",
       });
     }

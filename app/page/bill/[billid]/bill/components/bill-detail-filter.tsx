@@ -149,7 +149,10 @@ export const BillDetailFilter: React.FC<Props> = ({
         title="ยืนยันการ เบิกบิล"
         open={modalConfrim}
         // onOk={handleOk}
-        onCancel={() => setModalConfrim(false)}
+        onCancel={() => {
+          formSearch.resetFields();
+          setModalConfrim(false);
+        }}
         footer={[]}
       >
         <Form
