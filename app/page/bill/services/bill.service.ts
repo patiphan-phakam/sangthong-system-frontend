@@ -46,6 +46,7 @@ export interface ITBillServices {
     billId: string,
     updateBillWithdraw: TdataBillWithdrawUpdate
   ) => Promise<TdataBill>;
+  resetBillWithdrawDetail: (billId: string) => Promise<any>;
   validateEndBillWithDraw: (billId: string) => Promise<any>;
   findBillWithDrawDetail: (
     query: { billId: string },
@@ -189,6 +190,11 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
         .post(`${billWithdrawDetailUrl}/validate_productunit/${bwddId}`, {
           proUnit: value,
         })
+        .then((res) => res.data.message);
+    },
+    resetBillWithdrawDetail: async (billId) => {
+      return await axiosInstance
+        .patch(`${billWithdrawDetailUrl}/reset/${billId}`)
         .then((res) => res.data.message);
     },
     validateEndBillWithDraw: async (billId) => {
