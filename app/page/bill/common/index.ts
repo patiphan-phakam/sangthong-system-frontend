@@ -1,5 +1,6 @@
 import { TypeDateFilter } from "@/app/common";
 import { TablePaginationConfig } from "antd";
+import { TproductData } from "../../products/product/common";
 
 export type TmanagementData = {
   pagination: TablePaginationConfig;
@@ -73,8 +74,14 @@ export type TbillFilter = {
   storeName?: string;
   billStatus?: string;
 };
-
-//--->>bill detail<<---//
+export type TBillProducts = {
+  proId: string;
+  nameThai: string;
+  proNum?: string | number | null;
+  proUnit?: string;
+  proPrice?: number;
+  proPriceTotal?: number;
+};
 
 export type TbillDetailFilter = {
   product: string;
@@ -96,6 +103,7 @@ export type TdataBillDetail = {
   createdAt: string | Date;
   updatedAt: string | Date;
   status?: string | null;
+  discount: string;
 };
 
 //--->>bill Withdraw<<---//
