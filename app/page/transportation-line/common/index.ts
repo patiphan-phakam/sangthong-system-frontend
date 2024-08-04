@@ -48,4 +48,5 @@ export type ITCustomer = {
   lastName: string;
   storeName?: string;
   cusIdMembersoft?: string;
+  cusPriceNo?: string;
 };

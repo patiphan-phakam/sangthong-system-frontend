@@ -22,6 +22,7 @@ import BillServices from "./services/bill.service";
 import { BillTable } from "./components/bill-table";
 import { BillFilter } from "./components/bill-filter";
 import { BillDetail } from "./components/bill-detail";
+import Link from "next/link";
 
 export default function Page() {
   const useAxiosAuth = UseAxiosAuth();
@@ -110,6 +111,9 @@ export default function Page() {
         title={
           <div className="flex justify-between pb-2">
             <div className=" ont-bold text-2xl">{`Bill`}</div>
+            <Link href={"/page/bill/create-bill"}>
+              <Button type="primary">เพิ่ม</Button>
+            </Link>
           </div>
         }
       >

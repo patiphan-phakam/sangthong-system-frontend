@@ -9,7 +9,7 @@ import {
   InputNumber,
   Select,
 } from "antd";
-import React from "react";
+import React, { useEffect } from "react";
 import {
   TBillProducts,
   TdataBillWithDrawDetail,
@@ -22,12 +22,14 @@ type Props = {
   removeProductItems: (index: number) => void;
   // onChangePagination: (pagination: TablePaginationConfig) => void;
   updateBillProductsNum: (index: number, value: string | number | null) => void;
+  onSelectProductUnit: (index: number, unitId: string | number | null) => void;
 };
 export const BillDetailTable: React.FC<Props> = ({
   billProducts,
   removeProductItems,
   updateBillProductsNum,
   // onChangePagination,
+  onSelectProductUnit,
 }) => {
   const columns: TableProps<TBillProducts>["columns"] = [
     {
@@ -50,6 +52,23 @@ export const BillDetailTable: React.FC<Props> = ({
       key: "nameThai",
       width: 50,
     },
+
+    {
+      title: "หน่วย",
+      dataIndex: "proUnit",
+      key: "proUnit",
+      width: 50,
+      render: (proId: string, record, index: number) => (
+        <Select
+          className=" w-full"
+          onSelect={(unitId) => onSelectProductUnit(index, unitId)}
+          options={record.unitList.map((unit) => ({
+            value: unit.id,
+            label: unit.unitName,
+          }))}
+        />
+      ),
+    },
     {
       title: "จำนวน",
       dataIndex: "proNum",
@@ -64,17 +83,11 @@ export const BillDetailTable: React.FC<Props> = ({
       ),
     },
     {
-      title: "หน่วย",
-      dataIndex: "proUnit",
-      key: "proUnit",
-      width: 20,
-      render: (proId: string, record, index: number) => <Select />,
-    },
-    {
       title: "ราคาต่อหน่วย",
       dataIndex: "proPrice",
       key: "proPrice",
       width: 20,
+      render: (proPrice: number, record, index: number) => proPrice,
     },
     {
       title: "ราคารวมต่อสินค้า",

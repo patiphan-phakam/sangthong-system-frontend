@@ -80,7 +80,16 @@ export type TBillProducts = {
   proNum?: string | number | null;
   proUnit?: string;
   proPrice?: number;
+
   proPriceTotal?: number;
+  unitList: {
+    id: number;
+    orderUnit: number;
+    proId: string;
+    unitName: string;
+    unitNumPrice: number;
+  }[];
+  priceCal?: number;
 };
 
 export type TbillDetailFilter = {

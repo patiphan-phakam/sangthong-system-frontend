@@ -22,26 +22,32 @@ import {
 import BillServices from "../../services/bill.service";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
-import { TmanageData, TproductData } from "../../../products/product/common";
+import {
+  TmanageData,
+  TproductData,
+  TproductFilter,
+} from "../../../products/product/common";
 
 type Props = {
-  formFilter: FormInstance;
   managementProduct: TmanageData;
   setManagementData: (data: TmanageData) => void;
   resetProduct: () => void;
   featchProduct: () => void;
   onChangePagination: (pagination: TablePaginationConfig) => void;
   selectProduct: (row: TproductData, index: number | undefined) => void;
+  customerPriceKey: string | undefined;
+  handleSearchProduct: (value: TproductFilter) => void;
 };
 
 export const BillDetailProduct: React.FC<Props> = ({
-  formFilter,
   managementProduct,
   setManagementData,
   resetProduct,
   featchProduct,
   onChangePagination,
   selectProduct,
+  customerPriceKey,
+  handleSearchProduct,
 }) => {
   const useAxiosAuth = UseAxiosAuth();
   const billServices = BillServices(useAxiosAuth);
@@ -63,47 +69,6 @@ export const BillDetailProduct: React.FC<Props> = ({
       proId: string;
     }[]
   >([]);
-
-  const conFrimSelect = async (bwddId: string) => {
-    if (bwddId === undefined) return;
-    formFilter.resetFields();
-    setModalConfrim(true);
-    const data = dataSearch.filter(
-      (item: TdataBillWithDrawDetail) => item.bwddId === bwddId
-    );
-    const resProductUnit = await billServices.findProductUnit(data[0].proId);
-    setOptionProductUnit(resProductUnit);
-    formFilter.setFieldsValue({
-      bwddId: data[0].bwddId,
-      billId: data[0].billId,
-      proName: data[0].proName,
-      proId: data[0].proId,
-      proNum: 0,
-      proUnit: resProductUnit[0].unitName,
-      proPrice: data[0].proPrice,
-      proPriceTotal: data[0].proPriceTotal,
-      orderNum: data[0].orderNum,
-      proNo: data[0].proNo,
-    });
-  };
-
-  const onSubmitProduct = async (event: TdataBillWithdrawDetailCreate) => {
-    // const validationFailReason = await billServices.validateDuplicate(
-    //   event.bwddId
-    // );
-    // if (validationFailReason) {
-    //   return message.error(validationFailReason);
-    // }
-    // await billServices.updateBillWithdrawDetail(event.bwddId, "COMPLETE");
-    // setManagementData({
-    //   ...managementProduct,
-    //   loading: true,
-    // });
-    // message.success("สำเร็จ");
-    // formSearch.resetFields();
-    // setDataSearch([]);
-    // setModalConfrim(false);
-  };
 
   function showProductModal(): void {
     resetProduct();
@@ -146,7 +111,11 @@ export const BillDetailProduct: React.FC<Props> = ({
   return (
     <>
       <div className=" flex justify-end">
-        <Button type="primary" onClick={showProductModal}>
+        <Button
+          type="primary"
+          onClick={showProductModal}
+          disabled={customerPriceKey ? false : true}
+        >
           เพิ่มสินค้า
         </Button>
       </div>
@@ -158,9 +127,45 @@ export const BillDetailProduct: React.FC<Props> = ({
         onCancel={cancelProductModal}
         footer={[]}
       >
+        <Form
+          form={formSearch}
+          onFinish={handleSearchProduct}
+          layout="vertical"
+        >
+          <div className=" grid md:grid-cols-4 gap-4">
+            <div>
+              <Form.Item<TproductFilter>
+                label={`รหัสสินค้า`}
+                name={`proId`}
+                className="m-0"
+              >
+                <Input />
+              </Form.Item>
+            </div>
+            <div>
+              <Form.Item<TproductFilter>
+                label={`ชื่อสินค้า`}
+                name={`nameThai`}
+                className="m-0"
+              >
+                <Input />
+              </Form.Item>
+            </div>
+            <div></div>
+          </div>
+          <div className=" flex justify-end">
+            <Form.Item className="m-0 pt-1">
+              <Space>
+                <Button type="primary" htmlType="submit">
+                  Search
+                </Button>
+              </Space>
+            </Form.Item>
+          </div>
+        </Form>
         <Table
           loading={managementProduct.loading}
-          key={"proId"}
+          key={"id"}
           columns={columns}
           dataSource={managementProduct.dataProduct}
           pagination={managementProduct.pagination}

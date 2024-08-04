@@ -20,7 +20,7 @@ export interface ITBillServices {
     take?: number
   ) => Promise<{ data: TdataBill[]; total: number }>;
   findBillById: (billId: string) => Promise<any>;
-  createBill: (createForm: TdataBillCreateDto) => Promise<TdataBill>;
+  createBill: (createForm: any) => Promise<TdataBill>;
   updateBill: (billId: string, createForm: TdataBillUpdateDto) => Promise<any>;
   findBillDetails: (
     query: TbillFilter,
@@ -68,6 +68,7 @@ export interface ITBillServices {
   createManyBillWithdrawDetail: (billId: string) => Promise<any>;
   createBillLog: (createForm: TbillDetailLog) => Promise<any>;
   findProductUnit: (proId: string) => Promise<any>;
+  findPriceBySelectProduct: (proId: string, orderPrice: string) => Promise<any>;
 }
 
 const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
@@ -77,6 +78,7 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
   const billWithdrawDetailUrl = "api/bill-withdraw-detail";
   const billLog = "api/bill-log";
   const productUnit = `api/product-unit`;
+  const productPeice = `api/product-price`;
   return {
     //Bill
     findBills: async (query, skip, take) => {
@@ -212,6 +214,23 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
     findProductUnit: async (proId) => {
       return await axiosInstance
         .get(`${productUnit}/products/${proId}`)
+        .then((res) => res.data);
+    },
+
+    findPriceBySelectProduct: async (proId, orderPrice) => {
+      console.log(proId);
+      return await axiosInstance
+        .get(`${productPeice}/product-select`, {
+          params: { proid: proId, orderprice: orderPrice },
+        })
+        .then((res) => res.data);
+      return await axiosInstance
+        .get(
+          `${productPeice}/product-select`
+          //    {
+          //   params: { proid: proId, orderprice: orderPrice },
+          // }
+        )
         .then((res) => res.data);
     },
   };

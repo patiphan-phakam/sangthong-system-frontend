@@ -16,6 +16,7 @@ export interface ITCustomerervices {
     customername: string;
     password: string;
   }) => Promise<ITCustomer>;
+  findCustomerPrice: (custPriceNo: string) => Promise<any>;
 }
 
 const CustomerServices = (axiosInstance: AxiosInstance): ITCustomerervices => {
@@ -46,6 +47,11 @@ const CustomerServices = (axiosInstance: AxiosInstance): ITCustomerervices => {
     resetPasswordByCustomerId: async (form) => {
       return await axiosInstance
         .post(`${customerUrl}/reset-password/`, form)
+        .then((res) => res.data);
+    },
+    findCustomerPrice: async (priceNo) => {
+      return await axiosInstance
+        .get(`api/customers-price/${priceNo}`)
         .then((res) => res.data);
     },
   };
