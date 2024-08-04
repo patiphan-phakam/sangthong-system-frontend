@@ -29,15 +29,14 @@ export const BillTable: React.FC<Props> = ({
       key: "id",
     },
     {
-      title: "วันที่",
-      dataIndex: "createdAt",
-      key: "createdAt",
-      render: formatDateTime,
-    },
-    {
-      title: "รหัสบิล",
+      title: "...",
       dataIndex: "billId",
       key: "billId",
+      fixed: !isMobile && "right",
+      width: !isMobile ? "7%" : "auto",
+      align: "center",
+      render: (billId: string, record: TdataBill) =>
+        checkStatusBill(record, billId),
     },
     {
       title: "รหัสลูกค้า",
@@ -49,6 +48,24 @@ export const BillTable: React.FC<Props> = ({
       dataIndex: "storeName",
       key: "storeName",
     },
+    {
+      title: "การจัดส่ง",
+      dataIndex: "createdAt",
+      key: "createdAt",
+      render: formatDateTime,
+    },
+    {
+      title: "วันที่",
+      dataIndex: "createdAt",
+      key: "createdAt",
+      render: formatDateTime,
+    },
+    {
+      title: "เลขที่บิล",
+      dataIndex: "billId",
+      key: "billId",
+    },
+
     // {
     //   title: "ชื่อผู้สั่ง",
     //   dataIndex: "cusName",
@@ -90,16 +107,21 @@ export const BillTable: React.FC<Props> = ({
         </div>
       ),
     },
-
     {
-      title: "...",
+      title: "#",
       dataIndex: "billId",
       key: "billId",
-      fixed: !isMobile && "right",
-      width: !isMobile ? "7%" : "auto",
-      align: "center",
-      render: (billId: string, record: TdataBill) =>
-        checkStatusBill(record, billId),
+      render: (billId: number, record: TdataBill) => (
+        <div className=" flex space-x-2">
+          <Button
+            size="small"
+            type="primary"
+            onClick={() => onClickModal("detail", record)}
+          >
+            จบบิล
+          </Button>
+        </div>
+      ),
     },
   ];
 
