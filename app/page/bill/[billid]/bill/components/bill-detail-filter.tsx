@@ -82,7 +82,11 @@ export const BillDetailFilter: React.FC<Props> = ({
     billServices.validateProNum(formFilter.getFieldValue("bwddId"), value);
 
   const onValidateProUnit = (value: string): Promise<string | undefined> =>
-    billServices.validateProUnit(formFilter.getFieldValue("bwddId"), value);
+    billServices.validateProUnit(
+      formFilter.getFieldValue("bwddId"),
+      formFilter.getFieldValue("proId"),
+      value
+    );
 
   const findDataBillDetail = async (event: string) => {
     setLoading(true);
@@ -259,7 +263,7 @@ export const BillDetailFilter: React.FC<Props> = ({
                     createdAt: string;
                     updatedAt: null;
                     proId: string;
-                  }) => ({ value: item.unitName, label: item.unitName })
+                  }) => ({ value: item.id, label: item.unitName })
                 )}
               />
             </Form.Item>
