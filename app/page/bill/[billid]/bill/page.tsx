@@ -129,7 +129,7 @@ export default function PageDetail() {
           action: "CREATE",
           cusId: managementData.dataBill?.cusId,
           storeName: managementData.dataBill?.storeName,
-          detail: "start bill withdraw",
+          detail: "start-bill-withdraw",
         });
         await billServices.updateBillWithdraw(params.billid, {
           status: "INPROGRESS",

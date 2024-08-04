@@ -28,6 +28,15 @@ export const BillDetailTable: React.FC<Props> = ({
       dataIndex: "id",
       key: "id",
       width: "5%",
+      render: (value: number, record, index: number) => {
+        const current = managementData.pagination.current
+          ? managementData.pagination.current
+          : 0;
+        const pageSize = managementData.pagination.pageSize
+          ? managementData.pagination.pageSize
+          : 0;
+        return (current - 1) * (pageSize - 1) + (index + 1);
+      },
     },
     {
       title: "สถานะ",

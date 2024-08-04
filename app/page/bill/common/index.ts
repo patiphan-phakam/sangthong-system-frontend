@@ -112,6 +112,7 @@ export type TdataBillDetail = {
   createdAt: string | Date;
   updatedAt: string | Date;
   status?: string | null;
+  discount: string;
 };
 
 //--->>bill Withdraw<<---//

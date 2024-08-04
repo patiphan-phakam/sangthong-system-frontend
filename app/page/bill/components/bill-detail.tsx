@@ -1,6 +1,7 @@
 import {
   Col,
   Divider,
+  Form,
   Modal,
   Row,
   Space,
@@ -78,6 +79,12 @@ export const BillDetail: React.FC<Props> = ({
       key: "proPriceTotal",
       align: "right",
     },
+    {
+      title: "ส่วนลด",
+      dataIndex: "discount",
+      key: "discount",
+      align: "right",
+    },
   ];
   return (
     <Modal
@@ -90,68 +97,54 @@ export const BillDetail: React.FC<Props> = ({
         <div className="font-bold text-xl underline">{`รายละเอียดบิล`}</div>
       }
     >
-      <div className="mt-5">
-        <Row gutter={[8, 8]} className="flex justify-start">
-          <Col xs={24} sm={24} md={10} className="flex justify-start">
-            <Space>
-              <Typography className="font-bold text-base">
-                {`รหัสลูกค้า:`}
-              </Typography>
+      <Form labelCol={{ span: 6 }} wrapperCol={{ span: 18 }}>
+        <Row gutter={[2, 0]}>
+          <Col xs={24} sm={12} md={12} lg={12}>
+            <Form.Item
+              label={<div className="font-bold text-base">{`รหัสลูกค้า`}</div>}
+            >
               <Typography className="text-base">{`${form?.cusId}`}</Typography>
-            </Space>
+            </Form.Item>
           </Col>
-          <Col xs={24} sm={24} md={14} className="flex justify-start">
-            <Space>
-              <Typography className="font-bold text-base">
-                {`เลขที่บิล:`}
-              </Typography>
+          <Col xs={24} sm={12} md={12} lg={12}>
+            <Form.Item
+              label={<div className="font-bold text-base">{`เลขที่บิล`}</div>}
+            >
               <Typography className="text-base">{`${form?.billId}`}</Typography>
-            </Space>
+            </Form.Item>
           </Col>
-        </Row>
-      </div>
-      <div className="mt-5">
-        <Row gutter={[8, 8]} className="flex justify-start">
-          <Col xs={24} sm={24} md={10} className="flex justify-start">
-            <Space>
-              <Typography className="font-bold text-base">
-                {`ชื่อลูกค้า:`}
-              </Typography>
+          <Col xs={24} sm={12} md={12} lg={12}>
+            <Form.Item
+              label={<div className="font-bold text-base">{`ชื่อลูกค้า`}</div>}
+            >
               <Typography className="text-base">{`${form?.cusName}`}</Typography>
-            </Space>
+            </Form.Item>
           </Col>
-          <Col xs={24} sm={24} md={14} className="flex justify-start">
-            <Space>
-              <Typography className="font-bold text-base">
-                {`วันที่:`}
-              </Typography>
+          <Col xs={24} sm={12} md={12} lg={12}>
+            <Form.Item
+              label={<div className="font-bold text-base">{`วันที่`}</div>}
+            >
               <Typography className="text-base">{`${formatDateTimeTh(
                 form?.createdAt
               )}`}</Typography>
-            </Space>
+            </Form.Item>
           </Col>
-        </Row>
-      </div>
-      <div className="mt-5">
-        <Row gutter={[8, 8]} className="flex justify-start">
-          <Col xs={24} sm={24} md={10} className="flex justify-start">
-            <Space>
-              <Typography className="font-bold text-base">
-                {`ชื่อร้าน:`}
-              </Typography>
+          <Col xs={24} sm={12} md={12} lg={12}>
+            <Form.Item
+              label={<div className="font-bold text-base">{`ชื่อร้าน`}</div>}
+            >
               <Typography className="text-base">{`${form?.storeName}`}</Typography>
-            </Space>
+            </Form.Item>
           </Col>
-          <Col xs={24} sm={24} md={14}>
-            <Space>
-              <Typography className="font-bold text-base">
-                {`หมายเหตุ:`}
-              </Typography>
+          <Col xs={24} sm={12} md={12} lg={12}>
+            <Form.Item
+              label={<div className="font-bold text-base">{`หมายเหตุ`}</div>}
+            >
               <Typography className="text-base">{`${form?.remark}`}</Typography>
-            </Space>
+            </Form.Item>
           </Col>
         </Row>
-      </div>
+      </Form>
       <Divider orientation="left" plain>
         {`ตารางสินค้า`}
       </Divider>
