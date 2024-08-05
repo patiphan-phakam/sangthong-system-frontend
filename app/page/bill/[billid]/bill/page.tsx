@@ -3,36 +3,26 @@ import {
   Button,
   Card,
   Col,
-  Collapse,
-  Divider,
   Form,
-  Input,
   Row,
   Spin,
   TablePaginationConfig,
   message,
-  Image,
   Typography,
-  DatePicker,
   Space,
   Modal,
-  Select,
 } from "antd";
 import React, { useEffect, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
 import BillServices from "../../services/bill.service";
-import {
-  TbillDetailFilter,
-  TdataBillWithdraw,
-  TdataBillWithdrawDetailCreate,
-  TmanagementDataDetail,
-} from "../../common";
+import { TmanagementDataDetail } from "../../common";
 import { useParams } from "next/navigation";
 import { BillDetailTable } from "./components/bill-detail-table";
 import { BillDetailFilter } from "./components/bill-detail-filter";
 import dayjs from "dayjs";
 import { ExclamationCircleOutlined } from "@ant-design/icons";
+import { formatDateTimeTh } from "@/utils";
 
 const { Title, Text } = Typography;
 
@@ -42,7 +32,6 @@ export default function PageDetail() {
   const params = useParams<{
     billid: string;
   }>();
-  const [form] = useForm();
   const [formFilter] = useForm();
   const [modal, contextHolder] = Modal.useModal();
   const [managementData, setManagementData] = useState<TmanagementDataDetail>({
@@ -248,7 +237,7 @@ export default function PageDetail() {
     <Spin spinning={managementData.loading} size="large">
       <Card
         title={
-          <div className="flex justify-between pb-2">
+          <div className="flex justify-between">
             <div className=" text-1xl">รายละเอียดบิล</div>
             <div>
               {managementData.dataBillWithdraw && (
@@ -308,37 +297,50 @@ export default function PageDetail() {
         styles={{ body: { paddingTop: "0px" } }}
       >
         <div className=" flex justify-center">
-          <Title level={4} style={{ marginTop: "15px", marginBottom: "15px" }}>
-            เบิกบิล
-          </Title>
+          <Title level={4}>เบิกบิล</Title>
         </div>
-        <Form size="small" labelCol={{ sm: 4, md: 6 }}>
-          <Row gutter={[20, 0]}>
-            <Col span={24} md={8}>
-              <Form.Item label="รหัสลูกค้า">
-                <Text>{managementData.dataBill?.cusId}</Text>
+        <Form size="small" labelCol={{ span: 6 }} wrapperCol={{ span: 18 }}>
+          <Row gutter={[2, 0]}>
+            <Col xs={24} sm={24} md={8} lg={8}>
+              <Form.Item
+                label={
+                  <div className="font-bold text-base">{`รหัสลูกค้า`}</div>
+                }
+              >
+                <Typography className="text-base">{`${managementData.dataBill?.cusId}`}</Typography>
               </Form.Item>
             </Col>
-            <Col span={24} md={8}>
-              <Form.Item label="ชื่อร้าน">
-                <Text>{managementData.dataBill?.cusName}</Text>
+
+            <Col xs={24} sm={24} md={8} lg={8}>
+              <Form.Item
+                label={<div className="font-bold text-base">{`ชื่อร้าน`}</div>}
+              >
+                <Typography className="text-base">{`${managementData.dataBill?.cusName}`}</Typography>
               </Form.Item>
             </Col>
-            <Col span={24} md={8}>
-              <Form.Item label="เลขที่บิล">
-                <Text>{managementData.dataBill?.billId}</Text>
+
+            <Col xs={24} sm={24} md={8} lg={8}>
+              <Form.Item
+                label={<div className="font-bold text-base">{`เลขที่บิล`}</div>}
+              >
+                <Typography className="text-base">{`${managementData.dataBill?.billId}`}</Typography>
               </Form.Item>
             </Col>
-            <Col span={24} md={8}>
-              <Form.Item label="วันที่">
-                <Text>
-                  {dayjs(managementData.dataBill?.createdAt).toString()}
-                </Text>
+
+            <Col xs={24} sm={24} md={8} lg={8}>
+              <Form.Item
+                label={<div className="font-bold text-base">{`วันที่`}</div>}
+              >
+                <Typography className="text-base">{`${formatDateTimeTh(
+                  managementData?.dataBill?.createdAt
+                )}`}</Typography>
               </Form.Item>
             </Col>
-            <Col span={24} md={8}>
-              <Form.Item label="หมายเหตุ">
-                <Text>{managementData.dataBill?.remark}</Text>
+            <Col xs={24} sm={24} md={8} lg={8}>
+              <Form.Item
+                label={<div className="font-bold text-base">{`หมายเหตุ`}</div>}
+              >
+                <Typography className="text-base">{`${managementData.dataBill?.remark}`}</Typography>
               </Form.Item>
             </Col>
           </Row>

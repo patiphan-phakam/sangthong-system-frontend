@@ -89,8 +89,8 @@ export const BillDetailTable: React.FC<Props> = ({
       pagination={managementData.pagination}
       onChange={onChangePagination}
       rowKey={(data, index?: number) => data.id}
-      scroll={{ x: 1500 }}
-      bordered
+      scroll={{ x: "max-content" }}
+      // bordered
     />
   );
 };

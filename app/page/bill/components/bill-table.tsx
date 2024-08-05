@@ -27,7 +27,8 @@ export const BillTable: React.FC<Props> = ({
       title: "No",
       dataIndex: "id",
       key: "id",
-      render: (id: number, row: TdataBill, index: number) => {checkBillStatus
+      render: (id: number, row: TdataBill, index: number) => {
+        checkBillStatus;
         if (
           managementData.pagination.current &&
           managementData.pagination.pageSize
@@ -64,9 +65,9 @@ export const BillTable: React.FC<Props> = ({
     },
     {
       title: "การจัดส่ง",
-      dataIndex: "createdAt",
-      key: "createdAt",
-      render: formatDateTime,
+      dataIndex: "deliveryStatus",
+      key: "deliveryStatus",
+      render: checkBillStatus,
     },
     {
       title: "วันที่",

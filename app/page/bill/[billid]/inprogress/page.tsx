@@ -24,6 +24,7 @@ import { useParams } from "next/navigation";
 import { BillDetailTable } from "./components/bill-detail-table";
 import { BillDetailFilter } from "./components/bill-detail-filter";
 import dayjs from "dayjs";
+import { formatDateTimeTh } from "@/utils";
 
 const { Title, Text } = Typography;
 
@@ -91,7 +92,7 @@ export default function PageDetail() {
     <Spin spinning={managementData.loading} size="large">
       <Card
         title={
-          <div className="flex justify-between pb-2">
+          <div className="flex justify-between ">
             <div className=" text-1xl">รายละเอียดบิล</div>
             <Button type="primary">บันทึก</Button>
           </div>
@@ -103,31 +104,57 @@ export default function PageDetail() {
             เช็คของ
           </Title>
         </div>
-        <Form size="small" labelCol={{ sm: 4, md: 6 }}>
-          <Row gutter={[20, 0]}>
-            <Col span={12} md={9}>
-              <Form.Item label="รหัสลูกค้า">
-                <Text>{managementData.dataBill?.cusId}</Text>
-              </Form.Item>
-              <Form.Item label="เลขที่บิล">
-                <Text>{managementData.dataBill?.billId}</Text>
-              </Form.Item>
+        <Form size="small" labelCol={{ span: 6 }} wrapperCol={{ span: 18 }}>
+          <Row gutter={[2, 0]}>
+            <Col lg={20} md={20} sm={24}>
+              <Row gutter={[2, 0]}>
+                <Col xs={24} sm={24} md={12} lg={12}>
+                  <Form.Item
+                    label={
+                      <div className="font-bold text-base">{`รหัสลูกค้า`}</div>
+                    }
+                  >
+                    <Typography className="text-base">{`${managementData.dataBill?.cusId}`}</Typography>
+                  </Form.Item>
+                </Col>
+                <Col xs={24} sm={24} md={12} lg={12}>
+                  <Form.Item
+                    label={
+                      <div className="font-bold text-base">{`เลขที่บิล`}</div>
+                    }
+                  >
+                    <Typography className="text-base">{`${managementData.dataBill?.billId}`}</Typography>
+                  </Form.Item>
+                </Col>
+                <Col xs={24} sm={24} md={12} lg={12}>
+                  <Form.Item
+                    label={
+                      <div className="font-bold text-base">{`ชื่อลูกค้า`}</div>
+                    }
+                  >
+                    <Typography className="text-base">{`${managementData.dataBill?.cusName}`}</Typography>
+                  </Form.Item>
+                </Col>
+                <Col xs={24} sm={24} md={12} lg={12}>
+                  <Form.Item
+                    label={
+                      <div className="font-bold text-base">{`วันที่`}</div>
+                    }
+                  >
+                    <Typography className="text-base">{`${formatDateTimeTh(
+                      managementData?.dataBill?.createdAt
+                    )}`}</Typography>
+                  </Form.Item>
+                </Col>
+              </Row>
             </Col>
-            <Col span={12} md={9}>
-              <Form.Item label="ชื่อลูกค้า">
-                <Text>{managementData.dataBill?.cusName}</Text>
-              </Form.Item>
-              <Form.Item label="วันที่">
-                <Text>
-                  {dayjs(managementData.dataBill?.createdAt).toString()}
-                </Text>
-              </Form.Item>
-            </Col>
-            <Col span={12} md={6}>
-              <Image
-                width={150}
-                src="https://zos.alipayobjects.com/rmsportal/jkjgkEfvpUPVyRjUImniVslZfWPnJuuZ.png"
-              />
+            <Col lg={4} md={4} sm={24}>
+              <Col span={24} className="flex justify-center">
+                <Image
+                  width={100}
+                  src="https://zos.alipayobjects.com/rmsportal/jkjgkEfvpUPVyRjUImniVslZfWPnJuuZ.png"
+                />
+              </Col>
             </Col>
           </Row>
         </Form>

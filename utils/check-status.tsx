@@ -8,10 +8,14 @@ export function checkBillStatus(status: string | null) {
       color = "blue";
     } else if (status === "NEW") {
       color = "yellow";
-    } else if (status === "COMPLETE") {
+    } else if (status === "EDIT") {
+      color = "grey";
+    } else if (status === "PAUSE") {
+      color = "orange";
+    } else if (status === "SUCCESS") {
       color = "green";
     } else {
-      color = "volcano";
+      color = "red";
     }
   }
   return (
@@ -61,6 +65,10 @@ const checkstatusColor = (status: string | null) => {
       return "bg-blue-important";
     } else if (status === "NEW") {
       return "bg-yellow-important";
+    } else if (status === "EDIT") {
+      return "bg-grey-important";
+    } else if (status === "PAUSE") {
+      return "bg-orange-important";
     } else if (status === "SUCCESS") {
       return "bg-green-important";
     } else {

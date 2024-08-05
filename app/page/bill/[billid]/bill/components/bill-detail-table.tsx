@@ -27,7 +27,6 @@ export const BillDetailTable: React.FC<Props> = ({
       title: "ลำดับ",
       dataIndex: "id",
       key: "id",
-      width: "5%",
       render: (value: number, record, index: number) => {
         const current = managementData.pagination.current
           ? managementData.pagination.current
@@ -42,7 +41,7 @@ export const BillDetailTable: React.FC<Props> = ({
       title: "สถานะ",
       dataIndex: "status",
       key: "status",
-      width: "5%",
+      align: "center",
       render: (value, record, index) =>
         value === "COMPLETE" ? (
           <CheckCircleFilled style={{ color: "green" }} />
@@ -54,11 +53,10 @@ export const BillDetailTable: React.FC<Props> = ({
       title: "ลำดับ",
       dataIndex: "id",
       key: "id",
-      width: "5%",
       render: (value, record, index) => (
         <Image
-          width={"50%"}
-          height={"50%"}
+          width={"100px"}
+          height={"100px"}
           src={
             record.proImage
               ? `http://sangthongsaraburi.com/images/products/${record.proImage}`
@@ -72,43 +70,38 @@ export const BillDetailTable: React.FC<Props> = ({
       title: "รหัสสินค้า",
       dataIndex: "proId",
       key: "proId",
-      width: "10%",
     },
     {
       title: "ชื่อสินค้า",
       dataIndex: "proName",
       key: "proName",
-      width: "10%",
     },
     {
       title: "จำนวน",
       dataIndex: "proNum",
       key: "proNum",
-      width: "10%",
     },
     {
       title: "หน่วย",
       dataIndex: "proUnit",
       key: "proUnit",
-      width: "10%",
     },
     {
       title: "ราคาต่อหน่วย",
       dataIndex: "proPrice",
       key: "proPrice",
-      width: "10%",
+      align: "right",
     },
     {
       title: "ดิสเคาท์",
       dataIndex: "discount",
       key: "discount",
-      width: "10%",
     },
     {
       title: "ราคารวมต่อสินค้า",
       dataIndex: "proPriceTotal",
       key: "proPriceTotal",
-      width: "10%",
+      align: "right",
     },
   ];
 
@@ -120,7 +113,7 @@ export const BillDetailTable: React.FC<Props> = ({
       pagination={{ pageSize: 100, ...managementData.pagination }}
       onChange={onChangePagination}
       rowKey={(data, index?: number) => data.id}
-      scroll={{ x: 1500 }}
+      scroll={{ x: "max-content" }}
     />
   );
 };

@@ -40,7 +40,7 @@ export type TdataBill = {
   paymentType: string;
   paymentPeriod: string;
   shippingAddress: string;
-  createdAt: Date | string;
+  createdAt?: string | null | Date | undefined;
   updatedAt: Date | string;
   billDetail: any[] | null;
 };
