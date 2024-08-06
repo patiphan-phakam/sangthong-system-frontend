@@ -12,7 +12,7 @@ export function checkBillStatus(status: string | null) {
       color = "grey";
     } else if (status === "PAUSE") {
       color = "orange";
-    } else if (status === "SUCCESS") {
+    } else if (status === "COMPLETE") {
       color = "green";
     } else {
       color = "red";

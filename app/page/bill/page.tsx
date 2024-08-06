@@ -80,9 +80,11 @@ export default function Page() {
 
   const showConfirm = async (id: number) => {
     Modal.confirm({
-      title: "Do you want to delete these items?",
+      title: "แน่ใจแล้วใช่ไหม ?",
       icon: <ExclamationCircleFilled />,
-      content: "Some descriptions",
+      content: "ยืนยันการจบบิน",
+      okText: "ยืนยัน",
+      cancelText: "ยกเลิก",
       async onOk() {
         const resDel = await billServices.CompleteBill(id);
         if (resDel) {
