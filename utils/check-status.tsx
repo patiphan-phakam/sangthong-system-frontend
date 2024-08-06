@@ -31,7 +31,7 @@ export function checkStatusBill(values: TdataBill, billId: string | null) {
     <div className=" flex justify-center">
       <Space>
         <Button
-          className={checkstatusColor(billCheckStatus)}
+          className={checkstatusColor(billWithdrawStatus)}
           size="small"
           type="primary"
           href={`bill/${billId}/bill`}
@@ -39,7 +39,7 @@ export function checkStatusBill(values: TdataBill, billId: string | null) {
           เบิกบิล
         </Button>
         <Button
-          className={checkstatusColor(billPackingStatus)}
+          className={checkstatusColor(billCheckStatus)}
           size="small"
           type="primary"
           href={`bill/${billId}/inprogress`}
@@ -47,7 +47,7 @@ export function checkStatusBill(values: TdataBill, billId: string | null) {
           เช็คของ
         </Button>
         <Button
-          className={checkstatusColor(billWithdrawStatus)}
+          className={checkstatusColor(billPackingStatus)}
           size="small"
           type="primary"
           href={`bill/${billId}/pack`}
