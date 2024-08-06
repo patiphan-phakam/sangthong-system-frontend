@@ -75,7 +75,15 @@ export default function Page() {
       loading: true,
     });
   };
-
+  // const filterFormat = (value: TbillFilter) => {
+  //   const filter = {
+  //     ...value,
+  //     ...(value.billId && { billId: { contains: value.billId } }),
+  //     ...(value.cusId && { cusId: { contains: value.cusId } }),
+  //     ...(value.storeName && { storeName: { contains: value.storeName } }),
+  //   };
+  //   onFilter(filter);
+  // };
   const onChangePagination = (pagination: TablePaginationConfig) => {
     setManagementData({
       ...managementData,
