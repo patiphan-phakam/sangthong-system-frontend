@@ -8,11 +8,13 @@ type Props = {
   onClickModal: (status: "detail", record: TdataBill) => void;
   managementData: TmanagementData;
   onChangePagination: (pagination: TablePaginationConfig) => void;
+  showConfirm: (id: number) => void;
 };
 export const BillTable: React.FC<Props> = ({
   onClickModal,
   managementData,
   onChangePagination,
+  showConfirm,
 }) => {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 767);
 
@@ -80,13 +82,6 @@ export const BillTable: React.FC<Props> = ({
       dataIndex: "billId",
       key: "billId",
     },
-
-    // {
-    //   title: "ชื่อผู้สั่ง",
-    //   dataIndex: "cusName",
-    //   key: "cusName",
-    //   width: "10%",
-    // },
     {
       title: "ยอดรวม",
       dataIndex: "totalPrice",
@@ -131,7 +126,12 @@ export const BillTable: React.FC<Props> = ({
           <Button
             size="small"
             type="primary"
-            onClick={() => onClickModal("detail", record)}
+            onClick={() => showConfirm(billId)}
+            disabled={
+              record.billStatus === "CANCEL" || record.billStatus === "COMPLETE"
+                ? true
+                : false
+            }
           >
             จบบิล
           </Button>

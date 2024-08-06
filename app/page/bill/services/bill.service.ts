@@ -73,6 +73,7 @@ export interface ITBillServices {
   createBillLog: (createForm: TbillDetailLog) => Promise<any>;
   findProductUnit: (proId: string) => Promise<any>;
   findPriceBySelectProduct: (proId: string, orderPrice: string) => Promise<any>;
+  CompleteBill: (id: number) => Promise<any>;
 }
 
 const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
@@ -223,7 +224,6 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
     },
 
     findPriceBySelectProduct: async (proId, orderPrice) => {
-      console.log(proId);
       return await axiosInstance
         .get(`${productPeice}/product-select`, {
           params: { proid: proId, orderprice: orderPrice },
@@ -236,6 +236,14 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
           //   params: { proid: proId, orderprice: orderPrice },
           // }
         )
+        .then((res) => res.data);
+    },
+    CompleteBill: async (id: number) => {
+      const base = {
+        billStatus: "COMPLETE",
+      };
+      return await axiosInstance
+        .patch(`${billUrl}/${id}`, base)
         .then((res) => res.data);
     },
   };
