@@ -73,6 +73,7 @@ export type TbillFilter = {
   cusId?: string;
   storeName?: string;
   billStatus?: string;
+  deliveryStatus?: string;
 };
 export type TBillProducts = {
   proId: string;
