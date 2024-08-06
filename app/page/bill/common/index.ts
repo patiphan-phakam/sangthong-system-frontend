@@ -32,7 +32,7 @@ export type TdataBill = {
   storeName: string;
   totalPrice: number;
   remark?: string | null;
-  billStatus: "NEW" | "INPROGRESS" | "CANCEL";
+  billStatus: "NEW" | "INPROGRESS" | "CANCEL" | "COMPLETE";
   billWithdrawStatus: string | null;
   billCheckStatus: string | null;
   billPackingStatus: string | null;
@@ -40,7 +40,7 @@ export type TdataBill = {
   paymentType: string;
   paymentPeriod: string;
   shippingAddress: string;
-  createdAt: Date | string;
+  createdAt?: string | null | Date | undefined;
   updatedAt: Date | string;
   billDetail: any[] | null;
 };

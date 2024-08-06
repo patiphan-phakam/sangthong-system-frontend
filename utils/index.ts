@@ -59,7 +59,7 @@ export function formatDateTh(date: string) {
   }
   return "";
 }
-export function formatDateTimeTh(date: string) {
+export function formatDateTimeTh(date: any) {
   if (date !== null && date !== "-" && date !== "") {
     return dayjs(date)
       .locale("th")

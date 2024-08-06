@@ -8,10 +8,14 @@ export function checkBillStatus(status: string | null) {
       color = "blue";
     } else if (status === "NEW") {
       color = "yellow";
-    } else if (status === "COMPLETE") {
+    } else if (status === "EDIT") {
+      color = "grey";
+    } else if (status === "PAUSE") {
+      color = "orange";
+    } else if (status === "SUCCESS") {
       color = "green";
     } else {
-      color = "volcano";
+      color = "red";
     }
   }
   return (
@@ -27,7 +31,7 @@ export function checkStatusBill(values: TdataBill, billId: string | null) {
     <div className=" flex justify-center">
       <Space>
         <Button
-          className={checkstatusColor(billCheckStatus)}
+          className={checkstatusColor(billWithdrawStatus)}
           size="small"
           type="primary"
           href={`bill/${billId}/bill`}
@@ -35,7 +39,7 @@ export function checkStatusBill(values: TdataBill, billId: string | null) {
           เบิกบิล
         </Button>
         <Button
-          className={checkstatusColor(billPackingStatus)}
+          className={checkstatusColor(billCheckStatus)}
           size="small"
           type="primary"
           href={`bill/${billId}/inprogress`}
@@ -43,7 +47,7 @@ export function checkStatusBill(values: TdataBill, billId: string | null) {
           เช็คของ
         </Button>
         <Button
-          className={checkstatusColor(billWithdrawStatus)}
+          className={checkstatusColor(billPackingStatus)}
           size="small"
           type="primary"
           href={`bill/${billId}/pack`}
@@ -61,6 +65,10 @@ const checkstatusColor = (status: string | null) => {
       return "bg-blue-important";
     } else if (status === "NEW") {
       return "bg-yellow-important";
+    } else if (status === "EDIT") {
+      return "bg-grey-important";
+    } else if (status === "PAUSE") {
+      return "bg-orange-important";
     } else if (status === "SUCCESS") {
       return "bg-green-important";
     } else {

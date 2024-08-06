@@ -103,21 +103,27 @@ export const BillDetail: React.FC<Props> = ({
             <Form.Item
               label={<div className="font-bold text-base">{`รหัสลูกค้า`}</div>}
             >
-              <Typography className="text-base">{`${form?.cusId}`}</Typography>
+              <Typography className="text-base">{`${
+                form?.cusId ?? form?.cusId
+              }`}</Typography>
             </Form.Item>
           </Col>
           <Col xs={24} sm={12} md={12} lg={12}>
             <Form.Item
               label={<div className="font-bold text-base">{`เลขที่บิล`}</div>}
             >
-              <Typography className="text-base">{`${form?.billId}`}</Typography>
+              <Typography className="text-base">{`${
+                form?.billId ?? form?.billId
+              }`}</Typography>
             </Form.Item>
           </Col>
           <Col xs={24} sm={12} md={12} lg={12}>
             <Form.Item
               label={<div className="font-bold text-base">{`ชื่อลูกค้า`}</div>}
             >
-              <Typography className="text-base">{`${form?.cusName}`}</Typography>
+              <Typography className="text-base">{`${
+                form?.cusName ?? form?.cusName
+              }`}</Typography>
             </Form.Item>
           </Col>
           <Col xs={24} sm={12} md={12} lg={12}>
@@ -125,7 +131,7 @@ export const BillDetail: React.FC<Props> = ({
               label={<div className="font-bold text-base">{`วันที่`}</div>}
             >
               <Typography className="text-base">{`${formatDateTimeTh(
-                form?.createdAt
+                form?.createdAt ?? form?.createdAt
               )}`}</Typography>
             </Form.Item>
           </Col>
@@ -133,14 +139,18 @@ export const BillDetail: React.FC<Props> = ({
             <Form.Item
               label={<div className="font-bold text-base">{`ชื่อร้าน`}</div>}
             >
-              <Typography className="text-base">{`${form?.storeName}`}</Typography>
+              <Typography className="text-base">{`${
+                form?.storeName ?? form?.storeName
+              }`}</Typography>
             </Form.Item>
           </Col>
           <Col xs={24} sm={12} md={12} lg={12}>
             <Form.Item
               label={<div className="font-bold text-base">{`หมายเหตุ`}</div>}
             >
-              <Typography className="text-base">{`${form?.remark}`}</Typography>
+              <Typography className="text-base">{`${
+                form?.remark ? form?.remark : "-"
+              }`}</Typography>
             </Form.Item>
           </Col>
         </Row>
