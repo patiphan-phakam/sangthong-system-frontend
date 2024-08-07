@@ -13,14 +13,23 @@ import { useForm } from "antd/es/form/Form";
 import { signIn } from "next-auth/react";
 import { useEffect, useState } from "react";
 
+interface IUserLogin {
+  username: string;
+  password: string;
+}
+
 export default function Login() {
   const [form] = useForm();
   const [loading, setLoading] = useState<boolean>(true);
   const [remember, setRemember] = useState<boolean>(false);
-  const [username, setUsername] = useState<string>("");
+  const [user, setUser] = useState<IUserLogin>({
+    username: "",
+    password: "",
+  });
   const onFinish = () => {
     if (remember) {
-      localStorage.setItem("username", username);
+      localStorage.setItem("username", user.username);
+      localStorage.setItem("password", user.password);
     }
     form.validateFields().then(async (values) => {
       await signIn("username-login", {
@@ -54,8 +63,10 @@ export default function Login() {
     if (remember === "true") {
       setRemember(true);
       const getUsername = localStorage.getItem("username") as string;
+      const getPassword = localStorage.getItem("password") as string;
       form.setFieldsValue({
         username: getUsername,
+        password: getPassword,
         remember: true,
       });
     }
@@ -76,13 +87,11 @@ export default function Login() {
           token: {
             colorPrimary: "#00a191",
           },
-        }}
-      >
+        }}>
         <div className="grid grid-cols-1 md:grid-cols-2">
           <div
             className=" hidden md:block  overflow-hidden"
-            style={{ backgroundColor: "#fff" }}
-          >
+            style={{ backgroundColor: "#fff" }}>
             <img
               src="/drug.jpg"
               // alt="logo-page"
@@ -91,8 +100,7 @@ export default function Login() {
           </div>
           <div
             className="  overflow-hidden"
-            style={{ backgroundColor: "#00a191" }}
-          >
+            style={{ backgroundColor: "#00a191" }}>
             <div className="flex justify-center items-center h-screen w-full ">
               <Card className="p-5">
                 <Form
@@ -100,8 +108,7 @@ export default function Login() {
                   initialValues={{ remember: false }}
                   onFinish={onFinish}
                   autoComplete="off"
-                  layout="vertical"
-                >
+                  layout="vertical">
                   <div className="flex justify-center m-5 mb-8">
                     <img
                       src="/sangthong.png"
@@ -117,11 +124,15 @@ export default function Login() {
                         required: true,
                         message: "Please input your username!",
                       },
-                    ]}
-                  >
+                    ]}>
                     <Input
                       style={{ width: "100%" }}
-                      onChange={(event) => setUsername(event.target.value)}
+                      onChange={(event) =>
+                        setUser((prev: any) => ({
+                          ...prev,
+                          username: event.target.value,
+                        }))
+                      }
                     />
                   </Form.Item>
 
@@ -133,9 +144,15 @@ export default function Login() {
                         required: true,
                         message: "Please input your password!",
                       },
-                    ]}
-                  >
-                    <Input.Password />
+                    ]}>
+                    <Input.Password
+                      onChange={(event) =>
+                        setUser((prev: any) => ({
+                          ...prev,
+                          password: event.target.value,
+                        }))
+                      }
+                    />
                   </Form.Item>
 
                   <Form.Item<FieldType> name="remember" valuePropName="checked">
