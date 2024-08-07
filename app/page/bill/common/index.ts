@@ -32,7 +32,7 @@ export type TdataBill = {
   storeName: string;
   totalPrice: number;
   remark?: string | null;
-  billStatus: "NEW" | "INPROGRESS" | "CANCEL";
+  billStatus: "NEW" | "INPROGRESS" | "CANCEL" | "COMPLETE";
   billWithdrawStatus: string | null;
   billCheckStatus: string | null;
   billPackingStatus: string | null;
@@ -73,6 +73,7 @@ export type TbillFilter = {
   cusId?: string;
   storeName?: string;
   billStatus?: string;
+  deliveryStatus?: string;
 };
 export type TBillProducts = {
   proId: string;
