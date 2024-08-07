@@ -14,39 +14,43 @@ import {
   Image,
   Typography,
   DatePicker,
+  Modal,
+  Space,
 } from "antd";
 import React, { useEffect, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
-import BillServices from "../../services/bill.service";
-import { TbillDetailFilter, TmanagementDataDetail } from "../../common";
 import { useParams } from "next/navigation";
-import { BillDetailTable } from "./components/bill-detail-table";
-import { BillDetailFilter } from "./components/bill-detail-filter";
-import dayjs from "dayjs";
 import { formatDateTimeTh } from "@/utils";
+import { ExclamationCircleOutlined } from "@ant-design/icons";
+import { TmanagementDataBillCheck } from "./common/bill-check";
+import BillCheckServices from "./services/bill-check.service";
+import BillServices from "../../services/bill.service";
+import { BillDetailFilter } from "./components/bill-detail-filter";
 
 const { Title, Text } = Typography;
 
 export default function PageDetail() {
   const useAxiosAuth = UseAxiosAuth();
+  const billCheckServices = BillCheckServices(useAxiosAuth);
   const billServices = BillServices(useAxiosAuth);
   const params = useParams<{
     billid: string;
   }>();
-  const [form] = useForm();
   const [formFilter] = useForm();
-  const [managementData, setManagementData] = useState<TmanagementDataDetail>({
+  const [modal, contextHolder] = Modal.useModal();
+  const [managementData, setManagementData] = useState<TmanagementDataBillCheck>({
     pagination: {
       total: 0,
       current: 1,
-      pageSize: 10,
+      pageSize: 100,
     },
     params: { billId: params.billid },
     loading: true,
-    dataBillDetail: [],
-    dataBillDetailCount: 0,
+    dataBillCheckDetail: [],
+    dataBillCheckDetailCount: 0,
     dataBill: null,
+    dataBillCheck: null,
   });
 
   useEffect(() => {
@@ -58,25 +62,43 @@ export default function PageDetail() {
       (Number(managementData.pagination.current) - 1) *
       Number(managementData.pagination.pageSize);
     const take = Number(managementData.pagination.pageSize);
+    const checkFristBillCheck = await billCheckServices.findCheckByBillId(
+      params.billid
+    );
     const resBill = await billServices.findBillById(params.billid);
-    const resbillDetailAll = await billServices.findBillDetails(
-      managementData.params,
+    if (!checkFristBillCheck) {
+      await billServices.updateBill(params.billid, {
+        billCheckStatus: "NEW",
+      });
+      await billCheckServices.createBillCheck({
+        billId: params.billid,
+        status: "NEW",
+      });
+      await billCheckServices.createManyBillCheckDetail(params.billid);
+      await billServices.createBillLog({
+        billId: params.billid,
+        action: "CREATE",
+        cusId: resBill.cusId,
+        storeName: resBill.storeName,
+        detail: "เช็คของ",
+      });
+    }
+
+    const resbBillCheckDetiil = await billCheckServices.findBillCheckDetail(
+      { billId: params.billid },
       skip,
       take
     );
+    const resBillCheck = await billCheckServices.findCheckByBillId(
+      params.billid
+    );
     setManagementData({
       ...managementData,
-      loading: false,
-      dataBillDetail: resbillDetailAll.data,
-      dataBillDetailCount: resbillDetailAll.total,
+      dataBillCheckDetail: resbBillCheckDetiil.data,
+      dataBillCheckDetailCount: resbBillCheckDetiil.total,
       dataBill: resBill,
-    });
-  };
-  const onFilter = async (event: TbillDetailFilter) => {
-    setManagementData({
-      ...managementData,
-      params: event,
-      loading: true,
+      dataBillCheck: resBillCheck || null,
+      loading: false,
     });
   };
 
@@ -88,86 +110,262 @@ export default function PageDetail() {
     });
   };
 
+  const confirm = () => {
+    modal.confirm({
+      title: "เริ่มเช็คของ",
+      icon: <ExclamationCircleOutlined />,
+      content: "เริ่มเช็คของ",
+      okText: "ยืนยัน",
+      cancelText: "ยกเลิก",
+      onOk: async () => {
+        await billServices.createBillLog({
+          billId: params.billid,
+          action: "CREATE",
+          cusId: managementData.dataBill?.cusId,
+          storeName: managementData.dataBill?.storeName,
+          detail: "start-bill-Check",
+        });
+        await billCheckServices.updateBillCheck(params.billid, {
+          status: "INPROGRESS",
+        });
+        await billServices.updateBill(params.billid, {
+          billCheckStatus: "INPROGRESS",
+        });
+        setManagementData({
+          ...managementData,
+          loading: true,
+        });
+      },
+    });
+  };
+
+  const stopBillCheck = async () => {
+    modal.confirm({
+      title: "ยินยัน",
+      icon: <ExclamationCircleOutlined />,
+      content: "ยินยันการหยุด",
+      okText: "ยืนยัน",
+      cancelText: "ยกเลิก",
+      onOk: async () => {
+        await billServices.createBillLog({
+          billId: params.billid,
+          action: "UPDATE",
+          cusId: managementData.dataBill?.cusId,
+          storeName: managementData.dataBill?.storeName,
+          detail: "หยุดเช็คของ",
+        });
+        await billServices.updateBill(params.billid, {
+          billCheckStatus: "PAUSE",
+        });
+        await billCheckServices.updateBillCheck(params.billid, {
+          status: "PAUSE",
+          completeAt: new Date(),
+        });
+        message.success("ดำเนินการเช็คของสำเร็จ");
+        setManagementData({
+          ...managementData,
+          loading: true,
+        });
+      },
+    });
+  };
+
+  const resetBillCheck = async () => {
+    modal.confirm({
+      title: "ยินยัน",
+      icon: <ExclamationCircleOutlined />,
+      content: "ยินยันการรีเซ็ต",
+      okText: "ยืนยัน",
+      cancelText: "ยกเลิก",
+      onOk: async () => {
+        await billServices.createBillLog({
+          billId: params.billid,
+          action: "UPDATE",
+          cusId: managementData.dataBill?.cusId,
+          storeName: managementData.dataBill?.storeName,
+          detail: "รีเซ็ตเช็คของ",
+        });
+        await billServices.updateBill(params.billid, {
+          billCheckStatus: "NEW",
+        });
+        await billCheckServices.updateBillCheck(params.billid, {
+          status: "NEW",
+        });
+        await billCheckServices.resetBillCheckDetail(params.billid);
+        message.success("ดำเนินการเช็คของสำเร็จ");
+        setManagementData({
+          ...managementData,
+          loading: true,
+        });
+      },
+    });
+  };
+
+  const submitBillCheck = async () => {
+    // const validationFailReason = await billCheckServices.validateEndBillCheck(
+    //   params.billid
+    // );
+    // if (validationFailReason) {
+    //   return message.error(validationFailReason);
+    // }
+    modal.confirm({
+      title: "ยินยัน",
+      icon: <ExclamationCircleOutlined />,
+      content: "ยินยันการเบิกเช็คของ",
+      okText: "ยืนยัน",
+      cancelText: "ยกเลิก",
+      onOk: async () => {
+        await billServices.createBillLog({
+          billId: params.billid,
+          action: "UPDATE",
+          cusId: managementData.dataBill?.cusId,
+          storeName: managementData.dataBill?.storeName,
+          detail: "บันทึกเช็คของ",
+        });
+        await billServices.updateBill(params.billid, {
+          billCheckStatus: "COMPLETE",
+        });
+        await billCheckServices.updateBillCheck(params.billid, {
+          status: "COMPLETE",
+          completeAt: new Date(),
+        });
+        message.success("ดำเนินการเช็คของสำเร็จ");
+        setManagementData({
+          ...managementData,
+          loading: true,
+        });
+      },
+    });
+  };
+
   return (
     <Spin spinning={managementData.loading} size="large">
-      <Card
-        title={
-          <div className="flex justify-between ">
-            <div className=" text-1xl">รายละเอียดบิล</div>
-            <Button type="primary">บันทึก</Button>
+    <Card
+      title={
+        <div className="flex justify-between">
+          <div className=" text-1xl">รายละเอียดเช็คของ</div>
+          <div>
+            {managementData.dataBillCheck && (
+              <Space>
+                <Button
+                  type="primary"
+                  onClick={confirm}
+                  disabled={
+                    managementData.dataBillCheck.status === "NEW" ||
+                    managementData.dataBillCheck.status === "EDIT" ||
+                    managementData.dataBillCheck.status === "PAUSE"
+                      ? false
+                      : true
+                  }
+                >
+                  เริ่มเช็คของ
+                </Button>
+                <Button
+                  type="primary"
+                  disabled={
+                    managementData.dataBillCheck.status === "INPROGRESS"
+                      ? false
+                      : true
+                  }
+                  onClick={stopBillCheck}
+                >
+                  หยุด
+                </Button>
+                <Button
+                  type="primary"
+                  disabled={
+                    managementData.dataBillCheck.status === "INPROGRESS" ||
+                    managementData.dataBillCheck.status === "COMPLETE"
+                      ? false
+                      : true
+                  }
+                  onClick={resetBillCheck}
+                >
+                  รีเซ็ต
+                </Button>
+                <Button
+                  type="primary"
+                  onClick={submitBillCheck}
+                  disabled={
+                    managementData.dataBillCheck.status === "INPROGRESS"
+                      ? false
+                      : true
+                  }
+                >
+                  บันทึก
+                </Button>
+              </Space>
+            )}
           </div>
-        }
-        styles={{ body: { paddingTop: "0px" } }}
-      >
-        <div className=" flex justify-center">
-          <Title level={4} style={{ marginTop: "15px", marginBottom: "15px" }}>
-            เช็คของ
-          </Title>
         </div>
-        <Form size="small" labelCol={{ span: 6 }} wrapperCol={{ span: 18 }}>
-          <Row gutter={[2, 0]}>
-            <Col lg={20} md={20} sm={24}>
-              <Row gutter={[2, 0]}>
-                <Col xs={24} sm={24} md={12} lg={12}>
-                  <Form.Item
-                    label={
-                      <div className="font-bold text-base">{`รหัสลูกค้า`}</div>
-                    }
-                  >
-                    <Typography className="text-base">{`${managementData.dataBill?.cusId}`}</Typography>
-                  </Form.Item>
-                </Col>
-                <Col xs={24} sm={24} md={12} lg={12}>
-                  <Form.Item
-                    label={
-                      <div className="font-bold text-base">{`เลขที่บิล`}</div>
-                    }
-                  >
-                    <Typography className="text-base">{`${managementData.dataBill?.billId}`}</Typography>
-                  </Form.Item>
-                </Col>
-                <Col xs={24} sm={24} md={12} lg={12}>
-                  <Form.Item
-                    label={
-                      <div className="font-bold text-base">{`ชื่อลูกค้า`}</div>
-                    }
-                  >
-                    <Typography className="text-base">{`${managementData.dataBill?.cusName}`}</Typography>
-                  </Form.Item>
-                </Col>
-                <Col xs={24} sm={24} md={12} lg={12}>
-                  <Form.Item
-                    label={
-                      <div className="font-bold text-base">{`วันที่`}</div>
-                    }
-                  >
-                    <Typography className="text-base">{`${formatDateTimeTh(
-                      managementData?.dataBill?.createdAt
-                    )}`}</Typography>
-                  </Form.Item>
-                </Col>
-              </Row>
-            </Col>
-            <Col lg={4} md={4} sm={24}>
-              <Col span={24} className="flex justify-center">
-                <Image
-                  width={100}
-                  src="https://zos.alipayobjects.com/rmsportal/jkjgkEfvpUPVyRjUImniVslZfWPnJuuZ.png"
-                />
-              </Col>
-            </Col>
-          </Row>
-        </Form>
-      </Card>
-      <Card title="ค้นหาข้อมูล">
-        <BillDetailFilter formFilter={formFilter} onFilter={onFilter} />
-      </Card>
-      <Card title="ข้อมูล">
-        <BillDetailTable
-          managementData={managementData}
-          onChangePagination={onChangePagination}
-        />
-      </Card>
-    </Spin>
+      }
+      styles={{ body: { paddingTop: "0px" } }}
+    >
+      <div className=" flex justify-center">
+        <Title level={4}>เบิกเช็คของ</Title>
+      </div>
+      <Form size="small" labelCol={{ span: 6 }} wrapperCol={{ span: 18 }}>
+        <Row gutter={[2, 0]}>
+          <Col xs={24} sm={24} md={8} lg={8}>
+            <Form.Item
+              label={
+                <div className="font-bold text-base">{`รหัสลูกค้า`}</div>
+              }
+            >
+              <Typography className="text-base">{`${managementData.dataBill?.cusId}`}</Typography>
+            </Form.Item>
+          </Col>
+
+          <Col xs={24} sm={24} md={8} lg={8}>
+            <Form.Item
+              label={<div className="font-bold text-base">{`ชื่อร้าน`}</div>}
+            >
+              <Typography className="text-base">{`${managementData.dataBill?.cusName}`}</Typography>
+            </Form.Item>
+          </Col>
+
+          <Col xs={24} sm={24} md={8} lg={8}>
+            <Form.Item
+              label={<div className="font-bold text-base">{`เลขที่เช็คของ`}</div>}
+            >
+              <Typography className="text-base">{`${managementData.dataBill?.billId}`}</Typography>
+            </Form.Item>
+          </Col>
+
+          <Col xs={24} sm={24} md={8} lg={8}>
+            <Form.Item
+              label={<div className="font-bold text-base">{`วันที่`}</div>}
+            >
+              <Typography className="text-base">{`${formatDateTimeTh(
+                managementData?.dataBill?.createdAt
+              )}`}</Typography>
+            </Form.Item>
+          </Col>
+          <Col xs={24} sm={24} md={8} lg={8}>
+            <Form.Item
+              label={<div className="font-bold text-base">{`หมายเหตุ`}</div>}
+            >
+              <Typography className="text-base">{`${managementData.dataBill?.remark}`}</Typography>
+            </Form.Item>
+          </Col>
+        </Row>
+      </Form>
+    </Card>
+    <Card>
+      <BillDetailFilter
+        formFilter={formFilter}
+        managementData={managementData}
+        setManagementData={setManagementData}
+      />
+    </Card>
+    <Card title="ข้อมูล">
+      {/* <BillDetailTable
+        managementData={managementData}
+        onChangePagination={onChangePagination}
+      /> */}
+    </Card>
+
+    {contextHolder}
+  </Spin>
   );
 }

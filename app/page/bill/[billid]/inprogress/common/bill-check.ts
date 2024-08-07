@@ -1,0 +1,65 @@
+import { TablePaginationConfig } from "antd";
+import { TdataBill, TdataBillCreateDto } from "../../../common";
+
+export type TmanagementDataBillCheck = {
+  pagination: TablePaginationConfig;
+  params: TdataBillCreateDto;
+  loading: boolean;
+  dataBillCheckDetail: TdataBillCheckDetail[];
+  dataBillCheckDetailCount: number;
+  dataBill: TdataBill | null;
+  dataBillCheck: TdataBillCheck | null;
+};
+
+export type TdataBillCheck = {
+  id: number;
+  billCheckId: string;
+  billId: string;
+  status: "NEW" | "INPROGRESS" | "COMPLETE" | "PAUSE" | "EDIT";
+  userId: string;
+  completeAt: string | Date | null;
+  createdAt: string | Date | null;
+  updatedAt: string | Date | null;
+};
+
+export type TdataBillCheckDetail = {
+  id: number;
+  bwddId?: string;
+  billId: string;
+  orderNum: string;
+  proId: string;
+  proImage: string;
+  proNo?: string | null;
+  proName?: string | null;
+  proNum?: number;
+  proUnit?: string | null;
+  proPrice?: string | null;
+  proPriceTotal?: string | null;
+  status?: string | null;
+  createdAt?: Date | string | null;
+  updatedAt?: Date | string | null;
+};
+
+export type TdataBillCheckCreate = {
+  billId: string;
+  status: string;
+};
+
+export type TdataBillCheckUpdate = {
+  status: "NEW" | "INPROGRESS" | "COMPLETE" | "PAUSE";
+  completeAt?: string | Date | null;
+};
+
+export type TdataBillCheckDetailCreate = {
+    bwddId: string;
+    billId: string;
+    orderNum: string;
+    proId: string;
+    proNo: string;
+    proName: string;
+    proNum: number | string | null;
+    proUnit: string;
+    proPrice: string;
+    proPriceTotal: string;
+    status: string;
+  };
