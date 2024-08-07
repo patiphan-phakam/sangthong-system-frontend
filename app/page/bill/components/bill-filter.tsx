@@ -52,16 +52,16 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
         </div>
         <div>
           <Form.Item<TbillFilter> name={`date`} className="m-0" label="วันที่">
-            <RangePicker className="w-full" allowClear />
+            <RangePicker className="w-full" allowClear showTime />
           </Form.Item>
         </div>
         <div>
           <Form.Item<TbillFilter>
             name={`billId`}
             className="m-0"
-            label="รหัสบิล"
+            label="เลขที่บิล"
           >
-            <Input placeholder="รหัสบิล" allowClear />
+            <Input placeholder="เลขที่บิล" allowClear />
           </Form.Item>
         </div>
         <div>
@@ -80,6 +80,24 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
             label="ชื่อร้านค้า"
           >
             <Input placeholder="ชื่อร้านค้า" allowClear />
+          </Form.Item>
+        </div>
+        <div>
+          <Form.Item<TbillFilter>
+            name={`deliveryStatus`}
+            className="m-0"
+            label="ประเภทการจัดส่ง"
+          >
+            <Select
+              placeholder="ประเภทการจัดส่ง"
+              allowClear
+              options={[
+                { value: "ขนส่งร้าน", option: "ขนส่งร้าน" },
+                { value: "ขนส่งเอกชน", option: "ขนส่งเอกชน" },
+                { value: "มารับเอง", option: "มารับเอง" },
+                { value: "ส่งรอบเมือง", option: "ส่งรอบเมือง" },
+              ]}
+            />
           </Form.Item>
         </div>
         <div>

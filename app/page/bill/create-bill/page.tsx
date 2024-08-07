@@ -316,9 +316,11 @@ export default function PageDetail() {
               >
                 <Select
                   onSelect={selectCustomer}
+                  showSearch
+                  optionFilterProp="label"
                   options={customerList.map((data) => ({
                     value: data.cusId,
-                    label: data.storeName,
+                    label: `${data.cusIdMembersoft} : ${data.storeName}`,
                   }))}
                 />
               </Form.Item>

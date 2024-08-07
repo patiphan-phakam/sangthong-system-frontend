@@ -4,6 +4,7 @@ import {
   Card,
   Collapse,
   Divider,
+  Modal,
   Spin,
   TablePaginationConfig,
   message,
@@ -23,6 +24,7 @@ import { BillTable } from "./components/bill-table";
 import { BillFilter } from "./components/bill-filter";
 import { BillDetail } from "./components/bill-detail";
 import Link from "next/link";
+import { ExclamationCircleFilled } from "@ant-design/icons";
 
 export default function Page() {
   const useAxiosAuth = UseAxiosAuth();
@@ -76,6 +78,27 @@ export default function Page() {
     });
   };
 
+  const showConfirm = async (id: number) => {
+    Modal.confirm({
+      title: "แน่ใจแล้วใช่ไหม ?",
+      icon: <ExclamationCircleFilled />,
+      content: "ยืนยันการจบบิน",
+      okText: "ยืนยัน",
+      cancelText: "ยกเลิก",
+      async onOk() {
+        const resDel = await billServices.CompleteBill(id);
+        if (resDel) {
+          message.success("Bill Status Success");
+          setManagementData({
+            ...managementData,
+            loading: true,
+          });
+        }
+      },
+      onCancel() {},
+    });
+  };
+
   const onChangePagination = (pagination: TablePaginationConfig) => {
     setManagementData({
       ...managementData,
@@ -122,6 +145,7 @@ export default function Page() {
           onClickModal={onClickModal}
           managementData={managementData}
           onChangePagination={onChangePagination}
+          showConfirm={showConfirm}
         />
         <BillDetail
           form={dataDetail}

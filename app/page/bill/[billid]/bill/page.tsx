@@ -309,15 +309,6 @@ export default function PageDetail() {
                 <Typography className="text-base">{`${managementData.dataBill?.cusId}`}</Typography>
               </Form.Item>
             </Col>
-
-            <Col xs={24} sm={24} md={8} lg={8}>
-              <Form.Item
-                label={<div className="font-bold text-base">{`ชื่อร้าน`}</div>}
-              >
-                <Typography className="text-base">{`${managementData.dataBill?.cusName}`}</Typography>
-              </Form.Item>
-            </Col>
-
             <Col xs={24} sm={24} md={8} lg={8}>
               <Form.Item
                 label={<div className="font-bold text-base">{`เลขที่บิล`}</div>}
@@ -325,7 +316,13 @@ export default function PageDetail() {
                 <Typography className="text-base">{`${managementData.dataBill?.billId}`}</Typography>
               </Form.Item>
             </Col>
-
+            <Col xs={24} sm={24} md={8} lg={8}>
+              <Form.Item
+                label={<div className="font-bold text-base">{`ชื่อร้าน`}</div>}
+              >
+                <Typography className="text-base">{`${managementData.dataBill?.cusName}`}</Typography>
+              </Form.Item>
+            </Col>
             <Col xs={24} sm={24} md={8} lg={8}>
               <Form.Item
                 label={<div className="font-bold text-base">{`วันที่`}</div>}
