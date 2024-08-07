@@ -20,7 +20,6 @@ import { TmanagementDataDetail } from "../../common";
 import { useParams } from "next/navigation";
 import { BillDetailTable } from "./components/bill-detail-table";
 import { BillDetailFilter } from "./components/bill-detail-filter";
-import dayjs from "dayjs";
 import { ExclamationCircleOutlined } from "@ant-design/icons";
 import { formatDateTimeTh } from "@/utils";
 
