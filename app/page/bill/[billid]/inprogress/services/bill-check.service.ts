@@ -6,6 +6,8 @@ import {
   TdataBillCheckUpdate,
 } from "../common/bill-check";
 import { TdataBill } from "../../../common";
+import { UploadFile } from "antd";
+import { log } from "console";
 
 export interface ITBillCheckServices {
   findCheckByBillCheckId: (billCheckId: string) => Promise<any>;
@@ -39,7 +41,7 @@ export interface ITBillCheckServices {
     bcdId: string,
     status: "NEW" | "INPROGRESS" | "COMPLETE"
   ) => Promise<any>;
-  
+  uploadBillCheckImage: (billId: string, form: any) => Promise<any>;
 }
 
 const BillCheckServices = (
@@ -47,6 +49,7 @@ const BillCheckServices = (
 ): ITBillCheckServices => {
   const billCheckUrl = "api/bill-Check";
   const billCheckDetailUrl = "api/bill-Check-detail";
+  const billCheckImagesUrl = "api/bill-check-images";
   return {
     findCheckByBillCheckId: async (billCheckId) => {
       return await axiosInstance
@@ -121,6 +124,15 @@ const BillCheckServices = (
       return await axiosInstance
         .patch(`${billCheckDetailUrl}/${bcdId}`, { status: status })
         .then((res) => res.data);
+    },
+    uploadBillCheckImage: async (billId, data) => {
+      return await axiosInstance
+        .post(`/api/bill-check-images/upload/${billId}`, data, {
+          headers: {
+            "Content-Type": " multipart/form-data",
+          },
+        })
+        .then(({ data }) => data);
     },
   };
 };

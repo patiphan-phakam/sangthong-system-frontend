@@ -16,6 +16,7 @@ import {
   DatePicker,
   Modal,
   Space,
+  UploadFile,
 } from "antd";
 import React, { useEffect, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
@@ -28,6 +29,7 @@ import BillCheckServices from "./services/bill-check.service";
 import BillServices from "../../services/bill.service";
 import { BillDetailFilter } from "./components/bill-detail-filter";
 import { BillDetailTable } from "./components/bill-detail-table";
+import { BillDetailImageForm } from "./components/ิิbill-detail-image-form";
 
 const { Title, Text } = Typography;
 
@@ -40,19 +42,20 @@ export default function PageDetail() {
   }>();
   const [formFilter] = useForm();
   const [modal, contextHolder] = Modal.useModal();
-  const [managementData, setManagementData] = useState<TmanagementDataBillCheck>({
-    pagination: {
-      total: 0,
-      current: 1,
-      pageSize: 100,
-    },
-    params: { billId: params.billid },
-    loading: true,
-    dataBillCheckDetail: [],
-    dataBillCheckDetailCount: 0,
-    dataBill: null,
-    dataBillCheck: null,
-  });
+  const [managementData, setManagementData] =
+    useState<TmanagementDataBillCheck>({
+      pagination: {
+        total: 0,
+        current: 1,
+        pageSize: 100,
+      },
+      params: { billId: params.billid },
+      loading: true,
+      dataBillCheckDetail: [],
+      dataBillCheckDetailCount: 0,
+      dataBill: null,
+      dataBillCheck: null,
+    });
 
   useEffect(() => {
     if (managementData.loading) featchData();
@@ -239,134 +242,151 @@ export default function PageDetail() {
     });
   };
 
+  async function handleSaveImage(fileList: UploadFile[]) {
+    const billCheckId = managementData.dataBillCheck?.billCheckId;
+    if (billCheckId) {
+      fileList.map(async (file, index) => {
+        let formData: any = new FormData();
+        formData.append("file", file.originFileObj);
+
+        await billCheckServices.uploadBillCheckImage(billCheckId, formData);
+      });
+    }
+  }
+
   return (
     <Spin spinning={managementData.loading} size="large">
-    <Card
-      title={
-        <div className="flex justify-between">
-          <div className=" text-1xl">รายละเอียดเช็คของ</div>
-          <div>
-            {managementData.dataBillCheck && (
-              <Space>
-                <Button
-                  type="primary"
-                  onClick={confirm}
-                  disabled={
-                    managementData.dataBillCheck.status === "NEW" ||
-                    managementData.dataBillCheck.status === "EDIT" ||
-                    managementData.dataBillCheck.status === "PAUSE"
-                      ? false
-                      : true
-                  }
-                >
-                  เริ่มเช็คของ
-                </Button>
-                <Button
-                  type="primary"
-                  disabled={
-                    managementData.dataBillCheck.status === "INPROGRESS"
-                      ? false
-                      : true
-                  }
-                  onClick={stopBillCheck}
-                >
-                  หยุด
-                </Button>
-                <Button
-                  type="primary"
-                  disabled={
-                    managementData.dataBillCheck.status === "INPROGRESS" ||
-                    managementData.dataBillCheck.status === "COMPLETE"
-                      ? false
-                      : true
-                  }
-                  onClick={resetBillCheck}
-                >
-                  รีเซ็ต
-                </Button>
-                <Button
-                  type="primary"
-                  onClick={submitBillCheck}
-                  disabled={
-                    managementData.dataBillCheck.status === "INPROGRESS"
-                      ? false
-                      : true
-                  }
-                >
-                  บันทึก
-                </Button>
-              </Space>
-            )}
+      <Card
+        title={
+          <div className="flex justify-between">
+            <div className=" text-1xl">รายละเอียดเช็คของ</div>
+            <div>
+              {managementData.dataBillCheck && (
+                <Space>
+                  <Button
+                    type="primary"
+                    onClick={confirm}
+                    disabled={
+                      managementData.dataBillCheck.status === "NEW" ||
+                      managementData.dataBillCheck.status === "EDIT" ||
+                      managementData.dataBillCheck.status === "PAUSE"
+                        ? false
+                        : true
+                    }
+                  >
+                    เริ่มเช็คของ
+                  </Button>
+                  <Button
+                    type="primary"
+                    disabled={
+                      managementData.dataBillCheck.status === "INPROGRESS"
+                        ? false
+                        : true
+                    }
+                    onClick={stopBillCheck}
+                  >
+                    หยุด
+                  </Button>
+                  <Button
+                    type="primary"
+                    disabled={
+                      managementData.dataBillCheck.status === "INPROGRESS" ||
+                      managementData.dataBillCheck.status === "COMPLETE"
+                        ? false
+                        : true
+                    }
+                    onClick={resetBillCheck}
+                  >
+                    รีเซ็ต
+                  </Button>
+                  <Button
+                    type="primary"
+                    onClick={submitBillCheck}
+                    disabled={
+                      managementData.dataBillCheck.status === "INPROGRESS"
+                        ? false
+                        : true
+                    }
+                  >
+                    บันทึก
+                  </Button>
+                </Space>
+              )}
+            </div>
           </div>
+        }
+        styles={{ body: { paddingTop: "0px" } }}
+      >
+        <div className=" flex justify-center">
+          <Title level={4}>เบิกเช็คของ</Title>
         </div>
-      }
-      styles={{ body: { paddingTop: "0px" } }}
-    >
-      <div className=" flex justify-center">
-        <Title level={4}>เบิกเช็คของ</Title>
-      </div>
-      <Form size="small" labelCol={{ span: 6 }} wrapperCol={{ span: 18 }}>
-        <Row gutter={[2, 0]}>
-          <Col xs={24} sm={24} md={8} lg={8}>
-            <Form.Item
-              label={
-                <div className="font-bold text-base">{`รหัสลูกค้า`}</div>
-              }
-            >
-              <Typography className="text-base">{`${managementData.dataBill?.cusId}`}</Typography>
-            </Form.Item>
-          </Col>
+        <Form size="small" labelCol={{ span: 6 }} wrapperCol={{ span: 18 }}>
+          <Row gutter={[2, 0]}>
+            <Col xs={24} sm={24} md={8} lg={8}>
+              <Form.Item
+                label={
+                  <div className="font-bold text-base">{`รหัสลูกค้า`}</div>
+                }
+              >
+                <Typography className="text-base">{`${managementData.dataBill?.cusId}`}</Typography>
+              </Form.Item>
+            </Col>
 
-          <Col xs={24} sm={24} md={8} lg={8}>
-            <Form.Item
-              label={<div className="font-bold text-base">{`ชื่อร้าน`}</div>}
-            >
-              <Typography className="text-base">{`${managementData.dataBill?.cusName}`}</Typography>
-            </Form.Item>
-          </Col>
+            <Col xs={24} sm={24} md={8} lg={8}>
+              <Form.Item
+                label={<div className="font-bold text-base">{`ชื่อร้าน`}</div>}
+              >
+                <Typography className="text-base">{`${managementData.dataBill?.cusName}`}</Typography>
+              </Form.Item>
+            </Col>
 
-          <Col xs={24} sm={24} md={8} lg={8}>
-            <Form.Item
-              label={<div className="font-bold text-base">{`เลขที่เช็คของ`}</div>}
-            >
-              <Typography className="text-base">{`${managementData.dataBill?.billId}`}</Typography>
-            </Form.Item>
-          </Col>
+            <Col xs={24} sm={24} md={8} lg={8}>
+              <Form.Item
+                label={
+                  <div className="font-bold text-base">{`เลขที่เช็คของ`}</div>
+                }
+              >
+                <Typography className="text-base">{`${managementData.dataBill?.billId}`}</Typography>
+              </Form.Item>
+            </Col>
 
-          <Col xs={24} sm={24} md={8} lg={8}>
-            <Form.Item
-              label={<div className="font-bold text-base">{`วันที่`}</div>}
-            >
-              <Typography className="text-base">{`${formatDateTimeTh(
-                managementData?.dataBill?.createdAt
-              )}`}</Typography>
-            </Form.Item>
-          </Col>
-          <Col xs={24} sm={24} md={8} lg={8}>
-            <Form.Item
-              label={<div className="font-bold text-base">{`หมายเหตุ`}</div>}
-            >
-              <Typography className="text-base">{`${managementData.dataBill?.remark}`}</Typography>
-            </Form.Item>
-          </Col>
-        </Row>
-      </Form>
-    </Card>
-    <Card>
-      <BillDetailFilter
-        formFilter={formFilter}
-        managementData={managementData}
-        setManagementData={setManagementData}
-      />
-    </Card>
-    <Card title="ข้อมูล">
-      <BillDetailTable
-        managementData={managementData}
-        onChangePagination={onChangePagination}
-      />
-    </Card>
+            <Col xs={24} sm={24} md={8} lg={8}>
+              <Form.Item
+                label={<div className="font-bold text-base">{`วันที่`}</div>}
+              >
+                <Typography className="text-base">{`${formatDateTimeTh(
+                  managementData?.dataBill?.createdAt
+                )}`}</Typography>
+              </Form.Item>
+            </Col>
+            <Col xs={24} sm={24} md={8} lg={8}>
+              <Form.Item
+                label={<div className="font-bold text-base">{`หมายเหตุ`}</div>}
+              >
+                <Typography className="text-base">{`${managementData.dataBill?.remark}`}</Typography>
+              </Form.Item>
+            </Col>
+          </Row>
+        </Form>
+      </Card>
+      <Card>
+        <BillDetailFilter
+          formFilter={formFilter}
+          managementData={managementData}
+          setManagementData={setManagementData}
+        />
+      </Card>
+      <Card title="ข้อมูล">
+        <BillDetailTable
+          managementData={managementData}
+          onChangePagination={onChangePagination}
+        />
+      </Card>
 
-    {contextHolder}
-  </Spin>
+      <Card>
+        <BillDetailImageForm handleSaveImage={handleSaveImage} />
+      </Card>
+      {contextHolder}
+    </Spin>
   );
 }
