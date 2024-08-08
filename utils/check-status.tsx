@@ -17,6 +17,8 @@ export function checkBillStatus(status: string | null) {
     } else {
       color = "red";
     }
+  } else {
+    color = "yellow";
   }
   return (
     <div className=" flex justify-center">
@@ -74,5 +76,7 @@ const checkstatusColor = (status: string | null) => {
     } else {
       return "bg-red-important";
     }
+  } else {
+    return "bg-yellow-important";
   }
 };
