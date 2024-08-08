@@ -27,6 +27,7 @@ import { TmanagementDataBillCheck } from "./common/bill-check";
 import BillCheckServices from "./services/bill-check.service";
 import BillServices from "../../services/bill.service";
 import { BillDetailFilter } from "./components/bill-detail-filter";
+import { BillDetailTable } from "./components/bill-detail-table";
 
 const { Title, Text } = Typography;
 
@@ -202,12 +203,12 @@ export default function PageDetail() {
   };
 
   const submitBillCheck = async () => {
-    // const validationFailReason = await billCheckServices.validateEndBillCheck(
-    //   params.billid
-    // );
-    // if (validationFailReason) {
-    //   return message.error(validationFailReason);
-    // }
+    const validationFailReason = await billCheckServices.validateEndBillCheck(
+      params.billid
+    );
+    if (validationFailReason) {
+      return message.error(validationFailReason);
+    }
     modal.confirm({
       title: "ยินยัน",
       icon: <ExclamationCircleOutlined />,
@@ -359,10 +360,10 @@ export default function PageDetail() {
       />
     </Card>
     <Card title="ข้อมูล">
-      {/* <BillDetailTable
+      <BillDetailTable
         managementData={managementData}
         onChangePagination={onChangePagination}
-      /> */}
+      />
     </Card>
 
     {contextHolder}

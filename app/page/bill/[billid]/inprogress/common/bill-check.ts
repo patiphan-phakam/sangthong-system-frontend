@@ -24,7 +24,7 @@ export type TdataBillCheck = {
 
 export type TdataBillCheckDetail = {
   id: number;
-  bwddId?: string;
+  bcdId?: string;
   billId: string;
   orderNum: string;
   proId: string;
@@ -51,15 +51,19 @@ export type TdataBillCheckUpdate = {
 };
 
 export type TdataBillCheckDetailCreate = {
-    bwddId: string;
-    billId: string;
-    orderNum: string;
-    proId: string;
-    proNo: string;
-    proName: string;
-    proNum: number | string | null;
-    proUnit: string;
-    proPrice: string;
-    proPriceTotal: string;
-    status: string;
-  };
+  bcdId: string;
+  billId: string;
+  orderNum: string;
+  proId: string;
+  proNo: string;
+  proName: string;
+  proNum: number | string | null;
+  proUnit: string;
+  proPrice: string;
+  proPriceTotal: string;
+  status: string;
+};
+
+export type TBillCheckDetail = {
+  billId: string;
+};

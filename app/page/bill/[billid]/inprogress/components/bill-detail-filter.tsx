@@ -8,18 +8,14 @@ import {
   message,
   Modal,
   Select,
-  Space,
-  Spin,
   Image,
 } from "antd";
 import React, { useState } from "react";
 import BillServices from "../../../services/bill.service";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
-import {
-  TdataBillCheckDetailCreate,
-  TmanagementDataBillCheck,
-} from "../common/bill-check";
+import { TdataBillCheckDetail, TdataBillCheckDetailCreate, TmanagementDataBillCheck } from "../common/bill-check";
+import BillCheckServices from "../services/bill-check.service";
 
 type Props = {
   formFilter: FormInstance;
@@ -33,10 +29,11 @@ export const BillDetailFilter: React.FC<Props> = ({
   setManagementData,
 }) => {
   const useAxiosAuth = UseAxiosAuth();
+  const billCheckServices = BillCheckServices(useAxiosAuth);
   const billServices = BillServices(useAxiosAuth);
   const [formSearch] = useForm();
   const [modalConfrim, setModalConfrim] = useState<boolean>(false);
-  const [dataSearch, setDataSearch] = useState<TmanagementDataBillCheck[]>([]);
+  const [dataSearch, setDataSearch] = useState<TdataBillCheckDetail[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [optionProductUnit, setOptionProductUnit] = useState<
     {
@@ -53,36 +50,36 @@ export const BillDetailFilter: React.FC<Props> = ({
     }[]
   >([]);
 
-  const conFrimSelect = async (bwddId: string) => {
-    if (bwddId === undefined) return;
+  const conFrimSelect = async (bcdId: string) => {
+    if (bcdId === undefined) return;
     formFilter.resetFields();
     setModalConfrim(true);
-    // const data = dataSearch.filter(
-    //   (item: TdataBillCheckDetail) => item.bwddId === bwddId
-    // );
-    // const resProductUnit = await billServices.findProductUnit(data[0].proId);
-    // setOptionProductUnit(resProductUnit);
-    // formFilter.setFieldsValue({
-    //   proImage: `http://sangthongsaraburi.com/images/products/${data[0].proImage}`,
-    //   bwddId: data[0].bwddId,
-    //   billId: data[0].billId,
-    //   proName: data[0].proName,
-    //   proId: data[0].proId,
-    //   proNum: 0,
-    //   proUnit: resProductUnit[0].unitName,
-    //   proPrice: data[0].proPrice,
-    //   proPriceTotal: data[0].proPriceTotal,
-    //   orderNum: data[0].orderNum,
-    //   proNo: data[0].proNo,
-    // });
+    const data = dataSearch.filter(
+      (item: TdataBillCheckDetail) => item.bcdId === bcdId
+    );
+    const resProductUnit = await billServices.findProductUnit(data[0].proId);
+    setOptionProductUnit(resProductUnit);
+    formFilter.setFieldsValue({
+      proImage: `http://sangthongsaraburi.com/images/products/${data[0].proImage}`,
+      bcdId: data[0].bcdId,
+      billId: data[0].billId,
+      proName: data[0].proName,
+      proId: data[0].proId,
+      proNum: 0,
+      proUnit: resProductUnit[0].unitName,
+      proPrice: data[0].proPrice,
+      proPriceTotal: data[0].proPriceTotal,
+      orderNum: data[0].orderNum,
+      proNo: data[0].proNo,
+    });
   };
 
   const onValidateProNum = (value: number): Promise<string | undefined> =>
-    billServices.validateProNum(formFilter.getFieldValue("bwddId"), value);
+    billCheckServices.validateProNum(formFilter.getFieldValue("bcdId"), value);
 
   const onValidateProUnit = (value: string): Promise<string | undefined> =>
-    billServices.validateProUnit(
-      formFilter.getFieldValue("bwddId"),
+    billCheckServices.validateProUnit(
+      formFilter.getFieldValue("bcdId"),
       formFilter.getFieldValue("proId"),
       value
     );
@@ -96,28 +93,28 @@ export const BillDetailFilter: React.FC<Props> = ({
       billId: managementData.params.billId,
       search: event,
     };
-    // const { data } = await billServices.findBillCheckDetailByBillId(query);
-    // setDataSearch(data);
+    const { data } = await billCheckServices.findBillCheckDetailByBillId(query);
+    setDataSearch(data);
     setLoading(false);
   };
 
-  // const onSubmitProduct = async (event: TdataBillCheckDetailCreate) => {
-  //   const validationFailReason = await billServices.validateDuplicate(
-  //     event.bwddId
-  //   );
-  //   if (validationFailReason) {
-  //     return message.error(validationFailReason);
-  //   }
-  //   await billServices.updateBillCheckDetail(event.bwddId, "COMPLETE");
-  //   setManagementData({
-  //     ...managementData,
-  //     loading: true,
-  //   });
-  //   message.success("สำเร็จ");
-  //   formSearch.resetFields();
-  //   setDataSearch([]);
-  //   setModalConfrim(false);
-  // };
+  const onSubmitProduct = async (event: TdataBillCheckDetailCreate) => {
+    const validationFailReason = await billCheckServices.validateDuplicate(
+      event.bcdId
+    );
+    if (validationFailReason) {
+      return message.error(validationFailReason);
+    }
+    await billCheckServices.updateBillCheckDetail(event.bcdId, "COMPLETE");
+    setManagementData({
+      ...managementData,
+      loading: true,
+    });
+    message.success("สำเร็จ");
+    formSearch.resetFields();
+    setDataSearch([]);
+    setModalConfrim(false);
+  };
 
   return (
     <>
@@ -142,16 +139,16 @@ export const BillDetailFilter: React.FC<Props> = ({
               }
               onSearch={findDataBillDetail}
               onChange={conFrimSelect}
-              // options={dataSearch.map((item: TdataBillCheckDetail) => ({
-              //   value: item.bwddId,
-              //   label: item.proName,
-              // }))}
+              options={dataSearch.map((item: TdataBillCheckDetail) => ({
+                value: item.bcdId,
+                label: item.proName,
+              }))}
             />
           </Form.Item>
         </div>
       </Form>
       <Modal
-        title="ยืนยันการ เบิกบิล"
+        title="ยืนยันการ เช็คของ"
         open={modalConfrim}
         // onOk={handleOk}
         onCancel={() => {
@@ -163,7 +160,7 @@ export const BillDetailFilter: React.FC<Props> = ({
         <Form
           form={formFilter}
           labelCol={{ sm: 4, md: 8 }}
-          // onFinish={onSubmitProduct}
+          onFinish={onSubmitProduct}
         >
           <Col span={24} md={20}>
             <Form.Item name={"proImage"} label="รูปภาพ" className=" m-2">
@@ -183,7 +180,7 @@ export const BillDetailFilter: React.FC<Props> = ({
             <Form.Item name={"orderNum"} hidden>
               <Input />
             </Form.Item>
-            <Form.Item name={"bwddId"} hidden>
+            <Form.Item name={"bcdId"} hidden>
               <Input />
             </Form.Item>
             <Form.Item name={"proNo"} hidden>

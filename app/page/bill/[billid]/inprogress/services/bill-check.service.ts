@@ -1,5 +1,6 @@
 import { AxiosInstance } from "axios";
 import {
+  TBillCheckDetail,
   TdataBillCheckCreate,
   TdataBillCheckDetail,
   TdataBillCheckUpdate,
@@ -21,6 +22,24 @@ export interface ITBillCheckServices {
     skip?: number,
     take?: number
   ) => Promise<{ data: TdataBillCheckDetail[]; total: number }>;
+  validateEndBillCheck: (billId: string) => Promise<any>;
+  findBillCheckDetailByBillId: (
+    query: TBillCheckDetail,
+    skip?: number,
+    take?: number
+  ) => Promise<{ data: TdataBillCheckDetail[]; total: number }>;
+  validateProNum: (bcdId: string, proNum: number) => Promise<any>;
+  validateProUnit: (
+    bcdId: string,
+    proId: number,
+    proUnit: string
+  ) => Promise<any>;
+  validateDuplicate: (bcdId: string) => Promise<any>;
+  updateBillCheckDetail: (
+    bcdId: string,
+    status: "NEW" | "INPROGRESS" | "COMPLETE"
+  ) => Promise<any>;
+  
 }
 
 const BillCheckServices = (
@@ -64,6 +83,43 @@ const BillCheckServices = (
         .get(`${billCheckDetailUrl}`, {
           params: { query: query, take: take, skip: skip },
         })
+        .then((res) => res.data);
+    },
+    validateEndBillCheck: async (billId) => {
+      return await axiosInstance
+        .post(`${billCheckDetailUrl}/validate_endbill/${billId}`)
+        .then((res) => res.data.message);
+    },
+    findBillCheckDetailByBillId: async (query, skip, take) => {
+      return await axiosInstance
+        .get(`${billCheckDetailUrl}`, {
+          params: { query: query, take: take, skip: skip },
+        })
+        .then((res) => res.data);
+    },
+    validateDuplicate: async (bcdId) => {
+      return await axiosInstance
+        .post(`${billCheckDetailUrl}/validate_duplicate/${bcdId}`)
+        .then((res) => res.data.message);
+    },
+    validateProNum: async (bcdId, value) => {
+      return await axiosInstance
+        .post(`${billCheckDetailUrl}/validate_productnum/${bcdId}`, {
+          proNum: value,
+        })
+        .then((res) => res.data.message);
+    },
+    validateProUnit: async (bcdId, proId, value) => {
+      return await axiosInstance
+        .post(`${billCheckDetailUrl}/validate_productunit/${bcdId}`, {
+          proId: proId,
+          proUnitId: value,
+        })
+        .then((res) => res.data.message);
+    },
+    updateBillCheckDetail: async (bcdId, status) => {
+      return await axiosInstance
+        .patch(`${billCheckDetailUrl}/${bcdId}`, { status: status })
         .then((res) => res.data);
     },
   };
