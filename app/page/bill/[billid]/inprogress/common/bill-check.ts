@@ -9,6 +9,7 @@ export type TmanagementDataBillCheck = {
   dataBillCheckDetailCount: number;
   dataBill: TdataBill | null;
   dataBillCheck: TdataBillCheck | null;
+  dataBillCheckImage: TdataBillCheckImages[];
 };
 
 export type TdataBillCheck = {
@@ -39,7 +40,12 @@ export type TdataBillCheckDetail = {
   createdAt?: Date | string | null;
   updatedAt?: Date | string | null;
 };
-
+export type TdataBillCheckImages = {
+  id: number;
+  bciId: string;
+  billCheckId: string;
+  image: string;
+};
 export type TdataBillCheckCreate = {
   billId: string;
   status: string;
