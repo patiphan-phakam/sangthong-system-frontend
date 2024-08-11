@@ -23,7 +23,10 @@ import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
 import { useParams } from "next/navigation";
 import { formatDateTimeTh } from "@/utils";
-import { ExclamationCircleOutlined } from "@ant-design/icons";
+import {
+  ExclamationCircleFilled,
+  ExclamationCircleOutlined,
+} from "@ant-design/icons";
 import { TmanagementDataBillCheck } from "./common/bill-check";
 import BillCheckServices from "./services/bill-check.service";
 import BillServices from "../../services/bill.service";
@@ -55,6 +58,7 @@ export default function PageDetail() {
       dataBillCheckDetailCount: 0,
       dataBill: null,
       dataBillCheck: null,
+      dataBillCheckImage: [],
     });
 
   useEffect(() => {
@@ -96,6 +100,10 @@ export default function PageDetail() {
     const resBillCheck = await billCheckServices.findCheckByBillId(
       params.billid
     );
+
+    const billChackImages = await billCheckServices.findCheckImageByBillCheckId(
+      resBillCheck.billCheckId
+    );
     setManagementData({
       ...managementData,
       dataBillCheckDetail: resbBillCheckDetiil.data,
@@ -103,6 +111,7 @@ export default function PageDetail() {
       dataBill: resBill,
       dataBillCheck: resBillCheck || null,
       loading: false,
+      dataBillCheckImage: billChackImages,
     });
   };
 
@@ -250,8 +259,35 @@ export default function PageDetail() {
         formData.append("file", file.originFileObj);
 
         await billCheckServices.uploadBillCheckImage(billCheckId, formData);
+        setManagementData({
+          ...managementData,
+          loading: true,
+        });
       });
     }
+  }
+
+  function handdleDeleteImage(bciId: string): void {
+    Modal.confirm({
+      title: "แน่ใจแล้วใช่ไหม ?",
+      icon: <ExclamationCircleFilled />,
+      content: "ยืนยันการลบ",
+      okText: "ยืนยัน",
+      cancelText: "ยกเลิก",
+      async onOk() {
+        const resDel = await billCheckServices.deleteBillCheckImageByBciId(
+          bciId
+        );
+        if (resDel) {
+          message.success("สำเร็จ");
+          setManagementData({
+            ...managementData,
+            loading: true,
+          });
+        }
+      },
+      onCancel() {},
+    });
   }
 
   return (
@@ -384,7 +420,11 @@ export default function PageDetail() {
       </Card>
 
       <Card>
-        <BillDetailImageForm handleSaveImage={handleSaveImage} />
+        <BillDetailImageForm
+          handleSaveImage={handleSaveImage}
+          images={managementData.dataBillCheckImage}
+          handdleDeleteImage={handdleDeleteImage}
+        />
       </Card>
       {contextHolder}
     </Spin>

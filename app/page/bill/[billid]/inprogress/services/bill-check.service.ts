@@ -12,6 +12,8 @@ import { log } from "console";
 export interface ITBillCheckServices {
   findCheckByBillCheckId: (billCheckId: string) => Promise<any>;
   findCheckByBillId: (billId: string) => Promise<any>;
+  findCheckImageByBillCheckId: (billCheckId: string) => Promise<any>;
+  getBillCheckImageFileByBciId: (bciId: string) => Promise<any>;
   createBillCheck: (createForm: TdataBillCheckCreate) => Promise<TdataBill>;
   updateBillCheck: (
     billId: string,
@@ -42,6 +44,7 @@ export interface ITBillCheckServices {
     status: "NEW" | "INPROGRESS" | "COMPLETE"
   ) => Promise<any>;
   uploadBillCheckImage: (billId: string, form: any) => Promise<any>;
+  deleteBillCheckImageByBciId: (bciId: string) => Promise<any>;
 }
 
 const BillCheckServices = (
@@ -60,6 +63,16 @@ const BillCheckServices = (
       return await axiosInstance
         .get(`${billCheckUrl}/bill/${billId}`)
         .then((res) => res.data);
+    },
+    findCheckImageByBillCheckId: async (billCheckId) => {
+      return await axiosInstance
+        .get(`${billCheckImagesUrl}/bill/${billCheckId}`)
+        .then(({ data }) => data);
+    },
+    getBillCheckImageFileByBciId: async (bciId: string) => {
+      return await axiosInstance
+        .get(`${billCheckImagesUrl}/${bciId}`)
+        .then(({ data }) => data);
     },
     createBillCheck: async (body) => {
       return await axiosInstance
@@ -127,11 +140,16 @@ const BillCheckServices = (
     },
     uploadBillCheckImage: async (billId, data) => {
       return await axiosInstance
-        .post(`/api/bill-check-images/upload/${billId}`, data, {
+        .post(`${billCheckImagesUrl}/upload/${billId}`, data, {
           headers: {
             "Content-Type": " multipart/form-data",
           },
         })
+        .then(({ data }) => data);
+    },
+    deleteBillCheckImageByBciId: async (bciId: string) => {
+      return await axiosInstance
+        .delete(`${billCheckImagesUrl}/${bciId}`)
         .then(({ data }) => data);
     },
   };
