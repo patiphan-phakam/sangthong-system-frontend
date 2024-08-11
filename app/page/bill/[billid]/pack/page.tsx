@@ -16,18 +16,23 @@ import {
   DatePicker,
   Modal,
   Space,
+  UploadFile,
 } from "antd";
 import React, { useEffect, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
 import { useParams } from "next/navigation";
 import { formatDateTimeTh } from "@/utils";
-import { ExclamationCircleOutlined } from "@ant-design/icons";
+import {
+  ExclamationCircleFilled,
+  ExclamationCircleOutlined,
+} from "@ant-design/icons";
 import { TmanagementDataBillPack } from "./common/bill-pack";
 import BillServices from "../../services/bill.service";
 import { BillDetailFilter } from "./components/bill-detail-filter";
 import { BillDetailTable } from "./components/bill-detail-table";
 import BillPackServices from "./services/bill-pack.service";
+import { BillDetailImageForm } from "./components/ิิbill-detail-image-form";
 
 const { Title, Text } = Typography;
 
@@ -40,19 +45,22 @@ export default function PageDetail() {
   }>();
   const [formFilter] = useForm();
   const [modal, contextHolder] = Modal.useModal();
-  const [managementData, setManagementData] = useState<TmanagementDataBillPack>({
-    pagination: {
-      total: 0,
-      current: 1,
-      pageSize: 100,
-    },
-    params: { billId: params.billid },
-    loading: true,
-    dataBillPackDetail: [],
-    dataBillPackDetailCount: 0,
-    dataBill: null,
-    dataBillPack: null,
-  });
+  const [managementData, setManagementData] = useState<TmanagementDataBillPack>(
+    {
+      pagination: {
+        total: 0,
+        current: 1,
+        pageSize: 100,
+      },
+      params: { billId: params.billid },
+      loading: true,
+      dataBillPackDetail: [],
+      dataBillPackDetailCount: 0,
+      dataBill: null,
+      dataBillPack: null,
+      dataBillPackImage: [],
+    }
+  );
 
   useEffect(() => {
     if (managementData.loading) featchData();
@@ -90,8 +98,9 @@ export default function PageDetail() {
       skip,
       take
     );
-    const resBillPack = await billPackServices.findPackByBillId(
-      params.billid
+    const resBillPack = await billPackServices.findPackByBillId(params.billid);
+    const billPackImages = await billPackServices.findPackImageByBillPackId(
+      resBillPack.billPackId
     );
     setManagementData({
       ...managementData,
@@ -100,6 +109,7 @@ export default function PageDetail() {
       dataBill: resBill,
       dataBillPack: resBillPack || null,
       loading: false,
+      dataBillPackImage: billPackImages,
     });
   };
 
@@ -238,135 +248,179 @@ export default function PageDetail() {
       },
     });
   };
+  async function handleSaveImage(fileList: UploadFile[]) {
+    const billPackId = managementData.dataBillPack?.billPackId;
+    if (billPackId) {
+      fileList.map(async (file, index) => {
+        let formData: any = new FormData();
+        formData.append("file", file.originFileObj);
 
+        await billPackServices.uploadBillPackImage(billPackId, formData);
+        setManagementData({
+          ...managementData,
+          loading: true,
+        });
+      });
+    }
+  }
+
+  function handdleDeleteImage(bpiId: string): void {
+    Modal.confirm({
+      title: "แน่ใจแล้วใช่ไหม ?",
+      icon: <ExclamationCircleFilled />,
+      content: "ยืนยันการลบ",
+      okText: "ยืนยัน",
+      cancelText: "ยกเลิก",
+      async onOk() {
+        const resDel = await billPackServices.deleteBillPackImageByBpiId(bpiId);
+        if (resDel) {
+          message.success("สำเร็จ");
+          setManagementData({
+            ...managementData,
+            loading: true,
+          });
+        }
+      },
+      onCancel() {},
+    });
+  }
   return (
     <Spin spinning={managementData.loading} size="large">
-    <Card
-      title={
-        <div className="flex justify-between">
-          <div className=" text-1xl">รายละเอียดแพ็กของ</div>
-          <div>
-            {managementData.dataBillPack && (
-              <Space>
-                <Button
-                  type="primary"
-                  onClick={confirm}
-                  disabled={
-                    managementData.dataBillPack.status === "NEW" ||
-                    managementData.dataBillPack.status === "EDIT" ||
-                    managementData.dataBillPack.status === "PAUSE"
-                      ? false
-                      : true
-                  }
-                >
-                  เริ่มแพ็กของ
-                </Button>
-                <Button
-                  type="primary"
-                  disabled={
-                    managementData.dataBillPack.status === "INPROGRESS"
-                      ? false
-                      : true
-                  }
-                  onClick={stopBillPack}
-                >
-                  หยุด
-                </Button>
-                <Button
-                  type="primary"
-                  disabled={
-                    managementData.dataBillPack.status === "INPROGRESS" ||
-                    managementData.dataBillPack.status === "COMPLETE"
-                      ? false
-                      : true
-                  }
-                  onClick={resetBillPack}
-                >
-                  รีเซ็ต
-                </Button>
-                <Button
-                  type="primary"
-                  onClick={submitBillPack}
-                  disabled={
-                    managementData.dataBillPack.status === "INPROGRESS"
-                      ? false
-                      : true
-                  }
-                >
-                  บันทึก
-                </Button>
-              </Space>
-            )}
+      <Card
+        title={
+          <div className="flex justify-between">
+            <div className=" text-1xl">รายละเอียดแพ็กของ</div>
+            <div>
+              {managementData.dataBillPack && (
+                <Space>
+                  <Button
+                    type="primary"
+                    onClick={confirm}
+                    disabled={
+                      managementData.dataBillPack.status === "NEW" ||
+                      managementData.dataBillPack.status === "EDIT" ||
+                      managementData.dataBillPack.status === "PAUSE"
+                        ? false
+                        : true
+                    }
+                  >
+                    เริ่มแพ็กของ
+                  </Button>
+                  <Button
+                    type="primary"
+                    disabled={
+                      managementData.dataBillPack.status === "INPROGRESS"
+                        ? false
+                        : true
+                    }
+                    onClick={stopBillPack}
+                  >
+                    หยุด
+                  </Button>
+                  <Button
+                    type="primary"
+                    disabled={
+                      managementData.dataBillPack.status === "INPROGRESS" ||
+                      managementData.dataBillPack.status === "COMPLETE"
+                        ? false
+                        : true
+                    }
+                    onClick={resetBillPack}
+                  >
+                    รีเซ็ต
+                  </Button>
+                  <Button
+                    type="primary"
+                    onClick={submitBillPack}
+                    disabled={
+                      managementData.dataBillPack.status === "INPROGRESS"
+                        ? false
+                        : true
+                    }
+                  >
+                    บันทึก
+                  </Button>
+                </Space>
+              )}
+            </div>
           </div>
+        }
+        styles={{ body: { paddingTop: "0px" } }}
+      >
+        <div className=" flex justify-center">
+          <Title level={4}>เบิกแพ็กของ</Title>
         </div>
-      }
-      styles={{ body: { paddingTop: "0px" } }}
-    >
-      <div className=" flex justify-center">
-        <Title level={4}>เบิกแพ็กของ</Title>
-      </div>
-      <Form size="small" labelCol={{ span: 6 }} wrapperCol={{ span: 18 }}>
-        <Row gutter={[2, 0]}>
-          <Col xs={24} sm={24} md={8} lg={8}>
-            <Form.Item
-              label={
-                <div className="font-bold text-base">{`รหัสลูกค้า`}</div>
-              }
-            >
-              <Typography className="text-base">{`${managementData.dataBill?.cusId}`}</Typography>
-            </Form.Item>
-          </Col>
+        <Form size="small" labelCol={{ span: 6 }} wrapperCol={{ span: 18 }}>
+          <Row gutter={[2, 0]}>
+            <Col xs={24} sm={24} md={8} lg={8}>
+              <Form.Item
+                label={
+                  <div className="font-bold text-base">{`รหัสลูกค้า`}</div>
+                }
+              >
+                <Typography className="text-base">{`${managementData.dataBill?.cusId}`}</Typography>
+              </Form.Item>
+            </Col>
 
-          <Col xs={24} sm={24} md={8} lg={8}>
-            <Form.Item
-              label={<div className="font-bold text-base">{`ชื่อร้าน`}</div>}
-            >
-              <Typography className="text-base">{`${managementData.dataBill?.cusName}`}</Typography>
-            </Form.Item>
-          </Col>
+            <Col xs={24} sm={24} md={8} lg={8}>
+              <Form.Item
+                label={<div className="font-bold text-base">{`ชื่อร้าน`}</div>}
+              >
+                <Typography className="text-base">{`${managementData.dataBill?.cusName}`}</Typography>
+              </Form.Item>
+            </Col>
 
-          <Col xs={24} sm={24} md={8} lg={8}>
-            <Form.Item
-              label={<div className="font-bold text-base">{`เลขที่แพ็กของ`}</div>}
-            >
-              <Typography className="text-base">{`${managementData.dataBill?.billId}`}</Typography>
-            </Form.Item>
-          </Col>
+            <Col xs={24} sm={24} md={8} lg={8}>
+              <Form.Item
+                label={
+                  <div className="font-bold text-base">{`เลขที่แพ็กของ`}</div>
+                }
+              >
+                <Typography className="text-base">{`${managementData.dataBill?.billId}`}</Typography>
+              </Form.Item>
+            </Col>
 
-          <Col xs={24} sm={24} md={8} lg={8}>
-            <Form.Item
-              label={<div className="font-bold text-base">{`วันที่`}</div>}
-            >
-              <Typography className="text-base">{`${formatDateTimeTh(
-                managementData?.dataBill?.createdAt
-              )}`}</Typography>
-            </Form.Item>
-          </Col>
-          <Col xs={24} sm={24} md={8} lg={8}>
-            <Form.Item
-              label={<div className="font-bold text-base">{`หมายเหตุ`}</div>}
-            >
-              <Typography className="text-base">{`${managementData.dataBill?.remark}`}</Typography>
-            </Form.Item>
-          </Col>
-        </Row>
-      </Form>
-    </Card>
-    <Card>
-      <BillDetailFilter
-        formFilter={formFilter}
-        managementData={managementData}
-        setManagementData={setManagementData}
-      />
-    </Card>
-    <Card title="ข้อมูล">
-      <BillDetailTable
-        managementData={managementData}
-        onChangePagination={onChangePagination}
-      />
-    </Card>
+            <Col xs={24} sm={24} md={8} lg={8}>
+              <Form.Item
+                label={<div className="font-bold text-base">{`วันที่`}</div>}
+              >
+                <Typography className="text-base">{`${formatDateTimeTh(
+                  managementData?.dataBill?.createdAt
+                )}`}</Typography>
+              </Form.Item>
+            </Col>
+            <Col xs={24} sm={24} md={8} lg={8}>
+              <Form.Item
+                label={<div className="font-bold text-base">{`หมายเหตุ`}</div>}
+              >
+                <Typography className="text-base">{`${managementData.dataBill?.remark}`}</Typography>
+              </Form.Item>
+            </Col>
+          </Row>
+        </Form>
+      </Card>
+      <Card>
+        <BillDetailFilter
+          formFilter={formFilter}
+          managementData={managementData}
+          setManagementData={setManagementData}
+        />
+      </Card>
+      <Card title="ข้อมูล">
+        <BillDetailTable
+          managementData={managementData}
+          onChangePagination={onChangePagination}
+        />
+      </Card>
 
-    {contextHolder}
-  </Spin>
+      <Card>
+        <BillDetailImageForm
+          handleSaveImage={handleSaveImage}
+          images={managementData.dataBillPackImage}
+          handdleDeleteImage={handdleDeleteImage}
+        />
+      </Card>
+      {contextHolder}
+    </Spin>
   );
 }

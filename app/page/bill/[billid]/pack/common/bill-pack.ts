@@ -9,6 +9,7 @@ export type TmanagementDataBillPack = {
   dataBillPackDetailCount: number;
   dataBill: TdataBill | null;
   dataBillPack: TdataBillPack | null;
+  dataBillPackImage: TdataBillPackImages[];
 };
 
 export type TdataBillPack = {
@@ -66,4 +67,10 @@ export type TdataBillPackDetailCreate = {
 
 export type TBillPackDetail = {
   billId: string;
+};
+export type TdataBillPackImages = {
+  id: number;
+  bpiId: string;
+  billCheckId: string;
+  image: string;
 };

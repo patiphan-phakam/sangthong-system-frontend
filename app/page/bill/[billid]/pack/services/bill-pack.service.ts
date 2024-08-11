@@ -39,14 +39,16 @@ export interface ITBillPackServices {
     bcdId: string,
     status: "NEW" | "INPROGRESS" | "COMPLETE"
   ) => Promise<any>;
-  
+  findPackImageByBillPackId: (billPackId: string) => Promise<any>;
+  uploadBillPackImage: (billId: string, form: any) => Promise<any>;
+  deleteBillPackImageByBpiId: (bpiId: string) => Promise<any>;
 }
 
-const BillPackServices = (
-  axiosInstance: AxiosInstance
-): ITBillPackServices => {
+const BillPackServices = (axiosInstance: AxiosInstance): ITBillPackServices => {
   const billPackUrl = "api/bill-pack";
   const billPackDetailUrl = "api/bill-pack-detail";
+  const billPackImagesUrl = "api/bill-pack-images";
+
   return {
     findPackByBillPackId: async (billPackId) => {
       return await axiosInstance
@@ -58,6 +60,7 @@ const BillPackServices = (
         .get(`${billPackUrl}/bill/${billId}`)
         .then((res) => res.data);
     },
+
     createBillPack: async (body) => {
       return await axiosInstance
         .post(`${billPackUrl}`, body)
@@ -121,6 +124,25 @@ const BillPackServices = (
       return await axiosInstance
         .patch(`${billPackDetailUrl}/${bcdId}`, { status: status })
         .then((res) => res.data);
+    },
+    findPackImageByBillPackId: async (billPackId) => {
+      return await axiosInstance
+        .get(`${billPackImagesUrl}/bill/${billPackId}`)
+        .then(({ data }) => data);
+    },
+    uploadBillPackImage: async (billId, data) => {
+      return await axiosInstance
+        .post(`${billPackImagesUrl}/upload/${billId}`, data, {
+          headers: {
+            "Content-Type": " multipart/form-data",
+          },
+        })
+        .then(({ data }) => data);
+    },
+    deleteBillPackImageByBpiId: async (bpiId: string) => {
+      return await axiosInstance
+        .delete(`${billPackImagesUrl}/${bpiId}`)
+        .then(({ data }) => data);
     },
   };
 };
