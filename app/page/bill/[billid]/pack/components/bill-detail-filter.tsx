@@ -66,7 +66,7 @@ export const BillDetailFilter: React.FC<Props> = ({
       proName: data[0].proName,
       proId: data[0].proId,
       proNum: 0,
-      proUnit: resProductUnit[0].unitName,
+      proUnit: resProductUnit[0].id,
       proPrice: data[0].proPrice,
       proPriceTotal: data[0].proPriceTotal,
       orderNum: data[0].orderNum,
