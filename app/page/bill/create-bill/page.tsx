@@ -252,7 +252,7 @@ export default function PageDetail() {
       cusId: values.cusId,
       storeName: values.storeName,
       totalPrice: totalPrice,
-      billStatus: "Pending",
+      billStatus: "NEW",
       paymentType: values.paymentType,
       paymentPeriod: String(values.paymentPeriod),
       remark: values.remark,
