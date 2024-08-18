@@ -33,12 +33,16 @@ import { BillDetailFilter } from "./components/bill-detail-filter";
 import { BillDetailTable } from "./components/bill-detail-table";
 import BillPackServices from "./services/bill-pack.service";
 import { BillDetailImageForm } from "./components/ิิbill-detail-image-form";
+import { BillDetailImagCheck } from "./components/ิิbill-detail-image-check";
+import BillCheckServices from "../inprogress/services/bill-check.service";
+import { TdataBillCheckImages } from "../inprogress/common/bill-check";
 
 const { Title, Text } = Typography;
 
 export default function PageDetail() {
   const useAxiosAuth = UseAxiosAuth();
   const billPackServices = BillPackServices(useAxiosAuth);
+  const billCheckServices = BillCheckServices(useAxiosAuth);
   const billServices = BillServices(useAxiosAuth);
   const params = useParams<{
     billid: string;
@@ -61,7 +65,9 @@ export default function PageDetail() {
       dataBillPackImage: [],
     }
   );
-
+  const [billCheckImages, setBillCheckImages] = useState<
+    TdataBillCheckImages[]
+  >([]);
   useEffect(() => {
     if (managementData.loading) featchData();
   }, [managementData.loading]);
@@ -98,6 +104,14 @@ export default function PageDetail() {
       skip,
       take
     );
+    const resBillCheck = await billCheckServices.findCheckByBillId(
+      params.billid
+    );
+
+    const billChackImages = await billCheckServices.findCheckImageByBillCheckId(
+      resBillCheck.billCheckId
+    );
+    setBillCheckImages(billChackImages);
     const resBillPack = await billPackServices.findPackByBillId(params.billid);
     const billPackImages = await billPackServices.findPackImageByBillPackId(
       resBillPack.billPackId
@@ -412,8 +426,11 @@ export default function PageDetail() {
           onChangePagination={onChangePagination}
         />
       </Card>
+      <Card title="รูปภาพการเช็คของ">
+        <BillDetailImagCheck images={billCheckImages} />
+      </Card>
 
-      <Card>
+      <Card title="รูปภาพการแพ็กของ">
         <BillDetailImageForm
           handleSaveImage={handleSaveImage}
           images={managementData.dataBillPackImage}

@@ -8,7 +8,7 @@ export interface ITUserServices {
     skip: number | undefined,
     params: InForm
   ) => Promise<ITypeRes>;
-
+  findCarActivityLogManageByCarId: (id: number, carId: string) => Promise<any>;
   findAllCar: () => Promise<[]>;
   create: (form: InForm) => Promise<InForm>;
   update: (carId: string, form: InForm) => Promise<InForm>;
@@ -33,6 +33,16 @@ const CarManagementService = (axiosinstance: AxiosInstance): ITUserServices => {
       };
       return await axiosinstance
         .get(`${bascarUrl}`, { params: condition })
+        .then(({ data }) => {
+          return data;
+        })
+        .catch((err) => {
+          return message.error(`${err}`);
+        });
+    },
+    findCarActivityLogManageByCarId: async (id, carId) => {
+      return await axiosinstance
+        .get(`${bascarUrl}/find-car-activity/${carId}/${id}`)
         .then(({ data }) => {
           return data;
         })

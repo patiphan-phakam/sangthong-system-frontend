@@ -419,7 +419,7 @@ export default function PageDetail() {
         />
       </Card>
 
-      <Card>
+      <Card title="รูปภาพการเช็คของ">
         <BillDetailImageForm
           handleSaveImage={handleSaveImage}
           images={managementData.dataBillCheckImage}
