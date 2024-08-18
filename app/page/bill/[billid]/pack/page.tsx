@@ -332,11 +332,11 @@ export default function PageDetail() {
                   <Button
                     type="primary"
                     onClick={submitBillPack}
-                    disabled={
-                      managementData.dataBillPack.status === "INPROGRESS"
-                        ? false
-                        : true
-                    }
+                    // disabled={
+                    //   managementData.dataBillPack.status === "INPROGRESS"
+                    //     ? false
+                    //     : true
+                    // }
                   >
                     บันทึก
                   </Button>
