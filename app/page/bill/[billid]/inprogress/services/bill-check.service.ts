@@ -45,6 +45,10 @@ export interface ITBillCheckServices {
   ) => Promise<any>;
   uploadBillCheckImage: (billId: string, form: any) => Promise<any>;
   deleteBillCheckImageByBciId: (bciId: string) => Promise<any>;
+  searchProductBarCodeBillCheck: (
+    billId: string,
+    id: string
+  ) => Promise<{ count: number | null }>;
 }
 
 const BillCheckServices = (
@@ -53,6 +57,7 @@ const BillCheckServices = (
   const billCheckUrl = "api/bill-Check";
   const billCheckDetailUrl = "api/bill-Check-detail";
   const billCheckImagesUrl = "api/bill-check-images";
+  const productBarcodeUrl = `api/product-barcode`;
   return {
     findCheckByBillCheckId: async (billCheckId) => {
       return await axiosInstance
@@ -151,6 +156,12 @@ const BillCheckServices = (
       return await axiosInstance
         .delete(`${billCheckImagesUrl}/${bciId}`)
         .then(({ data }) => data);
+    },
+    // Bar Code
+    searchProductBarCodeBillCheck: async (billId, id) => {
+      return await axiosInstance
+        .post(`${productBarcodeUrl}/billCheck/${billId}/${id}`)
+        .then((res) => res.data);
     },
   };
 };

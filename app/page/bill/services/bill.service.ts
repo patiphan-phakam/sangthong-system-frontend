@@ -74,6 +74,7 @@ export interface ITBillServices {
   findProductUnit: (proId: string) => Promise<any>;
   findPriceBySelectProduct: (proId: string, orderPrice: string) => Promise<any>;
   CompleteBill: (id: number) => Promise<any>;
+  searchProductBarCodeBill: (billId: string, id: string) => Promise<{ count: number | null }>;
 }
 
 const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
@@ -84,6 +85,7 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
   const billLog = "api/bill-log";
   const productUnit = `api/product-unit`;
   const productPeice = `api/product-price`;
+  const productBarcodeUrl = `api/product-barcode`;
   return {
     //Bill
     findBills: async (query, skip, take) => {
@@ -244,6 +246,12 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
       };
       return await axiosInstance
         .patch(`${billUrl}/${id}`, base)
+        .then((res) => res.data);
+    },
+    // Bar Code
+    searchProductBarCodeBill: async (billId, id) => {
+      return await axiosInstance
+        .post(`${productBarcodeUrl}/bill/${billId}/${id}`)
         .then((res) => res.data);
     },
   };

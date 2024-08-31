@@ -36,6 +36,7 @@ export const BillDetailFilter: React.FC<Props> = ({
   const useAxiosAuth = UseAxiosAuth();
   const billServices = BillServices(useAxiosAuth);
   const [formSearch] = useForm();
+  const [formSearchBarCode] = useForm();
   const [modalConfrim, setModalConfrim] = useState<boolean>(false);
   const [dataSearch, setDataSearch] = useState<TdataBillWithDrawDetail[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -120,10 +121,23 @@ export const BillDetailFilter: React.FC<Props> = ({
     setModalConfrim(false);
   };
 
+  const searchBarCode = async (event: { barcode: string }) => {
+    if (event && event.barcode) {
+      const resUpdate = await billServices.searchProductBarCodeBill(
+        managementData.params.billId,
+        event.barcode
+      );
+      if (resUpdate) {
+        message.success("update success");
+        formSearchBarCode.resetFields();
+      }
+    }
+  };
+
   return (
     <>
-      <Form form={formSearch}>
-        <div className=" grid grid-cols-2">
+      <div className=" grid grid-cols-2 gap-2">
+        <Form form={formSearch}>
           <Form.Item
             name={"billDetailId"}
             rules={[{ required: true, message: "โปรดเลือกข้อมูล!" }]}
@@ -149,8 +163,13 @@ export const BillDetailFilter: React.FC<Props> = ({
               }))}
             />
           </Form.Item>
-        </div>
-      </Form>
+        </Form>
+        <Form form={formSearchBarCode} onValuesChange={searchBarCode}>
+          <Form.Item name={"barcode"}>
+            <Input className="w-full" placeholder="bar code" />
+          </Form.Item>
+        </Form>
+      </div>
       <Modal
         title="ยืนยันการ เบิกบิล"
         open={modalConfrim}

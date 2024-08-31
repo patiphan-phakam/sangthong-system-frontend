@@ -14,7 +14,11 @@ import React, { useState } from "react";
 import BillServices from "../../../services/bill.service";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
-import { TdataBillCheckDetail, TdataBillCheckDetailCreate, TmanagementDataBillCheck } from "../common/bill-check";
+import {
+  TdataBillCheckDetail,
+  TdataBillCheckDetailCreate,
+  TmanagementDataBillCheck,
+} from "../common/bill-check";
 import BillCheckServices from "../services/bill-check.service";
 
 type Props = {
@@ -32,6 +36,7 @@ export const BillDetailFilter: React.FC<Props> = ({
   const billCheckServices = BillCheckServices(useAxiosAuth);
   const billServices = BillServices(useAxiosAuth);
   const [formSearch] = useForm();
+  const [formSearchBarCode] = useForm();
   const [modalConfrim, setModalConfrim] = useState<boolean>(false);
   const [dataSearch, setDataSearch] = useState<TdataBillCheckDetail[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -116,10 +121,23 @@ export const BillDetailFilter: React.FC<Props> = ({
     setModalConfrim(false);
   };
 
+  const searchBarCode = async (event: { barcode: string }) => {
+    if (event && event.barcode) {
+      const resUpdate = await billCheckServices.searchProductBarCodeBillCheck(
+        managementData.params.billId,
+        event.barcode
+      );
+      if (resUpdate) {
+        message.success("update success");
+        formSearchBarCode.resetFields();
+      }
+    }
+  };
+
   return (
     <>
       <Form form={formSearch}>
-        <div className=" grid grid-cols-2">
+        <div className=" grid grid-cols-2 gap-2">
           <Form.Item
             name={"billDetailId"}
             rules={[{ required: true, message: "โปรดเลือกข้อมูล!" }]}
@@ -145,6 +163,11 @@ export const BillDetailFilter: React.FC<Props> = ({
               }))}
             />
           </Form.Item>
+          <Form form={formSearchBarCode} onValuesChange={searchBarCode}>
+            <Form.Item name={"barcode"}>
+              <Input className="w-full" placeholder="bar code" />
+            </Form.Item>
+          </Form>
         </div>
       </Form>
       <Modal
