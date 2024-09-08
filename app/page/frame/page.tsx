@@ -192,7 +192,7 @@ export default function Page() {
       <Card
         title={
           <div className="flex justify-start pb-2">
-            <div className=" ont-bold text-2xl">สายการขนส่ง</div>
+            <div className=" ont-bold text-2xl">ขึ้นโครง</div>
           </div>
         }
       >
