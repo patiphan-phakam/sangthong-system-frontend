@@ -124,7 +124,7 @@ export default function Page() {
   };
 
   const onFilter = async (event: TdataTransportCreateDto) => {
-    const filter = { nmae: { contains: event.name } };
+    const filter = { name: { contains: event.name } };
     setManagementData({
       ...managementData,
       params: filter,
