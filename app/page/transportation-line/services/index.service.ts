@@ -14,7 +14,7 @@ export interface ITtransportServices {
     skip: number,
     take: number
   ) => Promise<{ data: TdataTransport[]; total: number }>;
-
+  findTransportsOptions: () => Promise<TdataTransport[]>;
   findTransportsByTptlId: (tptlId: string) => Promise<TdataTransport>;
   findTransportsLineByTptlId: (
     tptlId: string
@@ -43,6 +43,11 @@ const TransportServices = (
         .get(`${transportUrl}`, {
           params: { query: query, skip: skip, take: take },
         })
+        .then((res) => res.data);
+    },
+    findTransportsOptions: async () => {
+      return await axiosInstance
+        .get(`${transportUrl}/options`)
         .then((res) => res.data);
     },
     findTransportsByTptlId: async (tptlId) => {

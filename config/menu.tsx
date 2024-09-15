@@ -163,6 +163,20 @@ export const MenuSider = [
     icon: <FileTextOutlined />,
     label: "ขึ้นโครง",
     roles: [groupRolesConfig.frame, groupRolesConfig.admin],
+    children: [
+      {
+        key: `frame/create`,
+        icon: <FileTextOutlined />,
+        label: "Create",
+        roles: [groupRolesConfig.frame, groupRolesConfig.admin],
+      },
+      {
+        key: `frame/description`,
+        icon: <FileTextOutlined />,
+        label: "รายละเอียด",
+        roles: [groupRolesConfig.frame, groupRolesConfig.admin],
+      },
+    ],
   },
   {
     key: `order-list`,
@@ -226,7 +240,7 @@ export const itemBreadcrumbMenu = (pathname: string) => {
         return [
           { title: <Link href={"/page"}>Home</Link> },
           { title: item.label },
-          { title: childPath.label },
+          { title: childPath?.label },
         ];
       }
       return [

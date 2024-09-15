@@ -9,7 +9,7 @@ import {
 import message from "antd/es/message";
 import { TdataBill } from "../../bill/common";
 
-export interface ITtransportServices {
+export interface ITFrameServices {
   findTransports: (
     query: any,
     skip: number,
@@ -33,9 +33,7 @@ export interface ITtransportServices {
   setTranspotLine: (tptlId: string, form: any[]) => Promise<any>;
 }
 
-const TransportServices = (
-  axiosInstance: AxiosInstance
-): ITtransportServices => {
+const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
   const transportUrl = "api/transportation-line";
   const customerUrl = "api/customer";
   const billUrl = "api/bill";
@@ -84,4 +82,4 @@ const TransportServices = (
     },
   };
 };
-export default TransportServices;
+export default FrameServices;
