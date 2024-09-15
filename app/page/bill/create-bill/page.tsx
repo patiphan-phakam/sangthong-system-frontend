@@ -220,7 +220,9 @@ export default function PageDetail() {
     );
     const proPrice =
       products[index].priceCal && unitCalPrice?.unitNumPrice
-        ? products[index].priceCal / unitCalPrice.unitNumPrice
+        ? products
+          ? products[index].priceCal
+          : 0 / unitCalPrice.unitNumPrice
         : 0;
     products[index] = { ...products[index], proPrice: proPrice };
 
@@ -231,9 +233,8 @@ export default function PageDetail() {
     value: string | number | null
   ): void {
     const data: TBillProducts[] = billProducts;
-    const proPriceTotal =
-      (value ? Number(value) : 0) *
-      (data[index].proPrice ? data[index].proPrice : 0);
+    const proPrice = data?.[index]?.proPrice ?? 0;
+    const proPriceTotal = (value ? Number(value) : 0) * proPrice;
     data[index] = {
       ...data[index],
       proNum: value,
