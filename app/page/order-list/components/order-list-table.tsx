@@ -10,7 +10,7 @@ import {
 import { ColumnType } from "antd/es/table";
 import React from "react";
 import { TmanagementOrder } from "../common";
-import { formatNumberWithCommas } from "@/utils";
+import { formatDateTimeTh, formatNumberWithCommas } from "@/utils";
 
 export interface prop {
   managementData: TmanagementOrder;
@@ -30,6 +30,7 @@ const OrderListTable: React.FC<prop> = ({
       title: "วันที่สั่งซื้อ",
       dataIndex: "createdAt",
       key: "createdAt",
+      render: (value: string) => formatDateTimeTh(value),
     },
     {
       title: "รหัสลูกค้า",

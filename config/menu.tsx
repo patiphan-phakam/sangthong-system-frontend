@@ -61,6 +61,7 @@ export const groupRolesConfig = {
   transportationLine: "tl",
   orderList: "ol",
   car: "car",
+  frame: "frame",
 };
 
 export const MenuSider = [
@@ -156,6 +157,12 @@ export const MenuSider = [
     icon: <TruckOutlined />,
     label: `Transportation Line`,
     roles: [groupRolesConfig.transportationLine, groupRolesConfig.admin],
+  },
+  {
+    key: `frame`,
+    icon: <FileTextOutlined />,
+    label: "ขึ้นโครง",
+    roles: [groupRolesConfig.frame, groupRolesConfig.admin],
   },
   {
     key: `order-list`,
