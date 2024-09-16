@@ -1,6 +1,7 @@
 import { AxiosInstance } from "axios";
 import {
   ITCustomer,
+  ITFrameForm,
   ITTransport,
   TdataTransport,
   TdataTransportCreateDto,
@@ -10,27 +11,9 @@ import message from "antd/es/message";
 import { TdataBill } from "../../bill/common";
 
 export interface ITFrameServices {
-  findTransports: (
-    query: any,
-    skip: number,
-    take: number
-  ) => Promise<{ data: TdataTransport[]; total: number }>;
-
-  findTransportsByTptlId: (tptlId: string) => Promise<TdataTransport>;
-  findTransportsLineByTptlId: (
-    tptlId: string
-  ) => Promise<{ data: ITTransport[]; total: number }>;
-  findCustomerList: () => Promise<ITCustomer[]>;
-  findBillsByTransportationLine: (tptlId: string) => Promise<TdataBill[]>;
-  //   findtransportBytransportId: (transportId: string) => Promise<ITtransports>;
-  createTransport: (
-    createForm: TdataTransportCreateDto
-  ) => Promise<TdataTransport>;
-  updateTransport: (
-    transportId: string,
-    createForm: TdataTransportUpdateDto
-  ) => Promise<any>;
-  setTranspotLine: (tptlId: string, form: any[]) => Promise<any>;
+  findFrameByFramelId: (frameId: string) => Promise<ITFrameForm>;
+  create: (createForm: ITFrameForm) => Promise<ITFrameForm>;
+  uploadCarImage: (frameId: string, form: any) => Promise<any>;
 }
 
 const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
@@ -38,47 +21,27 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
   const customerUrl = "api/customer";
   const billUrl = "api/bill";
   const transportationLineUrl = "api/transportation-line-customer";
+  const frameUrl = "api/frame";
+  const frameCarImagesUrl = "api/frame-car-images";
   return {
-    findTransports: async (query, skip, take) => {
+    findFrameByFramelId: async (frameId) => {
       return await axiosInstance
-        .get(`${transportUrl}`, {
-          params: { query: query, skip: skip, take: take },
+        .get(`${frameUrl}/${frameId}`)
+        .then((res) => res.data);
+    },
+    create: async (createForm) => {
+      return await axiosInstance
+        .post(`${frameUrl}`, createForm)
+        .then((res) => res.data);
+    },
+    uploadCarImage: async (frameId, data) => {
+      return await axiosInstance
+        .post(`${frameCarImagesUrl}/upload/${frameId}`, data, {
+          headers: {
+            "Content-Type": " multipart/form-data",
+          },
         })
         .then((res) => res.data);
-    },
-    findTransportsByTptlId: async (tptlId) => {
-      return await axiosInstance
-        .get(`${transportUrl}/${tptlId}`)
-        .then((res) => res.data);
-    },
-    findTransportsLineByTptlId: async (tptlId) => {
-      return await axiosInstance
-        .get(`${transportationLineUrl}`, {
-          params: { query: { tptlId: tptlId } },
-        })
-        .then((res) => res.data);
-    },
-    findCustomerList: async () => {
-      return await axiosInstance
-        .get(`${customerUrl}/find-list`)
-        .then((res) => res.data);
-    },
-    findBillsByTransportationLine: async (tptlId) => {
-      return await axiosInstance
-        .get(`${billUrl}/bill-by-transportation-line/${tptlId}`)
-        .then((res) => res.data);
-    },
-    createTransport: async (from) => {
-      return await axiosInstance.post(`${transportUrl}`, from);
-    },
-    updateTransport: async (transportId, from) => {
-      return await axiosInstance.patch(`${transportUrl}/${transportId}`, from);
-    },
-    setTranspotLine: async (transportId, from) => {
-      return await axiosInstance.post(
-        `${transportationLineUrl}/set/${transportId}`,
-        from
-      );
     },
   };
 };

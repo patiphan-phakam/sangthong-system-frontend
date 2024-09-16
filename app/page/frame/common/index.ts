@@ -50,3 +50,17 @@ export type ITCustomer = {
   cusIdMembersoft?: string;
   cusPriceNo?: string;
 };
+export interface ITFrameForm {
+  id?: string;
+  frameId?: string;
+  carId: string;
+  carName?: string;
+  tptlId: string;
+  tptlName?: string;
+  frameStatus?: string;
+  userId?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  carRegistration?: string;
+  carMileage?: number;
+}

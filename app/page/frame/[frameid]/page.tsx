@@ -1,94 +1,89 @@
 "use client";
-import { Card, Spin, Timeline, TimelineItemProps } from "antd";
 import React, { useEffect, useState } from "react";
-import { TdataTransport } from "../common";
+import {
+  Button,
+  Card,
+  Divider,
+  message,
+  Spin,
+  TablePaginationConfig,
+  UploadFile,
+} from "antd";
+import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
+import { PaginationConfig } from "antd/es/config-provider/context";
+import { EuroOutlined } from "@ant-design/icons";
+import { useForm } from "antd/es/form/Form";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
-import TransportServices from "../services/index.service";
-import { useParams } from "next/navigation";
-import { HomeTwoTone, CheckCircleTwoTone } from "@ant-design/icons";
+import FrameService from "../services/index.service";
+import CarServices from "../../car-management/cars/services";
+import TransportationServices from "../../transportation-line/services/index.service";
+import { FrameDetail } from "./components/frame-detail";
+import { ITypeCar } from "../../car-management/cars/common";
+import { TdataTransport } from "../../transportation-line/common";
+import { Cabin_Sketch } from "next/font/google";
+import { useSession } from "next-auth/react";
+import { ITFrameForm } from "../common";
+import { FrameBillTable } from "./components/frame-bill-table";
 
-export default function Page() {
-  const { transid } = useParams();
+export default function CreateUserPage() {
+  const { data: session } = useSession();
+  const router = useRouter();
+  const { frameid } = useParams();
   const useAxiosAuth = UseAxiosAuth();
-  const transportServices = TransportServices(useAxiosAuth);
+  const frameServices = FrameService(useAxiosAuth);
+  const [createForm] = useForm();
   const [loading, setLoading] = useState<boolean>(true);
-  const [transport, setTranspot] = useState<TdataTransport>();
-  // const [transpotLineManage, setTranspotLineManage] = useState<
-  //   | {
-  //       tptlId: string;
-  //       transpotLine: ITTransport[];
-  //     }
-  //   | undefined
-  // >();
-  const [lineItems, setLineItems] = useState<TimelineItemProps[]>([]);
+  const [imageCars, setImageCars] = useState<UploadFile[]>([]);
+  const [frameData, setFrameData] = useState<ITFrameForm | undefined>(
+    undefined
+  );
   useEffect(() => {
-    if (transid && loading == true) featchData(String(transid));
-  }, [transid, loading]);
+    fetchData();
+  }, [frameid]);
 
-  const featchData = async (tptlId: string) => {
-    const transport = await transportServices.findTransportsByTptlId(tptlId);
-    setTranspot(transport);
-    const lines = await transportServices.findTransportsLineByTptlId(tptlId);
-    // setTranspotLineManage({ tptlId: tptlId, transpotLine: lines.data });
-    if (lines.data && lines.data.length > 0) {
-      const items = lines.data.map((line, index) => ({
-        children: line.Customer?.storeName ? line.Customer?.storeName : "",
-        // color: "green",
-        dot: <div style={{ fontSize: "25px" }}>{index + 1}</div>,
-      }));
-      setLineItems([
-        {
-          dot: (
-            <HomeTwoTone style={{ fontSize: "20px" }} twoToneColor="#00a191" />
-          ),
-
-          children: "Start",
-        },
-        ...items,
-        {
-          dot: (
-            <CheckCircleTwoTone
-              twoToneColor="#00a191"
-              style={{ fontSize: "20px" }}
-            />
-          ),
-          children: "End",
-        },
-      ]);
+  const fetchData = async () => {
+    if (frameid) {
+      const frame = await frameServices.findFrameByFramelId(String(frameid));
+      setFrameData(frame);
     }
-
     setLoading(false);
   };
 
+  function handleSetImageCars(images: UploadFile[]): void {
+    setImageCars(images);
+  }
+
   return (
     <Spin spinning={loading} size="large">
-      {/* <Card
-        title={
-          <div className="flex justify-between pb-2">
-            <div className=" ont-bold text-2xl">Transport Line</div>
-            <div></div>
-          </div>
-        }
-      > {transport ?
-      <div></div>:<></>}</Card> */}
-      <Card
-        title={
-          <div className="flex justify-between pb-2">
-            <div className=" ont-bold text-2xl">
-              สายการขนส่ง :{transport?.name}
-            </div>
-            <div></div>
-          </div>
-        }
-        styles={{ body: { padding: 5 } }}
-      >
-        <div className=" grid grid-cols-1 md:grid-cols-2">
-          <Timeline
-            mode="alternate"
-            style={{ fontSize: "30px", margin: 20 }}
-            items={lineItems}
+      <Divider orientation="left" orientationMargin="0">
+        <div className=" font-bold text-2xl ">จัดการการขึ้นโครง</div>
+      </Divider>
+      <Card styles={{ body: { padding: 15 } }}>
+        {frameData && (
+          <FrameDetail
+            frameData={frameData}
+            imageCars={imageCars}
+            handleSetImageCars={handleSetImageCars}
+            handdleSelectCar={function (carId: string): void {
+              throw new Error("Function not implemented.");
+            }}
           />
-        </div>
+        )}
+        {frameData && (
+          <FrameBillTable
+            frameData={frameData}
+            imageCars={[]}
+            handdleSelectCar={function (carId: string): void {
+              throw new Error("Function not implemented.");
+            }}
+            handleSetImageCars={function (
+              newFileList: UploadFile<any>[]
+            ): void {
+              throw new Error("Function not implemented.");
+            }}
+          />
+        )}
       </Card>
     </Spin>
   );

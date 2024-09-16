@@ -1,6 +1,9 @@
 import {
   Button,
   Card,
+  Checkbox,
+  DatePicker,
+  Divider,
   Form,
   FormInstance,
   Input,
@@ -22,6 +25,8 @@ import { ITypeCar } from "@/app/page/car-management/cars/common";
 import { TdataTransport } from "@/app/page/transportation-line/common";
 import { PlusOutlined } from "@ant-design/icons";
 import { RcFile } from "antd/es/upload";
+import { now } from "next-auth/client/_utils";
+import dayjs from "dayjs";
 
 type Props = {
   createForm: FormInstance<any>;
@@ -30,6 +35,7 @@ type Props = {
   imageCars: UploadFile[];
   handdleSelectCar: (carId: string) => void;
   handleSetImageCars: (newFileList: UploadFile<any>[]) => void;
+  handdleSaveFrame: (values: any) => void;
 };
 
 export const CreateFrameForm: React.FC<Props> = ({
@@ -39,7 +45,9 @@ export const CreateFrameForm: React.FC<Props> = ({
   imageCars,
   handdleSelectCar,
   handleSetImageCars,
+  handdleSaveFrame,
 }) => {
+  createForm.setFieldValue("date", dayjs().format("DD/MM/YYYY"));
   const handleChangeImage: UploadProps["onChange"] = ({
     fileList: newFileList,
   }) => {
@@ -61,21 +69,41 @@ export const CreateFrameForm: React.FC<Props> = ({
   };
 
   return (
-    <Form form={createForm} labelCol={{ sm: 2 }} layout="vertical">
-      <Form.Item label="เลือกรถ :" name={"carId"}>
-        <Select
-          options={carDetails?.map((car) => ({
-            value: car.carId,
-            label: car.carName,
-          }))}
-          onChange={handdleSelectCar}
-        />
-      </Form.Item>
-      <Form.Item label="ทะเบียนรถ :" name={"carRegistration"}>
-        <Input readOnly />
-      </Form.Item>
-      <Form.Item label="เลือกรูปภาพรถ :" name={"carImages"}>
+    <Form form={createForm} labelCol={{ sm: 2 }} onFinish={handdleSaveFrame}>
+      <div className=" grid grid-cols-2 gap-4">
+        <Form.Item label="วันที่ :" name={"date"}>
+          <Input readOnly />
+        </Form.Item>
+        <div></div>
+        <Form.Item label="เลือกรถ :" name={"carId"}>
+          <Select
+            allowClear
+            options={carDetails?.map((car) => ({
+              value: car.carId,
+              label: car.carName,
+            }))}
+            onChange={handdleSelectCar}
+          />
+        </Form.Item>
+        <Form.Item label="เลือกสายขนส่ง :" name={"tptlId"}>
+          <Select
+            options={transportations.map((transpot) => ({
+              value: transpot.tptlId,
+              label: transpot.name,
+            }))}
+          />
+        </Form.Item>
+        <Form.Item label="ทะเบียนรถ :" name={"carRegistration"}>
+          <Input readOnly />
+        </Form.Item>
+        <Form.Item label="เลขไมค์ :" name={"carMileage"}>
+          <InputNumber min={0} />
+        </Form.Item>
+      </div>
+      <div>
+        <div>เลือกรูปภาพรถ :</div>
         <Upload
+          accept=".jpg,.png"
           previewFile={undefined}
           listType="picture-card"
           fileList={imageCars}
@@ -87,19 +115,23 @@ export const CreateFrameForm: React.FC<Props> = ({
           {imageCars.length >= 6 ? null : uploadButton}
         </Upload>
         <div>จำนวน : {imageCars.length}</div>
-      </Form.Item>
-      <Form.Item label="เลือกสายขนส่ง :" name={"tptlId"}>
-        <Select
-          options={transportations.map((transpot) => ({
-            value: transpot.tptlId,
-            label: transpot.name,
-          }))}
-        />
-      </Form.Item>
+      </div>
 
+      <Divider orientation="left" orientationMargin="0">
+        <div className=" font-bold">กรุณาเช็คสภาพรถ</div>
+      </Divider>
+      <div className=" grid grid-cols-1">
+        <div>1. เช็คลมยาง</div>
+        <div>2. เช็คน้ำมันเครื่อง</div>
+        <div>3. เช็คน้ำหม้อน้ำ</div>
+        <div>4. เช็คน้ำมันเพาว์เวอร์</div>
+        <div>5. เช็คน้ำมันเบรค</div>
+        <div>6. เช็คไฟหน้า-ไฟท้าย</div>
+        <div>7. เช็คเบรค</div>
+      </div>
       <Form.Item className=" flex justify-end">
         <Button htmlType="submit" type="primary">
-          Save
+          Next
         </Button>
       </Form.Item>
     </Form>
