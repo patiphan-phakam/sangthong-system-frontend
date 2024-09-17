@@ -13,6 +13,7 @@ export interface ITBillCheckServices {
   findCheckByBillCheckId: (billCheckId: string) => Promise<any>;
   findCheckByBillId: (billId: string) => Promise<any>;
   findCheckImageByBillCheckId: (billCheckId: string) => Promise<any>;
+
   getBillCheckImageFileByBciId: (bciId: string) => Promise<any>;
   createBillCheck: (createForm: TdataBillCheckCreate) => Promise<TdataBill>;
   updateBillCheck: (

@@ -64,3 +64,9 @@ export interface ITFrameForm {
   carRegistration?: string;
   carMileage?: number;
 }
+export interface TFrameCarImage {
+  fciId: string;
+  frameId: string;
+  carId: string;
+  image: string;
+}

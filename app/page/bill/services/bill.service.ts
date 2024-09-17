@@ -74,7 +74,15 @@ export interface ITBillServices {
   findProductUnit: (proId: string) => Promise<any>;
   findPriceBySelectProduct: (proId: string, orderPrice: string) => Promise<any>;
   CompleteBill: (id: number) => Promise<any>;
-  searchProductBarCodeBill: (billId: string, id: string) => Promise<{ count: number | null }>;
+  searchProductBarCodeBill: (
+    billId: string,
+    id: string
+  ) => Promise<{ count: number | null }>;
+  findBillsByFrameId: (
+    frameId: string,
+    skip?: number,
+    take?: number
+  ) => Promise<{ data: TdataBill[]; total: number }>;
 }
 
 const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
@@ -252,6 +260,13 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
     searchProductBarCodeBill: async (billId, id) => {
       return await axiosInstance
         .post(`${productBarcodeUrl}/bill/${billId}/${id}`)
+        .then((res) => res.data);
+    },
+    findBillsByFrameId: async (frameId, skip, take) => {
+      return await axiosInstance
+        .get(`${billUrl}/bill-by-frame-id/${frameId}`, {
+          params: { take: take, skip: skip },
+        })
         .then((res) => res.data);
     },
   };
