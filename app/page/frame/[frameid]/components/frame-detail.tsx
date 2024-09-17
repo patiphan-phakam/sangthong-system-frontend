@@ -34,16 +34,9 @@ import { ITFrameForm, TFrameCarImage } from "../../common";
 type Props = {
   frameData: ITFrameForm;
   imageCars: TFrameCarImage[];
-  handdleDeleteImage: (fciId: string) => void;
-  images: TFrameCarImage[];
 };
 
-export const FrameDetail: React.FC<Props> = ({
-  frameData,
-  imageCars,
-  handdleDeleteImage,
-  images,
-}) => {
+export const FrameDetail: React.FC<Props> = ({ frameData, imageCars }) => {
   const uploadButton = (
     <button style={{ border: 0, background: "none" }} type="button">
       <PlusOutlined />

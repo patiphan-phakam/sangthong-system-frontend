@@ -22,21 +22,22 @@ import { FrameDetail } from "./components/frame-detail";
 import { ITypeCar } from "../../car-management/cars/common";
 import { TdataTransport } from "../../transportation-line/common";
 import { Cabin_Sketch } from "next/font/google";
-import { useSession } from "next-auth/react";
 import { ITFrameForm, TFrameCarImage } from "../common";
 import { FrameBillTable } from "./components/frame-bill-table";
 import BillServices from "../../bill/services/bill.service";
-import { TmanagementData } from "../../bill/common";
+import { TdataBill, TmanagementData } from "../../bill/common";
+import { useSession } from "next-auth/react";
 
 export default function CreateUserPage() {
-  const { data: session } = useSession();
   const router = useRouter();
+  const { data: session } = useSession();
+
   const { frameid } = useParams();
   const useAxiosAuth = UseAxiosAuth();
   const frameServices = FrameService(useAxiosAuth);
   const billServices = BillServices(useAxiosAuth);
   const [createForm] = useForm();
-  const [loading, setLoading] = useState<boolean>(true);
+  const [billSuccess, setBillSuccess] = useState<string[]>([]);
   const [imageCars, setImageCars] = useState<TFrameCarImage[]>([]);
   const [frameData, setFrameData] = useState<ITFrameForm | undefined>(
     undefined
@@ -72,13 +73,25 @@ export default function CreateUserPage() {
         skip,
         take
       );
-      setManagementData({ ...managementData, dataBill: bills.data });
+      setManagementData({
+        ...managementData,
+        dataBill: bills.data,
+        pagination: {
+          ...managementData.pagination,
+          total: bills.total,
+        },
+        loading: false,
+      });
       const frameCarImages = await frameServices.findFrameCarImagesByFramelId(
         String(frameid)
       );
+      const frameDetail = await frameServices.findFrameDetail(String(frameid));
+
+      const billSuccess = frameDetail.map((detail) => detail.billId);
+      setBillSuccess(billSuccess);
+
       setImageCars(frameCarImages);
     }
-    setLoading(false);
   };
 
   const onChangePagination = (pagination: TablePaginationConfig) => {
@@ -89,24 +102,37 @@ export default function CreateUserPage() {
     });
   };
 
+  async function handleActionBill(
+    billId: string,
+    status: string
+  ): Promise<void> {
+    const form = {
+      frameId: String(frameid),
+      billId,
+      status,
+      userId: session?.user.userId,
+    };
+    const res = await frameServices.createFrameDetail(form);
+    if (res) {
+      setManagementData({ ...managementData, loading: true });
+    } else {
+      message.error("");
+    }
+  }
+
   return (
-    <Spin spinning={loading} size="large">
+    <Spin spinning={managementData.loading} size="large">
       <Divider orientation="left" orientationMargin="0">
         <div className=" font-bold text-2xl ">จัดการการขึ้นโครง</div>
       </Divider>
       <Card styles={{ body: { padding: 15 } }}>
         {frameData && (
-          <FrameDetail
-            frameData={frameData}
-            imageCars={imageCars}
-            handdleDeleteImage={function (fciId: string): void {
-              throw new Error("Function not implemented.");
-            }}
-            images={[]}
-          />
+          <FrameDetail frameData={frameData} imageCars={imageCars} key={1} />
         )}
         {frameData && (
           <FrameBillTable
+            key={2}
+            billSuccess={billSuccess}
             frameData={frameData}
             handdleSelectCar={function (carId: string): void {
               throw new Error("Function not implemented.");
@@ -118,6 +144,7 @@ export default function CreateUserPage() {
             }}
             onChangePagination={onChangePagination}
             managementData={managementData}
+            handleActionBill={handleActionBill}
           />
         )}
       </Card>

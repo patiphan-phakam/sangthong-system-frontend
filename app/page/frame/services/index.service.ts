@@ -7,14 +7,17 @@ import {
   TdataTransportCreateDto,
   TdataTransportUpdateDto,
   TFrameCarImage,
+  TFrameDetail,
 } from "../common";
 import message from "antd/es/message";
 import { TdataBill } from "../../bill/common";
 
 export interface ITFrameServices {
   findFrameByFramelId: (frameId: string) => Promise<ITFrameForm>;
+  findFrameDetail: (frameId: string) => Promise<TFrameDetail[]>;
   findFrameCarImagesByFramelId: (frameId: string) => Promise<TFrameCarImage[]>;
   create: (createForm: ITFrameForm) => Promise<ITFrameForm>;
+  createFrameDetail: (createForm: any) => Promise<any>;
   uploadCarImage: (frameId: string, form: any) => Promise<any>;
 }
 
@@ -24,11 +27,17 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
   const billUrl = "api/bill";
   const transportationLineUrl = "api/transportation-line-customer";
   const frameUrl = "api/frame";
+  const frameDetail = "api/frame-detail";
   const frameCarImagesUrl = "api/frame-car-images";
   return {
     findFrameByFramelId: async (frameId) => {
       return await axiosInstance
         .get(`${frameUrl}/${frameId}`)
+        .then((res) => res.data);
+    },
+    findFrameDetail: async (frameId) => {
+      return await axiosInstance
+        .get(`${frameDetail}/frame/${frameId}`)
         .then((res) => res.data);
     },
     findFrameCarImagesByFramelId: async (frameId) => {
@@ -39,6 +48,11 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
     create: async (createForm) => {
       return await axiosInstance
         .post(`${frameUrl}`, createForm)
+        .then((res) => res.data);
+    },
+    createFrameDetail: async (createForm) => {
+      return await axiosInstance
+        .post(`${frameDetail}`, createForm)
         .then((res) => res.data);
     },
     uploadCarImage: async (frameId, data) => {

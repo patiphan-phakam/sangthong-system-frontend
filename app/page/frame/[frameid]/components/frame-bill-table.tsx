@@ -15,6 +15,7 @@ import {
   Space,
   Table,
   TableProps,
+  Tag,
   Upload,
   UploadFile,
   UploadProps,
@@ -33,19 +34,23 @@ import { ColumnType, TablePaginationConfig } from "antd/es/table";
 import { TdataBill, TmanagementData } from "@/app/page/bill/common";
 
 type Props = {
+  billSuccess: string[];
   frameData: ITFrameForm;
   handdleSelectCar: (carId: string) => void;
   handleSetImageCars: (newFileList: UploadFile<any>[]) => void;
   managementData: TmanagementData;
   onChangePagination: (page: TablePaginationConfig) => void;
+  handleActionBill: (billId: string, status: string) => void;
 };
 
 export const FrameBillTable: React.FC<Props> = ({
+  billSuccess,
   frameData,
   handdleSelectCar,
   handleSetImageCars,
   managementData,
   onChangePagination,
+  handleActionBill,
 }) => {
   const handleChangeImage: UploadProps["onChange"] = ({
     fileList: newFileList,
@@ -62,7 +67,6 @@ export const FrameBillTable: React.FC<Props> = ({
       dataIndex: "id",
       key: "id",
       render: (id: number, row: TdataBill, index: number) => {
-        checkBillStatus;
         if (
           managementData.pagination.current &&
           managementData.pagination.pageSize
@@ -83,7 +87,17 @@ export const FrameBillTable: React.FC<Props> = ({
       key: "billId",
       align: "center",
       render: (billId: string, record: TdataBill) =>
-        checkStatusBill(record, billId),
+        !billSuccess.includes(billId) ? (
+          <Button
+            type="primary"
+            size="small"
+            onClick={() => handleActionBill(billId, "COMPLETE")}
+          >
+            สำเร็จ
+          </Button>
+        ) : (
+          <Tag>เรียบร้อย</Tag>
+        ),
     },
     {
       title: "รหัสลูกค้า",
@@ -174,7 +188,13 @@ export const FrameBillTable: React.FC<Props> = ({
       <Divider orientation="left" orientationMargin="0">
         <div className=" font-bold">รายการบิล</div>
       </Divider>
-      <Table columns={columns} onChange={onChangePagination} />
+      <Table
+        columns={columns}
+        onChange={onChangePagination}
+        dataSource={managementData.dataBill}
+        pagination={managementData.pagination}
+        key={"id"}
+      />
     </ConfigProvider>
   );
 };

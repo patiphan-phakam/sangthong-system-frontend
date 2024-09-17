@@ -70,3 +70,13 @@ export interface TFrameCarImage {
   carId: string;
   image: string;
 }
+export interface TFrameDetail {
+  id?: number;
+  fdId?: string;
+  frameId: string;
+  billId: string;
+  status: string | null;
+  userId: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
