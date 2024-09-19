@@ -5,6 +5,7 @@ import {
   Card,
   Divider,
   message,
+  Modal,
   Spin,
   TablePaginationConfig,
   UploadFile,
@@ -12,7 +13,7 @@ import {
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { PaginationConfig } from "antd/es/config-provider/context";
-import { EuroOutlined } from "@ant-design/icons";
+import { EuroOutlined, ExclamationCircleFilled } from "@ant-design/icons";
 import { useForm } from "antd/es/form/Form";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import FrameService from "../services/index.service";
@@ -25,7 +26,7 @@ import { Cabin_Sketch } from "next/font/google";
 import { ITFrameForm, TFrameCarImage } from "../common";
 import { FrameBillTable } from "./components/frame-bill-table";
 import BillServices from "../../bill/services/bill.service";
-import { TdataBill, TmanagementData } from "../../bill/common";
+import { TdataBill, TmanagementData } from "../common/index";
 import { useSession } from "next-auth/react";
 
 export default function CreateUserPage() {
@@ -36,9 +37,10 @@ export default function CreateUserPage() {
   const useAxiosAuth = UseAxiosAuth();
   const frameServices = FrameService(useAxiosAuth);
   const billServices = BillServices(useAxiosAuth);
-  const [createForm] = useForm();
+
   const [billSuccess, setBillSuccess] = useState<string[]>([]);
   const [imageCars, setImageCars] = useState<TFrameCarImage[]>([]);
+
   const [frameData, setFrameData] = useState<ITFrameForm | undefined>(
     undefined
   );
@@ -48,7 +50,6 @@ export default function CreateUserPage() {
       current: 1,
       pageSize: 10,
     },
-    params: {},
     titleModal: "",
     loading: true,
     statusModal: false,
@@ -89,7 +90,6 @@ export default function CreateUserPage() {
 
       const billSuccess = frameDetail.map((detail) => detail.billId);
       setBillSuccess(billSuccess);
-
       setImageCars(frameCarImages);
     }
   };
@@ -120,6 +120,53 @@ export default function CreateUserPage() {
     }
   }
 
+  async function handleSaveImage(billId: number, fileList: UploadFile[]) {
+    // const billCheckId = managementData.dataBillCheck?.billCheckId;
+    if (frameid) {
+      fileList.map(async (file, index) => {
+        let formData: any = new FormData();
+        formData.append("file", file.originFileObj);
+        await frameServices.uploadFrameBillImages(
+          String(frameid),
+          String(billId),
+          formData
+        );
+        setManagementData({
+          ...managementData,
+          loading: true,
+        });
+      });
+    }
+  }
+
+  function handdleDeleteImage(bciId: string): void {
+    Modal.confirm({
+      title: "แน่ใจแล้วใช่ไหม ?",
+      icon: <ExclamationCircleFilled />,
+      content: "ยืนยันการลบ",
+      okText: "ยืนยัน",
+      cancelText: "ยกเลิก",
+      async onOk() {
+        const resDel = await frameServices.deleteFrameBillImages(bciId);
+        if (resDel) {
+          message.success("สำเร็จ");
+          setManagementData({
+            ...managementData,
+            loading: true,
+          });
+        }
+      },
+      onCancel() {},
+    });
+  }
+  async function onClickBillModal(
+    billId: number,
+    record: TdataBill
+  ): Promise<void> {
+    const query = { frameId: String(frameid), billId };
+    const res = await frameServices.findFrameBillImage(query);
+  }
+
   return (
     <Spin spinning={managementData.loading} size="large">
       <Divider orientation="left" orientationMargin="0">
@@ -145,9 +192,19 @@ export default function CreateUserPage() {
             onChangePagination={onChangePagination}
             managementData={managementData}
             handleActionBill={handleActionBill}
+            onClickBillModal={onClickBillModal}
+            handleSaveImage={handleSaveImage}
+            handdleDeleteImage={handdleDeleteImage}
           />
         )}
       </Card>
+      {/* <FrameBillDetail
+        modalBillStatus={modalBillStatus}
+        setModalBillStatus={(state: boolean) => setModalBillStatus(state)}
+        handleSaveImage={handleSaveImage}
+        handdleDeleteImage={handdleDeleteImage}
+        images={[]}
+      /> */}
     </Spin>
   );
 }

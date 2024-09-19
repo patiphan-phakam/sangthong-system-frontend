@@ -29,9 +29,10 @@ import { PlusOutlined } from "@ant-design/icons";
 import { RcFile } from "antd/es/upload";
 import { now } from "next-auth/client/_utils";
 import dayjs from "dayjs";
-import { ITFrameForm } from "../../common";
+import { ITFrameForm, TdataBillImages } from "../../common";
 import { ColumnType, TablePaginationConfig } from "antd/es/table";
-import { TdataBill, TmanagementData } from "@/app/page/bill/common";
+import { TdataBill, TmanagementData } from "../../common/index";
+import { BillDetailImageForm } from "./ิิframe-bill-detail-image";
 
 type Props = {
   billSuccess: string[];
@@ -41,6 +42,9 @@ type Props = {
   managementData: TmanagementData;
   onChangePagination: (page: TablePaginationConfig) => void;
   handleActionBill: (billId: string, status: string) => void;
+  onClickBillModal: (billId: number, record: TdataBill) => void;
+  handleSaveImage: (billId: number, fileList: UploadFile[]) => void;
+  handdleDeleteImage: (bciId: string) => void;
 };
 
 export const FrameBillTable: React.FC<Props> = ({
@@ -51,6 +55,9 @@ export const FrameBillTable: React.FC<Props> = ({
   managementData,
   onChangePagination,
   handleActionBill,
+  onClickBillModal,
+  handleSaveImage,
+  handdleDeleteImage,
 }) => {
   const handleChangeImage: UploadProps["onChange"] = ({
     fileList: newFileList,
@@ -96,29 +103,33 @@ export const FrameBillTable: React.FC<Props> = ({
             สำเร็จ
           </Button>
         ) : (
-          <Tag>เรียบร้อย</Tag>
+          <Tag color="green">เรียบร้อย</Tag>
         ),
     },
     {
       title: "รหัสลูกค้า",
       dataIndex: "cusId",
       key: "cusId",
+      width: "200",
     },
     {
       title: "ชื่อร้าน",
       dataIndex: "storeName",
       key: "storeName",
+      width: "200",
     },
     {
       title: "การจัดส่ง",
       dataIndex: "deliveryStatus",
       key: "deliveryStatus",
+      width: "200",
       render: checkBillStatus,
     },
     {
       title: "วันที่",
       dataIndex: "createdAt",
       key: "createdAt",
+      width: "200",
       render: formatDateTime,
     },
     {
@@ -154,13 +165,30 @@ export const FrameBillTable: React.FC<Props> = ({
     //       <Button
     //         size="small"
     //         type="primary"
-    //         onClick={() => onClickModal("detail", record)}
+    //         onClick={() => onClickBillModal(billId, record)}
     //       >
     //         รายละเอียด
     //       </Button>
     //     </div>
     //   ),
     // },
+    {
+      title: "รูปภาพ",
+      dataIndex: "billId",
+      key: "billId",
+      align: "center",
+      width: "200px",
+      render: (billId: number, record: TdataBill) => (
+        <BillDetailImageForm
+          key={billId}
+          onSaveImage={(fileList: UploadFile[]) =>
+            handleSaveImage(billId, fileList)
+          }
+          handdleDeleteImage={handdleDeleteImage}
+          images={record.images ? record.images : []}
+        />
+      ),
+    },
     // {
     //   title: "#",
     //   dataIndex: "billId",
