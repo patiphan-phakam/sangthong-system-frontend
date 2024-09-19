@@ -1,10 +1,10 @@
 import { Button, Table, TablePaginationConfig } from "antd";
 import React, { useState } from "react";
-import { TdataTransport, TmanagementData } from "../../common";
+import { TdataTransport, TmanagementDataDescription } from "../../common";
 import { formatDate } from "@/utils";
 type Props = {
   onClickModal: (status: "create" | "edit", record: TdataTransport) => void;
-  managementData: TmanagementData;
+  managementData: TmanagementDataDescription;
   onChangePagination: (pagination: TablePaginationConfig) => void;
   onShowModalDetail: (tptlId: string) => void;
 };

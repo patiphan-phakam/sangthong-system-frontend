@@ -1,14 +1,14 @@
 import { TablePaginationConfig } from "antd";
 
-// export type TmanagementData = {
-//   pagination: TablePaginationConfig;
-//   params: TdataTransportCreateDto | {};
-//   loading: boolean;
-//   titleModal: string;
-//   statusModal: boolean;
-//   dataTransport: TdataTransport[];
-//   dataTransportCount: number;
-// };
+export type TmanagementDataDescription = {
+  pagination: TablePaginationConfig;
+  params: TdataTransportCreateDto | {};
+  loading: boolean;
+  titleModal: string;
+  statusModal: boolean;
+  dataTransport: TdataTransport[];
+  dataTransportCount: number;
+};
 
 export type TdataTransport = {
   id: number;

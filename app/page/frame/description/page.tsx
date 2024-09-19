@@ -6,7 +6,7 @@ import { FrameDescriptionTable } from "./components/frame-description-table";
 import {
   TdataTransport,
   TdataTransportCreateDto,
-  TmanagementData,
+  TmanagementDataDescription,
 } from "../common";
 import FrameServices from "../services/index.service";
 import CarServices from "../../car-management/cars/services";
@@ -23,24 +23,25 @@ const TableDetailFrame: React.FC = (): React.ReactElement => {
   const [formFilter] = Form.useForm();
   const [carDetails, setCarDetails] = useState<ITypeCar[]>([]);
   const [transportations, setTransportations] = useState<TdataTransport[]>([]);
-  const [managementData, setManagementData] = useState<TmanagementData>({
-    pagination: {
-      total: 0,
-      current: 1,
-      pageSize: 10,
-    },
-    params: {
-      createdAt: {
-        gte: new Date(dayjs().startOf("date").toString()),
-        lte: new Date(dayjs().endOf("date").toString()),
+  const [managementData, setManagementData] =
+    useState<TmanagementDataDescription>({
+      pagination: {
+        total: 0,
+        current: 1,
+        pageSize: 10,
       },
-    },
-    titleModal: "",
-    loading: true,
-    statusModal: false,
-    dataTransport: [],
-    dataTransportCount: 0,
-  });
+      params: {
+        createdAt: {
+          gte: new Date(dayjs().startOf("date").toString()),
+          lte: new Date(dayjs().endOf("date").toString()),
+        },
+      },
+      titleModal: "",
+      loading: true,
+      statusModal: false,
+      dataTransport: [],
+      dataTransportCount: 0,
+    });
 
   useEffect(() => {
     if (managementData.loading) featchData();
