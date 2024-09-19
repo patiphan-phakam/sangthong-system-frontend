@@ -145,7 +145,7 @@ export const BillTable: React.FC<Props> = ({
       size="small"
       dataSource={managementData.dataBill}
       columns={columns}
-      pagination={managementData.pagination}
+      pagination={{ defaultPageSize: 10, total: managementData.dataBillCount }}
       onChange={onChangePagination}
       rowKey={(data, index?: number) => data.id}
       scroll={{ x: "max-content" }}

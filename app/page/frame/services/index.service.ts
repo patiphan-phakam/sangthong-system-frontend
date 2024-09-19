@@ -20,16 +20,20 @@ export interface ITFrameServices {
   create: (createForm: ITFrameForm) => Promise<ITFrameForm>;
   createFrameDetail: (createForm: any) => Promise<any>;
   uploadCarImage: (frameId: string, form: any) => Promise<any>;
+  findFrameBillImage: (query: object) => Promise<any>;
+  uploadFrameBillImages: (
+    frameId: string,
+    billId: string,
+    form: any
+  ) => Promise<any>;
+  deleteFrameBillImages: (bciId: string) => Promise<any>;
 }
 
 const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
-  const transportUrl = "api/transportation-line";
-  const customerUrl = "api/customer";
-  const billUrl = "api/bill";
-  const transportationLineUrl = "api/transportation-line-customer";
   const frameUrl = "api/frame";
   const frameDetail = "api/frame-detail";
   const frameCarImagesUrl = "api/frame-car-images";
+  const frameBillImagesUrl = "api/frame-bill-images";
   return {
     findFrameAll: async (take, skip, params) => {
       return await axiosInstance
@@ -69,6 +73,28 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
           },
         })
         .then((res) => res.data);
+    },
+    findFrameBillImage: async (query) => {
+      return await axiosInstance
+        .get(`${frameBillImagesUrl}/`, { params: { query } })
+        .then((res) => res.data)
+        .catch(({ err }) => err);
+    },
+    uploadFrameBillImages: async (frameId, billId, data) => {
+      return await axiosInstance
+        .post(`${frameBillImagesUrl}/upload/${frameId}/${billId}`, data, {
+          headers: {
+            "Content-Type": " multipart/form-data",
+          },
+        })
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
+    deleteFrameBillImages: async (bciId: string) => {
+      return await axiosInstance
+        .delete(`${frameBillImagesUrl}/${bciId}`)
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
     },
   };
 };

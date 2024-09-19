@@ -1,14 +1,14 @@
 import { TablePaginationConfig } from "antd";
 
-export type TmanagementData = {
-  pagination: TablePaginationConfig;
-  params: TdataTransportCreateDto | {};
-  loading: boolean;
-  titleModal: string;
-  statusModal: boolean;
-  dataTransport: TdataTransport[];
-  dataTransportCount: number;
-};
+// export type TmanagementData = {
+//   pagination: TablePaginationConfig;
+//   params: TdataTransportCreateDto | {};
+//   loading: boolean;
+//   titleModal: string;
+//   statusModal: boolean;
+//   dataTransport: TdataTransport[];
+//   dataTransportCount: number;
+// };
 
 export type TdataTransport = {
   id: number;
@@ -83,3 +83,51 @@ export interface TFrameDetail {
   createdAt?: Date;
   updatedAt?: Date;
 }
+export type TdataBillImages = {
+  id: number;
+  fbiId: string;
+  frameId: string;
+  billId: string;
+  image: string;
+  frame: string;
+};
+
+export type TmanagementData = {
+  pagination: TablePaginationConfig;
+  loading: boolean;
+  titleModal: string;
+  statusModal: boolean;
+  dataBill: TdataBill[];
+  dataBillCount: number;
+};
+
+export type TmanagementDataDetail = {
+  pagination: TablePaginationConfig;
+  loading: boolean;
+  dataBillWithDrawDetailCount: number;
+  dataBill: TdataBill | null;
+};
+
+//--->>bill<<---//
+export type TdataBill = {
+  id: number;
+  billId: string;
+  cusId: string;
+  cusIdMembersoft?: string | null;
+  cusName: string;
+  storeName: string;
+  totalPrice: number;
+  remark?: string | null;
+  billStatus: "NEW" | "INPROGRESS" | "CANCEL" | "COMPLETE";
+  billWithdrawStatus: string | null;
+  billCheckStatus: string | null;
+  billPackingStatus: string | null;
+  packingStatus: string | null;
+  paymentType: string;
+  paymentPeriod: string;
+  shippingAddress: string;
+  createdAt?: string | null | Date | undefined;
+  updatedAt: Date | string;
+  billDetail: any[] | null;
+  images?: TdataBillImages[];
+};

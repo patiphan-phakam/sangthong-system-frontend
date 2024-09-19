@@ -15,7 +15,7 @@ export default function RootLayout({
 }) {
   return (
     <html>
-      <body className={prompt.className}>
+      <body className={prompt.className} style={{ margin: 0 }}>
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
