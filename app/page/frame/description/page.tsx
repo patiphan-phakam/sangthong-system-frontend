@@ -1,0 +1,147 @@
+"use client";
+import { Card, Form, TablePaginationConfig } from "antd";
+import React, { useEffect, useState } from "react";
+import { FrameDescriptionFilter } from "./components/frame-desciption-filters";
+import { FrameDescriptionTable } from "./components/frame-description-table";
+import {
+  TdataTransport,
+  TdataTransportCreateDto,
+  TmanagementData,
+} from "../common";
+import FrameServices from "../services/index.service";
+import CarServices from "../../car-management/cars/services";
+import TransportationServices from "../../transportation-line/services/index.service";
+import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
+import dayjs from "dayjs";
+import { ITypeCar } from "../../car-management/cars/common";
+
+const TableDetailFrame: React.FC = (): React.ReactElement => {
+  const useAxiosAuth = UseAxiosAuth();
+  const frameservices = FrameServices(useAxiosAuth);
+  const carServices = CarServices(useAxiosAuth);
+  const transportationServices = TransportationServices(useAxiosAuth);
+  const [formFilter] = Form.useForm();
+  const [carDetails, setCarDetails] = useState<ITypeCar[]>([]);
+  const [transportations, setTransportations] = useState<TdataTransport[]>([]);
+  const [managementData, setManagementData] = useState<TmanagementData>({
+    pagination: {
+      total: 0,
+      current: 1,
+      pageSize: 10,
+    },
+    params: {
+      createdAt: {
+        gte: new Date(dayjs().startOf("date").toString()),
+        lte: new Date(dayjs().endOf("date").toString()),
+      },
+    },
+    titleModal: "",
+    loading: true,
+    statusModal: false,
+    dataTransport: [],
+    dataTransportCount: 0,
+  });
+
+  useEffect(() => {
+    if (managementData.loading) featchData();
+  }, [managementData.loading, managementData.params]);
+
+  useEffect(() => {
+    getConfig();
+  }, []);
+
+  const getConfig = async () => {
+    const cars = await carServices.findCarOptions();
+    const transportations =
+      await transportationServices.findTransportsOptions();
+    setCarDetails(cars);
+    setTransportations(transportations);
+  };
+
+  const featchData = async () => {
+    const skip =
+      (Number(managementData.pagination.current) - 1) *
+      Number(managementData.pagination.pageSize);
+    const take = Number(managementData.pagination.pageSize);
+    const findAll = await frameservices.findFrameAll(
+      take,
+      skip,
+      managementData.params
+    );
+
+    setManagementData({
+      ...managementData,
+      loading: false,
+      dataTransport: findAll.data,
+      dataTransportCount: findAll.total,
+      pagination: { ...managementData.pagination, total: findAll.total },
+    });
+  };
+  const onFilter = (event: TdataTransportCreateDto) => {
+    let params = {};
+    if (event.tptlName) {
+      params = { ...params, tptlName: { contains: event.tptlName } };
+    }
+    if (event.carName) {
+      params = { ...params, carName: { contains: event.carName } };
+    }
+    if (event.createdAt && event.createdAt[0] && event.createdAt[1]) {
+      params = {
+        ...params,
+        createdAt: {
+          gte: dayjs(event.createdAt[0]).toISOString(),
+          lte: dayjs(event.createdAt[1]).toISOString(),
+        },
+      };
+    }
+    setManagementData({
+      ...managementData,
+      params: params,
+      loading: true,
+    });
+  };
+  const onClickModal = () => {};
+
+  const onChangePagination = (pagination: TablePaginationConfig) => {
+    setManagementData({
+      ...managementData,
+      pagination: { ...pagination },
+      loading: true,
+    });
+  };
+  const onShowModalDetail = () => {};
+
+  return (
+    <>
+      <div>
+        <Card
+          title={
+            <div className="flex justify-between pb-2">
+              <div className=" ont-bold text-2xl">รายละเอียดขึ้นโครง</div>
+            </div>
+          }
+          styles={{ body: { padding: 15 } }}
+        >
+          <FrameDescriptionFilter
+            formFilter={formFilter}
+            onFilter={onFilter}
+            carDetails={carDetails}
+            transportations={transportations}
+          />
+        </Card>
+      </div>
+      <div>
+        <Card styles={{ body: { padding: 5 } }}>
+          <FrameDescriptionTable
+            onClickModal={onClickModal}
+            managementData={managementData}
+            onChangePagination={onChangePagination}
+            onShowModalDetail={onShowModalDetail}
+          />
+        </Card>
+      </div>
+    </>
+  );
+};
+
+export default TableDetailFrame;

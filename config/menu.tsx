@@ -173,7 +173,7 @@ export const MenuSider = [
       {
         key: `frame/description`,
         icon: <FileTextOutlined />,
-        label: "รายละเอียด",
+        label: "Description",
         roles: [groupRolesConfig.frame, groupRolesConfig.admin],
       },
     ],

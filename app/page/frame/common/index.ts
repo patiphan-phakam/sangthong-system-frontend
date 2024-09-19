@@ -22,7 +22,10 @@ export type TdataTransport = {
 
 export type TdataTransportCreateDto = {
   name: string;
+  tptlName: string;
+  carName: string;
   level: number;
+  createdAt: string;
 };
 
 export type TdataTransportUpdateDto = TdataTransportCreateDto & {

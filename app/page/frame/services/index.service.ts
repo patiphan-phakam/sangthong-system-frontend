@@ -13,6 +13,7 @@ import message from "antd/es/message";
 import { TdataBill } from "../../bill/common";
 
 export interface ITFrameServices {
+  findFrameAll: (take: number, skip: number, params: any) => Promise<any>;
   findFrameByFramelId: (frameId: string) => Promise<ITFrameForm>;
   findFrameDetail: (frameId: string) => Promise<TFrameDetail[]>;
   findFrameCarImagesByFramelId: (frameId: string) => Promise<TFrameCarImage[]>;
@@ -30,6 +31,11 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
   const frameDetail = "api/frame-detail";
   const frameCarImagesUrl = "api/frame-car-images";
   return {
+    findFrameAll: async (take, skip, params) => {
+      return await axiosInstance
+        .get(`${frameUrl}`, { params: { take, skip, query: params } })
+        .then((res) => res.data);
+    },
     findFrameByFramelId: async (frameId) => {
       return await axiosInstance
         .get(`${frameUrl}/${frameId}`)
