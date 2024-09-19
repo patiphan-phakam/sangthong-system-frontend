@@ -130,6 +130,10 @@ export const BillDetailFilter: React.FC<Props> = ({
       if (resUpdate) {
         message.success("update success");
         formSearchBarCode.resetFields();
+        setManagementData({
+          ...managementData,
+          loading: true,
+        });
       }
     }
   };
