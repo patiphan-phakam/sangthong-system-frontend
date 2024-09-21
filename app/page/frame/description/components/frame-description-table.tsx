@@ -2,6 +2,7 @@ import { Button, Table, TablePaginationConfig } from "antd";
 import React, { useState } from "react";
 import { TdataTransport, TmanagementDataDescription } from "../../common";
 import { formatDate } from "@/utils";
+import Link from "next/link";
 type Props = {
   onClickModal: (status: "create" | "edit", record: TdataTransport) => void;
   managementData: TmanagementDataDescription;
@@ -65,13 +66,13 @@ export const FrameDescriptionTable: React.FC<Props> = ({
     },
     {
       title: "เส้นทาง",
-      dataIndex: "tptlId",
-      key: "tptlId",
+      dataIndex: "frameId",
+      key: "frameId",
       align: "center",
-      render: (tptlId: string) => (
-        <Button type="link" onClick={() => onShowModalDetail(tptlId)}>
-          แสดง
-        </Button>
+      render: (frameId: string, record: TdataTransport, index: number) => (
+        <Link href={`/page/frame/${frameId}`}>
+          <Button type="link">แสดง</Button>
+        </Link>
       ),
     },
   ];
