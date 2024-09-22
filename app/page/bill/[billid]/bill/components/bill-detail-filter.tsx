@@ -21,6 +21,8 @@ import {
 import BillServices from "../../../services/bill.service";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
+import AudioPlayer from "../../AudioPlay";
+// import successAudio from "../../../assets/success-1-6297.mp3";
 
 type Props = {
   formFilter: FormInstance;
@@ -40,6 +42,9 @@ export const BillDetailFilter: React.FC<Props> = ({
   const [modalConfrim, setModalConfrim] = useState<boolean>(false);
   const [dataSearch, setDataSearch] = useState<TdataBillWithDrawDetail[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
+  const [isSuccess, setIsSuccess] = useState<boolean>(false);
+  const [isFail, setIsFail] = useState<boolean>(false);
+
   const [optionProductUnit, setOptionProductUnit] = useState<
     {
       id: number;
@@ -128,9 +133,14 @@ export const BillDetailFilter: React.FC<Props> = ({
         event.barcode
       );
       if (resUpdate) {
+        setIsSuccess(true);
+        setTimeout(() => setIsSuccess(false), 500);
         message.success("update success");
-        formSearchBarCode.resetFields();
+        formSearchBarCode.setFieldValue("barcode", "");
         setManagementData({ ...managementData, loading: true });
+      } else {
+        setIsFail(true);
+        setTimeout(() => setIsFail(false), 500);
       }
     }
   };
@@ -315,6 +325,14 @@ export const BillDetailFilter: React.FC<Props> = ({
           </div>
         </Form>
       </Modal>
+      <AudioPlayer
+        src={`${process.env.BACKEND_URL}/api/voice-file/mp3/success`}
+        playOnSuccess={isSuccess}
+      />
+      <AudioPlayer
+        src={`${process.env.BACKEND_URL}/api/voice-file/mp3/fail`}
+        playOnSuccess={isFail}
+      />
     </>
   );
 };

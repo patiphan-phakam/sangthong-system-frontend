@@ -102,7 +102,7 @@ export const BillDetailTable: React.FC<Props> = ({
       size="small"
       dataSource={managementData.dataBillCheckDetail}
       columns={columns}
-      pagination={managementData.pagination}
+      pagination={{pageSize: 100, ...managementData.pagination}}
       onChange={onChangePagination}
       rowKey={(data, index?: number) => data.id}
       scroll={{ x: "max-content" }}

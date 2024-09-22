@@ -20,6 +20,7 @@ import {
   TmanagementDataBillCheck,
 } from "../common/bill-check";
 import BillCheckServices from "../services/bill-check.service";
+import AudioPlayer from "../../AudioPlay";
 
 type Props = {
   formFilter: FormInstance;
@@ -40,6 +41,8 @@ export const BillDetailFilter: React.FC<Props> = ({
   const [modalConfrim, setModalConfrim] = useState<boolean>(false);
   const [dataSearch, setDataSearch] = useState<TdataBillCheckDetail[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
+  const [isSuccess, setIsSuccess] = useState<boolean>(false);
+  const [isFail, setIsFail] = useState<boolean>(false);
   const [optionProductUnit, setOptionProductUnit] = useState<
     {
       id: number;
@@ -128,12 +131,17 @@ export const BillDetailFilter: React.FC<Props> = ({
         event.barcode
       );
       if (resUpdate) {
+        setIsSuccess(true);
+        setTimeout(() => setIsSuccess(false), 500);
         message.success("update success");
-        formSearchBarCode.resetFields();
+        formSearchBarCode.setFieldValue("barcode", "");
         setManagementData({
           ...managementData,
           loading: true,
         });
+      } else {
+        setIsFail(true);
+        setTimeout(() => setIsFail(false), 500);
       }
     }
   };
@@ -174,6 +182,14 @@ export const BillDetailFilter: React.FC<Props> = ({
           </Form>
         </div>
       </Form>
+      <AudioPlayer
+        src={`${process.env.BACKEND_URL}/api/voice-file/mp3/success`}
+        playOnSuccess={isSuccess}
+      />
+      <AudioPlayer
+        src={`${process.env.BACKEND_URL}/api/voice-file/mp3/fail`}
+        playOnSuccess={isFail}
+      />
       <Modal
         title="ยืนยันการ เช็คของ"
         open={modalConfrim}

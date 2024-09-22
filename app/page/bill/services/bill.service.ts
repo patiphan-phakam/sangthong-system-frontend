@@ -94,6 +94,7 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
   const productUnit = `api/product-unit`;
   const productPeice = `api/product-price`;
   const productBarcodeUrl = `api/product-barcode`;
+
   return {
     //Bill
     findBills: async (query, skip, take) => {
