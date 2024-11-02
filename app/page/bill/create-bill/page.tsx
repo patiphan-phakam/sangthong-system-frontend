@@ -162,7 +162,6 @@ export default function PageDetail() {
       } else {
         setCustomerPriceKey(undefined);
       }
-      console.log(cust);
       form.setFieldsValue({
         cusIdMembersoft: cust?.cusIdMembersoft,
         storeName: cust?.storeName,
@@ -322,7 +321,6 @@ export default function PageDetail() {
         noti[index] = { ...noti[index], proUnit: false };
         setProductDetailNoti(noti);
       }
-      console.log(noti);
       return {
         proId: data.proId,
         proName: data.nameThai,
