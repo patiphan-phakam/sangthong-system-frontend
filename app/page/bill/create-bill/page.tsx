@@ -328,6 +328,7 @@ export default function PageDetail() {
         proUnit: data.proUnit,
         proPrice: String(data.proPrice),
         proPriceTotal: String(data.proPriceTotal),
+        orderNum: String(index + 1),
       };
     });
 
