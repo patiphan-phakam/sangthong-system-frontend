@@ -93,6 +93,12 @@ export default function PageDetail() {
   );
   const [totalPrice, setTotalPrice] = useState<number>(0);
   const [customerList, setCustomerList] = useState<ITCustomer[]>([]);
+  const [productDetailNoti, setProductDetailNoti] = useState<
+    {
+      proUnit: boolean;
+      proNum: boolean;
+    }[]
+  >([]);
   useEffect(() => {
     featchData();
   }, []);
@@ -156,10 +162,13 @@ export default function PageDetail() {
       } else {
         setCustomerPriceKey(undefined);
       }
-
+      console.log(cust);
       form.setFieldsValue({
         cusIdMembersoft: cust?.cusIdMembersoft,
         storeName: cust?.storeName,
+        cusName: `${cust?.firstName ? cust?.firstName : " "} ${
+          cust?.lastName ? cust?.lastName : " "
+        }`,
       });
     } else {
       form.resetFields();
@@ -199,7 +208,13 @@ export default function PageDetail() {
         unitList: resProductUnit,
         priceCal: Number(resPrice.price) ? Number(resPrice.price) : 0,
       };
+
       setBillProducts([...billProducts, product]);
+      const noti = {
+        proUnit: true,
+        proNum: true,
+      };
+      setProductDetailNoti([...productDetailNoti, noti]);
     }
   };
   function removeProductItems(index: number): void {
@@ -208,6 +223,12 @@ export default function PageDetail() {
       const billProduct = [...prevState];
       billProduct.splice(index, 1);
       return billProduct;
+    });
+    setProductDetailNoti((prevState) => {
+      // Create a new array excluding the element at the specified index
+      const noti = [...prevState];
+      noti.splice(index, 1);
+      return noti;
     });
   }
   const onSelectProductUnit = (
@@ -224,8 +245,19 @@ export default function PageDetail() {
           ? products[index].priceCal
           : 0 / unitCalPrice.unitNumPrice
         : 0;
-    products[index] = { ...products[index], proPrice: proPrice };
-
+    products[index] = {
+      ...products[index],
+      proPrice: proPrice,
+      proUnit: unitCalPrice?.unitName,
+    };
+    const noti = productDetailNoti;
+    if (unitId) {
+      noti[index] = { ...noti[index], proUnit: true };
+      setProductDetailNoti(noti);
+    } else {
+      noti[index] = { ...noti[index], proUnit: false };
+      setProductDetailNoti(noti);
+    }
     setBillProducts([...products]);
   };
   function updateBillProductsNum(
@@ -240,6 +272,14 @@ export default function PageDetail() {
       proNum: value,
       proPriceTotal: proPriceTotal,
     };
+    const noti = productDetailNoti;
+    if (value) {
+      noti[index] = { ...noti[index], proNum: true };
+      setProductDetailNoti(noti);
+    } else {
+      noti[index] = { ...noti[index], proNum: false };
+      setProductDetailNoti(noti);
+    }
     const total = data.reduce(
       (sum, current) => sum + Number(current.proPriceTotal),
       0
@@ -259,25 +299,55 @@ export default function PageDetail() {
       remark: values.remark,
       deliveryStatus: values.deliveryStatus,
       shippingAddress: "",
+      cusIdMembersoft: values.cusIdMembersoft,
+      cusName: values.cusName,
     };
-    const billDetail = billProducts.map((data) => ({
-      proId: data.proId,
-      proName: data.nameThai,
-      proNum: data.proNum,
-      proUnit: data.proUnit,
-      proPrice: String(data.proPrice),
-      proPriceTotal: String(data.proPriceTotal),
-    }));
-    const form = { ...bill, billDetail: billDetail };
-    await billServices
-      .createBill(form)
-      .then((data) => {
-        message.success("สำเร็จ");
-        router.push("/page/bill");
-      })
-      .catch((err) => {
-        message.error(err.message);
-      });
+    let notiStatus = true;
+    const billDetail = billProducts.map((data, index) => {
+      const noti = productDetailNoti;
+
+      if (data.proNum) {
+        noti[index] = { ...noti[index], proNum: true };
+        setProductDetailNoti(noti);
+      } else {
+        noti[index] = { ...noti[index], proNum: false };
+        notiStatus = false;
+        setProductDetailNoti(noti);
+      }
+      if (data.proUnit) {
+        noti[index] = { ...noti[index], proUnit: true };
+        setProductDetailNoti(noti);
+      } else {
+        notiStatus = false;
+        noti[index] = { ...noti[index], proUnit: false };
+        setProductDetailNoti(noti);
+      }
+      console.log(noti);
+      return {
+        proId: data.proId,
+        proName: data.nameThai,
+        proNum: data.proNum,
+        proUnit: data.proUnit,
+        proPrice: String(data.proPrice),
+        proPriceTotal: String(data.proPriceTotal),
+      };
+    });
+
+    if (!notiStatus) {
+      message.error("กรุณากรอกข้อมูลสินค้าให้ครบถ่วน");
+      return;
+    } else {
+      const form = { ...bill, billDetail: billDetail };
+      await billServices
+        .createBill(form)
+        .then((data) => {
+          message.success("สำเร็จ");
+          router.push("/page/bill");
+        })
+        .catch((err) => {
+          message.error(err.message);
+        });
+    }
   }
 
   return (
@@ -328,6 +398,9 @@ export default function PageDetail() {
               <Form.Item name={"storeName"} hidden>
                 <Input readOnly />
               </Form.Item>
+              <Form.Item name={"cusName"} hidden>
+                <Input readOnly />
+              </Form.Item>
             </Col>
             <Col span={24} md={8}>
               <Form.Item label="รหัสลูกค้า" name={"cusId"}>
@@ -368,7 +441,7 @@ export default function PageDetail() {
                 className=" w-full"
                 rules={[{ required: true, message: "กรุณากรอก" }]}
               >
-                <InputNumber />
+                <InputNumber min={0} />
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
@@ -418,6 +491,7 @@ export default function PageDetail() {
           removeProductItems={removeProductItems}
           updateBillProductsNum={updateBillProductsNum}
           onSelectProductUnit={onSelectProductUnit}
+          productDetailNoti={productDetailNoti}
         />
       </Card>
 

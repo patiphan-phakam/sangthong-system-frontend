@@ -165,7 +165,7 @@ export const BillDetailProduct: React.FC<Props> = ({
         </Form>
         <Table
           loading={managementProduct.loading}
-          key={"id"}
+          rowKey={"id"}
           columns={columns}
           dataSource={managementProduct.dataProduct}
           pagination={managementProduct.pagination}

@@ -19,6 +19,10 @@ import { CheckCircleFilled, CloseCircleFilled } from "@ant-design/icons";
 
 type Props = {
   billProducts: TBillProducts[];
+  productDetailNoti: {
+    proUnit: boolean;
+    proNum: boolean;
+  }[];
   removeProductItems: (index: number) => void;
   // onChangePagination: (pagination: TablePaginationConfig) => void;
   updateBillProductsNum: (index: number, value: string | number | null) => void;
@@ -26,6 +30,7 @@ type Props = {
 };
 export const BillDetailTable: React.FC<Props> = ({
   billProducts,
+  productDetailNoti,
   removeProductItems,
   updateBillProductsNum,
   // onChangePagination,
@@ -60,6 +65,11 @@ export const BillDetailTable: React.FC<Props> = ({
       width: 50,
       render: (proId: string, record, index: number) => (
         <Select
+          status={
+            productDetailNoti && !productDetailNoti[index].proUnit
+              ? "error"
+              : undefined
+          }
           className=" w-full"
           onSelect={(unitId) => onSelectProductUnit(index, unitId)}
           options={record.unitList.map((unit) => ({
@@ -75,11 +85,19 @@ export const BillDetailTable: React.FC<Props> = ({
       key: "proNum",
       width: 10,
       render: (proId: string, record, index: number) => (
-        <InputNumber
-          onChange={(value: string | number | null) =>
-            updateBillProductsNum(index, value)
-          }
-        />
+        <div>
+          <InputNumber
+            min={0}
+            status={
+              productDetailNoti && !productDetailNoti[index].proNum
+                ? "error"
+                : undefined
+            }
+            onChange={(value: string | number | null) =>
+              updateBillProductsNum(index, value)
+            }
+          />
+        </div>
       ),
     },
     {
