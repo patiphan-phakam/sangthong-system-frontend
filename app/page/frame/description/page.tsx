@@ -118,7 +118,7 @@ const TableDetailFrame: React.FC = (): React.ReactElement => {
         <Card
           title={
             <div className="flex justify-between pb-2">
-              <div className=" ont-bold text-2xl">รายละเอียดขึ้นโครง</div>
+              <div className=" font-bold text-2xl">รายละเอียดขึ้นโครง</div>
             </div>
           }
           styles={{ body: { padding: 15 } }}

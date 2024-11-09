@@ -147,7 +147,7 @@ export default function Page() {
       <Card
         title={
           <div className="flex justify-between pb-2">
-            <div className=" ont-bold text-2xl">{`Bill`}</div>
+            <div className="font-bold text-2xl">{`Bill`}</div>
             <Link href={"/page/bill/create-bill"}>
               <Button type="primary">เพิ่ม</Button>
             </Link>

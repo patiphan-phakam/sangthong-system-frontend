@@ -133,11 +133,15 @@ export default function Page() {
 
   return (
     <Spin spinning={managementData.loading} size="large">
-      <Divider orientation="left" orientationMargin="0">
+      {/* <Divider orientation="left" orientationMargin="0">
         <div className=" font-bold text-2xl ">Role</div>
-      </Divider>
+      </Divider> */}
       <div className=" grid grid-cols-2  gap-2">
-        <Card styles={{ body: { padding: 15 } }} title="Role">
+        <Card
+          style={{ minHeight: "450px" }}
+          styles={{ body: { padding: 15 } }}
+          title={<div className=" font-bold text-2xl">Role</div>}
+        >
           <div className=" flex justify-end">
             <Button type="primary" onClick={() => onClickModal("create", null)}>
               Add Module
@@ -149,19 +153,23 @@ export default function Page() {
               setManagementData={setManagementData}
             />
           </div>
-        </Card>
-        <Card styles={{ body: { padding: 15 } }} title="Role Detail">
-          <div>
-            {managementData.roleSelect ? (
+        </Card>{" "}
+        {managementData.roleSelect ? (
+          <Card
+            style={{ minHeight: "450px" }}
+            styles={{ body: { padding: 15 } }}
+            title={<div className=" font-bold text-2xl">Role Detail</div>}
+          >
+            <div>
               <RoleDetail
                 managementData={managementData}
                 setManagementData={setManagementData}
               />
-            ) : (
-              <></>
-            )}
-          </div>
-        </Card>
+            </div>
+          </Card>
+        ) : (
+          <></>
+        )}
       </div>
       <RoleCreate
         form={form}

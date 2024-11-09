@@ -76,7 +76,7 @@ export default function Page() {
       <Card
         title={
           <div className="flex justify-between pb-2">
-            <div className=" ont-bold text-2xl">รายการลูกค้า</div>
+            <div className=" font-bold text-2xl">รายการลูกค้า</div>
             <div>
               <Button
                 href="/page/customers-management/customers/create-customer"

@@ -94,10 +94,10 @@ export default function CreateUserPage() {
 
   return (
     <Spin spinning={loading} size="large">
-      <Divider orientation="left" orientationMargin="0">
-        <div className=" font-bold text-2xl ">สร้างโครง</div>
-      </Divider>
-      <Card styles={{ body: { padding: 15 } }}>
+      <Card
+        styles={{ body: { padding: 15 } }}
+        title={<div className=" font-bold text-2xl ">สร้างโครง</div>}
+      >
         <CreateFrameForm
           createForm={createForm}
           carDetails={carDetails}

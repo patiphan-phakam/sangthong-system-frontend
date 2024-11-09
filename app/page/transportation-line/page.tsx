@@ -180,7 +180,7 @@ export default function Page() {
       <Card
         title={
           <div className="flex justify-between pb-2">
-            <div className=" ont-bold text-2xl">สายการขนส่ง</div>
+            <div className=" font-bold text-2xl">สายการขนส่ง</div>
             <Button type="primary" onClick={() => onClickModal("create", null)}>
               เพิ่ม
             </Button>
