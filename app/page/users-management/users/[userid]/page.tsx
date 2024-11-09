@@ -104,11 +104,10 @@ export default function DetailUserPage() {
 
   return (
     <Spin spinning={loading} size="large">
-      <Divider orientation="left" orientationMargin="0">
-        <div className=" font-bold text-2xl ">ข้อมูลผู้ใช้งาน</div>
-      </Divider>
-
-      <Card styles={{ body: { padding: 15 } }}>
+      <Card
+        styles={{ body: { padding: 15 } }}
+        title={<div className=" font-bold text-2xl ">ข้อมูลผู้ใช้งาน</div>}
+      >
         <Tabs
           onChange={onChange}
           items={[

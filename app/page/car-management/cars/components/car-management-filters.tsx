@@ -30,29 +30,29 @@ export const CarManagementFilters: React.FC<props> = ({
         onFinish={onSubmitFilters}
       >
         <Row gutter={[8, 0]}>
-          <Col span={6}>
+          <Col span={6} sm={24} md={6}>
             <Form.Item label={`ชื่อรถยนต์`} name={`carName`}>
               <Input />
             </Form.Item>
           </Col>
-          <Col span={6}>
+          <Col span={6} sm={24} md={6}>
             <Form.Item label={`ยี่ห้อ`} name={`carBrand`}>
               <Input />
             </Form.Item>
           </Col>
-          <Col span={6}>
+          <Col span={6} sm={24} md={6}>
             <Form.Item label={`รุ่นที่ผลิต`} name={`carModel`}>
               <Input />
             </Form.Item>
           </Col>
-          <Col span={6}>
+          <Col span={6} sm={24} md={6}>
             <Form.Item label={`ป้ายทะเบียน`} name={`carRegistration`}>
               <Input />
             </Form.Item>
           </Col>
-          <Col span={24} className="flex justify-start">
+          <Col span={24} className="flex justify-end">
             <Form.Item>
-              <Button type="primary" htmlType="submit">{`ยืนยัน`}</Button>
+              <Button type="primary" htmlType="submit">{`ค้นหา`}</Button>
             </Form.Item>
           </Col>
         </Row>

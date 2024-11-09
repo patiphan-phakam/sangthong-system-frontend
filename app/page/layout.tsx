@@ -59,39 +59,42 @@ export default function MainLayout({
           colorPrimary: "#00a191",
           colorLink: "#008075",
         },
+        components: { Layout: { colorBgLayout: "#e1e1e1 " } },
       }}
     >
-      <Layout className=" h-screen">
+      <Layout className=" min-h-screen h-full  ">
         <Sider
           width={200}
           trigger={null}
           collapsible
           collapsed={collapsed}
-          className="hidden md:block"
+          className="hidden md:block  "
         >
-          <div className="flex justify-center bg-white py-4">
-            <Image
-              width={0}
-              height={0}
-              sizes="100vw"
-              style={
-                !collapsed
-                  ? { width: "100px", height: "auto" }
-                  : { width: "50px", height: "auto" }
-              }
-              src="/sangthong.png"
-              className={` h-auto`}
-              alt={""}
-            />
+          <div className=" min-h-screen h-full bg-white">
+            <div className="flex justify-center bg-white py-4 ">
+              <Image
+                width={0}
+                height={0}
+                sizes="100vw"
+                style={
+                  !collapsed
+                    ? { width: "100px", height: "auto" }
+                    : { width: "50px", height: "auto" }
+                }
+                src="/sangthong.png"
+                className={` h-auto`}
+                alt={""}
+              />
+            </div>
+            {session.user && (
+              <Menu
+                mode="inline"
+                defaultSelectedKeys={[currentPath]}
+                style={{ borderRight: 0 }}
+                items={menuSider(session?.user)}
+              />
+            )}
           </div>
-          {session.user && (
-            <Menu
-              mode="inline"
-              defaultSelectedKeys={[currentPath]}
-              style={{ height: "100%", borderRight: 0 }}
-              items={menuSider(session?.user)}
-            />
-          )}
         </Sider>
         <Layout>
           <div className="w-full">
@@ -114,6 +117,7 @@ export default function MainLayout({
               paddingLeft: 10,
               paddingRight: 10,
               margin: 0,
+              marginBottom: 20,
             }}
           >
             {children}

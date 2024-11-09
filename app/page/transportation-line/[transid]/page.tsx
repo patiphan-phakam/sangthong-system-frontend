@@ -100,7 +100,7 @@ export default function Page() {
       <Card
         title={
           <div className="flex justify-between pb-2">
-            <div className=" ont-bold text-2xl">
+            <div className=" font-bold text-2xl">
               สายการขนส่ง :{transport?.name}
             </div>
             <div></div>

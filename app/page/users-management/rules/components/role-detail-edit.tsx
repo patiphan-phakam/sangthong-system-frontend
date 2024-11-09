@@ -125,7 +125,12 @@ export const RoleDetail: React.FC<Props> = ({
           </Button>
         </div>
         <div>
-          <Form form={formEdit} labelCol={{ span: 4 }} onFinish={editRole}>
+          <Form
+            form={formEdit}
+            // labelCol={{ span: 4 }}
+            onFinish={editRole}
+            layout="vertical"
+          >
             <Form.Item<TdataRole> name="roleId" hidden>
               <Input />
             </Form.Item>

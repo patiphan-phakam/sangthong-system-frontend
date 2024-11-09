@@ -48,10 +48,10 @@ export default function CreateUserPage() {
 
   return (
     <Spin spinning={loading} size="large">
-      <Divider orientation="left" orientationMargin="0">
-        <div className=" font-bold text-2xl ">เพิ่มผู้ใช้งาน</div>
-      </Divider>
-      <Card styles={{ body: { padding: 15 } }}>
+      <Card
+        styles={{ body: { padding: 15 } }}
+        title={<div className=" font-bold text-2xl ">เพิ่มผู้ใช้งาน</div>}
+      >
         <UserCreateForm addUserForm={addUserForm} onCreateUser={onCreateUser} />
       </Card>
     </Spin>

@@ -81,7 +81,7 @@ export default function UserPage() {
       <Card
         title={
           <div className="flex justify-between pb-2">
-            <div className=" ont-bold text-2xl">จัดการผู้ใช้งาน</div>
+            <div className=" font-bold text-2xl">จัดการผู้ใช้งาน</div>
             <Button
               href="/page/users-management/users/create-user"
               type="primary"

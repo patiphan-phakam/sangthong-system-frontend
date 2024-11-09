@@ -105,9 +105,10 @@ const Navigation: React.FC<Prop> = ({
         <Menu
           mode="inline"
           defaultSelectedKeys={[currentPath]}
-          style={{ height: "100%", borderRight: 0 }}
+          style={{ borderRight: 0 }}
           items={menuSider(session?.user)}
           onClick={() => setOpen(!open)}
+          className=" h-screen"
         />
       </Drawer>
     </>

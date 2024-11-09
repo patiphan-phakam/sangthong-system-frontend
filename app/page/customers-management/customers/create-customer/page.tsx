@@ -39,10 +39,10 @@ export default function CreateCustomerPage() {
 
   return (
     <Spin spinning={loading} size="large">
-      <Divider orientation="left" orientationMargin="0">
-        <div className=" font-bold text-2xl ">Create Customer</div>
-      </Divider>
-      <Card styles={{ body: { padding: 15 } }}>
+      <Card
+        styles={{ body: { padding: 15 } }}
+        title={<div className=" font-bold text-2xl ">Create Customer</div>}
+      >
         <CustomerCreateForm
           addCustomerForm={addCustomerForm}
           onCreateCustomer={onCreateCustomer}
