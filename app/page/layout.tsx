@@ -9,7 +9,7 @@ import { signIn, useSession } from "next-auth/react";
 import { UserProfileType } from "@/types";
 import config from "@/config";
 import { useRefreshToken } from "../lib/axios/hooks/useRefreshToken";
-
+import Image from "next/image";
 export default function MainLayout({
   children,
 }: {
@@ -70,7 +70,19 @@ export default function MainLayout({
           className="hidden md:block"
         >
           <div className="flex justify-center bg-white py-4">
-            {/* <img src="/images/sangthong-logo.png" alt="logo-page" className={`${collapsed ? "w-14 h-auto" : "w-28 h-auto"}`} /> */}
+            <Image
+              width={0}
+              height={0}
+              sizes="100vw"
+              style={
+                !collapsed
+                  ? { width: "100px", height: "auto" }
+                  : { width: "50px", height: "auto" }
+              }
+              src="/sangthong.png"
+              className={` h-auto`}
+              alt={""}
+            />
           </div>
           {session.user && (
             <Menu

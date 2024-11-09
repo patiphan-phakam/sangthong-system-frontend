@@ -87,20 +87,23 @@ export default function Login() {
           token: {
             colorPrimary: "#00a191",
           },
-        }}>
+        }}
+      >
         <div className="grid grid-cols-1 md:grid-cols-2">
           <div
             className=" hidden md:block  overflow-hidden"
-            style={{ backgroundColor: "#fff" }}>
+            style={{ backgroundColor: "#fff" }}
+          >
             <img
-              src="/drug.jpg"
-              // alt="logo-page"
+              src="/images/sangthong.png"
+              alt="logo-page"
               // className={`object-contain h-full `}
             />
           </div>
           <div
             className="  overflow-hidden"
-            style={{ backgroundColor: "#00a191" }}>
+            style={{ backgroundColor: "#00a191" }}
+          >
             <div className="flex justify-center items-center h-screen w-full ">
               <Card className="p-5">
                 <Form
@@ -108,7 +111,8 @@ export default function Login() {
                   initialValues={{ remember: false }}
                   onFinish={onFinish}
                   autoComplete="off"
-                  layout="vertical">
+                  layout="vertical"
+                >
                   <div className="flex justify-center m-5 mb-8">
                     <img
                       src="/sangthong.png"
@@ -124,7 +128,8 @@ export default function Login() {
                         required: true,
                         message: "Please input your username!",
                       },
-                    ]}>
+                    ]}
+                  >
                     <Input
                       style={{ width: "100%" }}
                       onChange={(event) =>
@@ -144,7 +149,8 @@ export default function Login() {
                         required: true,
                         message: "Please input your password!",
                       },
-                    ]}>
+                    ]}
+                  >
                     <Input.Password
                       onChange={(event) =>
                         setUser((prev: any) => ({

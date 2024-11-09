@@ -1,5 +1,5 @@
 "use client";
-
+import Image from "next/image";
 import { Button, Drawer, Dropdown, Menu, Space } from "antd";
 import { Header } from "antd/es/layout/layout";
 import MenuNav, { menuSider } from "@/config/menu";
@@ -86,10 +86,14 @@ const Navigation: React.FC<Prop> = ({
         styles={{ body: { padding: "0px" } }}
         title={
           <div className="flex justify-center bg-white ">
-            <img
-              src="/images/sangthong-logo.png"
-              alt="logo-page"
+            <Image
+              width={0}
+              height={0}
+              sizes="100vw"
+              style={{ width: "100px", height: "auto" }}
+              src="/sangthong.png"
               className={` h-auto`}
+              alt={""}
             />
           </div>
         }
