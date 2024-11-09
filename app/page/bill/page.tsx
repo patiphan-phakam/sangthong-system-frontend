@@ -153,6 +153,7 @@ export default function Page() {
             </Link>
           </div>
         }
+        styles={{ body: { padding: 15 } }}
       >
         <BillFilter formFilter={formFilter} onFilter={onFilter} />
       </Card>

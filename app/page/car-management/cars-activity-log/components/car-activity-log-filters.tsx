@@ -52,13 +52,10 @@ export const CarActivityLogFilters: React.FC<props> = ({
               <Select placeholder={`Please Select`} options={optionsUser} />
             </Form.Item>
           </Col>
-
-          <Col span={24} className="flex justify-end">
-            <Form.Item>
-              <Button type="primary" htmlType="submit">{`ค้นหา`}</Button>
-            </Form.Item>
-          </Col>
         </Row>
+        <div className="flex justify-end ">
+          <Button type="primary" htmlType="submit">{`ค้นหา`}</Button>
+        </div>
       </Form>
     </div>
   );

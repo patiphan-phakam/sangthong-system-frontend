@@ -407,8 +407,10 @@ export default function PageDetail() {
     <Spin spinning={managementData.loading} size="large">
       <Card
         title={
-          <div className="flex justify-between">
-            <div className=" text-1xl">รายละเอียดแพ็กของ</div>
+          <div className="md:flex md:justify-between space-y-4">
+            <div className=" text-1xl  items-center mt-2">
+              รายละเอียดแพ็กของ
+            </div>
             <div>
               {managementData.dataBillPack && (
                 <Space>

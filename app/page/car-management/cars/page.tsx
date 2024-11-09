@@ -214,12 +214,10 @@ export default function Page() {
             </div>
           }
         >
-          <div>
-            <CarManagementFilters
-              formFilter={formFilter}
-              onSubmitFilters={onSubmitFilters}
-            />
-          </div>
+          <CarManagementFilters
+            formFilter={formFilter}
+            onSubmitFilters={onSubmitFilters}
+          />
         </Card>
         <Card styles={{ body: { padding: 15 } }}>
           <div>

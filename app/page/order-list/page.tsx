@@ -89,6 +89,7 @@ export default function Page() {
             <div></div>
           </div>
         }
+        styles={{ body: { padding: 15 } }}
       >
         <OrderFilter formFilter={formFilter} onFilter={onFilter} />
       </Card>

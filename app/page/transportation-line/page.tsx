@@ -186,6 +186,7 @@ export default function Page() {
             </Button>
           </div>
         }
+        styles={{ body: { padding: 15 } }}
       >
         <TransportFilter formFilter={formFilter} onFilter={onFilter} />
       </Card>

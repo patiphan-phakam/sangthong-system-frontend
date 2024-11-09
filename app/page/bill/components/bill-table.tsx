@@ -109,7 +109,7 @@ export const BillTable: React.FC<Props> = ({
         <div className=" flex space-x-2">
           <Button
             size="small"
-            type="primary"
+            type="default"
             onClick={() => onClickModal("detail", record)}
           >
             รายละเอียด
@@ -118,7 +118,7 @@ export const BillTable: React.FC<Props> = ({
       ),
     },
     {
-      title: "#",
+      title: "...",
       dataIndex: "billId",
       key: "billId",
       render: (billId: number, record: TdataBill) => (
