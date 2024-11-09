@@ -17,6 +17,7 @@ import {
   Modal,
   Space,
   UploadFile,
+  InputNumber,
 } from "antd";
 import React, { useEffect, useRef, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
@@ -51,7 +52,9 @@ export default function PageDetail() {
   const params = useParams<{
     billid: string;
   }>();
+  const [modalCrates, setModalCrates] = useState(false);
   const [formFilter] = useForm();
+  const [formCrates] = useForm();
   const [modal, contextHolder] = Modal.useModal();
   const [managementData, setManagementData] = useState<TmanagementDataBillPack>(
     {
@@ -380,16 +383,26 @@ export default function PageDetail() {
               <div class="print-section">
                 <div className="print-section">
                   <div>
-                    <span  className="header">รหัสลูกค้า: ${resCustomer.cusIdMembersoft}</span> 12345
+                    <span  className="header">รหัสลูกค้า: ${
+                      resCustomer.cusIdMembersoft
+                    }</span> 12345
                   </div>
                   <div>
-                    <span  className="header">ชื่อร้าน: ${resCustomer.storeName}</span>
+                    <span  className="header">ชื่อร้าน: ${
+                      resCustomer.storeName
+                    }</span>
                   </div>
                   <div>
-                    <span  className="header">จำนวนลัง: ${managementData && managementData.dataBill?.numberCrates ? managementData.dataBill?.numberCrates.toString() : '0'}ลัง</span>
+                    <span  className="header">จำนวนลัง: ${
+                      managementData && managementData.dataBill?.numberCrates
+                        ? managementData.dataBill?.numberCrates.toString()
+                        : "0"
+                    } ลัง</span>
                   </div>
                   <div>
-                    <span className="info-label">ที่อยู่: ${resCustomer.address}</span> 
+                    <span className="info-label">ที่อยู่: ${
+                      resCustomer.address
+                    }</span> 
                   </div>
                 </div>
               </div>
@@ -401,6 +414,22 @@ export default function PageDetail() {
         printWindow.print();
       }
     }
+  };
+
+  const onFinishCrates = async (event: { numberCrates: number }) => {
+    if (event) {
+      const newEvent = { numberCrates: event.numberCrates.toString() };
+      const resCrete = await billServices.updateBill(params.billid, newEvent);
+      if (resCrete) {
+        message.success("สำเร็จ");
+      }
+      setManagementData({
+        ...managementData,
+        loading: true,
+      });
+      formCrates.resetFields();
+    }
+    setModalCrates(false);
   };
 
   return (
@@ -460,6 +489,23 @@ export default function PageDetail() {
                     // }
                   >
                     บันทึก
+                  </Button>
+                  <Button
+                    type="primary"
+                    onClick={() => {
+                      formCrates.setFieldValue(
+                        "numberCrates",
+                        billCheckDetail.numberCrates
+                      ),
+                        setModalCrates(true);
+                    }}
+                    // disabled={
+                    //   managementData.dataBillPack.status === "INPROGRESS"
+                    //     ? false
+                    //     : true
+                    // }
+                  >
+                    กำหนดลังแพ็กของ
                   </Button>
                 </Space>
               )}
@@ -557,6 +603,34 @@ export default function PageDetail() {
         />
       </Card>
       {contextHolder}
+      <Modal
+        title="จำนวนลัง"
+        open={modalCrates}
+        footer={[]}
+        onCancel={() => {
+          setModalCrates(false), formCrates.resetFields();
+        }}
+      >
+        <Form form={formCrates} onFinish={onFinishCrates}>
+          <Form.Item name={"numberCrates"}>
+            <InputNumber min={0} className="w-full" />
+          </Form.Item>
+          <Form.Item className=" flex justify-center">
+            <Space>
+              <Button htmlType="submit" type="primary">
+                ยืนยัน
+              </Button>
+              <Button
+                onClick={() => {
+                  setModalCrates(false), formCrates.resetFields();
+                }}
+              >
+                ยกเลิก
+              </Button>
+            </Space>
+          </Form.Item>
+        </Form>
+      </Modal>
     </Spin>
   );
 }

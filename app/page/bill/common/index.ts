@@ -66,6 +66,7 @@ export type TdataBillUpdateDto = {
   shippingAddress?: string;
   createdAt?: Date | string | null;
   updatedAt?: Date | string | null;
+  numberCrates?: string;
 };
 
 export type TbillFilter = {
