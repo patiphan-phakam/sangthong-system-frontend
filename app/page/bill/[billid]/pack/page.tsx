@@ -18,7 +18,7 @@ import {
   Space,
   UploadFile,
 } from "antd";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
 import { useParams } from "next/navigation";
@@ -26,6 +26,7 @@ import { formatDateTimeTh } from "@/utils";
 import {
   ExclamationCircleFilled,
   ExclamationCircleOutlined,
+  PrinterOutlined,
 } from "@ant-design/icons";
 import { TmanagementDataBillPack } from "./common/bill-pack";
 import BillServices from "../../services/bill.service";
@@ -36,6 +37,8 @@ import { BillDetailImageForm } from "./components/ิิbill-detail-image-form";
 import { BillDetailImagCheck } from "./components/ิิbill-detail-image-check";
 import BillCheckServices from "../inprogress/services/bill-check.service";
 import { TdataBillCheckImages } from "../inprogress/common/bill-check";
+import CustomerServices from "@/app/page/customers-management/customers/services/index.service";
+import { TdataBill } from "../../common";
 
 const { Title, Text } = Typography;
 
@@ -43,6 +46,7 @@ export default function PageDetail() {
   const useAxiosAuth = UseAxiosAuth();
   const billPackServices = BillPackServices(useAxiosAuth);
   const billCheckServices = BillCheckServices(useAxiosAuth);
+  const customerServices = CustomerServices(useAxiosAuth);
   const billServices = BillServices(useAxiosAuth);
   const params = useParams<{
     billid: string;
@@ -68,6 +72,28 @@ export default function PageDetail() {
   const [billCheckImages, setBillCheckImages] = useState<
     TdataBillCheckImages[]
   >([]);
+  const [billCheckDetail, setBillCheckDetail] = useState<TdataBill>({
+    id: 0,
+    billId: "undefined",
+    cusId: "undefined",
+    cusIdMembersoft: "undefined",
+    cusName: "undefined",
+    storeName: "undefined",
+    totalPrice: 0,
+    remark: "undefined",
+    billStatus: "NEW",
+    billWithdrawStatus: "undefined",
+    billCheckStatus: "undefined",
+    billPackingStatus: "undefined",
+    packingStatus: "undefined",
+    paymentType: "undefined",
+    paymentPeriod: "undefined",
+    shippingAddress: "undefined",
+    createdAt: "undefined",
+    updatedAt: "undefined",
+    billDetail: [],
+  });
+
   useEffect(() => {
     if (managementData.loading) featchData();
   }, [managementData.loading]);
@@ -116,6 +142,7 @@ export default function PageDetail() {
     const billPackImages = await billPackServices.findPackImageByBillPackId(
       resBillPack.billPackId
     );
+    setBillCheckDetail(resBill);
     setManagementData({
       ...managementData,
       dataBillPackDetail: resbBillPackDetiil.data,
@@ -298,6 +325,84 @@ export default function PageDetail() {
       onCancel() {},
     });
   }
+
+  const handlePrint = async () => {
+    const resCustomer = await customerServices.findCustomerByCustomerId(
+      billCheckDetail.cusId
+    );
+    if (resCustomer) {
+      const printWindow = window.open("", "_blank");
+      if (printWindow) {
+        printWindow.document.open();
+        printWindow.document.write(`
+          <html>
+            <head>
+              <title>Print</title>
+              <style>
+                @media print {
+                  @page {
+                    size: A4;
+                    margin: 0;
+                  }
+                  body, html {
+                    width: 100%;
+                    height: 100%;
+                    margin: 0;
+                    padding: 0;
+                    font-family: Arial, sans-serif;
+                    display: flex;
+                    justify-content: center;
+                    align-items: flex-start; /* จัดให้ชิดขอบบน */
+                  }
+                  .print-section {
+                    width: 50mm; /* กำหนดความกว้างเท่ากับ 1/6 ของหน้ากระดาษ A4 */
+                    padding: 10px;
+                    border: 1px solid #000;
+                    box-sizing: border-box;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+                    font-size: 12px;
+                    margin-top: 2mm; /* เพิ่มระยะห่างจากขอบบนกระดาษเล็กน้อย */
+                  }
+                  .header {
+                    font-size: 16px;
+                    font-weight: bold;
+                    text-align: center;
+                  }
+                  .info-label {
+                    text-transform: uppercase;
+                  }
+                }
+              </style>
+            </head>
+            <body>
+              <div class="print-section">
+                <div className="print-section">
+                  <div>
+                    <span  className="header">รหัสลูกค้า: ${resCustomer.cusIdMembersoft}</span> 12345
+                  </div>
+                  <div>
+                    <span  className="header">ชื่อร้าน: ${resCustomer.storeName}</span>
+                  </div>
+                  <div>
+                    <span  className="header">จำนวนลัง: ${managementData && managementData.dataBill?.numberCrates ? managementData.dataBill?.numberCrates.toString() : '0'}ลัง</span>
+                  </div>
+                  <div>
+                    <span className="info-label">ที่อยู่: ${resCustomer.address}</span> 
+                  </div>
+                </div>
+              </div>
+              </div>
+            </body>
+          </html>
+        `);
+        printWindow.document.close();
+        printWindow.print();
+      }
+    }
+  };
+
   return (
     <Spin spinning={managementData.loading} size="large">
       <Card
@@ -409,6 +514,18 @@ export default function PageDetail() {
               >
                 <Typography className="text-base">{`${managementData.dataBill?.remark}`}</Typography>
               </Form.Item>
+            </Col>
+          </Row>
+          <Row>
+            <Col xs={24} sm={24} md={8} lg={8}>
+              <Button
+                size="small"
+                icon={<PrinterOutlined />}
+                onClick={handlePrint}
+                danger
+              >
+                พิมพ์
+              </Button>
             </Col>
           </Row>
         </Form>

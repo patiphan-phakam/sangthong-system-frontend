@@ -44,6 +44,7 @@ export type TdataBill = {
   createdAt?: string | null | Date | undefined;
   updatedAt: Date | string;
   billDetail: any[] | null;
+  numberCrates?: string;
 };
 
 export type TdataBillCreateDto = { billId: string };
