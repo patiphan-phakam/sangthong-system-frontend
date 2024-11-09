@@ -40,6 +40,7 @@ import BillCheckServices from "../inprogress/services/bill-check.service";
 import { TdataBillCheckImages } from "../inprogress/common/bill-check";
 import CustomerServices from "@/app/page/customers-management/customers/services/index.service";
 import { TdataBill } from "../../common";
+import { ITCustomer } from "@/app/page/frame/common";
 
 const { Title, Text } = Typography;
 
@@ -56,6 +57,7 @@ export default function PageDetail() {
   const [formFilter] = useForm();
   const [formCrates] = useForm();
   const [modal, contextHolder] = Modal.useModal();
+  const printRef = useRef<HTMLDivElement>(null);
   const [managementData, setManagementData] = useState<TmanagementDataBillPack>(
     {
       pagination: {
@@ -95,6 +97,17 @@ export default function PageDetail() {
     createdAt: "undefined",
     updatedAt: "undefined",
     billDetail: [],
+  });
+  const [customer, setCustomer] = useState<ITCustomer>({
+    id: 0,
+    cusId: "undefined",
+    titleName: "undefined",
+    firstName: "undefined",
+    lastName: "undefined",
+    storeName: "undefined",
+    cusIdMembersoft: "undefined",
+    cusPriceNo: "undefined",
+    address: "undefined",
   });
 
   useEffect(() => {
@@ -137,6 +150,9 @@ export default function PageDetail() {
       params.billid
     );
 
+    const resCustomer = await customerServices.findCustomerByCustomerId(
+      resBill.cusId
+    );
     const billChackImages = await billCheckServices.findCheckImageByBillCheckId(
       resBillCheck.billCheckId
     );
@@ -146,6 +162,7 @@ export default function PageDetail() {
       resBillPack.billPackId
     );
     setBillCheckDetail(resBill);
+    setCustomer(resCustomer);
     setManagementData({
       ...managementData,
       dataBillPackDetail: resbBillPackDetiil.data,
@@ -330,10 +347,8 @@ export default function PageDetail() {
   }
 
   const handlePrint = async () => {
-    const resCustomer = await customerServices.findCustomerByCustomerId(
-      billCheckDetail.cusId
-    );
-    if (resCustomer) {
+    if (customer && printRef.current) {
+      const printContent = printRef.current.innerHTML;
       const printWindow = window.open("", "_blank");
       if (printWindow) {
         printWindow.document.open();
@@ -374,39 +389,14 @@ export default function PageDetail() {
                     text-align: center;
                   }
                   .info-label {
+                    font-size: 12px;
                     text-transform: uppercase;
                   }
                 }
               </style>
             </head>
             <body>
-              <div class="print-section">
-                <div className="print-section">
-                  <div>
-                    <span  className="header">รหัสลูกค้า: ${
-                      resCustomer.cusIdMembersoft
-                    }</span> 12345
-                  </div>
-                  <div>
-                    <span  className="header">ชื่อร้าน: ${
-                      resCustomer.storeName
-                    }</span>
-                  </div>
-                  <div>
-                    <span  className="header">จำนวนลัง: ${
-                      managementData && managementData.dataBill?.numberCrates
-                        ? managementData.dataBill?.numberCrates.toString()
-                        : "0"
-                    } ลัง</span>
-                  </div>
-                  <div>
-                    <span className="info-label">ที่อยู่: ${
-                      resCustomer.address
-                    }</span> 
-                  </div>
-                </div>
-              </div>
-              </div>
+                ${printContent}
             </body>
           </html>
         `);
@@ -631,6 +621,32 @@ export default function PageDetail() {
           </Form.Item>
         </Form>
       </Modal>
+      <div hidden>
+        <div ref={printRef} className="print-section">
+          <div className="print-section">
+            <div>
+              <span className="header">
+                รหัสลูกค้า: {" "}{customer.cusIdMembersoft}
+              </span>
+            </div>
+            <div>
+              <span className="header">ชื่อร้าน: {" "}{customer.storeName}</span>
+            </div>
+            <div>
+              <span className="header">
+                จำนวนลัง:{" "}
+                {managementData && managementData.dataBill?.numberCrates
+                  ? managementData.dataBill?.numberCrates.toString()
+                  : "0"}{" "}
+                ลัง
+              </span>
+            </div>
+            <div>
+              <span className="info-label">ที่อยู่: {customer.address}</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </Spin>
   );
 }

@@ -17,7 +17,6 @@ export const BillTable: React.FC<Props> = ({
   showConfirm,
 }) => {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 767);
-
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth <= 767);
     window.addEventListener("resize", handleResize);
@@ -100,6 +99,12 @@ export const BillTable: React.FC<Props> = ({
       key: "billStatus",
       align: "center",
       render: checkBillStatus,
+    },
+    {
+      title: "จำนวนลัง",
+      dataIndex: "numberCrates",
+      key: "numberCrates",
+      align: "center",
     },
     {
       title: "รายละเอียด",

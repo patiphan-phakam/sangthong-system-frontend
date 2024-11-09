@@ -52,6 +52,7 @@ export type ITCustomer = {
   storeName?: string;
   cusIdMembersoft?: string;
   cusPriceNo?: string;
+  address?: string;
 };
 export interface ITFrameForm {
   id?: string;
