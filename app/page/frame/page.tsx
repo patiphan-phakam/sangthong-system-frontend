@@ -1,4 +1,10 @@
-// "use client";
+"use client";
+import React from "react";
+
+export default function page() {
+  return <div>page</div>;
+}
+
 // import {
 //   Button,
 //   Card,

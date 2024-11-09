@@ -79,6 +79,7 @@ export default function UserPage() {
   return (
     <Spin spinning={loading} size="large">
       <Card
+        styles={{ body: { padding: 15 } }}
         title={
           <div className="flex justify-between pb-2">
             <div className=" font-bold text-2xl">จัดการผู้ใช้งาน</div>

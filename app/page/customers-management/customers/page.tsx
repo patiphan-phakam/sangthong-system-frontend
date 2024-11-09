@@ -74,6 +74,7 @@ export default function Page() {
   return (
     <Spin spinning={loading} size="large">
       <Card
+        styles={{ body: { padding: 15 } }}
         title={
           <div className="flex justify-between pb-2">
             <div className=" font-bold text-2xl">รายการลูกค้า</div>
@@ -82,7 +83,7 @@ export default function Page() {
                 href="/page/customers-management/customers/create-customer"
                 type="primary"
               >
-                Add Customer
+                เพิ่ม
               </Button>
             </div>
           </div>
