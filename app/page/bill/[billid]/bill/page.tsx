@@ -236,8 +236,8 @@ export default function PageDetail() {
     <Spin spinning={managementData.loading} size="large">
       <Card
         title={
-          <div className="flex justify-between">
-            <div className=" text-1xl">รายละเอียดบิล</div>
+          <div className="md:flex md:justify-between space-y-4">
+            <div className=" text-1xl   items-center  mt-2">รายละเอียดบิล</div>
             <div>
               {managementData.dataBillWithdraw && (
                 <Space>
@@ -293,7 +293,7 @@ export default function PageDetail() {
             </div>
           </div>
         }
-        styles={{ body: { paddingTop: "0px" } }}
+        // styles={{ body: { paddingTop: "0px" } }}
       >
         <div className=" flex justify-center">
           <Title level={4}>เบิกบิล</Title>
