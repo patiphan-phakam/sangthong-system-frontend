@@ -1,6 +1,7 @@
 import { TypeDateFilter } from "@/app/common";
 import { TablePaginationConfig } from "antd";
 import { TproductData } from "../../products/product/common";
+import { Data } from "@dnd-kit/core";
 
 export type TmanagementData = {
   pagination: TablePaginationConfig;
@@ -68,7 +69,7 @@ export type TdataBillUpdateDto = {
 
 export type TbillFilter = {
   typeDateFilter?: TypeDateFilter;
-  date?: Date | string;
+  date?: Date | string | Data[];
   billId?: string;
   cusId?: string;
   storeName?: string;

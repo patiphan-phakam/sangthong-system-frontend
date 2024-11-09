@@ -55,8 +55,8 @@ export const BillDetailTable: React.FC<Props> = ({
       key: "id",
       render: (value, record, index) => (
         <Image
-          width={"100px"}
-          height={"100px"}
+          width={"20px"}
+          height={"20px"}
           src={
             record.proImage
               ? `http://sangthongsaraburi.com/images/products/${record.proImage}`

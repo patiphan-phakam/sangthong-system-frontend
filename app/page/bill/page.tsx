@@ -25,6 +25,7 @@ import { BillFilter } from "./components/bill-filter";
 import { BillDetail } from "./components/bill-detail";
 import Link from "next/link";
 import { ExclamationCircleFilled } from "@ant-design/icons";
+import dayjs from "dayjs";
 
 export default function Page() {
   const useAxiosAuth = UseAxiosAuth();
@@ -37,7 +38,12 @@ export default function Page() {
       current: 1,
       pageSize: 10,
     },
-    params: {},
+    params: {
+      date: [
+        dayjs(new Date()).startOf("date"),
+        dayjs(new Date()).endOf("date"),
+      ],
+    },
     titleModal: "",
     loading: true,
     statusModal: false,
@@ -46,6 +52,14 @@ export default function Page() {
   });
   const [dataDetail, setDataDetail] = useState<any>();
   const [dataBillDetail, setDataBillDetail] = useState<any>();
+
+  useEffect(() => {
+    formFilter.setFieldValue("date", [
+      dayjs(new Date()).startOf("date"),
+      dayjs(new Date()).endOf("date"),
+    ]);
+    formFilter.setFieldValue("rangeDate", 'toDay');
+  }, []);
 
   useEffect(() => {
     if (managementData.loading) featchData();
@@ -58,7 +72,9 @@ export default function Page() {
     const take = Number(managementData.pagination.pageSize);
 
     const resBillAll = await billServices.findBills(
-      managementData.params,
+      {
+        ...managementData.params,
+      },
       skip,
       take
     );

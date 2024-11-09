@@ -2,14 +2,14 @@ import dayjs from "dayjs";
 
 export const getRangeDate = (value: string) => {
   if (value === "toDay") {
-    return [dayjs(new Date()), dayjs(new Date())];
+    return [dayjs(new Date()).startOf('date'), dayjs(new Date()).endOf('date')];
   } else if (value === "yesTerDay") {
     return [
-      dayjs(new Date()).subtract(1, "day"),
-      dayjs(new Date()).subtract(1, "day"),
+      dayjs(new Date()).startOf('date').subtract(1, "day"),
+      dayjs(new Date()).endOf('date').subtract(1, "day"),
     ];
   } else if (value === "thisWeek") {
-    return [dayjs(new Date()).startOf("week"), dayjs(new Date()).endOf("week")];
+    return [dayjs(new Date()).startOf('date').startOf("week"), dayjs(new Date()).endOf('date').endOf("week")];
   } else if (value === "lastWeek") {
     return [
       dayjs(new Date()).subtract(1, "week").startOf("week"),

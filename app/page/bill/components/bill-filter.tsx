@@ -12,7 +12,7 @@ import {
   TimePicker,
   TimePickerProps,
 } from "antd";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { TbillFilter, TdataBillCreateDto, TmanagementData } from "../common";
 import { optionsDateFilter, TypeDateFilter } from "@/app/common";
 import { getRangeDate } from "@/utils";
@@ -41,7 +41,7 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
     <Form form={formFilter} onFinish={onFilter} layout="vertical">
       <div className=" grid md:grid-cols-4 gap-2">
         <div>
-          <Form.Item className="m-0" label="ช่วงเวลา">
+          <Form.Item name={'rangeDate'} className="m-0" label="ช่วงเวลา">
             <Select
               onChange={onChangTypeDateFilter}
               placeholder="Choose Date"
