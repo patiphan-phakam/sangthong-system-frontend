@@ -69,13 +69,21 @@ export const CreateFrameForm: React.FC<Props> = ({
   };
 
   return (
-    <Form form={createForm} labelCol={{ sm: 2 }} onFinish={handdleSaveFrame}>
+    <Form
+      form={createForm}
+      labelCol={{ sm: 2, md: 10, lg: 4, xl: 4 }}
+      onFinish={handdleSaveFrame}
+    >
       <div className=" grid grid-cols-2 gap-4">
         <Form.Item label="วันที่ :" name={"date"}>
           <Input readOnly />
         </Form.Item>
         <div></div>
-        <Form.Item label="เลือกรถ :" name={"carId"}>
+        <Form.Item
+          label="เลือกรถ :"
+          name={"carId"}
+          rules={[{ required: true, message: "โปรดระบุ" }]}
+        >
           <Select
             allowClear
             options={carDetails?.map((car) => ({
@@ -85,7 +93,11 @@ export const CreateFrameForm: React.FC<Props> = ({
             onChange={handdleSelectCar}
           />
         </Form.Item>
-        <Form.Item label="เลือกสายขนส่ง :" name={"tptlId"}>
+        <Form.Item
+          label="เลือกสายขนส่ง :"
+          name={"tptlId"}
+          rules={[{ required: true, message: "โปรดระบุ" }]}
+        >
           <Select
             options={transportations.map((transpot) => ({
               value: transpot.tptlId,
@@ -93,11 +105,19 @@ export const CreateFrameForm: React.FC<Props> = ({
             }))}
           />
         </Form.Item>
-        <Form.Item label="ทะเบียนรถ :" name={"carRegistration"}>
+        <Form.Item
+          label="ทะเบียนรถ :"
+          name={"carRegistration"}
+          rules={[{ required: true, message: "โปรดระบุ" }]}
+        >
           <Input readOnly />
         </Form.Item>
-        <Form.Item label="เลขไมค์ :" name={"carMileage"}>
-          <InputNumber min={0} />
+        <Form.Item
+          label="เลขไมค์ :"
+          name={"carMileage"}
+          rules={[{ required: true, message: "โปรดระบุ" }]}
+        >
+          <InputNumber min={0} className="w-full" />
         </Form.Item>
       </div>
       <div>

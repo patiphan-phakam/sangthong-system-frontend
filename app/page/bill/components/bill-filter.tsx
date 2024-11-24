@@ -41,7 +41,7 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
     <Form form={formFilter} onFinish={onFilter} layout="vertical">
       <div className=" grid md:grid-cols-4 gap-2">
         <div>
-          <Form.Item name={'rangeDate'} className="m-0" label="ช่วงเวลา">
+          <Form.Item name={"rangeDate"} className="m-0" label="ช่วงเวลา">
             <Select
               onChange={onChangTypeDateFilter}
               placeholder="Choose Date"
@@ -124,11 +124,9 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
       </div>
       <div className=" flex justify-end">
         <Form.Item className="m-0 pt-1">
-          <Space>
-            <Button type="primary" htmlType="submit">
-              ค้นหา
-            </Button>
-          </Space>
+          <Button type="primary" htmlType="submit">
+            ค้นหา
+          </Button>
         </Form.Item>
       </div>
     </Form>
