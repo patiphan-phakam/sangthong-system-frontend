@@ -32,7 +32,7 @@ const CustomerServices = (axiosInstance: AxiosInstance): ITCustomerervices => {
     findCustomerByCustomerId: async (customerId) => {
       return await axiosInstance
         .get(`${customerUrl}/${customerId}`)
-        .then((res) => res.data);
+        .then((res) => (res?.data ? res?.data : []));
     },
     createCustomer: async (from) => {
       return await axiosInstance

@@ -274,12 +274,6 @@ export default function PageDetail() {
   };
 
   const submitBillPack = async () => {
-    const validationFailReason = await billPackServices.validateEndBillPack(
-      params.billid
-    );
-    if (validationFailReason) {
-      return message.error(validationFailReason);
-    }
     modal.confirm({
       title: "ยินยัน",
       icon: <ExclamationCircleOutlined />,
@@ -287,6 +281,7 @@ export default function PageDetail() {
       okText: "ยืนยัน",
       cancelText: "ยกเลิก",
       onOk: async () => {
+        await billPackServices.saveBillPack(params.billid);
         await billServices.createBillLog({
           billId: params.billid,
           action: "UPDATE",
@@ -515,7 +510,11 @@ export default function PageDetail() {
                   <div className="font-bold text-base">{`รหัสลูกค้า`}</div>
                 }
               >
-                <Typography className="text-base">{`${managementData.dataBill?.cusId}`}</Typography>
+                <Typography className="text-base">{`${
+                  managementData.dataBill?.cusIdMembersoft
+                    ? managementData.dataBill?.cusIdMembersoft
+                    : `-`
+                }`}</Typography>
               </Form.Item>
             </Col>
 
@@ -626,11 +625,11 @@ export default function PageDetail() {
           <div className="print-section">
             <div>
               <span className="header">
-                รหัสลูกค้า: {" "}{customer.cusIdMembersoft}
+                รหัสลูกค้า: {customer.cusIdMembersoft}
               </span>
             </div>
             <div>
-              <span className="header">ชื่อร้าน: {" "}{customer.storeName}</span>
+              <span className="header">ชื่อร้าน: {customer.storeName}</span>
             </div>
             <div>
               <span className="header">

@@ -56,8 +56,9 @@ export const BillTable: React.FC<Props> = ({
     },
     {
       title: "รหัสลูกค้า",
-      dataIndex: "cusId",
-      key: "cusId",
+      dataIndex: "cusIdMembersoft",
+      key: "cusIdMembersoft",
+      render: (value: string) => (value ? value : `-`),
     },
     {
       title: "ชื่อร้าน",

@@ -42,6 +42,7 @@ export interface ITBillPackServices {
   findPackImageByBillPackId: (billPackId: string) => Promise<any>;
   uploadBillPackImage: (billId: string, form: any) => Promise<any>;
   deleteBillPackImageByBpiId: (bpiId: string) => Promise<any>;
+  saveBillPack: (billId: string) => Promise<any>;
 }
 
 const BillPackServices = (axiosInstance: AxiosInstance): ITBillPackServices => {
@@ -143,6 +144,11 @@ const BillPackServices = (axiosInstance: AxiosInstance): ITBillPackServices => {
       return await axiosInstance
         .delete(`${billPackImagesUrl}/${bpiId}`)
         .then(({ data }) => data);
+    },
+    saveBillPack: async (billId) => {
+      return await axiosInstance
+        .patch(`${billPackDetailUrl}/save/${billId}`)
+        .then((res) => res);
     },
   };
 };

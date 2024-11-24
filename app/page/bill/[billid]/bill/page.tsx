@@ -306,7 +306,11 @@ export default function PageDetail() {
                   <div className="font-bold text-base">{`รหัสลูกค้า`}</div>
                 }
               >
-                <Typography className="text-base">{`${managementData.dataBill?.cusId}`}</Typography>
+                <Typography className="text-base">{`${
+                  managementData.dataBill?.cusIdMembersoft
+                    ? managementData.dataBill?.cusIdMembersoft
+                    : `-`
+                }`}</Typography>
               </Form.Item>
             </Col>
             <Col xs={24} sm={24} md={8} lg={8}>
