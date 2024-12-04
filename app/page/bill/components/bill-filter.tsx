@@ -66,7 +66,7 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
         </div>
         <div>
           <Form.Item<TbillFilter>
-            name={`cusId`}
+            name={`cusIdMembersoft`}
             className="m-0"
             label="รหัสลูกค้า"
           >

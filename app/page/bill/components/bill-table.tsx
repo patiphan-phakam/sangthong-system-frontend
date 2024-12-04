@@ -66,7 +66,7 @@ export const BillTable: React.FC<Props> = ({
       key: "storeName",
     },
     {
-      title: "การจัดส่ง",
+      title: "ประเภทการจัดส่ง",
       dataIndex: "deliveryStatus",
       key: "deliveryStatus",
       render: checkBillStatus,

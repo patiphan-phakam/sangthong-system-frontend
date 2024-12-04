@@ -58,7 +58,7 @@ export default function Page() {
       dayjs(new Date()).startOf("date"),
       dayjs(new Date()).endOf("date"),
     ]);
-    formFilter.setFieldValue("rangeDate", 'toDay');
+    formFilter.setFieldValue("rangeDate", "toDay");
   }, []);
 
   useEffect(() => {
