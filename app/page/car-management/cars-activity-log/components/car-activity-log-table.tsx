@@ -70,33 +70,33 @@ export const CarActivityLogTable: React.FC<prop> = ({
       dataIndex: "note",
       key: "note",
     },
-    {
-      title: "การจัดการ",
-      dataIndex: "id",
-      width: "10%",
-      key: "id",
-      fixed: "right",
-      align: "center",
-      render: (id: number, row: ITypeCarActivitylog) => (
-        <div className=" flex space-x-2 justify-center">
-          <Button
-            onClick={() => onShowEditModal(row, true)}
-            size="small"
-            type="primary"
-          >
-            {`แก้ไข`}
-          </Button>
-          <Button
-            onClick={() => onShowDeleteModal(row.aclId)}
-            size="small"
-            danger
-            type="primary"
-          >
-            {`ลบ`}
-          </Button>
-        </div>
-      ),
-    },
+    // {
+    //   title: "การจัดการ",
+    //   dataIndex: "id",
+    //   width: "10%",
+    //   key: "id",
+    //   fixed: "right",
+    //   align: "center",
+    //   render: (id: number, row: ITypeCarActivitylog) => (
+    //     <div className=" flex space-x-2 justify-center">
+    //       <Button
+    //         onClick={() => onShowEditModal(row, true)}
+    //         size="small"
+    //         type="primary"
+    //       >
+    //         {`แก้ไข`}
+    //       </Button>
+    //       <Button
+    //         onClick={() => onShowDeleteModal(row.aclId)}
+    //         size="small"
+    //         danger
+    //         type="primary"
+    //       >
+    //         {`ลบ`}
+    //       </Button>
+    //     </div>
+    //   ),
+    // },
   ];
 
   return (
