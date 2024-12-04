@@ -10,13 +10,16 @@ import {
   Modal,
   Row,
   Table,
+  TablePaginationConfig,
   Tag,
   Typography,
 } from "antd";
 import { formatDate, formatNumberWithCommas } from "@/utils";
-import { render } from "react-dom";
 import useAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import CarManagementService from "../services";
+import CarActivityLogService from "../../cars-activity-log/services";
+import { ITypeCarActivitylog } from "../../cars-activity-log/common";
+import CarActivityService from "../../cars-activity/services";
 
 interface CarManagementModalDetailProps {
   detail: ITypeCar;
@@ -27,8 +30,17 @@ export const CarManagementModalDetail: React.FC<
 > = ({ detail }): React.ReactElement => {
   const useAuth = useAxiosAuth();
   const carmanagementservice = CarManagementService(useAuth);
+  const caractivitylogservice = CarActivityLogService(useAuth);
+  const caractivityservice = CarActivityService(useAuth);
   const [modalOpen, setModalOpen] = useState(false);
   const [dataActivityTimeExpired, setdataActivityTimeExpired] = useState<any>();
+  const [loading, setLoading] = useState<boolean>(true);
+  const [pagination, setPagination] = useState<TablePaginationConfig>({
+    total: 0,
+    current: 1,
+    pageSize: 10,
+  });
+  const [dataSource, setDataSource] = useState<ITypeCarActivitylog[]>([]);
 
   const [formDetail] = Form.useForm();
   useEffect(() => {
@@ -37,21 +49,45 @@ export const CarManagementModalDetail: React.FC<
       data();
     }
   }, [formDetail]);
+  useEffect(() => {
+    if (loading) fectData();
+  }, [loading]);
+
+  const fectData = async () => {
+    const skip = (Number(pagination.current) - 1) * Number(pagination.pageSize);
+    const take = pagination.pageSize;
+    const result: any = await caractivitylogservice.findAll(take, skip, {});
+    const mapData = await Promise.all(
+      result?.data.map(async (e: any) => {
+        const carActivity = await caractivityservice.findFirst(e.acId);
+        return {
+          ...e,
+          carActivity: carActivity,
+        };
+      })
+    );
+    console.log(mapData);
+
+    setDataSource(mapData);
+    setLoading(false);
+  };
 
   const data = async () => {
     const res = await carmanagementservice.findCarActivityLogManageByCarId(
       detail.id,
       detail.carId
     );
-    setdataActivityTimeExpired(res[0]);
+    setdataActivityTimeExpired(res);
   };
 
-  console.log(dataActivityTimeExpired);
-
+  const onChangePagination = (pagination: TablePaginationConfig) => {
+    setPagination({ ...pagination });
+    setLoading(true);
+  };
   const columns = [
     {
-      key: ["carActivity", "name"],
-      dataIndex: ["carActivity", "name"],
+      key: "activityName",
+      dataIndex: "activityName",
       title: "ประเภทการซ่อมบำรุง",
     },
     {
@@ -66,8 +102,8 @@ export const CarManagementModalDetail: React.FC<
       render: formatNumberWithCommas,
     },
     {
-      key: ["user", "username"],
-      dataIndex: ["user", "username"],
+      key: "username",
+      dataIndex: "username",
       title: "คนทำรายการ",
     },
     {
@@ -80,8 +116,8 @@ export const CarManagementModalDetail: React.FC<
 
   const columnsCal = [
     {
-      key: ["carActivity", "name"],
-      dataIndex: ["carActivity", "name"],
+      key: ["carActivity", "activityName"],
+      dataIndex: ["carActivity", "activityName"],
       title: "ประเภทการซ่อมบำรุง",
     },
     {
@@ -96,8 +132,8 @@ export const CarManagementModalDetail: React.FC<
       render: formatNumberWithCommas,
     },
     {
-      key: ["user", "username"],
-      dataIndex: ["user", "username"],
+      key: "username",
+      dataIndex: "username",
       title: "คนทำรายการ",
     },
     {
@@ -204,7 +240,7 @@ export const CarManagementModalDetail: React.FC<
           <Typography className="font-bold  text-lg">{`รายละเอียดและกำหนดเวลา`}</Typography>
         </Divider>
         <Table
-          dataSource={dataActivityTimeExpired?.carActivityLog}
+          dataSource={dataActivityTimeExpired}
           columns={columnsCal as any}
           rowKey={(e: ITypeCar) => e.id}
           size="small"
@@ -214,9 +250,11 @@ export const CarManagementModalDetail: React.FC<
           <Typography className="font-bold  text-lg">{`ตารางประวัติการซ่อมบำรุง`}</Typography>
         </Divider>
         <Table
-          dataSource={detail?.carActivityLog}
+          dataSource={dataSource}
           columns={columns as any}
-          rowKey={(e: ITypeCar) => e.id}
+          pagination={pagination}
+          onChange={onChangePagination}
+          rowKey={(e: ITypeCarActivitylog) => e.id}
           size="small"
           scroll={{ x: "max-content" }}
         />

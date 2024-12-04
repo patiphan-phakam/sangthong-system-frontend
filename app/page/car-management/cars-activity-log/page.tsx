@@ -115,7 +115,17 @@ const page = () => {
   };
 
   const onSubmitSave = async (form: any) => {
-    const result = await caractivitylogservice.create(form);
+    const carname = optionsCars.find((record) => record.value === form.carId);
+    const username = optionsUser.find((record) => record.value === form.userId);
+    const caractivity = optionsActivity.find(
+      (record) => record.value === form.acId
+    );
+    const result = await caractivitylogservice.create({
+      ...form,
+      carName: carname ? carname.label : "",
+      username: username ? username.label : "",
+      activityName: caractivity ? caractivity.label : "",
+    });
     if (result) {
       message.success(`Create Data Success`);
       formAdd.resetFields();
@@ -124,9 +134,19 @@ const page = () => {
     }
   };
   const onSubmitEdit = async (form: any) => {
+    const carname = optionsCars.find((record) => record.value === form.carId);
+    const username = optionsUser.find((record) => record.value === form.userId);
+    const caractivity = optionsActivity.find(
+      (record) => record.value === form.acId
+    );
     const result = await caractivitylogservice.update(
       formEdit.getFieldValue("aclId"),
-      form
+      {
+        ...form,
+        carName: carname ? carname.label : "",
+        username: username ? username.label : "",
+        activityName: caractivity ? caractivity.label : "",
+      }
     );
     if (result) {
       message.success(`Update Data Success`);
