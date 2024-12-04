@@ -74,7 +74,7 @@ export type TbillFilter = {
   date?: Date | string | Data[];
   billId?: string;
   cusId?: string;
-  cusIdMembersoft: string;
+  cusIdMembersoft?: string;
   storeName?: string;
   billStatus?: string;
   deliveryStatus?: string;
