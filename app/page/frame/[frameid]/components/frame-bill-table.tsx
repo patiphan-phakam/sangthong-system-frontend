@@ -119,7 +119,7 @@ export const FrameBillTable: React.FC<Props> = ({
       width: "200",
     },
     {
-      title: "การจัดส่ง",
+      title: "ประเภทการจัดส่ง",
       dataIndex: "deliveryStatus",
       key: "deliveryStatus",
       width: "200",

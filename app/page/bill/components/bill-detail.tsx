@@ -104,7 +104,7 @@ export const BillDetail: React.FC<Props> = ({
               label={<div className="font-bold text-base">{`รหัสลูกค้า`}</div>}
             >
               <Typography className="text-base">{`${
-                form?.cusId ?? form?.cusId
+                form?.cusIdMembersoft ?? form?.cusIdMembersoft
               }`}</Typography>
             </Form.Item>
           </Col>
