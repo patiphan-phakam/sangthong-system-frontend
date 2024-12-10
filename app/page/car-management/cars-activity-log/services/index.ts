@@ -6,7 +6,7 @@ export interface ITUserServices {
   findAll: (
     take: number | undefined,
     skip: number | undefined,
-    params: InForm
+    params: InForm | string
   ) => Promise<ITypeRes>;
   create: (form: InForm) => Promise<InForm>;
   update: (acId: string, form: InForm) => Promise<InForm>;
