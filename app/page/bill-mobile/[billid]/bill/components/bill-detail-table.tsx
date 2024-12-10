@@ -107,7 +107,7 @@ export const BillDetailTable: React.FC<Props> = ({
   ];
 
   return (
-    <div>
+    <div className=" h-96 overflow-y-auto">
       {managementData.dataBillWithDrawDetail.map((detail) => (
         <Card styles={{ body: { padding: 10 } }}>
           <div className="  w-full">
