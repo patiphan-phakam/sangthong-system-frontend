@@ -8,9 +8,11 @@ import {
   Card,
   Spin,
   ConfigProvider,
+  message,
 } from "antd";
 import { useForm } from "antd/es/form/Form";
 import { signIn } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 interface IUserLogin {
@@ -19,6 +21,7 @@ interface IUserLogin {
 }
 
 export default function Login() {
+  const router = useRouter();
   const [form] = useForm();
   const [loading, setLoading] = useState<boolean>(true);
   const [remember, setRemember] = useState<boolean>(false);
@@ -32,12 +35,19 @@ export default function Login() {
       localStorage.setItem("password", user.password);
     }
     form.validateFields().then(async (values) => {
-      await signIn("username-login", {
+      const result = await signIn("username-login", {
         username: values.username,
         password: values.password,
-        redirect: true,
-        callbackUrl: "/page",
+        redirect: false,
+        // callbackUrl: "/page",
       });
+      if (result?.error) {
+        message.error("Failed to authenticate. Please try again.");
+      } else {
+        // Manually redirect user after successful login
+        message.success("Login Success");
+        router.push("/page"); // Redirect to the dashboard or any page
+      }
     });
   };
 
