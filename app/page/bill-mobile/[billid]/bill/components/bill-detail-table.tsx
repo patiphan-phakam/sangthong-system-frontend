@@ -136,7 +136,7 @@ export const BillDetailTable: React.FC<Props> = ({
                 />
               </div>
               <div className="w-11/12 text-xs">
-                <div className="mb-2 font-bold">{`รหัสสินค้า : ${detail.proNo}`}</div>
+                <div className="mb-2 font-bold text-md">{`รหัสสินค้า : ${detail.proNo}`}</div>
                 <div className=" grid grid-cols-4 mb-1">
                   <div className=" grid grid-cols-2">
                     <div>{`... (เชล)`}</div>
@@ -148,20 +148,27 @@ export const BillDetailTable: React.FC<Props> = ({
                 </div>
                 <div className=" grid grid-cols-4">
                   <div>
-                    <Button type="default">{`ขาด ${`1`} แพ็ค`}</Button>
+                    <Button
+                      type="default"
+                      size="small"
+                    >{`ขาด ${`1`} แพ็ค`}</Button>
                   </div>
                   <div className=" grid grid-cols-3">
-                    <Button onClick={decrement}>-</Button>
+                    <Button onClick={decrement} size="small">
+                      -
+                    </Button>
                     <div className="flex justify-center items-center">
                       {value}
                     </div>
-                    <Button onClick={increment}>+</Button>
+                    <Button onClick={increment} size="small">
+                      +
+                    </Button>
                   </div>
                   <div>
-                    <Button type="default">{`แพ็ค`}</Button>
+                    <Button type="default" size="small">{`แพ็ค`}</Button>
                   </div>
                   <div>
-                    <Button type="primary">{`ยืนยัน`}</Button>
+                    <Button type="primary" size="small">{`ยืนยัน`}</Button>
                   </div>
                 </div>
               </div>
