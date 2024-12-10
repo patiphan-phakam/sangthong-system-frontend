@@ -11,6 +11,7 @@ import {
   Typography,
   Space,
   Modal,
+  Tabs,
 } from "antd";
 import React, { useEffect, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
@@ -234,126 +235,36 @@ export default function PageDetail() {
 
   return (
     <Spin spinning={managementData.loading} size="large">
-      <Card
-        title={
-          <div className="md:flex md:justify-between space-y-4">
-            <div className=" text-1xl   items-center  mt-2">รายละเอียดบิล</div>
-            <div>
-              {managementData.dataBillWithdraw && (
-                <Space>
-                  <Button
-                    type="primary"
-                    onClick={confirm}
-                    disabled={
-                      managementData.dataBillWithdraw.status === "NEW" ||
-                      managementData.dataBillWithdraw.status === "EDIT" ||
-                      managementData.dataBillWithdraw.status === "PAUSE"
-                        ? false
-                        : true
-                    }
-                  >
-                    เริ่มบิล
-                  </Button>
-                  <Button
-                    type="primary"
-                    disabled={
-                      managementData.dataBillWithdraw.status === "INPROGRESS"
-                        ? false
-                        : true
-                    }
-                    onClick={stopBillWithdraw}
-                  >
-                    หยุด
-                  </Button>
-                  <Button
-                    type="primary"
-                    disabled={
-                      managementData.dataBillWithdraw.status === "INPROGRESS" ||
-                      managementData.dataBillWithdraw.status === "COMPLETE"
-                        ? false
-                        : true
-                    }
-                    onClick={resetBillWithdraw}
-                  >
-                    รีเซ็ต
-                  </Button>
-                  <Button
-                    type="primary"
-                    onClick={submitBillWithdraw}
-                    disabled={
-                      managementData.dataBillWithdraw.status === "INPROGRESS"
-                        ? false
-                        : true
-                    }
-                  >
-                    บันทึก
-                  </Button>
-                </Space>
-              )}
-            </div>
-          </div>
-        }
-        // styles={{ body: { paddingTop: "0px" } }}
-      >
-        <div className=" flex justify-center">
-          <Title level={4}>เบิกบิล</Title>
-        </div>
-        <Form size="small" labelCol={{ span: 6 }} wrapperCol={{ span: 18 }}>
-          <Row gutter={[2, 0]}>
-            <Col xs={24} sm={24} md={8} lg={8}>
-              <Form.Item
-                label={
-                  <div className="font-bold text-base">{`รหัสลูกค้า`}</div>
-                }
-              >
-                <Typography className="text-base">{`${
-                  managementData.dataBill?.cusIdMembersoft
-                    ? managementData.dataBill?.cusIdMembersoft
-                    : `-`
-                }`}</Typography>
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={24} md={8} lg={8}>
-              <Form.Item
-                label={<div className="font-bold text-base">{`เลขที่บิล`}</div>}
-              >
-                <Typography className="text-base">{`${managementData.dataBill?.billId}`}</Typography>
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={24} md={8} lg={8}>
-              <Form.Item
-                label={<div className="font-bold text-base">{`ชื่อร้าน`}</div>}
-              >
-                <Typography className="text-base">{`${managementData.dataBill?.cusName}`}</Typography>
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={24} md={8} lg={8}>
-              <Form.Item
-                label={<div className="font-bold text-base">{`วันที่`}</div>}
-              >
-                <Typography className="text-base">{`${formatDateTimeTh(
-                  managementData?.dataBill?.createdAt
-                )}`}</Typography>
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={24} md={8} lg={8}>
-              <Form.Item
-                label={<div className="font-bold text-base">{`หมายเหตุ`}</div>}
-              >
-                <Typography className="text-base">{`${managementData.dataBill?.remark}`}</Typography>
-              </Form.Item>
-            </Col>
-          </Row>
-        </Form>
-      </Card>
       <Card>
+        <div className=" w-full flex justify-center mb-3">
+          <div className=" text-1xl   items-center font-bold">
+            {managementData.dataBill?.billId} /
+            {managementData.dataBill?.storeName}
+          </div>
+        </div>
+
         <BillDetailFilter
           formFilter={formFilter}
           managementData={managementData}
           setManagementData={setManagementData}
         />
-      </Card>
-      <Card title="ข้อมูล">
+        <div className=" flex justify-between  items-center">
+          <Tabs
+            items={[
+              {
+                key: "all",
+                label: `All ${managementData.dataBill?.billDetail?.length}`,
+              },
+              { key: "actived", label: "Actived " },
+            ]}
+          />
+          <div>ราคารวม {managementData.dataBill?.totalPrice} บาท</div>
+          <div>
+            <Button type="primary" size="small">
+              Save
+            </Button>
+          </div>
+        </div>
         <BillDetailTable
           managementData={managementData}
           onChangePagination={onChangePagination}

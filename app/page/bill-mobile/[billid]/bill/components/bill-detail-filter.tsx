@@ -11,6 +11,7 @@ import {
   Space,
   Spin,
   Image,
+  Tabs,
 } from "antd";
 import React, { useState } from "react";
 import {
