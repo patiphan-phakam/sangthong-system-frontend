@@ -56,7 +56,9 @@ export const CarManagementModalDetail: React.FC<
   const fectData = async () => {
     const skip = (Number(pagination.current) - 1) * Number(pagination.pageSize);
     const take = pagination.pageSize;
-    const result: any = await caractivitylogservice.findAll(take, skip, {});
+    const result: any = await caractivitylogservice.findAll(take, skip, {
+      carId: detail.carId,
+    });
     const mapData = await Promise.all(
       result?.data.map(async (e: any) => {
         const carActivity = await caractivityservice.findFirst(e.acId);
@@ -66,8 +68,6 @@ export const CarManagementModalDetail: React.FC<
         };
       })
     );
-    console.log(mapData);
-
     setDataSource(mapData);
     setLoading(false);
   };
