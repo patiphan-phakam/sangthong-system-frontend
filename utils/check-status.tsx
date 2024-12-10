@@ -60,7 +60,42 @@ export function checkStatusBill(values: TdataBill, billId: string | null) {
     </div>
   );
 }
-
+export function checkStatusBillMobile(
+  values: TdataBill,
+  billId: string | null
+) {
+  const { billCheckStatus, billPackingStatus, billWithdrawStatus } = values;
+  return (
+    <div className=" flex justify-center">
+      <Space>
+        <Button
+          className={checkstatusColor(billWithdrawStatus)}
+          size="small"
+          type="primary"
+          href={`bill-mobile/${billId}/bill`}
+        >
+          เบิกบิล
+        </Button>
+        <Button
+          className={checkstatusColor(billCheckStatus)}
+          size="small"
+          type="primary"
+          href={`bill-mobile/${billId}/inprogress`}
+        >
+          เช็คของ
+        </Button>
+        <Button
+          className={checkstatusColor(billPackingStatus)}
+          size="small"
+          type="primary"
+          href={`bill-mobile/${billId}/pack`}
+        >
+          แพ็กของ
+        </Button>
+      </Space>
+    </div>
+  );
+}
 const checkstatusColor = (status: string | null) => {
   if (status) {
     if (status === "INPROGRESS") {

@@ -190,6 +190,12 @@ export const MenuSider = [
     label: `Bill`,
     roles: [groupRolesConfig.bill, groupRolesConfig.admin],
   },
+  {
+    key: `bill-mobile`,
+    icon: <ContainerOutlined />,
+    label: `Bill Mobile`,
+    roles: [groupRolesConfig.bill, groupRolesConfig.admin],
+  },
 ];
 
 export const menuSider = (user: any) => {
