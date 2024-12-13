@@ -57,7 +57,7 @@ export const BillDetailTable: React.FC<Props> = ({
                 <div className="mb-2 font-bold text-md">{`รหัสสินค้า : ${detail.proNo}`}</div>
                 <div className=" grid grid-cols-4 mb-1">
                   <div className=" grid grid-cols-2">
-                    <div>{`... (เชล)`}</div>
+                    <div>{` ${detail.position} (เชล)`}</div>
                     <div>{`stock : ${detail.orderNum}`}</div>
                   </div>
                   <div>{`จำนวน ${detail.orderNum} แพ็ค`}</div>
@@ -67,9 +67,10 @@ export const BillDetailTable: React.FC<Props> = ({
                 <div className=" grid grid-cols-4">
                   <div>
                     <Button
-                      type="default"
+                      type="primary"
                       size="small"
-                    >{`ขาด ${`1`} แพ็ค`}</Button>
+                      danger
+                    >{`ไม่มี`}</Button>
                   </div>
                   <div className=" grid grid-cols-3">
                     <Button onClick={decrement} size="small">

@@ -208,4 +208,5 @@ export type TBillDetailMobile = {
   proUnitLarge: string;
   updatedAt: Date;
   proImage: string;
+  position: string;
 };
