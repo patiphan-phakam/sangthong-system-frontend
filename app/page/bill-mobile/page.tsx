@@ -36,7 +36,7 @@ export default function Page() {
     pagination: {
       total: 0,
       current: 1,
-      pageSize: 10,
+      pageSize: 100,
     },
     params: {
       date: [
