@@ -37,8 +37,8 @@ export const BillDetailTable: React.FC<Props> = ({
 
   return (
     <div>
-      {managementData.dataBillWithDrawDetail.map((detail) => (
-        <Card styles={{ body: { padding: 10 } }}>
+      {managementData.dataBillDetail.map((detail, indexRow) => (
+        <Card styles={{ body: { padding: 10 } }} key={indexRow}>
           <div className="  w-full">
             <div className="flex ">
               <div className=" w-1/12 mr-2 flex items-center justify-center ">

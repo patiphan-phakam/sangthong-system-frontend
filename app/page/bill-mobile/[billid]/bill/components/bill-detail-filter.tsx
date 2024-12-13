@@ -13,7 +13,7 @@ import {
   Image,
   Tabs,
 } from "antd";
-import React, { useState } from "react";
+import React, { ChangeEvent, useState } from "react";
 import {
   TdataBillWithdrawDetailCreate,
   TdataBillWithDrawDetail,
@@ -29,19 +29,21 @@ type Props = {
   formFilter: FormInstance;
   managementData: TmanagementDataDetail;
   setManagementData: (data: TmanagementDataDetail) => void;
+  confrimSearch: (event: ChangeEvent<HTMLInputElement>) => void;
 };
 
 export const BillDetailFilter: React.FC<Props> = ({
   formFilter,
   managementData,
   setManagementData,
+  confrimSearch,
 }) => {
   const useAxiosAuth = UseAxiosAuth();
   const billServices = BillServices(useAxiosAuth);
   const [formSearch] = useForm();
   const [formSearchBarCode] = useForm();
   const [modalConfrim, setModalConfrim] = useState<boolean>(false);
-  const [dataSearch, setDataSearch] = useState<TdataBillWithDrawDetail[]>([]);
+  // const [dataSearch, setDataSearch] = useState<TdataBillWithDrawDetail[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [isSuccess, setIsSuccess] = useState<boolean>(false);
   const [isFail, setIsFail] = useState<boolean>(false);
@@ -60,30 +62,6 @@ export const BillDetailFilter: React.FC<Props> = ({
       proId: string;
     }[]
   >([]);
-
-  const conFrimSelect = async (bwddId: string) => {
-    if (bwddId === undefined) return;
-    formFilter.resetFields();
-    setModalConfrim(true);
-    const data = dataSearch.filter(
-      (item: TdataBillWithDrawDetail) => item.bwddId === bwddId
-    );
-    const resProductUnit = await billServices.findProductUnit(data[0].proId);
-    setOptionProductUnit(resProductUnit);
-    formFilter.setFieldsValue({
-      proImage: `http://sangthongsaraburi.com/images/products/${data[0].proImage}`,
-      bwddId: data[0].bwddId,
-      billId: data[0].billId,
-      proName: data[0].proName,
-      proId: data[0].proId,
-      proNum: 0,
-      proUnit: resProductUnit[0].id,
-      proPrice: data[0].proPrice,
-      proPriceTotal: data[0].proPriceTotal,
-      orderNum: data[0].orderNum,
-      proNo: data[0].proNo,
-    });
-  };
 
   const onValidateProNum = (value: number): Promise<string | undefined> =>
     billServices.validateProNum(formFilter.getFieldValue("bwddId"), value);
@@ -104,8 +82,7 @@ export const BillDetailFilter: React.FC<Props> = ({
       billId: managementData.params.billId,
       search: event,
     };
-    const { data } = await billServices.findBillWithDrawDetailByBillId(query);
-    setDataSearch(data);
+
     setLoading(false);
   };
 
@@ -123,7 +100,6 @@ export const BillDetailFilter: React.FC<Props> = ({
     });
     message.success("สำเร็จ");
     formSearch.resetFields();
-    setDataSearch([]);
     setModalConfrim(false);
   };
 
@@ -152,27 +128,13 @@ export const BillDetailFilter: React.FC<Props> = ({
         <Form form={formSearch}>
           <Form.Item
             name={"billDetailId"}
-            rules={[{ required: true, message: "โปรดเลือกข้อมูล!" }]}
+            // rules={[{ required: true, message: "โปรดเลือกข้อมูล!" }]}
           >
-            <Select
-              loading={loading}
-              // disabled={
-              //   managementData.dataBillWithdraw?.status === "NEW" ? true : false
-              // }
+            <Input
+              // loading={loading}
               allowClear
-              filterOption={false}
-              showSearch
-              placeholder={
-                managementData.dataBillWithdraw?.status === "NEW"
-                  ? "กรุณากดเริ่มบิล!"
-                  : "ค้นหาสินค้า"
-              }
-              onSearch={findDataBillDetail}
-              onChange={conFrimSelect}
-              options={dataSearch.map((item: TdataBillWithDrawDetail) => ({
-                value: item.bwddId,
-                label: item.proName,
-              }))}
+              placeholder={"ค้นหาสินค้า"}
+              onChange={confrimSearch}
             />
           </Form.Item>
         </Form>

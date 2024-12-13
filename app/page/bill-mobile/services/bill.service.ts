@@ -1,6 +1,7 @@
 import { AxiosInstance } from "axios";
 import {
   TbillDetailLog,
+  TBillDetailMobile,
   TbillFilter,
   TBillWithDrawDetail,
   TdataBill,
@@ -57,9 +58,10 @@ export interface ITBillServices {
     skip?: number,
     take?: number
   ) => Promise<{ data: TdataBillWithDrawDetail[]; total: number }>;
-  findBillWithDrawDetailNopage: (query: {
+  findBillDetailDetailMobile: (query: {
     billId: string;
-  }) => Promise<{ data: TdataBillWithDrawDetail[]; total: number }>;
+    search: string | undefined;
+  }) => Promise<TBillDetailMobile[]>;
   findBillWithDrawDetailByBillId: (
     query: TBillWithDrawDetail,
     skip?: number,
@@ -172,9 +174,9 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
         })
         .then((res) => res.data);
     },
-    findBillWithDrawDetailNopage: async (query) => {
+    findBillDetailDetailMobile: async (query) => {
       return await axiosInstance
-        .get(`${billWithdrawDetailUrl}/nopage`, {
+        .get(`${billDetailUrl}/mobile`, {
           params: { query: query },
         })
         .then((res) => res.data);

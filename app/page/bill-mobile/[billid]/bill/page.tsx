@@ -13,7 +13,7 @@ import {
   Modal,
   Tabs,
 } from "antd";
-import React, { useEffect, useState } from "react";
+import React, { ChangeEvent, useEffect, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
 import BillServices from "../../services/bill.service";
@@ -47,6 +47,7 @@ export default function PageDetail() {
     dataBillWithDrawDetailCount: 0,
     dataBill: null,
     dataBillWithdraw: null,
+    dataBillDetail: [],
   });
 
   useEffect(() => {
@@ -80,20 +81,19 @@ export default function PageDetail() {
       });
     }
 
-    const resbBillWithDrawDetiil =
-      await billServices.findBillWithDrawDetailNopage({
-        billId: params.billid,
-      });
+    const billDetails = await billServices.findBillDetailDetailMobile({
+      billId: params.billid,
+      search: undefined,
+    });
     const resBillWithdraw = await billServices.findWithdrawByBillId(
       params.billid
     );
     setManagementData({
       ...managementData,
-      dataBillWithDrawDetail: resbBillWithDrawDetiil.data,
-      dataBillWithDrawDetailCount: resbBillWithDrawDetiil.total,
       dataBill: resBill,
       dataBillWithdraw: resBillWithdraw || null,
       loading: false,
+      dataBillDetail: billDetails,
     });
   };
 
@@ -105,133 +105,25 @@ export default function PageDetail() {
     });
   };
 
-  // const confirm = () => {
-  //   modal.confirm({
-  //     title: "เริ่มเดินบิล",
-  //     icon: <ExclamationCircleOutlined />,
-  //     content: "เริ่มเดินบิล",
-  //     okText: "ยืนยัน",
-  //     cancelText: "ยกเลิก",
-  //     onOk: async () => {
-  //       await billServices.createBillLog({
-  //         billId: params.billid,
-  //         action: "CREATE",
-  //         cusId: managementData.dataBill?.cusId,
-  //         storeName: managementData.dataBill?.storeName,
-  //         detail: "start-bill-withdraw",
-  //       });
-  //       await billServices.updateBillWithdraw(params.billid, {
-  //         status: "INPROGRESS",
-  //       });
-  //       await billServices.updateBill(params.billid, {
-  //         billWithdrawStatus: "INPROGRESS",
-  //       });
-  //       setManagementData({
-  //         ...managementData,
-  //         loading: true,
-  //       });
-  //     },
-  //   });
-  // };
-
-  // const stopBillWithdraw = async () => {
-  //   modal.confirm({
-  //     title: "ยินยัน",
-  //     icon: <ExclamationCircleOutlined />,
-  //     content: "ยินยันการหยุด",
-  //     okText: "ยืนยัน",
-  //     cancelText: "ยกเลิก",
-  //     onOk: async () => {
-  //       await billServices.createBillLog({
-  //         billId: params.billid,
-  //         action: "UPDATE",
-  //         cusId: managementData.dataBill?.cusId,
-  //         storeName: managementData.dataBill?.storeName,
-  //         detail: "หยุดบิล",
-  //       });
-  //       await billServices.updateBill(params.billid, {
-  //         billWithdrawStatus: "PAUSE",
-  //       });
-  //       await billServices.updateBillWithdraw(params.billid, {
-  //         status: "PAUSE",
-  //         completeAt: new Date(),
-  //       });
-  //       message.success("ดำเนินการเบิลบิลสำเร็จ");
-  //       setManagementData({
-  //         ...managementData,
-  //         loading: true,
-  //       });
-  //     },
-  //   });
-  // };
-
-  // const resetBillWithdraw = async () => {
-  //   modal.confirm({
-  //     title: "ยินยัน",
-  //     icon: <ExclamationCircleOutlined />,
-  //     content: "ยินยันการรีเซ็ต",
-  //     okText: "ยืนยัน",
-  //     cancelText: "ยกเลิก",
-  //     onOk: async () => {
-  //       await billServices.createBillLog({
-  //         billId: params.billid,
-  //         action: "UPDATE",
-  //         cusId: managementData.dataBill?.cusId,
-  //         storeName: managementData.dataBill?.storeName,
-  //         detail: "รีเซ็ตบิล",
-  //       });
-  //       await billServices.updateBill(params.billid, {
-  //         billWithdrawStatus: "NEW",
-  //       });
-  //       await billServices.updateBillWithdraw(params.billid, {
-  //         status: "NEW",
-  //       });
-  //       await billServices.resetBillWithdrawDetail(params.billid);
-  //       message.success("ดำเนินการเบิลบิลสำเร็จ");
-  //       setManagementData({
-  //         ...managementData,
-  //         loading: true,
-  //       });
-  //     },
-  //   });
-  // };
-
-  // const submitBillWithdraw = async () => {
-  //   const validationFailReason = await billServices.validateEndBillWithDraw(
-  //     params.billid
-  //   );
-  //   if (validationFailReason) {
-  //     return message.error(validationFailReason);
-  //   }
-  //   modal.confirm({
-  //     title: "ยินยัน",
-  //     icon: <ExclamationCircleOutlined />,
-  //     content: "ยินยันการเบิกบิล",
-  //     okText: "ยืนยัน",
-  //     cancelText: "ยกเลิก",
-  //     onOk: async () => {
-  //       await billServices.createBillLog({
-  //         billId: params.billid,
-  //         action: "UPDATE",
-  //         cusId: managementData.dataBill?.cusId,
-  //         storeName: managementData.dataBill?.storeName,
-  //         detail: "บันทึกบิล",
-  //       });
-  //       await billServices.updateBill(params.billid, {
-  //         billWithdrawStatus: "COMPLETE",
-  //       });
-  //       await billServices.updateBillWithdraw(params.billid, {
-  //         status: "COMPLETE",
-  //         completeAt: new Date(),
-  //       });
-  //       message.success("ดำเนินการเบิลบิลสำเร็จ");
-  //       setManagementData({
-  //         ...managementData,
-  //         loading: true,
-  //       });
-  //     },
-  //   });
-  // };
+  async function confrimSearch(
+    event: ChangeEvent<HTMLInputElement>
+  ): Promise<void> {
+    const resbBillDetiil = await billServices.findBillDetailDetailMobile({
+      billId: params.billid,
+      search: event.target.value,
+    });
+    if (resbBillDetiil) {
+      setManagementData({
+        ...managementData,
+        dataBillDetail: resbBillDetiil,
+      });
+    } else {
+      setManagementData({
+        ...managementData,
+        dataBillDetail: [],
+      });
+    }
+  }
 
   return (
     <Spin spinning={managementData.loading} size="large">
@@ -248,6 +140,7 @@ export default function PageDetail() {
             formFilter={formFilter}
             managementData={managementData}
             setManagementData={setManagementData}
+            confrimSearch={confrimSearch}
           />
           <div className="flex flex-wrap justify-between items-center mt-4 gap-3">
             <Tabs

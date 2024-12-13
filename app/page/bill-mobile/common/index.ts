@@ -21,6 +21,7 @@ export type TmanagementDataDetail = {
   dataBillWithDrawDetailCount: number;
   dataBill: TdataBill | null;
   dataBillWithdraw: TdataBillWithdraw | null;
+  dataBillDetail: TBillDetailMobile[];
 };
 
 //--->>bill<<---//
@@ -188,4 +189,23 @@ export type TbillDetailLog = {
 
 export type TBillWithDrawDetail = {
   billId: string;
+};
+export type TBillDetailMobile = {
+  billDetailId: string;
+  billId: string;
+  createdAt: Date;
+  discount: string;
+  id: number;
+  orderNum: string;
+  proId: string;
+  proName: string;
+  proNo: string;
+  proNum: string;
+  proNumLarge: string;
+  proPrice: string;
+  proPriceTotal: string;
+  proUnit: string;
+  proUnitLarge: string;
+  updatedAt: Date;
+  proImage: string;
 };
