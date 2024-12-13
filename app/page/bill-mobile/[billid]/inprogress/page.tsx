@@ -321,15 +321,15 @@ export default function PageDetail() {
           setValue={setValue}
           value={value}
         />
-        <Card title="รูปภาพการเช็คของ">
-          <BillDetailImageForm
-            handleSaveImage={handleSaveImage}
-            images={managementData.dataBillCheckImage}
-            handdleDeleteImage={handdleDeleteImage}
-          />
-        </Card>
-        {contextHolder}
       </Card>
+      <Card title="รูปภาพการเช็คของ">
+        <BillDetailImageForm
+          handleSaveImage={handleSaveImage}
+          images={managementData.dataBillCheckImage}
+          handdleDeleteImage={handdleDeleteImage}
+        />
+      </Card>
+      {contextHolder}
     </Spin>
   );
 }
