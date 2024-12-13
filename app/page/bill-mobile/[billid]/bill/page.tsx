@@ -236,41 +236,48 @@ export default function PageDetail() {
   return (
     <Spin spinning={managementData.loading} size="large">
       <Card>
-        <div className=" w-full flex justify-center mb-3">
-          <div className=" text-1xl   items-center font-bold">
-            {managementData.dataBill?.billId} /
-            {managementData.dataBill?.storeName}
+        <div className="sticky top-0 bg-white z-10">
+          <div className="w-full flex justify-center mb-3">
+            <div className="text-xl font-bold text-center">
+              {managementData.dataBill?.billId} /
+              {managementData.dataBill?.storeName}
+            </div>
           </div>
-        </div>
 
-        <BillDetailFilter
-          formFilter={formFilter}
-          managementData={managementData}
-          setManagementData={setManagementData}
-        />
-        <div className=" flex justify-between  items-center">
-          <Tabs
-            items={[
-              {
-                key: "all",
-                label: `All ${managementData.dataBill?.billDetail?.length}`,
-              },
-              { key: "actived", label: "Actived " },
-            ]}
+          <BillDetailFilter
+            formFilter={formFilter}
+            managementData={managementData}
+            setManagementData={setManagementData}
           />
-          <div>ราคารวม {managementData.dataBill?.totalPrice} บาท</div>
-          <div>
-            <Button type="primary" size="small">
-              Save
-            </Button>
+          <div className="flex flex-wrap justify-between items-center mt-4 gap-3">
+            <Tabs
+              className="flex-1 min-w-[200px]"
+              items={[
+                {
+                  key: "all",
+                  label: `All ${managementData.dataBill?.billDetail?.length}`,
+                },
+                { key: "actived", label: "Actived " },
+              ]}
+            />
+            <div className="flex-1 text-left min-w-[100px] items-center">
+              รวม {managementData.dataBill?.totalPrice} บาท
+            </div>
+            <div className=" min-w-[100px]">
+              <Button type="primary" size="small">
+                Save
+              </Button>
+            </div>
           </div>
         </div>
-        <BillDetailTable
-          managementData={managementData}
-          onChangePagination={onChangePagination}
-          setValue={setValue}
-          value={value}
-        />
+        <div className="mt-4 ">
+          <BillDetailTable
+            managementData={managementData}
+            onChangePagination={onChangePagination}
+            setValue={setValue}
+            value={value}
+          />
+        </div>
       </Card>
       {contextHolder}
     </Spin>
