@@ -165,6 +165,9 @@ export const BillDetail: React.FC<Props> = ({
           rowKey={(e) => e.id}
           size="small"
           scroll={{ x: "max-content" }}
+          pagination={{
+            defaultPageSize: 100,
+          }}
         />
       </div>
     </Modal>
