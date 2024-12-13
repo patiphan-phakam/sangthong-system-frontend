@@ -18,6 +18,8 @@ import {
   Space,
   UploadFile,
   InputNumber,
+  Tabs,
+  Select,
 } from "antd";
 import React, { useEffect, useRef, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
@@ -180,128 +182,128 @@ export default function PageDetail() {
     });
   };
 
-  const confirm = () => {
-    modal.confirm({
-      title: "เริ่มแพ็กของ",
-      icon: <ExclamationCircleOutlined />,
-      content: "เริ่มแพ็กของ",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
-      onOk: async () => {
-        await billServices.createBillLog({
-          billId: params.billid,
-          action: "CREATE",
-          cusId: managementData.dataBill?.cusId,
-          storeName: managementData.dataBill?.storeName,
-          detail: "start-bill-pack",
-        });
-        await billPackServices.updateBillPack(params.billid, {
-          status: "INPROGRESS",
-        });
-        await billServices.updateBill(params.billid, {
-          billPackingStatus: "INPROGRESS",
-        });
-        setManagementData({
-          ...managementData,
-          loading: true,
-        });
-      },
-    });
-  };
+  // const confirm = () => {
+  //   modal.confirm({
+  //     title: "เริ่มแพ็กของ",
+  //     icon: <ExclamationCircleOutlined />,
+  //     content: "เริ่มแพ็กของ",
+  //     okText: "ยืนยัน",
+  //     cancelText: "ยกเลิก",
+  //     onOk: async () => {
+  //       await billServices.createBillLog({
+  //         billId: params.billid,
+  //         action: "CREATE",
+  //         cusId: managementData.dataBill?.cusId,
+  //         storeName: managementData.dataBill?.storeName,
+  //         detail: "start-bill-pack",
+  //       });
+  //       await billPackServices.updateBillPack(params.billid, {
+  //         status: "INPROGRESS",
+  //       });
+  //       await billServices.updateBill(params.billid, {
+  //         billPackingStatus: "INPROGRESS",
+  //       });
+  //       setManagementData({
+  //         ...managementData,
+  //         loading: true,
+  //       });
+  //     },
+  //   });
+  // };
 
-  const stopBillPack = async () => {
-    modal.confirm({
-      title: "ยินยัน",
-      icon: <ExclamationCircleOutlined />,
-      content: "ยินยันการหยุด",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
-      onOk: async () => {
-        await billServices.createBillLog({
-          billId: params.billid,
-          action: "UPDATE",
-          cusId: managementData.dataBill?.cusId,
-          storeName: managementData.dataBill?.storeName,
-          detail: "หยุดแพ็กของ",
-        });
-        await billServices.updateBill(params.billid, {
-          billPackingStatus: "PAUSE",
-        });
-        await billPackServices.updateBillPack(params.billid, {
-          status: "PAUSE",
-          completeAt: new Date(),
-        });
-        message.success("ดำเนินการแพ็กของสำเร็จ");
-        setManagementData({
-          ...managementData,
-          loading: true,
-        });
-      },
-    });
-  };
+  // const stopBillPack = async () => {
+  //   modal.confirm({
+  //     title: "ยินยัน",
+  //     icon: <ExclamationCircleOutlined />,
+  //     content: "ยินยันการหยุด",
+  //     okText: "ยืนยัน",
+  //     cancelText: "ยกเลิก",
+  //     onOk: async () => {
+  //       await billServices.createBillLog({
+  //         billId: params.billid,
+  //         action: "UPDATE",
+  //         cusId: managementData.dataBill?.cusId,
+  //         storeName: managementData.dataBill?.storeName,
+  //         detail: "หยุดแพ็กของ",
+  //       });
+  //       await billServices.updateBill(params.billid, {
+  //         billPackingStatus: "PAUSE",
+  //       });
+  //       await billPackServices.updateBillPack(params.billid, {
+  //         status: "PAUSE",
+  //         completeAt: new Date(),
+  //       });
+  //       message.success("ดำเนินการแพ็กของสำเร็จ");
+  //       setManagementData({
+  //         ...managementData,
+  //         loading: true,
+  //       });
+  //     },
+  //   });
+  // };
 
-  const resetBillPack = async () => {
-    modal.confirm({
-      title: "ยินยัน",
-      icon: <ExclamationCircleOutlined />,
-      content: "ยินยันการรีเซ็ต",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
-      onOk: async () => {
-        await billServices.createBillLog({
-          billId: params.billid,
-          action: "UPDATE",
-          cusId: managementData.dataBill?.cusId,
-          storeName: managementData.dataBill?.storeName,
-          detail: "รีเซ็ตแพ็กของ",
-        });
-        await billServices.updateBill(params.billid, {
-          billPackingStatus: "NEW",
-        });
-        await billPackServices.updateBillPack(params.billid, {
-          status: "NEW",
-        });
-        await billPackServices.resetBillPackDetail(params.billid);
-        message.success("ดำเนินการแพ็กของสำเร็จ");
-        setManagementData({
-          ...managementData,
-          loading: true,
-        });
-      },
-    });
-  };
+  // const resetBillPack = async () => {
+  //   modal.confirm({
+  //     title: "ยินยัน",
+  //     icon: <ExclamationCircleOutlined />,
+  //     content: "ยินยันการรีเซ็ต",
+  //     okText: "ยืนยัน",
+  //     cancelText: "ยกเลิก",
+  //     onOk: async () => {
+  //       await billServices.createBillLog({
+  //         billId: params.billid,
+  //         action: "UPDATE",
+  //         cusId: managementData.dataBill?.cusId,
+  //         storeName: managementData.dataBill?.storeName,
+  //         detail: "รีเซ็ตแพ็กของ",
+  //       });
+  //       await billServices.updateBill(params.billid, {
+  //         billPackingStatus: "NEW",
+  //       });
+  //       await billPackServices.updateBillPack(params.billid, {
+  //         status: "NEW",
+  //       });
+  //       await billPackServices.resetBillPackDetail(params.billid);
+  //       message.success("ดำเนินการแพ็กของสำเร็จ");
+  //       setManagementData({
+  //         ...managementData,
+  //         loading: true,
+  //       });
+  //     },
+  //   });
+  // };
 
-  const submitBillPack = async () => {
-    modal.confirm({
-      title: "ยินยัน",
-      icon: <ExclamationCircleOutlined />,
-      content: "ยินยันการเบิกแพ็กของ",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
-      onOk: async () => {
-        await billPackServices.saveBillPack(params.billid);
-        await billServices.createBillLog({
-          billId: params.billid,
-          action: "UPDATE",
-          cusId: managementData.dataBill?.cusId,
-          storeName: managementData.dataBill?.storeName,
-          detail: "บันทึกแพ็กของ",
-        });
-        await billServices.updateBill(params.billid, {
-          billPackingStatus: "COMPLETE",
-        });
-        await billPackServices.updateBillPack(params.billid, {
-          status: "COMPLETE",
-          completeAt: new Date(),
-        });
-        message.success("ดำเนินการแพ็กของสำเร็จ");
-        setManagementData({
-          ...managementData,
-          loading: true,
-        });
-      },
-    });
-  };
+  // const submitBillPack = async () => {
+  //   modal.confirm({
+  //     title: "ยินยัน",
+  //     icon: <ExclamationCircleOutlined />,
+  //     content: "ยินยันการเบิกแพ็กของ",
+  //     okText: "ยืนยัน",
+  //     cancelText: "ยกเลิก",
+  //     onOk: async () => {
+  //       await billPackServices.saveBillPack(params.billid);
+  //       await billServices.createBillLog({
+  //         billId: params.billid,
+  //         action: "UPDATE",
+  //         cusId: managementData.dataBill?.cusId,
+  //         storeName: managementData.dataBill?.storeName,
+  //         detail: "บันทึกแพ็กของ",
+  //       });
+  //       await billServices.updateBill(params.billid, {
+  //         billPackingStatus: "COMPLETE",
+  //       });
+  //       await billPackServices.updateBillPack(params.billid, {
+  //         status: "COMPLETE",
+  //         completeAt: new Date(),
+  //       });
+  //       message.success("ดำเนินการแพ็กของสำเร็จ");
+  //       setManagementData({
+  //         ...managementData,
+  //         loading: true,
+  //       });
+  //     },
+  //   });
+  // };
   async function handleSaveImage(fileList: UploadFile[]) {
     const billPackId = managementData.dataBillPack?.billPackId;
     if (billPackId) {
@@ -418,165 +420,130 @@ export default function PageDetail() {
   return (
     <Spin spinning={managementData.loading} size="large">
       <Card
-        title={
-          <div className="md:flex md:justify-between space-y-4">
-            <div className=" text-1xl  items-center mt-2">
-              รายละเอียดแพ็กของ
-            </div>
-            <div>
-              {managementData.dataBillPack && (
-                <Space>
-                  <Button
-                    type="primary"
-                    onClick={confirm}
-                    disabled={
-                      managementData.dataBillPack.status === "NEW" ||
-                      managementData.dataBillPack.status === "EDIT" ||
-                      managementData.dataBillPack.status === "PAUSE"
-                        ? false
-                        : true
-                    }
-                  >
-                    เริ่มแพ็กของ
-                  </Button>
-                  <Button
-                    type="primary"
-                    disabled={
-                      managementData.dataBillPack.status === "INPROGRESS"
-                        ? false
-                        : true
-                    }
-                    onClick={stopBillPack}
-                  >
-                    หยุด
-                  </Button>
-                  <Button
-                    type="primary"
-                    disabled={
-                      managementData.dataBillPack.status === "INPROGRESS" ||
-                      managementData.dataBillPack.status === "COMPLETE"
-                        ? false
-                        : true
-                    }
-                    onClick={resetBillPack}
-                  >
-                    รีเซ็ต
-                  </Button>
-                  <Button
-                    type="primary"
-                    onClick={submitBillPack}
-                    // disabled={
-                    //   managementData.dataBillPack.status === "INPROGRESS"
-                    //     ? false
-                    //     : true
-                    // }
-                  >
-                    บันทึก
-                  </Button>
-                  <Button
-                    type="primary"
-                    onClick={() => {
-                      formCrates.setFieldValue(
-                        "numberCrates",
-                        billCheckDetail.numberCrates
-                      ),
-                        setModalCrates(true);
-                    }}
-                    // disabled={
-                    //   managementData.dataBillPack.status === "INPROGRESS"
-                    //     ? false
-                    //     : true
-                    // }
-                  >
-                    กำหนดลังแพ็กของ
-                  </Button>
-                </Space>
-              )}
-            </div>
-          </div>
-        }
-        styles={{ body: { paddingTop: "0px" } }}
+      // title={
+      //   <div className="md:flex md:justify-between space-y-4">
+      //     <div className=" text-1xl  items-center mt-2">
+      //       รายละเอียดแพ็กของ
+      //     </div>
+      //     <div>
+      //       {managementData.dataBillPack && (
+      //         <Space>
+      //           <Button
+      //             type="primary"
+      //             onClick={confirm}
+      //             disabled={
+      //               managementData.dataBillPack.status === "NEW" ||
+      //               managementData.dataBillPack.status === "EDIT" ||
+      //               managementData.dataBillPack.status === "PAUSE"
+      //                 ? false
+      //                 : true
+      //             }
+      //           >
+      //             เริ่มแพ็กของ
+      //           </Button>
+      //           <Button
+      //             type="primary"
+      //             disabled={
+      //               managementData.dataBillPack.status === "INPROGRESS"
+      //                 ? false
+      //                 : true
+      //             }
+      //             onClick={stopBillPack}
+      //           >
+      //             หยุด
+      //           </Button>
+      //           <Button
+      //             type="primary"
+      //             disabled={
+      //               managementData.dataBillPack.status === "INPROGRESS" ||
+      //               managementData.dataBillPack.status === "COMPLETE"
+      //                 ? false
+      //                 : true
+      //             }
+      //             onClick={resetBillPack}
+      //           >
+      //             รีเซ็ต
+      //           </Button>
+      //           <Button
+      //             type="primary"
+      //             onClick={submitBillPack}
+      //             // disabled={
+      //             //   managementData.dataBillPack.status === "INPROGRESS"
+      //             //     ? false
+      //             //     : true
+      //             // }
+      //           >
+      //             บันทึก
+      //           </Button>
+      //           <Button
+      //             type="primary"
+      //             onClick={() => {
+      //               formCrates.setFieldValue(
+      //                 "numberCrates",
+      //                 billCheckDetail.numberCrates
+      //               ),
+      //                 setModalCrates(true);
+      //             }}
+      //             // disabled={
+      //             //   managementData.dataBillPack.status === "INPROGRESS"
+      //             //     ? false
+      //             //     : true
+      //             // }
+      //           >
+      //             กำหนดลังแพ็กของ
+      //           </Button>
+      //         </Space>
+      //       )}
+      //     </div>
+      //   </div>
+      // }
+      // styles={{ body: { paddingTop: "0px" } }}
       >
-        <div className=" flex justify-center">
-          <Title level={4}>เบิกแพ็กของ</Title>
+        <div className=" w-full flex justify-center mb-3">
+          <div className=" text-1xl   items-center font-bold">
+            {managementData.dataBill?.billId} /
+            {managementData.dataBill?.storeName}
+          </div>
         </div>
-        <Form size="small" labelCol={{ span: 6 }} wrapperCol={{ span: 18 }}>
-          <Row gutter={[2, 0]}>
-            <Col xs={24} sm={24} md={8} lg={8}>
-              <Form.Item
-                label={
-                  <div className="font-bold text-base">{`รหัสลูกค้า`}</div>
-                }
-              >
-                <Typography className="text-base">{`${
-                  managementData.dataBill?.cusIdMembersoft
-                    ? managementData.dataBill?.cusIdMembersoft
-                    : `-`
-                }`}</Typography>
-              </Form.Item>
-            </Col>
-
-            <Col xs={24} sm={24} md={8} lg={8}>
-              <Form.Item
-                label={<div className="font-bold text-base">{`ชื่อร้าน`}</div>}
-              >
-                <Typography className="text-base">{`${managementData.dataBill?.cusName}`}</Typography>
-              </Form.Item>
-            </Col>
-
-            <Col xs={24} sm={24} md={8} lg={8}>
-              <Form.Item
-                label={
-                  <div className="font-bold text-base">{`เลขที่แพ็กของ`}</div>
-                }
-              >
-                <Typography className="text-base">{`${managementData.dataBill?.billId}`}</Typography>
-              </Form.Item>
-            </Col>
-
-            <Col xs={24} sm={24} md={8} lg={8}>
-              <Form.Item
-                label={<div className="font-bold text-base">{`วันที่`}</div>}
-              >
-                <Typography className="text-base">{`${formatDateTimeTh(
-                  managementData?.dataBill?.createdAt
-                )}`}</Typography>
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={24} md={8} lg={8}>
-              <Form.Item
-                label={<div className="font-bold text-base">{`หมายเหตุ`}</div>}
-              >
-                <Typography className="text-base">{`${managementData.dataBill?.remark}`}</Typography>
-              </Form.Item>
-            </Col>
-          </Row>
-          <Row>
-            <Col xs={24} sm={24} md={8} lg={8}>
-              <Button
-                size="small"
-                icon={<PrinterOutlined />}
-                onClick={handlePrint}
-                danger
-              >
-                พิมพ์
-              </Button>
-            </Col>
-          </Row>
-        </Form>
-      </Card>
-      <Card>
-        <BillDetailFilter
-          formFilter={formFilter}
-          managementData={managementData}
-          setManagementData={setManagementData}
-        />
-      </Card>
-      <Card title="ข้อมูล">
-        <BillDetailTable
-          managementData={managementData}
-          onChangePagination={onChangePagination}
-        />
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3">
+          <div>All {managementData.dataBill?.billDetail?.length}</div>
+          <div>ราคารวม {managementData.dataBill?.totalPrice} บาท</div>
+          <div>
+            <Select
+              allowClear
+              placeholder={`Please Select`}
+              options={[
+                { value: "10", label: "10" },
+                { value: "20", label: "20" },
+                { value: "30", label: "30" },
+                { value: "40", label: "40" },
+                { value: "50", label: "50" },
+                { value: "60", label: "60" },
+                { value: "70", label: "70" },
+                { value: "80", label: "80" },
+                { value: "90", label: "90" },
+                { value: "100", label: "100" },
+              ]}
+            />
+          </div>
+          <div>
+            <Button type="primary" size="small">
+              Save
+            </Button>
+          </div>
+        </div>
+        <Row className="flex justify-start mt-2">
+          <Col xs={24} sm={24} md={8} lg={8}>
+            <Button
+              size="small"
+              icon={<PrinterOutlined />}
+              onClick={handlePrint}
+              danger
+            >
+              พิมพ์
+            </Button>
+          </Col>
+        </Row>
       </Card>
       <Card title="รูปภาพการเช็คของ">
         <BillDetailImagCheck images={billCheckImages} />
@@ -590,7 +557,7 @@ export default function PageDetail() {
         />
       </Card>
       {contextHolder}
-      <Modal
+      {/* <Modal
         title="จำนวนลัง"
         open={modalCrates}
         footer={[]}
@@ -617,7 +584,7 @@ export default function PageDetail() {
             </Space>
           </Form.Item>
         </Form>
-      </Modal>
+      </Modal> */}
       <div hidden>
         <div ref={printRef} className="print-section">
           <div className="print-section">

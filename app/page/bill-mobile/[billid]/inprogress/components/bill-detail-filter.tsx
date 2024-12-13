@@ -149,16 +149,16 @@ export const BillDetailFilter: React.FC<Props> = ({
   return (
     <>
       <Form form={formSearch}>
-        <div className=" grid grid-cols-2 gap-2">
+        <div className=" grid grid-cols-1 gap-2">
           <Form.Item
             name={"billDetailId"}
             rules={[{ required: true, message: "โปรดเลือกข้อมูล!" }]}
           >
             <Select
               loading={loading}
-              disabled={
-                managementData.dataBillCheck?.status === "NEW" ? true : false
-              }
+              // disabled={
+              //   managementData.dataBillCheck?.status === "NEW" ? true : false
+              // }
               allowClear
               filterOption={false}
               showSearch
@@ -175,7 +175,7 @@ export const BillDetailFilter: React.FC<Props> = ({
               }))}
             />
           </Form.Item>
-          <Form form={formSearchBarCode} onValuesChange={searchBarCode}>
+          <Form form={formSearchBarCode} onValuesChange={searchBarCode} hidden>
             <Form.Item name={"barcode"}>
               <Input className="w-full" placeholder="bar code" />
             </Form.Item>
