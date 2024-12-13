@@ -57,6 +57,9 @@ export interface ITBillServices {
     skip?: number,
     take?: number
   ) => Promise<{ data: TdataBillWithDrawDetail[]; total: number }>;
+  findBillWithDrawDetailNopage: (query: {
+    billId: string;
+  }) => Promise<{ data: TdataBillWithDrawDetail[]; total: number }>;
   findBillWithDrawDetailByBillId: (
     query: TBillWithDrawDetail,
     skip?: number,
@@ -166,6 +169,13 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
       return await axiosInstance
         .get(`${billWithdrawDetailUrl}`, {
           params: { query: query, take: take, skip: skip },
+        })
+        .then((res) => res.data);
+    },
+    findBillWithDrawDetailNopage: async (query) => {
+      return await axiosInstance
+        .get(`${billWithdrawDetailUrl}/nopage`, {
+          params: { query: query },
         })
         .then((res) => res.data);
     },

@@ -27,12 +27,16 @@ export interface ITBillCheckServices {
     skip?: number,
     take?: number
   ) => Promise<{ data: TdataBillCheckDetail[]; total: number }>;
+  findBillCheckDetailNoPage: (
+    query: TBillCheckDetail
+  ) => Promise<{ data: TdataBillCheckDetail[]; total: number }>;
   validateEndBillCheck: (billId: string) => Promise<any>;
   findBillCheckDetailByBillId: (
     query: TBillCheckDetail,
     skip?: number,
     take?: number
   ) => Promise<{ data: TdataBillCheckDetail[]; total: number }>;
+
   validateProNum: (bcdId: string, proNum: number) => Promise<any>;
   validateProUnit: (
     bcdId: string,
@@ -107,6 +111,13 @@ const BillCheckServices = (
         })
         .then((res) => res.data);
     },
+    findBillCheckDetailNoPage: async (query) => {
+      return await axiosInstance
+        .get(`${billCheckDetailUrl}/nopage`, {
+          params: { query: query },
+        })
+        .then((res) => res.data);
+    },
     validateEndBillCheck: async (billId) => {
       return await axiosInstance
         .post(`${billCheckDetailUrl}/validate_endbill/${billId}`)
@@ -119,6 +130,7 @@ const BillCheckServices = (
         })
         .then((res) => res.data);
     },
+
     validateDuplicate: async (bcdId) => {
       return await axiosInstance
         .post(`${billCheckDetailUrl}/validate_duplicate/${bcdId}`)

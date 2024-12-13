@@ -80,11 +80,10 @@ export default function PageDetail() {
       });
     }
 
-    const resbBillWithDrawDetiil = await billServices.findBillWithDrawDetail(
-      { billId: params.billid },
-      skip,
-      take
-    );
+    const resbBillWithDrawDetiil =
+      await billServices.findBillWithDrawDetailNopage({
+        billId: params.billid,
+      });
     const resBillWithdraw = await billServices.findWithdrawByBillId(
       params.billid
     );

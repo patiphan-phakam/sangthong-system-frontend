@@ -94,11 +94,10 @@ export default function PageDetail() {
       });
     }
 
-    const resbBillCheckDetiil = await billCheckServices.findBillCheckDetail(
-      { billId: params.billid },
-      skip,
-      take
-    );
+    const resbBillCheckDetiil =
+      await billCheckServices.findBillCheckDetailNoPage({
+        billId: params.billid,
+      });
     const resBillCheck = await billCheckServices.findCheckByBillId(
       params.billid
     );

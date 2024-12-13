@@ -141,11 +141,9 @@ export default function PageDetail() {
       });
     }
 
-    const resbBillPackDetiil = await billPackServices.findBillPackDetail(
-      { billId: params.billid },
-      skip,
-      take
-    );
+    const resbBillPackDetiil = await billPackServices.findBillPackDetailNoPage({
+      billId: params.billid,
+    });
     const resBillCheck = await billCheckServices.findCheckByBillId(
       params.billid
     );

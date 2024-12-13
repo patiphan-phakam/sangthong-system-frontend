@@ -22,6 +22,9 @@ export interface ITBillPackServices {
     skip?: number,
     take?: number
   ) => Promise<{ data: TdataBillPackDetail[]; total: number }>;
+  findBillPackDetailNoPage: (
+    query: TBillPackDetail
+  ) => Promise<{ data: TdataBillPackDetail[]; total: number }>;
   validateEndBillPack: (billId: string) => Promise<any>;
   findBillPackDetailByBillId: (
     query: TBillPackDetail,
@@ -86,6 +89,13 @@ const BillPackServices = (axiosInstance: AxiosInstance): ITBillPackServices => {
       return await axiosInstance
         .get(`${billPackDetailUrl}`, {
           params: { query: query, take: take, skip: skip },
+        })
+        .then((res) => res.data);
+    },
+    findBillPackDetailNoPage: async (query) => {
+      return await axiosInstance
+        .get(`${billPackDetailUrl}/nopage`, {
+          params: { query: query },
         })
         .then((res) => res.data);
     },
