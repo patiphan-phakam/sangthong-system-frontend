@@ -124,134 +124,6 @@ export default function PageDetail() {
     });
   };
 
-  // const confirm = () => {
-  //   modal.confirm({
-  //     title: "เริ่มเช็คของ",
-  //     icon: <ExclamationCircleOutlined />,
-  //     content: "เริ่มเช็คของ",
-  //     okText: "ยืนยัน",
-  //     cancelText: "ยกเลิก",
-  //     onOk: async () => {
-  //       await billServices.createBillLog({
-  //         billId: params.billid,
-  //         action: "CREATE",
-  //         cusId: managementData.dataBill?.cusId,
-  //         storeName: managementData.dataBill?.storeName,
-  //         detail: "start-bill-Check",
-  //       });
-  //       await billCheckServices.updateBillCheck(params.billid, {
-  //         status: "INPROGRESS",
-  //       });
-  //       await billServices.updateBill(params.billid, {
-  //         billCheckStatus: "INPROGRESS",
-  //       });
-  //       setManagementData({
-  //         ...managementData,
-  //         loading: true,
-  //       });
-  //     },
-  //   });
-  // };
-
-  // const stopBillCheck = async () => {
-  //   modal.confirm({
-  //     title: "ยินยัน",
-  //     icon: <ExclamationCircleOutlined />,
-  //     content: "ยินยันการหยุด",
-  //     okText: "ยืนยัน",
-  //     cancelText: "ยกเลิก",
-  //     onOk: async () => {
-  //       await billServices.createBillLog({
-  //         billId: params.billid,
-  //         action: "UPDATE",
-  //         cusId: managementData.dataBill?.cusId,
-  //         storeName: managementData.dataBill?.storeName,
-  //         detail: "หยุดเช็คของ",
-  //       });
-  //       await billServices.updateBill(params.billid, {
-  //         billCheckStatus: "PAUSE",
-  //       });
-  //       await billCheckServices.updateBillCheck(params.billid, {
-  //         status: "PAUSE",
-  //         completeAt: new Date(),
-  //       });
-  //       message.success("ดำเนินการเช็คของสำเร็จ");
-  //       setManagementData({
-  //         ...managementData,
-  //         loading: true,
-  //       });
-  //     },
-  //   });
-  // };
-
-  // const resetBillCheck = async () => {
-  //   modal.confirm({
-  //     title: "ยินยัน",
-  //     icon: <ExclamationCircleOutlined />,
-  //     content: "ยินยันการรีเซ็ต",
-  //     okText: "ยืนยัน",
-  //     cancelText: "ยกเลิก",
-  //     onOk: async () => {
-  //       await billServices.createBillLog({
-  //         billId: params.billid,
-  //         action: "UPDATE",
-  //         cusId: managementData.dataBill?.cusId,
-  //         storeName: managementData.dataBill?.storeName,
-  //         detail: "รีเซ็ตเช็คของ",
-  //       });
-  //       await billServices.updateBill(params.billid, {
-  //         billCheckStatus: "NEW",
-  //       });
-  //       await billCheckServices.updateBillCheck(params.billid, {
-  //         status: "NEW",
-  //       });
-  //       await billCheckServices.resetBillCheckDetail(params.billid);
-  //       message.success("ดำเนินการเช็คของสำเร็จ");
-  //       setManagementData({
-  //         ...managementData,
-  //         loading: true,
-  //       });
-  //     },
-  //   });
-  // };
-
-  // const submitBillCheck = async () => {
-  //   const validationFailReason = await billCheckServices.validateEndBillCheck(
-  //     params.billid
-  //   );
-  //   if (validationFailReason) {
-  //     return message.error(validationFailReason);
-  //   }
-  //   modal.confirm({
-  //     title: "ยินยัน",
-  //     icon: <ExclamationCircleOutlined />,
-  //     content: "ยินยันการเบิกเช็คของ",
-  //     okText: "ยืนยัน",
-  //     cancelText: "ยกเลิก",
-  //     onOk: async () => {
-  //       await billServices.createBillLog({
-  //         billId: params.billid,
-  //         action: "UPDATE",
-  //         cusId: managementData.dataBill?.cusId,
-  //         storeName: managementData.dataBill?.storeName,
-  //         detail: "บันทึกเช็คของ",
-  //       });
-  //       await billServices.updateBill(params.billid, {
-  //         billCheckStatus: "COMPLETE",
-  //       });
-  //       await billCheckServices.updateBillCheck(params.billid, {
-  //         status: "COMPLETE",
-  //         completeAt: new Date(),
-  //       });
-  //       message.success("ดำเนินการเช็คของสำเร็จ");
-  //       setManagementData({
-  //         ...managementData,
-  //         loading: true,
-  //       });
-  //     },
-  //   });
-  // };
-
   async function handleSaveImage(fileList: UploadFile[]) {
     const billCheckId = managementData.dataBillCheck?.billCheckId;
     if (billCheckId) {
@@ -294,32 +166,47 @@ export default function PageDetail() {
   return (
     <Spin spinning={managementData.loading} size="large">
       <Card>
-        <div className=" w-full flex justify-center mb-3">
-          <div className=" text-1xl   items-center font-bold">
-            {managementData.dataBill?.billId} /
-            {managementData.dataBill?.storeName}
+        <div className="sticky top-0 bg-white z-10">
+          <div className="w-full flex justify-center mb-3">
+            <div className="text-xl font-bold text-center">
+              {managementData.dataBill?.billId} /
+              {managementData.dataBill?.storeName}
+            </div>
+          </div>
+          <BillDetailFilter
+            formFilter={formFilter}
+            managementData={managementData}
+            setManagementData={setManagementData}
+          />
+          <div className="flex flex-wrap justify-between items-center mt-4 gap-3">
+            <Tabs
+              className="flex-1 min-w-[200px]"
+              items={[
+                {
+                  key: "all",
+                  label: `All ${managementData.dataBill?.billDetail?.length}`,
+                },
+                { key: "actived", label: "Actived " },
+              ]}
+            />
+            <div className="flex-1 text-left min-w-[100px] items-center">
+              รวม {managementData.dataBill?.totalPrice} บาท
+            </div>
+            <div className=" min-w-[100px]">
+              <Button type="primary" size="small">
+                Save
+              </Button>
+            </div>
           </div>
         </div>
-        <BillDetailFilter
-          formFilter={formFilter}
-          managementData={managementData}
-          setManagementData={setManagementData}
-        />
-        <Tabs
-          items={[
-            {
-              key: "all",
-              label: `All ${managementData.dataBill?.billDetail?.length}`,
-            },
-            { key: "actived", label: "Actived " },
-          ]}
-        />
-        <BillDetailTable
-          managementData={managementData}
-          onChangePagination={onChangePagination}
-          setValue={setValue}
-          value={value}
-        />
+        <div className="mt-4 ">
+          <BillDetailTable
+            managementData={managementData}
+            onChangePagination={onChangePagination}
+            setValue={setValue}
+            value={value}
+          />
+        </div>
       </Card>
       <Card title="รูปภาพการเช็คของ">
         <BillDetailImageForm
