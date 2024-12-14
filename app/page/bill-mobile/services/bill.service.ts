@@ -61,7 +61,8 @@ export interface ITBillServices {
   findBillDetailDetailMobile: (query: {
     billId: string;
     search: string | undefined;
-  }) => Promise<TBillDetailMobile[]>;
+    status: string | undefined;
+  }) => Promise<{ data: TBillDetailMobile[]; total: number }>;
   findBillWithDrawDetailByBillId: (
     query: TBillWithDrawDetail,
     skip?: number,
@@ -176,7 +177,7 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
     },
     findBillDetailDetailMobile: async (query) => {
       return await axiosInstance
-        .get(`${billDetailUrl}/mobile`, {
+        .get(`${billWithdrawDetailUrl}/mobile`, {
           params: { query: query },
         })
         .then((res) => res.data);

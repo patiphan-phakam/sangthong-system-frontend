@@ -35,6 +35,8 @@ export default function PageDetail() {
   const [formFilter] = useForm();
   const [modal, contextHolder] = Modal.useModal();
   const [value, setValue] = useState<number>(1);
+  const [tabType, setTabType] = useState<"COMPLETE" | undefined>(undefined);
+  const [search, setSearch] = useState<string | undefined>(undefined);
   const [managementData, setManagementData] = useState<TmanagementDataDetail>({
     pagination: {
       total: 0,
@@ -84,6 +86,7 @@ export default function PageDetail() {
     const billDetails = await billServices.findBillDetailDetailMobile({
       billId: params.billid,
       search: undefined,
+      status: tabType,
     });
     const resBillWithdraw = await billServices.findWithdrawByBillId(
       params.billid
@@ -93,7 +96,7 @@ export default function PageDetail() {
       dataBill: resBill,
       dataBillWithdraw: resBillWithdraw || null,
       loading: false,
-      dataBillDetail: billDetails,
+      dataBillDetail: billDetails.data,
     });
   };
 
@@ -108,20 +111,64 @@ export default function PageDetail() {
   async function confrimSearch(
     event: ChangeEvent<HTMLInputElement>
   ): Promise<void> {
+    setSearch(event.target.value);
     const resbBillDetiil = await billServices.findBillDetailDetailMobile({
       billId: params.billid,
       search: event.target.value,
+      status: tabType,
     });
+
     if (resbBillDetiil) {
       setManagementData({
         ...managementData,
-        dataBillDetail: resbBillDetiil,
+        dataBillDetail: resbBillDetiil.data,
       });
     } else {
       setManagementData({
         ...managementData,
         dataBillDetail: [],
       });
+    }
+  }
+
+  async function changeTab(activeKey: string): Promise<void> {
+    if (activeKey === "actived") {
+      setTabType("COMPLETE");
+      const resbBillDetiil = await billServices.findBillDetailDetailMobile({
+        billId: params.billid,
+        search: search,
+        status: "COMPLETE",
+      });
+      if (resbBillDetiil) {
+        setManagementData({
+          ...managementData,
+          dataBillDetail: resbBillDetiil.data,
+        });
+      } else {
+        setManagementData({
+          ...managementData,
+          dataBillDetail: [],
+        });
+      }
+    } else {
+      setTabType(undefined);
+      const resbBillDetiil = await billServices.findBillDetailDetailMobile({
+        billId: params.billid,
+        search: search,
+        status: undefined,
+      });
+      console.log(resbBillDetiil);
+      if (resbBillDetiil) {
+        setManagementData({
+          ...managementData,
+          dataBillDetail: resbBillDetiil.data,
+        });
+      } else {
+        setManagementData({
+          ...managementData,
+          dataBillDetail: [],
+        });
+      }
     }
   }
 
@@ -143,7 +190,7 @@ export default function PageDetail() {
             confrimSearch={confrimSearch}
           />
           <div className="flex flex-wrap justify-between items-center mt-4 gap-3">
-            <div>
+            {/* <div>
               <Button className="border-none" type="primary" size="small">
                 {`All ${managementData.dataBill?.billDetail?.length}`}
               </Button>
@@ -157,9 +204,10 @@ export default function PageDetail() {
               >
                 {`Actived`}
               </Button>
-            </div>
-            {/* <Tabs
+            </div> */}
+            <Tabs
               className="flex-1 min-w-[200px]"
+              onChange={changeTab}
               items={[
                 {
                   key: "all",
@@ -167,7 +215,7 @@ export default function PageDetail() {
                 },
                 { key: "actived", label: "Actived " },
               ]}
-            /> */}
+            />
             <div>รวม {managementData.dataBill?.totalPrice} บาท</div>
             <div className="flex-1 text-left ">
               <Button type="primary" size="small">
