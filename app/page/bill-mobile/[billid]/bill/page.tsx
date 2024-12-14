@@ -12,6 +12,7 @@ import {
   // Space,
   Modal,
   Tabs,
+  message,
 } from "antd";
 import React, { ChangeEvent, useEffect, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
@@ -19,7 +20,7 @@ import { useForm } from "antd/es/form/Form";
 import BillServices from "../../services/bill.service";
 import { TmanagementDataDetail } from "../../common";
 import { useParams } from "next/navigation";
-import { BillDetailTable } from "./components/bill-detail-table";
+import { BillDetailList } from "./components/bill-detail-list";
 import { BillDetailFilter } from "./components/bill-detail-filter";
 // import { ExclamationCircleOutlined } from "@ant-design/icons";
 // import { formatDateTimeTh } from "@/utils";
@@ -47,6 +48,8 @@ export default function PageDetail() {
     loading: true,
     dataBillWithDrawDetail: [],
     dataBillWithDrawDetailCount: 0,
+    dataBillWithDrawDetaillAllCount: 0,
+    dataBillWithDrawDetaillCompleteCount: 0,
     dataBill: null,
     dataBillWithdraw: null,
     dataBillDetail: [],
@@ -97,6 +100,8 @@ export default function PageDetail() {
       dataBillWithdraw: resBillWithdraw || null,
       loading: false,
       dataBillDetail: billDetails.data,
+      dataBillWithDrawDetaillAllCount: billDetails.totalAll,
+      dataBillWithDrawDetaillCompleteCount: billDetails.totalComplete,
     });
   };
 
@@ -122,11 +127,15 @@ export default function PageDetail() {
       setManagementData({
         ...managementData,
         dataBillDetail: resbBillDetiil.data,
+        dataBillWithDrawDetaillAllCount: resbBillDetiil.totalAll,
+        dataBillWithDrawDetaillCompleteCount: resbBillDetiil.totalComplete,
       });
     } else {
       setManagementData({
         ...managementData,
         dataBillDetail: [],
+        dataBillWithDrawDetaillAllCount: 0,
+        dataBillWithDrawDetaillCompleteCount: 0,
       });
     }
   }
@@ -143,11 +152,15 @@ export default function PageDetail() {
         setManagementData({
           ...managementData,
           dataBillDetail: resbBillDetiil.data,
+          dataBillWithDrawDetaillAllCount: resbBillDetiil.totalAll,
+          dataBillWithDrawDetaillCompleteCount: resbBillDetiil.totalComplete,
         });
       } else {
         setManagementData({
           ...managementData,
           dataBillDetail: [],
+          dataBillWithDrawDetaillAllCount: 0,
+          dataBillWithDrawDetaillCompleteCount: 0,
         });
       }
     } else {
@@ -162,14 +175,36 @@ export default function PageDetail() {
         setManagementData({
           ...managementData,
           dataBillDetail: resbBillDetiil.data,
+          dataBillWithDrawDetaillAllCount: resbBillDetiil.totalAll,
+          dataBillWithDrawDetaillCompleteCount: resbBillDetiil.totalComplete,
         });
       } else {
         setManagementData({
           ...managementData,
           dataBillDetail: [],
+          dataBillWithDrawDetaillAllCount: 0,
+          dataBillWithDrawDetaillCompleteCount: 0,
         });
       }
     }
+  }
+
+  async function submitBillWithdraw(): Promise<void> {
+    await billServices.createBillLog({
+      billId: params.billid,
+      action: "UPDATE",
+      cusId: managementData.dataBill?.cusId,
+      storeName: managementData.dataBill?.storeName,
+      detail: "บันทึกบิล",
+    });
+    await billServices.updateBill(params.billid, {
+      billWithdrawStatus: "COMPLETE",
+    });
+    await billServices.updateBillWithdraw(params.billid, {
+      status: "COMPLETE",
+      completeAt: new Date(),
+    });
+    message.success("ดำเนินการเบิลบิลสำเร็จ");
   }
 
   return (
@@ -190,49 +225,35 @@ export default function PageDetail() {
             confrimSearch={confrimSearch}
           />
           <div className="flex flex-wrap justify-between items-center mt-4 gap-3">
-            {/* <div>
-              <Button className="border-none" type="primary" size="small">
-                {`All ${managementData.dataBill?.billDetail?.length}`}
-              </Button>
-            </div>
-            <div>
-              <Button
-                className="border-none"
-                type="primary"
-                size="small"
-                danger
-              >
-                {`Actived`}
-              </Button>
-            </div> */}
             <Tabs
-              className="flex-1 min-w-[200px]"
+              tabBarStyle={{ margin: 0 }}
+              // className="flex-1 min-w-[200px]"
               onChange={changeTab}
               items={[
                 {
                   key: "all",
                   label: (
-                    <div className="text-green-500">{`รายการทั้งหมด ${managementData.dataBill?.billDetail?.length} รายการ`}</div>
+                    <div className="text-green-600">{`รายการทั้งหมด ${managementData.dataBillWithDrawDetaillAllCount} รายการ`}</div>
                   ),
                 },
                 {
                   key: "actived",
                   label: (
-                    <div className="text-red-500">{`ดำเนินการแล้ว ${managementData.dataBill?.billDetail?.length} รายการ`}</div>
+                    <div className="text-red-500">{`ดำเนินการแล้ว ${managementData.dataBillWithDrawDetaillCompleteCount} รายการ`}</div>
                   ),
                 },
               ]}
             />
             <div>รวม {managementData.dataBill?.totalPrice} บาท</div>
-            <div className="flex-1 text-left ">
-              <Button type="primary" size="small">
+            <div className="flex  justify-end">
+              <Button type="primary" size="small" onClick={submitBillWithdraw}>
                 Save
               </Button>
             </div>
           </div>
         </div>
         <div className="mt-4 ">
-          <BillDetailTable
+          <BillDetailList
             managementData={managementData}
             onChangePagination={onChangePagination}
             setValue={setValue}

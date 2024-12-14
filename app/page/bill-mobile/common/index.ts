@@ -19,6 +19,8 @@ export type TmanagementDataDetail = {
   loading: boolean;
   dataBillWithDrawDetail: TdataBillWithDrawDetail[];
   dataBillWithDrawDetailCount: number;
+  dataBillWithDrawDetaillAllCount: number;
+  dataBillWithDrawDetaillCompleteCount: number;
   dataBill: TdataBill | null;
   dataBillWithdraw: TdataBillWithdraw | null;
   dataBillDetail: TBillDetailMobile[];

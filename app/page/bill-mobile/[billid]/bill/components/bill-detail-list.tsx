@@ -8,6 +8,7 @@ import {
   Pagination,
   Card,
   Tag,
+  Select,
 } from "antd";
 import React from "react";
 import {
@@ -22,7 +23,7 @@ type Props = {
   setValue: (value: any) => void;
   value: number;
 };
-export const BillDetailTable: React.FC<Props> = ({
+export const BillDetailList: React.FC<Props> = ({
   managementData,
   onChangePagination,
   setValue,
@@ -55,23 +56,27 @@ export const BillDetailTable: React.FC<Props> = ({
                 />
               </div>
               <div className="w-11/12 text-xs">
-                <div className="mb-2 font-bold text-md underline">{`รหัสสินค้า : ${detail.proNo}`}</div>
-                <div className=" grid grid-cols-2 mb-1 gap-1">
-                  <div className=" grid grid-cols-2 gap-3">
-                    <div>
-                      <Tag>{` ${detail.position}`}</Tag>
-                    </div>
-                    <div>
-                      <Tag>{`stock : ${detail.orderNum}`}</Tag>
-                    </div>
+                <div className="mb-2 font-bold text-md underline">{`${detail.proNo}: ${detail.proName}`}</div>
+                <div className=" grid grid-cols-4 mb-1 gap-2">
+                  <div>
+                    <Tag>{` ${detail.position}`}</Tag>
                   </div>
                   <div>
-                    <Tag color="#108ee9">{`จำนวน ${detail.orderNum} แพ็ค`}</Tag>
+                    <Tag>{`stock : ${detail.orderNum}`}</Tag>
+                  </div>
+                  <div>
+                    <Tag>
+                      {
+                        <div className=" text-default font-bold">
+                          {`จำนวน ${detail.orderNum} แพ็ค`}
+                        </div>
+                      }
+                    </Tag>
                   </div>
                   {/* <div>{`  ${detail.proPrice} บาท/${detail.proUnit}`}</div>
                   <div>{`รวม ${detail.proPriceTotal} `}</div> */}
                 </div>
-                <div className=" grid grid-cols-4 gap-1">
+                <div className=" grid grid-cols-4 gap-2">
                   <div>
                     <Button
                       type="primary"
@@ -101,37 +106,16 @@ export const BillDetailTable: React.FC<Props> = ({
                       +
                     </Button>
                   </div>
-                  <div className=" grid grid-cols-4 gap-1">
-                    <div>
-                      <Button
-                        type="primary"
-                        size="small"
-                        danger
-                      >{`ไม่มี`}</Button>
-                    </div>
-                    <div className=" grid grid-cols-3 ">
-                      <Button
-                        onClick={decrement}
-                        size="small"
-                        type="primary"
-                        danger
-                      >
-                        -
-                      </Button>
-                      <div className="flex justify-center items-center">
-                        {value}
-                      </div>
-                      <Button onClick={increment} size="small" type="primary">
-                        +
-                      </Button>
-                    </div>
-                    <div className="flex justify-start items-center">
-                      <Tag color="#108ee9">{`แพ็ค`}</Tag>
-                      {/* <Button type="default" size="small">{`แพ็ค`}</Button> */}
-                    </div>
-                    <div>
-                      <Button type="primary" size="small">{`ยืนยัน`}</Button>
-                    </div>
+
+                  <div className="flex justify-start items-center">
+                    <Select
+                      size="small"
+                      placeholder={"Select Unit"}
+                    >{`แพ็ค`}</Select>
+                    {/* <Button type="default" size="small">{`แพ็ค`}</Button> */}
+                  </div>
+                  <div className=" flex justify-end mr-1">
+                    <Button type="primary" size="small">{`ยืนยัน`}</Button>
                   </div>
                 </div>
               </div>
