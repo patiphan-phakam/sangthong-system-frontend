@@ -86,11 +86,17 @@ export default function PageDetail() {
       });
     }
 
-    const billDetails = await billServices.findBillDetailDetailMobile({
+    const resbBillDetiil = await billServices.findBillDetailDetailMobile({
       billId: params.billid,
       search: undefined,
       status: tabType,
     });
+    const billDetails = await Promise.all(
+      resbBillDetiil.data.map(async (detail) => {
+        const units = await getProductUnit(detail.proId);
+        return { ...detail, units: units };
+      })
+    );
     const resBillWithdraw = await billServices.findWithdrawByBillId(
       params.billid
     );
@@ -99,9 +105,9 @@ export default function PageDetail() {
       dataBill: resBill,
       dataBillWithdraw: resBillWithdraw || null,
       loading: false,
-      dataBillDetail: billDetails.data,
-      dataBillWithDrawDetaillAllCount: billDetails.totalAll,
-      dataBillWithDrawDetaillCompleteCount: billDetails.totalComplete,
+      dataBillDetail: billDetails,
+      dataBillWithDrawDetaillAllCount: resbBillDetiil.totalAll,
+      dataBillWithDrawDetaillCompleteCount: resbBillDetiil.totalComplete,
     });
   };
 
@@ -124,9 +130,15 @@ export default function PageDetail() {
     });
 
     if (resbBillDetiil) {
+      const billDetails = await Promise.all(
+        resbBillDetiil.data.map(async (detail) => {
+          const units = await getProductUnit(detail.proId);
+          return { ...detail, units: units };
+        })
+      );
       setManagementData({
         ...managementData,
-        dataBillDetail: resbBillDetiil.data,
+        dataBillDetail: billDetails,
         dataBillWithDrawDetaillAllCount: resbBillDetiil.totalAll,
         dataBillWithDrawDetaillCompleteCount: resbBillDetiil.totalComplete,
       });
@@ -149,9 +161,15 @@ export default function PageDetail() {
         status: "COMPLETE",
       });
       if (resbBillDetiil) {
+        const billDetails = await Promise.all(
+          resbBillDetiil.data.map(async (detail) => {
+            const units = await getProductUnit(detail.proId);
+            return { ...detail, units: units };
+          })
+        );
         setManagementData({
           ...managementData,
-          dataBillDetail: resbBillDetiil.data,
+          dataBillDetail: billDetails,
           dataBillWithDrawDetaillAllCount: resbBillDetiil.totalAll,
           dataBillWithDrawDetaillCompleteCount: resbBillDetiil.totalComplete,
         });
@@ -170,11 +188,16 @@ export default function PageDetail() {
         search: search,
         status: undefined,
       });
-      console.log(resbBillDetiil);
       if (resbBillDetiil) {
+        const billDetails = await Promise.all(
+          resbBillDetiil.data.map(async (detail) => {
+            const units = await getProductUnit(detail.proId);
+            return { ...detail, units: units };
+          })
+        );
         setManagementData({
           ...managementData,
-          dataBillDetail: resbBillDetiil.data,
+          dataBillDetail: billDetails,
           dataBillWithDrawDetaillAllCount: resbBillDetiil.totalAll,
           dataBillWithDrawDetaillCompleteCount: resbBillDetiil.totalComplete,
         });
@@ -205,6 +228,10 @@ export default function PageDetail() {
       completeAt: new Date(),
     });
     message.success("ดำเนินการเบิลบิลสำเร็จ");
+  }
+
+  function getProductUnit(productId: string) {
+    return billServices.findProductUnit(productId);
   }
 
   return (
@@ -258,6 +285,7 @@ export default function PageDetail() {
             onChangePagination={onChangePagination}
             setValue={setValue}
             value={value}
+            getProductUnit={getProductUnit}
           />
         </div>
       </Card>

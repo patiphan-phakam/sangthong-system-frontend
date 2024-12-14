@@ -211,4 +211,5 @@ export type TBillDetailMobile = {
   updatedAt: Date;
   proImage: string;
   position: string;
+  units?: any;
 };

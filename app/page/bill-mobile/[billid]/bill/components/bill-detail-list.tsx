@@ -10,7 +10,7 @@ import {
   Tag,
   Select,
 } from "antd";
-import React from "react";
+import React, { useState } from "react";
 import {
   TdataBillWithDrawDetail,
   TmanagementDataDetail,
@@ -20,12 +20,14 @@ import { CheckCircleFilled, CloseCircleFilled } from "@ant-design/icons";
 type Props = {
   managementData: TmanagementDataDetail;
   onChangePagination: (pagination: TablePaginationConfig) => void;
+  getProductUnit: (productId: string) => any;
   setValue: (value: any) => void;
   value: number;
 };
 export const BillDetailList: React.FC<Props> = ({
   managementData,
   onChangePagination,
+  getProductUnit,
   setValue,
   value,
 }) => {
@@ -111,7 +113,25 @@ export const BillDetailList: React.FC<Props> = ({
                     <Select
                       size="small"
                       placeholder={"Select Unit"}
-                    >{`แพ็ค`}</Select>
+                      options={
+                        detail.units
+                          ? detail.units.map(
+                              (item: {
+                                id: number;
+                                unitId: null;
+                                orderUnit: number;
+                                unitName: string;
+                                unitNum: number;
+                                unitNumPrice: number;
+                                unitNumCheck: number;
+                                createdAt: string;
+                                updatedAt: null;
+                                proId: string;
+                              }) => ({ value: item.id, label: item.unitName })
+                            )
+                          : []
+                      }
+                    />
                     {/* <Button type="default" size="small">{`แพ็ค`}</Button> */}
                   </div>
                   <div className=" flex justify-end mr-1">
