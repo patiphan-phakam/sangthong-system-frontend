@@ -211,9 +211,16 @@ export default function PageDetail() {
               items={[
                 {
                   key: "all",
-                  label: `All ${managementData.dataBill?.billDetail?.length}`,
+                  label: (
+                    <div className="text-green-500">{`รายการทั้งหมด ${managementData.dataBill?.billDetail?.length} รายการ`}</div>
+                  ),
                 },
-                { key: "actived", label: "Actived " },
+                {
+                  key: "actived",
+                  label: (
+                    <div className="text-red-500">{`ดำเนินการแล้ว ${managementData.dataBill?.billDetail?.length} รายการ`}</div>
+                  ),
+                },
               ]}
             />
             <div>รวม {managementData.dataBill?.totalPrice} บาท</div>
