@@ -143,33 +143,29 @@ export default function PageDetail() {
             confrimSearch={confrimSearch}
           />
           <div className="flex flex-wrap justify-between items-center mt-4 gap-3">
-            <div>
-              <Button className="border-none" type="primary" size="small">
-                {`All ${managementData.dataBill?.billDetail?.length}`}
-              </Button>
-            </div>
-            <div>
-              <Button
-                className="border-none"
-                type="primary"
+            <div className="mt-3">
+              <Tabs
                 size="small"
-                danger
-              >
-                {`Actived`}
-              </Button>
+                items={[
+                  {
+                    key: "all",
+                    label: (
+                      <div className="text-green-500">{`รายการทั้งหมด ${managementData.dataBill?.billDetail?.length} รายการ`}</div>
+                    ),
+                  },
+                  {
+                    key: "actived",
+                    label: (
+                      <div className="text-red-500">{`ดำเนินการแล้ว ${managementData.dataBill?.billDetail?.length} รายการ`}</div>
+                    ),
+                  },
+                ]}
+              />
             </div>
-            {/* <Tabs
-              className="flex-1 min-w-[200px]"
-              items={[
-                {
-                  key: "all",
-                  label: `All ${managementData.dataBill?.billDetail?.length}`,
-                },
-                { key: "actived", label: "Actived " },
-              ]}
-            /> */}
-            <div>รวม {managementData.dataBill?.totalPrice} บาท</div>
-            <div className="flex-1 text-left ">
+            <div className="flex justify-start items-center">
+              รวม {managementData.dataBill?.totalPrice} บาท
+            </div>
+            <div className="flex flex-1 justify-end">
               <Button type="primary" size="small">
                 Save
               </Button>

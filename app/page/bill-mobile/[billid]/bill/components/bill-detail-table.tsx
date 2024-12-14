@@ -59,10 +59,10 @@ export const BillDetailTable: React.FC<Props> = ({
                 <div className=" grid grid-cols-2 mb-1 gap-1">
                   <div className=" grid grid-cols-2 gap-3">
                     <div>
-                      <Tag color="#29A829">{` ${detail.position}`}</Tag>
+                      <Tag>{` ${detail.position}`}</Tag>
                     </div>
                     <div>
-                      <Tag color="#87d068">{`stock : ${detail.orderNum}`}</Tag>
+                      <Tag>{`stock : ${detail.orderNum}`}</Tag>
                     </div>
                   </div>
                   <div>
@@ -85,13 +85,19 @@ export const BillDetailTable: React.FC<Props> = ({
                       size="small"
                       type="primary"
                       danger
+                      ghost
                     >
                       -
                     </Button>
                     <div className="flex justify-center items-center">
                       {value}
                     </div>
-                    <Button onClick={increment} size="small" type="primary">
+                    <Button
+                      onClick={increment}
+                      size="small"
+                      type="primary"
+                      ghost
+                    >
                       +
                     </Button>
                   </div>
