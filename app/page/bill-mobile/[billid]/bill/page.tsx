@@ -143,7 +143,22 @@ export default function PageDetail() {
             confrimSearch={confrimSearch}
           />
           <div className="flex flex-wrap justify-between items-center mt-4 gap-3">
-            <Tabs
+            <div>
+              <Button className="border-none" type="primary" size="small">
+                {`All ${managementData.dataBill?.billDetail?.length}`}
+              </Button>
+            </div>
+            <div>
+              <Button
+                className="border-none"
+                type="primary"
+                size="small"
+                danger
+              >
+                {`Actived`}
+              </Button>
+            </div>
+            {/* <Tabs
               className="flex-1 min-w-[200px]"
               items={[
                 {
@@ -152,11 +167,9 @@ export default function PageDetail() {
                 },
                 { key: "actived", label: "Actived " },
               ]}
-            />
-            <div className="flex-1 text-left min-w-[100px] items-center">
-              รวม {managementData.dataBill?.totalPrice} บาท
-            </div>
-            <div className=" min-w-[100px]">
+            /> */}
+            <div>รวม {managementData.dataBill?.totalPrice} บาท</div>
+            <div className="flex-1 text-left ">
               <Button type="primary" size="small">
                 Save
               </Button>
