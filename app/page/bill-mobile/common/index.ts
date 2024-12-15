@@ -19,6 +19,8 @@ export type TmanagementDataDetail = {
   loading: boolean;
   dataBillWithDrawDetail: TdataBillWithDrawDetail[];
   dataBillWithDrawDetailCount: number;
+  dataBillWithDrawDetaillAllCount: number;
+  dataBillWithDrawDetaillCompleteCount: number;
   dataBill: TdataBill | null;
   dataBillWithdraw: TdataBillWithdraw | null;
   dataBillDetail: TBillDetailMobile[];
@@ -191,6 +193,7 @@ export type TBillWithDrawDetail = {
   billId: string;
 };
 export type TBillDetailMobile = {
+  bwddId: string;
   billDetailId: string;
   billId: string;
   createdAt: Date;
@@ -208,5 +211,12 @@ export type TBillDetailMobile = {
   proUnitLarge: string;
   updatedAt: Date;
   proImage: string;
-  position: string;
+  shelfId?: string;
+  stock?: number;
+  units?: any;
+};
+export type TBillDetailFormData = {
+  bwddId: string;
+  proUnit?: string;
+  proNum?: string;
 };

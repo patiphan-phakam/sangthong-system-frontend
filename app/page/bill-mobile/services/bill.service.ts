@@ -61,7 +61,12 @@ export interface ITBillServices {
   findBillDetailDetailMobile: (query: {
     billId: string;
     search: string | undefined;
-  }) => Promise<TBillDetailMobile[]>;
+    status: string | undefined;
+  }) => Promise<{
+    data: TBillDetailMobile[];
+    totalAll: number;
+    totalComplete: number;
+  }>;
   findBillWithDrawDetailByBillId: (
     query: TBillWithDrawDetail,
     skip?: number,
@@ -74,6 +79,7 @@ export interface ITBillServices {
     bwddId: string,
     status: "NEW" | "INPROGRESS" | "COMPLETE"
   ) => Promise<any>;
+  updateBillWithdrawDetailMobile: (bwddId: string, form: any) => Promise<any>;
   createManyBillWithdrawDetail: (billId: string) => Promise<any>;
   createBillLog: (createForm: TbillDetailLog) => Promise<any>;
   findProductUnit: (proId: string) => Promise<any>;
@@ -176,7 +182,7 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
     },
     findBillDetailDetailMobile: async (query) => {
       return await axiosInstance
-        .get(`${billDetailUrl}/mobile`, {
+        .get(`${billWithdrawDetailUrl}/mobile`, {
           params: { query: query },
         })
         .then((res) => res.data);
@@ -197,6 +203,12 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
       return await axiosInstance
         .patch(`${billWithdrawDetailUrl}/${bwddId}`, { status: status })
         .then((res) => res.data);
+    },
+    updateBillWithdrawDetailMobile: async (bwddId, form) => {
+      return await axiosInstance.patch(
+        `${billWithdrawDetailUrl}/${bwddId}`,
+        form
+      );
     },
     createManyBillWithdrawDetail: async (billId) => {
       return await axiosInstance

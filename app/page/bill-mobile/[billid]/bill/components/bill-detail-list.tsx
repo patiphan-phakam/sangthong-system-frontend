@@ -8,33 +8,63 @@ import {
   Pagination,
   Card,
   Tag,
+  Select,
+  InputNumber,
 } from "antd";
-import React from "react";
+import React, { useState } from "react";
 import {
+  TBillDetailFormData,
   TdataBillWithDrawDetail,
   TmanagementDataDetail,
 } from "../../../common";
 import { CheckCircleFilled, CloseCircleFilled } from "@ant-design/icons";
+import { DefaultOptionType } from "antd/es/select";
 
 type Props = {
   managementData: TmanagementDataDetail;
   onChangePagination: (pagination: TablePaginationConfig) => void;
-  setValue: (value: any) => void;
-  value: number;
+  setBillDetailValues: (value: any) => void;
+  billDetailValues: TBillDetailFormData[];
+  onConfirmBillDetail: (indexRow: number) => void;
+  onConfirmNoBillDetail: (indexRow: number) => void;
 };
-export const BillDetailTable: React.FC<Props> = ({
+export const BillDetailList: React.FC<Props> = ({
   managementData,
   onChangePagination,
-  setValue,
-  value,
+  setBillDetailValues,
+  billDetailValues,
+  onConfirmBillDetail,
+  onConfirmNoBillDetail,
 }) => {
-  const increment = () => {
-    setValue((prev: number) => prev + 1);
+  const increment = (index: number) => {
+    const data = billDetailValues;
+    console.log(data);
+    data[index] = {
+      ...data[index],
+      proNum: String(Number(data[index].proNum) + 1),
+    };
+    setBillDetailValues(data);
   };
 
-  const decrement = () => {
-    setValue((prev: number) => (prev > 0 ? prev - 1 : 0));
+  const decrement = (index: number) => {
+    const data = billDetailValues;
+    data[index] = {
+      ...data[index],
+      proNum: String(
+        data[index].proNum !== "0" ? Number(data[index].proNum) - 1 : "0"
+      ),
+    };
+    setBillDetailValues(data);
   };
+
+  function changeUnitProduct(index: number, option: DefaultOptionType): void {
+    const data = billDetailValues;
+    data[index] = {
+      ...data[index],
+      proUnit: option.label ? String(option.label) : "",
+    };
+    setBillDetailValues(data);
+  }
 
   return (
     <div>
@@ -55,52 +85,92 @@ export const BillDetailTable: React.FC<Props> = ({
                 />
               </div>
               <div className="w-11/12 text-xs">
-                <div className="mb-2 font-bold text-md underline">{`รหัสสินค้า : ${detail.proNo}`}</div>
-                <div className=" grid grid-cols-2 mb-1 gap-1">
-                  <div className=" grid grid-cols-2 gap-3">
-                    <div>
-                      <Tag color="#29A829">{` ${detail.position}`}</Tag>
-                    </div>
-                    <div>
-                      <Tag color="#87d068">{`stock : ${detail.orderNum}`}</Tag>
-                    </div>
+                <div className="mb-2 font-bold text-md underline">{`${detail.proNo}: ${detail.proName}`}</div>
+                <div className=" grid grid-cols-4 mb-1 gap-2">
+                  <div>
+                    <Tag>{` ${detail.shelfId ? detail.shelfId : ""}`}</Tag>
                   </div>
                   <div>
-                    <Tag color="#108ee9">{`จำนวน ${detail.orderNum} แพ็ค`}</Tag>
+                    <Tag>{`stock : ${detail.stock ? detail.stock : 0}`}</Tag>
                   </div>
-                  {/* <div>{`  ${detail.proPrice} บาท/${detail.proUnit}`}</div>
-                  <div>{`รวม ${detail.proPriceTotal} `}</div> */}
+                  <div>
+                    <Tag>
+                      {
+                        <div className=" text-default font-bold">
+                          {`จำนวน ${detail.orderNum} แพ็ค`}
+                        </div>
+                      }
+                    </Tag>
+                  </div>
                 </div>
-                <div className=" grid grid-cols-4 gap-1">
+                <div className=" grid grid-cols-4 gap-2">
                   <div>
                     <Button
                       type="primary"
                       size="small"
                       danger
+                      onClick={() => onConfirmNoBillDetail(indexRow)}
                     >{`ไม่มี`}</Button>
                   </div>
                   <div className=" grid grid-cols-3 ">
                     <Button
-                      onClick={decrement}
+                      onClick={() => decrement(indexRow)}
                       size="small"
                       type="primary"
                       danger
+                      ghost
                     >
                       -
                     </Button>
                     <div className="flex justify-center items-center">
-                      {value}
+                      {billDetailValues[indexRow].proNum}
                     </div>
-                    <Button onClick={increment} size="small" type="primary">
+                    <Button
+                      onClick={() => increment(indexRow)}
+                      size="small"
+                      type="primary"
+                      ghost
+                    >
                       +
                     </Button>
                   </div>
+
                   <div className="flex justify-start items-center">
-                    <Tag color="#108ee9">{`แพ็ค`}</Tag>
+                    <Select
+                      size="small"
+                      placeholder={"Select Unit"}
+                      value={billDetailValues[indexRow].proUnit}
+                      onChange={(
+                        value: string,
+                        option: DefaultOptionType | DefaultOptionType[]
+                      ) => changeUnitProduct(indexRow, option)}
+                      options={
+                        detail.units
+                          ? detail.units.map(
+                              (item: {
+                                id: number;
+                                unitId: null;
+                                orderUnit: number;
+                                unitName: string;
+                                unitNum: number;
+                                unitNumPrice: number;
+                                unitNumCheck: number;
+                                createdAt: string;
+                                updatedAt: null;
+                                proId: string;
+                              }) => ({ value: item.id, label: item.unitName })
+                            )
+                          : []
+                      }
+                    />
                     {/* <Button type="default" size="small">{`แพ็ค`}</Button> */}
                   </div>
-                  <div>
-                    <Button type="primary" size="small">{`ยืนยัน`}</Button>
+                  <div className=" flex justify-end mr-1">
+                    <Button
+                      type="primary"
+                      size="small"
+                      onClick={() => onConfirmBillDetail(indexRow)}
+                    >{`ยืนยัน`}</Button>
                   </div>
                 </div>
               </div>

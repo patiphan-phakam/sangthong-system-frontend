@@ -12,14 +12,15 @@ import {
   // Space,
   Modal,
   Tabs,
+  message,
 } from "antd";
 import React, { ChangeEvent, useEffect, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
 import BillServices from "../../services/bill.service";
-import { TmanagementDataDetail } from "../../common";
+import { TBillDetailFormData, TmanagementDataDetail } from "../../common";
 import { useParams } from "next/navigation";
-import { BillDetailTable } from "./components/bill-detail-table";
+import { BillDetailList } from "./components/bill-detail-list";
 import { BillDetailFilter } from "./components/bill-detail-filter";
 // import { ExclamationCircleOutlined } from "@ant-design/icons";
 // import { formatDateTimeTh } from "@/utils";
@@ -34,7 +35,11 @@ export default function PageDetail() {
   }>();
   const [formFilter] = useForm();
   const [modal, contextHolder] = Modal.useModal();
-  const [value, setValue] = useState<number>(1);
+  const [billDetailValues, setBillDetailValues] = useState<
+    TBillDetailFormData[]
+  >([]);
+  const [tabType, setTabType] = useState<"COMPLETE" | undefined>(undefined);
+  const [search, setSearch] = useState<string | undefined>(undefined);
   const [managementData, setManagementData] = useState<TmanagementDataDetail>({
     pagination: {
       total: 0,
@@ -45,6 +50,8 @@ export default function PageDetail() {
     loading: true,
     dataBillWithDrawDetail: [],
     dataBillWithDrawDetailCount: 0,
+    dataBillWithDrawDetaillAllCount: 0,
+    dataBillWithDrawDetaillCompleteCount: 0,
     dataBill: null,
     dataBillWithdraw: null,
     dataBillDetail: [],
@@ -81,10 +88,24 @@ export default function PageDetail() {
       });
     }
 
-    const billDetails = await billServices.findBillDetailDetailMobile({
+    const resbBillDetiil = await billServices.findBillDetailDetailMobile({
       billId: params.billid,
       search: undefined,
+      status: tabType,
     });
+    const defaultValues: TBillDetailFormData[] = [];
+    const billDetails = await Promise.all(
+      resbBillDetiil.data.map(async (detail) => {
+        defaultValues.push({
+          bwddId: detail.bwddId,
+          proUnit: detail.proUnit,
+          proNum: detail.proNum ? detail.proNum : "0",
+        });
+        setBillDetailValues(defaultValues);
+        const units = await getProductUnit(detail.proId);
+        return { ...detail, units: units };
+      })
+    );
     const resBillWithdraw = await billServices.findWithdrawByBillId(
       params.billid
     );
@@ -94,6 +115,8 @@ export default function PageDetail() {
       dataBillWithdraw: resBillWithdraw || null,
       loading: false,
       dataBillDetail: billDetails,
+      dataBillWithDrawDetaillAllCount: resbBillDetiil.totalAll,
+      dataBillWithDrawDetaillCompleteCount: resbBillDetiil.totalComplete,
     });
   };
 
@@ -108,20 +131,169 @@ export default function PageDetail() {
   async function confrimSearch(
     event: ChangeEvent<HTMLInputElement>
   ): Promise<void> {
+    setSearch(event.target.value);
     const resbBillDetiil = await billServices.findBillDetailDetailMobile({
       billId: params.billid,
       search: event.target.value,
+      status: tabType,
     });
+
     if (resbBillDetiil) {
+      const defaultValues: TBillDetailFormData[] = [];
+      const billDetails = await Promise.all(
+        resbBillDetiil.data.map(async (detail) => {
+          defaultValues.push({
+            bwddId: detail.bwddId,
+            proUnit: detail.proUnit,
+            proNum: detail.proNum ? detail.proNum : "0",
+          });
+          const units = await getProductUnit(detail.proId);
+          return { ...detail, units: units };
+        })
+      );
+      setBillDetailValues(defaultValues);
       setManagementData({
         ...managementData,
-        dataBillDetail: resbBillDetiil,
+        dataBillDetail: billDetails,
+        dataBillWithDrawDetaillAllCount: resbBillDetiil.totalAll,
+        dataBillWithDrawDetaillCompleteCount: resbBillDetiil.totalComplete,
       });
     } else {
       setManagementData({
         ...managementData,
         dataBillDetail: [],
+        dataBillWithDrawDetaillAllCount: 0,
+        dataBillWithDrawDetaillCompleteCount: 0,
       });
+    }
+  }
+
+  async function changeTab(activeKey: string): Promise<void> {
+    if (activeKey === "actived") {
+      setTabType("COMPLETE");
+      const resbBillDetiil = await billServices.findBillDetailDetailMobile({
+        billId: params.billid,
+        search: search,
+        status: "COMPLETE",
+      });
+      if (resbBillDetiil) {
+        const defaultValues: TBillDetailFormData[] = [];
+        const billDetails = await Promise.all(
+          resbBillDetiil.data.map(async (detail) => {
+            defaultValues.push({
+              bwddId: detail.bwddId,
+              proUnit: detail.proUnit,
+              proNum: detail.proNum ? detail.proNum : "0",
+            });
+            const units = await getProductUnit(detail.proId);
+            return { ...detail, units: units };
+          })
+        );
+        setBillDetailValues(defaultValues);
+        setManagementData({
+          ...managementData,
+          dataBillDetail: billDetails,
+          dataBillWithDrawDetaillAllCount: resbBillDetiil.totalAll,
+          dataBillWithDrawDetaillCompleteCount: resbBillDetiil.totalComplete,
+        });
+      } else {
+        setManagementData({
+          ...managementData,
+          dataBillDetail: [],
+          dataBillWithDrawDetaillAllCount: 0,
+          dataBillWithDrawDetaillCompleteCount: 0,
+        });
+      }
+    } else {
+      const defaultValues: TBillDetailFormData[] = [];
+      setTabType(undefined);
+      const resbBillDetiil = await billServices.findBillDetailDetailMobile({
+        billId: params.billid,
+        search: search,
+        status: undefined,
+      });
+      if (resbBillDetiil) {
+        const billDetails = await Promise.all(
+          resbBillDetiil.data.map(async (detail) => {
+            defaultValues.push({
+              bwddId: detail.bwddId,
+              proUnit: detail.proUnit,
+              proNum: detail.proNum ? detail.proNum : "0",
+            });
+            const units = await getProductUnit(detail.proId);
+            return { ...detail, units: units };
+          })
+        );
+        setBillDetailValues(defaultValues);
+        setManagementData({
+          ...managementData,
+          dataBillDetail: billDetails,
+          dataBillWithDrawDetaillAllCount: resbBillDetiil.totalAll,
+          dataBillWithDrawDetaillCompleteCount: resbBillDetiil.totalComplete,
+        });
+      } else {
+        setManagementData({
+          ...managementData,
+          dataBillDetail: [],
+          dataBillWithDrawDetaillAllCount: 0,
+          dataBillWithDrawDetaillCompleteCount: 0,
+        });
+      }
+    }
+  }
+
+  async function submitBillWithdraw(): Promise<void> {
+    await billServices.createBillLog({
+      billId: params.billid,
+      action: "UPDATE",
+      cusId: managementData.dataBill?.cusId,
+      storeName: managementData.dataBill?.storeName,
+      detail: "บันทึกบิล",
+    });
+    await billServices.updateBill(params.billid, {
+      billWithdrawStatus: "COMPLETE",
+    });
+    await billServices.updateBillWithdraw(params.billid, {
+      status: "COMPLETE",
+      completeAt: new Date(),
+    });
+    message.success("ดำเนินการเบิลบิลสำเร็จ");
+  }
+
+  function getProductUnit(productId: string) {
+    return billServices.findProductUnit(productId);
+  }
+
+  async function onConfirmBillDetail(indexRow: number): Promise<void> {
+    const data = billDetailValues[indexRow];
+    if (data) {
+      await billServices
+        .updateBillWithdrawDetailMobile(data.bwddId, {
+          proNum: data.proNum,
+          proUnit: data.proUnit,
+          status: "COMPLETE",
+        })
+        .then(() => {
+          message.success("อัพเดทข้อมูลสำเร็จ");
+        })
+        .catch((err) => message.error("ผิดพลาด"));
+    }
+  }
+  async function onConfirmNoBillDetail(indexRow: number): Promise<void> {
+    const data = billDetailValues;
+
+    if (data[indexRow]) {
+      data[indexRow].proNum = "0";
+      await billServices
+        .updateBillWithdrawDetailMobile(data[indexRow].bwddId, {
+          proNum: "0",
+          status: "COMPLETE",
+        })
+        .then(() => {
+          setBillDetailValues([...data]);
+          message.success("อัพเดทข้อมูลสำเร็จ");
+        })
+        .catch((err) => message.error("ผิดพลาด"));
     }
   }
 
@@ -143,45 +315,41 @@ export default function PageDetail() {
             confrimSearch={confrimSearch}
           />
           <div className="flex flex-wrap justify-between items-center mt-4 gap-3">
-            <div>
-              <Button className="border-none" type="primary" size="small">
-                {`All ${managementData.dataBill?.billDetail?.length}`}
-              </Button>
-            </div>
-            <div>
-              <Button
-                className="border-none"
-                type="primary"
-                size="small"
-                danger
-              >
-                {`Actived`}
-              </Button>
-            </div>
-            {/* <Tabs
-              className="flex-1 min-w-[200px]"
+            <Tabs
+              tabBarStyle={{ margin: 0 }}
+              // className="flex-1 min-w-[200px]"
+              onChange={changeTab}
               items={[
                 {
                   key: "all",
-                  label: `All ${managementData.dataBill?.billDetail?.length}`,
+                  label: (
+                    <div className="text-green-600">{`รายการทั้งหมด ${managementData.dataBillWithDrawDetaillAllCount} รายการ`}</div>
+                  ),
                 },
-                { key: "actived", label: "Actived " },
+                {
+                  key: "actived",
+                  label: (
+                    <div className="text-red-500">{`ดำเนินการแล้ว ${managementData.dataBillWithDrawDetaillCompleteCount} รายการ`}</div>
+                  ),
+                },
               ]}
-            /> */}
+            />
             <div>รวม {managementData.dataBill?.totalPrice} บาท</div>
-            <div className="flex-1 text-left ">
-              <Button type="primary" size="small">
+            <div className="flex  justify-end">
+              <Button type="primary" size="small" onClick={submitBillWithdraw}>
                 Save
               </Button>
             </div>
           </div>
         </div>
         <div className="mt-4 ">
-          <BillDetailTable
+          <BillDetailList
             managementData={managementData}
             onChangePagination={onChangePagination}
-            setValue={setValue}
-            value={value}
+            setBillDetailValues={(value) => setBillDetailValues([...value])}
+            billDetailValues={billDetailValues}
+            onConfirmBillDetail={onConfirmBillDetail}
+            onConfirmNoBillDetail={onConfirmNoBillDetail}
           />
         </div>
       </Card>
