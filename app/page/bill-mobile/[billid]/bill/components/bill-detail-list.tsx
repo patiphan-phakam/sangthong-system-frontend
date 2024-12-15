@@ -9,20 +9,25 @@ import {
   Card,
   Tag,
   Select,
+  InputNumber,
 } from "antd";
 import React, { useState } from "react";
 import {
+  TBillDetailFormData,
   TdataBillWithDrawDetail,
   TmanagementDataDetail,
 } from "../../../common";
 import { CheckCircleFilled, CloseCircleFilled } from "@ant-design/icons";
+import { DefaultOptionType } from "antd/es/select";
 
 type Props = {
   managementData: TmanagementDataDetail;
   onChangePagination: (pagination: TablePaginationConfig) => void;
   getProductUnit: (productId: string) => any;
   setValue: (value: any) => void;
-  value: number;
+  value: TBillDetailFormData[];
+  onConfirmBillDetail: (indexRow: number) => void;
+  onConfirmNoBillDetail: (indexRow: number) => void;
 };
 export const BillDetailList: React.FC<Props> = ({
   managementData,
@@ -30,14 +35,38 @@ export const BillDetailList: React.FC<Props> = ({
   getProductUnit,
   setValue,
   value,
+  onConfirmBillDetail,
+  onConfirmNoBillDetail,
 }) => {
-  const increment = () => {
-    setValue((prev: number) => prev + 1);
+  const increment = (index: number) => {
+    const data = value;
+    console.log(data);
+    data[index] = {
+      ...data[index],
+      proNum: String(Number(data[index].proNum) + 1),
+    };
+    setValue(data);
   };
 
-  const decrement = () => {
-    setValue((prev: number) => (prev > 0 ? prev - 1 : 0));
+  const decrement = (index: number) => {
+    const data = value;
+    data[index] = {
+      ...data[index],
+      proNum: String(
+        data[index].proNum !== "0" ? Number(data[index].proNum) - 1 : "0"
+      ),
+    };
+    setValue(data);
   };
+
+  function changeUnitProduct(index: number, option: DefaultOptionType): void {
+    const data = value;
+    data[index] = {
+      ...data[index],
+      proUnit: option.label ? String(option.label) : "",
+    };
+    setValue(data);
+  }
 
   return (
     <div>
@@ -84,11 +113,12 @@ export const BillDetailList: React.FC<Props> = ({
                       type="primary"
                       size="small"
                       danger
+                      onClick={() => onConfirmNoBillDetail(indexRow)}
                     >{`ไม่มี`}</Button>
                   </div>
                   <div className=" grid grid-cols-3 ">
                     <Button
-                      onClick={decrement}
+                      onClick={() => decrement(indexRow)}
                       size="small"
                       type="primary"
                       danger
@@ -97,10 +127,10 @@ export const BillDetailList: React.FC<Props> = ({
                       -
                     </Button>
                     <div className="flex justify-center items-center">
-                      {value}
+                      {value[indexRow].proNum}
                     </div>
                     <Button
-                      onClick={increment}
+                      onClick={() => increment(indexRow)}
                       size="small"
                       type="primary"
                       ghost
@@ -113,6 +143,11 @@ export const BillDetailList: React.FC<Props> = ({
                     <Select
                       size="small"
                       placeholder={"Select Unit"}
+                      value={value[indexRow].proUnit}
+                      onChange={(
+                        value: string,
+                        option: DefaultOptionType | DefaultOptionType[]
+                      ) => changeUnitProduct(indexRow, option)}
                       options={
                         detail.units
                           ? detail.units.map(
@@ -135,7 +170,11 @@ export const BillDetailList: React.FC<Props> = ({
                     {/* <Button type="default" size="small">{`แพ็ค`}</Button> */}
                   </div>
                   <div className=" flex justify-end mr-1">
-                    <Button type="primary" size="small">{`ยืนยัน`}</Button>
+                    <Button
+                      type="primary"
+                      size="small"
+                      onClick={() => onConfirmBillDetail(indexRow)}
+                    >{`ยืนยัน`}</Button>
                   </div>
                 </div>
               </div>

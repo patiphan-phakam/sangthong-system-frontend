@@ -193,6 +193,7 @@ export type TBillWithDrawDetail = {
   billId: string;
 };
 export type TBillDetailMobile = {
+  bwddId: string;
   billDetailId: string;
   billId: string;
   createdAt: Date;
@@ -212,4 +213,9 @@ export type TBillDetailMobile = {
   proImage: string;
   position: string;
   units?: any;
+};
+export type TBillDetailFormData = {
+  bwddId: string;
+  proUnit?: string;
+  proNum?: string;
 };

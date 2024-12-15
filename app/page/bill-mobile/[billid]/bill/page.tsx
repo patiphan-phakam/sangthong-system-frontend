@@ -18,7 +18,7 @@ import React, { ChangeEvent, useEffect, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
 import BillServices from "../../services/bill.service";
-import { TmanagementDataDetail } from "../../common";
+import { TBillDetailFormData, TmanagementDataDetail } from "../../common";
 import { useParams } from "next/navigation";
 import { BillDetailList } from "./components/bill-detail-list";
 import { BillDetailFilter } from "./components/bill-detail-filter";
@@ -35,7 +35,7 @@ export default function PageDetail() {
   }>();
   const [formFilter] = useForm();
   const [modal, contextHolder] = Modal.useModal();
-  const [value, setValue] = useState<number>(1);
+  const [value, setValue] = useState<TBillDetailFormData[]>([]);
   const [tabType, setTabType] = useState<"COMPLETE" | undefined>(undefined);
   const [search, setSearch] = useState<string | undefined>(undefined);
   const [managementData, setManagementData] = useState<TmanagementDataDetail>({
@@ -91,8 +91,15 @@ export default function PageDetail() {
       search: undefined,
       status: tabType,
     });
+    const defaultValues: TBillDetailFormData[] = [];
     const billDetails = await Promise.all(
       resbBillDetiil.data.map(async (detail) => {
+        defaultValues.push({
+          bwddId: detail.bwddId,
+          proUnit: detail.proUnit,
+          proNum: detail.proNum ? detail.proNum : "0",
+        });
+        setValue(defaultValues);
         const units = await getProductUnit(detail.proId);
         return { ...detail, units: units };
       })
@@ -130,12 +137,19 @@ export default function PageDetail() {
     });
 
     if (resbBillDetiil) {
+      const defaultValues: TBillDetailFormData[] = [];
       const billDetails = await Promise.all(
         resbBillDetiil.data.map(async (detail) => {
+          defaultValues.push({
+            bwddId: detail.bwddId,
+            proUnit: detail.proUnit,
+            proNum: detail.proNum ? detail.proNum : "0",
+          });
           const units = await getProductUnit(detail.proId);
           return { ...detail, units: units };
         })
       );
+      setValue(defaultValues);
       setManagementData({
         ...managementData,
         dataBillDetail: billDetails,
@@ -161,12 +175,19 @@ export default function PageDetail() {
         status: "COMPLETE",
       });
       if (resbBillDetiil) {
+        const defaultValues: TBillDetailFormData[] = [];
         const billDetails = await Promise.all(
           resbBillDetiil.data.map(async (detail) => {
+            defaultValues.push({
+              bwddId: detail.bwddId,
+              proUnit: detail.proUnit,
+              proNum: detail.proNum ? detail.proNum : "0",
+            });
             const units = await getProductUnit(detail.proId);
             return { ...detail, units: units };
           })
         );
+        setValue(defaultValues);
         setManagementData({
           ...managementData,
           dataBillDetail: billDetails,
@@ -182,6 +203,7 @@ export default function PageDetail() {
         });
       }
     } else {
+      const defaultValues: TBillDetailFormData[] = [];
       setTabType(undefined);
       const resbBillDetiil = await billServices.findBillDetailDetailMobile({
         billId: params.billid,
@@ -191,10 +213,16 @@ export default function PageDetail() {
       if (resbBillDetiil) {
         const billDetails = await Promise.all(
           resbBillDetiil.data.map(async (detail) => {
+            defaultValues.push({
+              bwddId: detail.bwddId,
+              proUnit: detail.proUnit,
+              proNum: detail.proNum ? detail.proNum : "0",
+            });
             const units = await getProductUnit(detail.proId);
             return { ...detail, units: units };
           })
         );
+        setValue(defaultValues);
         setManagementData({
           ...managementData,
           dataBillDetail: billDetails,
@@ -232,6 +260,39 @@ export default function PageDetail() {
 
   function getProductUnit(productId: string) {
     return billServices.findProductUnit(productId);
+  }
+
+  async function onConfirmBillDetail(indexRow: number): Promise<void> {
+    const data = value[indexRow];
+    if (data) {
+      await billServices
+        .updateBillWithdrawDetailMobile(data.bwddId, {
+          proNum: data.proNum,
+          proUnit: data.proUnit,
+          status: "COMPLETE",
+        })
+        .then(() => {
+          message.success("อัพเดทข้อมูลสำเร็จ");
+        })
+        .catch((err) => message.error("ผิดพลาด"));
+    }
+  }
+  async function onConfirmNoBillDetail(indexRow: number): Promise<void> {
+    const data = value;
+
+    if (data[indexRow]) {
+      data[indexRow].proNum = "0";
+      await billServices
+        .updateBillWithdrawDetailMobile(data[indexRow].bwddId, {
+          proNum: "0",
+          status: "COMPLETE",
+        })
+        .then(() => {
+          setValue([...data]);
+          message.success("อัพเดทข้อมูลสำเร็จ");
+        })
+        .catch((err) => message.error("ผิดพลาด"));
+    }
   }
 
   return (
@@ -283,9 +344,11 @@ export default function PageDetail() {
           <BillDetailList
             managementData={managementData}
             onChangePagination={onChangePagination}
-            setValue={setValue}
+            setValue={(value) => setValue([...value])}
             value={value}
             getProductUnit={getProductUnit}
+            onConfirmBillDetail={onConfirmBillDetail}
+            onConfirmNoBillDetail={onConfirmNoBillDetail}
           />
         </div>
       </Card>
