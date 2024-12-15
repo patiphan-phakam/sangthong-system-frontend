@@ -35,7 +35,9 @@ export default function PageDetail() {
   }>();
   const [formFilter] = useForm();
   const [modal, contextHolder] = Modal.useModal();
-  const [value, setValue] = useState<TBillDetailFormData[]>([]);
+  const [billDetailValues, setBillDetailValues] = useState<
+    TBillDetailFormData[]
+  >([]);
   const [tabType, setTabType] = useState<"COMPLETE" | undefined>(undefined);
   const [search, setSearch] = useState<string | undefined>(undefined);
   const [managementData, setManagementData] = useState<TmanagementDataDetail>({
@@ -99,7 +101,7 @@ export default function PageDetail() {
           proUnit: detail.proUnit,
           proNum: detail.proNum ? detail.proNum : "0",
         });
-        setValue(defaultValues);
+        setBillDetailValues(defaultValues);
         const units = await getProductUnit(detail.proId);
         return { ...detail, units: units };
       })
@@ -149,7 +151,7 @@ export default function PageDetail() {
           return { ...detail, units: units };
         })
       );
-      setValue(defaultValues);
+      setBillDetailValues(defaultValues);
       setManagementData({
         ...managementData,
         dataBillDetail: billDetails,
@@ -187,7 +189,7 @@ export default function PageDetail() {
             return { ...detail, units: units };
           })
         );
-        setValue(defaultValues);
+        setBillDetailValues(defaultValues);
         setManagementData({
           ...managementData,
           dataBillDetail: billDetails,
@@ -222,7 +224,7 @@ export default function PageDetail() {
             return { ...detail, units: units };
           })
         );
-        setValue(defaultValues);
+        setBillDetailValues(defaultValues);
         setManagementData({
           ...managementData,
           dataBillDetail: billDetails,
@@ -263,7 +265,7 @@ export default function PageDetail() {
   }
 
   async function onConfirmBillDetail(indexRow: number): Promise<void> {
-    const data = value[indexRow];
+    const data = billDetailValues[indexRow];
     if (data) {
       await billServices
         .updateBillWithdrawDetailMobile(data.bwddId, {
@@ -278,7 +280,7 @@ export default function PageDetail() {
     }
   }
   async function onConfirmNoBillDetail(indexRow: number): Promise<void> {
-    const data = value;
+    const data = billDetailValues;
 
     if (data[indexRow]) {
       data[indexRow].proNum = "0";
@@ -288,7 +290,7 @@ export default function PageDetail() {
           status: "COMPLETE",
         })
         .then(() => {
-          setValue([...data]);
+          setBillDetailValues([...data]);
           message.success("อัพเดทข้อมูลสำเร็จ");
         })
         .catch((err) => message.error("ผิดพลาด"));
@@ -344,9 +346,8 @@ export default function PageDetail() {
           <BillDetailList
             managementData={managementData}
             onChangePagination={onChangePagination}
-            setValue={(value) => setValue([...value])}
-            value={value}
-            getProductUnit={getProductUnit}
+            setBillDetailValues={(value) => setBillDetailValues([...value])}
+            billDetailValues={billDetailValues}
             onConfirmBillDetail={onConfirmBillDetail}
             onConfirmNoBillDetail={onConfirmNoBillDetail}
           />

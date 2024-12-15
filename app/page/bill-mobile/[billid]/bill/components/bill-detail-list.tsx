@@ -23,49 +23,47 @@ import { DefaultOptionType } from "antd/es/select";
 type Props = {
   managementData: TmanagementDataDetail;
   onChangePagination: (pagination: TablePaginationConfig) => void;
-  getProductUnit: (productId: string) => any;
-  setValue: (value: any) => void;
-  value: TBillDetailFormData[];
+  setBillDetailValues: (value: any) => void;
+  billDetailValues: TBillDetailFormData[];
   onConfirmBillDetail: (indexRow: number) => void;
   onConfirmNoBillDetail: (indexRow: number) => void;
 };
 export const BillDetailList: React.FC<Props> = ({
   managementData,
   onChangePagination,
-  getProductUnit,
-  setValue,
-  value,
+  setBillDetailValues,
+  billDetailValues,
   onConfirmBillDetail,
   onConfirmNoBillDetail,
 }) => {
   const increment = (index: number) => {
-    const data = value;
+    const data = billDetailValues;
     console.log(data);
     data[index] = {
       ...data[index],
       proNum: String(Number(data[index].proNum) + 1),
     };
-    setValue(data);
+    setBillDetailValues(data);
   };
 
   const decrement = (index: number) => {
-    const data = value;
+    const data = billDetailValues;
     data[index] = {
       ...data[index],
       proNum: String(
         data[index].proNum !== "0" ? Number(data[index].proNum) - 1 : "0"
       ),
     };
-    setValue(data);
+    setBillDetailValues(data);
   };
 
   function changeUnitProduct(index: number, option: DefaultOptionType): void {
-    const data = value;
+    const data = billDetailValues;
     data[index] = {
       ...data[index],
       proUnit: option.label ? String(option.label) : "",
     };
-    setValue(data);
+    setBillDetailValues(data);
   }
 
   return (
@@ -90,10 +88,10 @@ export const BillDetailList: React.FC<Props> = ({
                 <div className="mb-2 font-bold text-md underline">{`${detail.proNo}: ${detail.proName}`}</div>
                 <div className=" grid grid-cols-4 mb-1 gap-2">
                   <div>
-                    <Tag>{` ${detail.position}`}</Tag>
+                    <Tag>{` ${detail.shelfId ? detail.shelfId : ""}`}</Tag>
                   </div>
                   <div>
-                    <Tag>{`stock : ${detail.orderNum}`}</Tag>
+                    <Tag>{`stock : ${detail.stock ? detail.stock : 0}`}</Tag>
                   </div>
                   <div>
                     <Tag>
@@ -104,8 +102,6 @@ export const BillDetailList: React.FC<Props> = ({
                       }
                     </Tag>
                   </div>
-                  {/* <div>{`  ${detail.proPrice} บาท/${detail.proUnit}`}</div>
-                  <div>{`รวม ${detail.proPriceTotal} `}</div> */}
                 </div>
                 <div className=" grid grid-cols-4 gap-2">
                   <div>
@@ -127,7 +123,7 @@ export const BillDetailList: React.FC<Props> = ({
                       -
                     </Button>
                     <div className="flex justify-center items-center">
-                      {value[indexRow].proNum}
+                      {billDetailValues[indexRow].proNum}
                     </div>
                     <Button
                       onClick={() => increment(indexRow)}
@@ -143,7 +139,7 @@ export const BillDetailList: React.FC<Props> = ({
                     <Select
                       size="small"
                       placeholder={"Select Unit"}
-                      value={value[indexRow].proUnit}
+                      value={billDetailValues[indexRow].proUnit}
                       onChange={(
                         value: string,
                         option: DefaultOptionType | DefaultOptionType[]

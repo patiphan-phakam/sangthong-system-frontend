@@ -211,7 +211,8 @@ export type TBillDetailMobile = {
   proUnitLarge: string;
   updatedAt: Date;
   proImage: string;
-  position: string;
+  shelfId?: string;
+  stock?: number;
   units?: any;
 };
 export type TBillDetailFormData = {
