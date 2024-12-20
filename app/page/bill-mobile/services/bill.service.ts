@@ -66,6 +66,7 @@ export interface ITBillServices {
     data: TBillDetailMobile[];
     totalAll: number;
     totalComplete: number;
+    totalIncomplete: number;
   }>;
   findBillWithDrawDetailByBillId: (
     query: TBillWithDrawDetail,

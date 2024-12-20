@@ -38,7 +38,9 @@ export default function PageDetail() {
   const [billDetailValues, setBillDetailValues] = useState<
     TBillDetailFormData[]
   >([]);
-  const [tabType, setTabType] = useState<"COMPLETE" | undefined>(undefined);
+  const [tabType, setTabType] = useState<"COMPLETE" | "INCOMPLETE" | undefined>(
+    undefined
+  );
   const [search, setSearch] = useState<string | undefined>(undefined);
   const [managementData, setManagementData] = useState<TmanagementDataDetail>({
     pagination: {
@@ -52,6 +54,7 @@ export default function PageDetail() {
     dataBillWithDrawDetailCount: 0,
     dataBillWithDrawDetaillAllCount: 0,
     dataBillWithDrawDetaillCompleteCount: 0,
+    dataBillWithDrawDetaillIncompleteCount: 0,
     dataBill: null,
     dataBillWithdraw: null,
     dataBillDetail: [],
@@ -117,6 +120,7 @@ export default function PageDetail() {
       dataBillDetail: billDetails,
       dataBillWithDrawDetaillAllCount: resbBillDetiil.totalAll,
       dataBillWithDrawDetaillCompleteCount: resbBillDetiil.totalComplete,
+      dataBillWithDrawDetaillIncompleteCount: resbBillDetiil.totalIncomplete,
     });
   };
 
@@ -131,10 +135,14 @@ export default function PageDetail() {
   async function confrimSearch(
     event: ChangeEvent<HTMLInputElement>
   ): Promise<void> {
-    setSearch(event.target.value);
+    const search =
+      event.target.value && event.target.value.trim() !== ""
+        ? event.target.value
+        : undefined;
+    setSearch(search);
     const resbBillDetiil = await billServices.findBillDetailDetailMobile({
       billId: params.billid,
-      search: event.target.value,
+      search: search,
       status: tabType,
     });
 
@@ -157,6 +165,7 @@ export default function PageDetail() {
         dataBillDetail: billDetails,
         dataBillWithDrawDetaillAllCount: resbBillDetiil.totalAll,
         dataBillWithDrawDetaillCompleteCount: resbBillDetiil.totalComplete,
+        dataBillWithDrawDetaillIncompleteCount: resbBillDetiil.totalIncomplete,
       });
     } else {
       setManagementData({
@@ -169,76 +178,51 @@ export default function PageDetail() {
   }
 
   async function changeTab(activeKey: string): Promise<void> {
+    let status = undefined;
     if (activeKey === "actived") {
+      status = "COMPLETE";
       setTabType("COMPLETE");
-      const resbBillDetiil = await billServices.findBillDetailDetailMobile({
-        billId: params.billid,
-        search: search,
-        status: "COMPLETE",
-      });
-      if (resbBillDetiil) {
-        const defaultValues: TBillDetailFormData[] = [];
-        const billDetails = await Promise.all(
-          resbBillDetiil.data.map(async (detail) => {
-            defaultValues.push({
-              bwddId: detail.bwddId,
-              proUnit: detail.proUnit,
-              proNum: detail.proNum ? detail.proNum : "0",
-            });
-            const units = await getProductUnit(detail.proId);
-            return { ...detail, units: units };
-          })
-        );
-        setBillDetailValues(defaultValues);
-        setManagementData({
-          ...managementData,
-          dataBillDetail: billDetails,
-          dataBillWithDrawDetaillAllCount: resbBillDetiil.totalAll,
-          dataBillWithDrawDetaillCompleteCount: resbBillDetiil.totalComplete,
-        });
-      } else {
-        setManagementData({
-          ...managementData,
-          dataBillDetail: [],
-          dataBillWithDrawDetaillAllCount: 0,
-          dataBillWithDrawDetaillCompleteCount: 0,
-        });
-      }
+    } else if (activeKey === "inactived") {
+      status = "INCOMPLETE";
+      setTabType("INCOMPLETE");
     } else {
-      const defaultValues: TBillDetailFormData[] = [];
+      status = undefined;
       setTabType(undefined);
-      const resbBillDetiil = await billServices.findBillDetailDetailMobile({
-        billId: params.billid,
-        search: search,
-        status: undefined,
+    }
+
+    const resbBillDetiil = await billServices.findBillDetailDetailMobile({
+      billId: params.billid,
+      search: search,
+      status: status,
+    });
+    if (resbBillDetiil) {
+      const defaultValues: TBillDetailFormData[] = [];
+      const billDetails = await Promise.all(
+        resbBillDetiil.data.map(async (detail) => {
+          defaultValues.push({
+            bwddId: detail.bwddId,
+            proUnit: detail.proUnit,
+            proNum: detail.proNum ? detail.proNum : "0",
+          });
+          const units = await getProductUnit(detail.proId);
+          return { ...detail, units: units };
+        })
+      );
+      setBillDetailValues(defaultValues);
+      setManagementData({
+        ...managementData,
+        dataBillDetail: billDetails,
+        dataBillWithDrawDetaillAllCount: resbBillDetiil.totalAll,
+        dataBillWithDrawDetaillCompleteCount: resbBillDetiil.totalComplete,
+        dataBillWithDrawDetaillIncompleteCount: resbBillDetiil.totalIncomplete,
       });
-      if (resbBillDetiil) {
-        const billDetails = await Promise.all(
-          resbBillDetiil.data.map(async (detail) => {
-            defaultValues.push({
-              bwddId: detail.bwddId,
-              proUnit: detail.proUnit,
-              proNum: detail.proNum ? detail.proNum : "0",
-            });
-            const units = await getProductUnit(detail.proId);
-            return { ...detail, units: units };
-          })
-        );
-        setBillDetailValues(defaultValues);
-        setManagementData({
-          ...managementData,
-          dataBillDetail: billDetails,
-          dataBillWithDrawDetaillAllCount: resbBillDetiil.totalAll,
-          dataBillWithDrawDetaillCompleteCount: resbBillDetiil.totalComplete,
-        });
-      } else {
-        setManagementData({
-          ...managementData,
-          dataBillDetail: [],
-          dataBillWithDrawDetaillAllCount: 0,
-          dataBillWithDrawDetaillCompleteCount: 0,
-        });
-      }
+    } else {
+      setManagementData({
+        ...managementData,
+        dataBillDetail: [],
+        dataBillWithDrawDetaillAllCount: 0,
+        dataBillWithDrawDetaillCompleteCount: 0,
+      });
     }
   }
 
@@ -323,13 +307,19 @@ export default function PageDetail() {
                 {
                   key: "all",
                   label: (
-                    <div className="text-green-600">{`รายการทั้งหมด ${managementData.dataBillWithDrawDetaillAllCount} รายการ`}</div>
+                    <div className="text-blue-600">{`รายการทั้งหมด ${managementData.dataBillWithDrawDetaillAllCount} รายการ`}</div>
                   ),
                 },
                 {
                   key: "actived",
                   label: (
-                    <div className="text-red-500">{`ดำเนินการแล้ว ${managementData.dataBillWithDrawDetaillCompleteCount} รายการ`}</div>
+                    <div className="text-green-700">{`ดำเนินการแล้ว ${managementData.dataBillWithDrawDetaillCompleteCount} รายการ`}</div>
+                  ),
+                },
+                {
+                  key: "inactived",
+                  label: (
+                    <div className="text-red-600">{`ยังไม่ดำเนินการ ${managementData.dataBillWithDrawDetaillIncompleteCount} รายการ`}</div>
                   ),
                 },
               ]}
