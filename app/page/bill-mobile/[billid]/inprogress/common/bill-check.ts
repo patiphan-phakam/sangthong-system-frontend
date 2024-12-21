@@ -7,9 +7,13 @@ export type TmanagementDataBillCheck = {
   loading: boolean;
   dataBillCheckDetail: TdataBillCheckDetail[];
   dataBillCheckDetailCount: number;
+  dataBillCheckDetaillAllCount: number;
+  dataBillCheckDetaillCompleteCount: number;
+  dataBillCheckDetaillIncompleteCount: number;
   dataBill: TdataBill | null;
   dataBillCheck: TdataBillCheck | null;
-  dataBillCheckImage: TdataBillCheckImages[];
+  // dataBillCheckImage: TdataBillCheckImages[];
+  dataBillDetail: TBillCheckDetailMobile[];
 };
 
 export type TdataBillCheck = {
@@ -72,4 +76,33 @@ export type TdataBillCheckDetailCreate = {
 
 export type TBillCheckDetail = {
   billId: string;
+};
+export type TBillCheckDetailMobile = {
+  bcdId: string;
+  billDetailId: string;
+  billId: string;
+  createdAt: Date;
+  discount: string;
+  id: number;
+  orderNum: string;
+  proId: string;
+  proName: string;
+  proNo: string;
+  proNum: string;
+  proNumLarge: string;
+  proPrice: string;
+  proPriceTotal: string;
+  proUnit: string;
+  proUnitLarge: string;
+  updatedAt: Date;
+  proImage: string;
+  shelfId?: string;
+  stock?: number;
+  units?: any;
+  status: string;
+};
+export type TBillDetailFormData = {
+  bcdId: string;
+  proUnit?: string;
+  proNum?: string;
 };

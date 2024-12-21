@@ -92,7 +92,7 @@ export default function PageDetail() {
       });
     }
 
-    const resbBillDetiil = await billServices.findBillDetailDetailMobile({
+    const resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
       billId: params.billid,
       search: undefined,
       status: tabType,
@@ -144,7 +144,7 @@ export default function PageDetail() {
     setSearch(search);
     let resbBillDetiil;
     let billDetails;
-    resbBillDetiil = await billServices.findBillDetailDetailMobile({
+    resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
       billId: params.billid,
       search: search,
       status: tabType,
@@ -174,7 +174,7 @@ export default function PageDetail() {
             })
             .then(async () => {
               message.success("อัพเดทข้อมูลสำเร็จ");
-              resbBillDetiil = await billServices.findBillDetailDetailMobile({
+              resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
                 billId: params.billid,
                 search: search,
                 status: tabType,
@@ -230,7 +230,7 @@ export default function PageDetail() {
       setTabType(undefined);
     }
 
-    const resbBillDetiil = await billServices.findBillDetailDetailMobile({
+    const resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
       billId: params.billid,
       search: search,
       status: status,

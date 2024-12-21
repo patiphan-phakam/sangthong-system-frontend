@@ -2,51 +2,52 @@
 import {
   Button,
   Card,
-  Col,
-  Collapse,
-  Divider,
-  Form,
-  Input,
-  Row,
+  // Col,
+  // Form,
+  // Row,
   Spin,
   TablePaginationConfig,
-  message,
-  Image,
+  // message,
   Typography,
-  DatePicker,
+  // Space,
   Modal,
-  Space,
-  UploadFile,
   Tabs,
+  message,
 } from "antd";
-import React, { useEffect, useState } from "react";
+import React, { ChangeEvent, useEffect, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
-import { useParams } from "next/navigation";
-import { formatDateTimeTh } from "@/utils";
-import {
-  ExclamationCircleFilled,
-  ExclamationCircleOutlined,
-} from "@ant-design/icons";
-import { TmanagementDataBillCheck } from "./common/bill-check";
-import BillCheckServices from "./services/bill-check.service";
 import BillServices from "../../services/bill.service";
+import { useParams } from "next/navigation";
+import { BillDetailList } from "./components/bill-detail-list";
 import { BillDetailFilter } from "./components/bill-detail-filter";
-import { BillDetailTable } from "./components/bill-detail-table";
-import { BillDetailImageForm } from "./components/ิิbill-detail-image-form";
+import BillCheckServices from "./services/bill-check.service";
+import {
+  TBillDetailFormData,
+  TmanagementDataBillCheck,
+} from "./common/bill-check";
+// import { ExclamationCircleOutlined } from "@ant-design/icons";
+// import { formatDateTimeTh } from "@/utils";
 
 const { Title, Text } = Typography;
 
 export default function PageDetail() {
   const useAxiosAuth = UseAxiosAuth();
-  const billCheckServices = BillCheckServices(useAxiosAuth);
   const billServices = BillServices(useAxiosAuth);
+  const billCheckServices = BillCheckServices(useAxiosAuth);
   const params = useParams<{
     billid: string;
   }>();
+  const [loadingSave, setLoadingSave] = useState<boolean>(false);
   const [formFilter] = useForm();
   const [modal, contextHolder] = Modal.useModal();
-  const [value, setValue] = useState<number>(1);
+  const [billDetailValues, setBillDetailValues] = useState<
+    TBillDetailFormData[]
+  >([]);
+  const [tabType, setTabType] = useState<"COMPLETE" | "INCOMPLETE" | undefined>(
+    undefined
+  );
+  const [search, setSearch] = useState<string | undefined>(undefined);
   const [managementData, setManagementData] =
     useState<TmanagementDataBillCheck>({
       pagination: {
@@ -58,9 +59,12 @@ export default function PageDetail() {
       loading: true,
       dataBillCheckDetail: [],
       dataBillCheckDetailCount: 0,
+      dataBillCheckDetaillAllCount: 0,
+      dataBillCheckDetaillCompleteCount: 0,
+      dataBillCheckDetaillIncompleteCount: 0,
       dataBill: null,
       dataBillCheck: null,
-      dataBillCheckImage: [],
+      dataBillDetail: [],
     });
 
   useEffect(() => {
@@ -94,25 +98,37 @@ export default function PageDetail() {
       });
     }
 
-    const resbBillCheckDetiil =
-      await billCheckServices.findBillCheckDetailNoPage({
-        billId: params.billid,
-      });
+    const resbBillDetiil = await billCheckServices.findBillCheckDetailMobile({
+      billId: params.billid,
+      search: undefined,
+      status: tabType,
+    });
+    const defaultValues: TBillDetailFormData[] = [];
+    const billDetails = await Promise.all(
+      resbBillDetiil.data.map(async (detail) => {
+        defaultValues.push({
+          bcdId: detail.bcdId,
+          proUnit: detail.proUnit,
+          proNum: detail.proNum ? detail.proNum : "0",
+        });
+        setBillDetailValues(defaultValues);
+        const units = await getProductUnit(detail.proId);
+        return { ...detail, units: units };
+      })
+    );
     const resBillCheck = await billCheckServices.findCheckByBillId(
       params.billid
     );
-
-    const billChackImages = await billCheckServices.findCheckImageByBillCheckId(
-      resBillCheck.billCheckId
-    );
+    setLoadingSave(false);
     setManagementData({
       ...managementData,
-      dataBillCheckDetail: resbBillCheckDetiil.data,
-      dataBillCheckDetailCount: resbBillCheckDetiil.total,
       dataBill: resBill,
       dataBillCheck: resBillCheck || null,
       loading: false,
-      dataBillCheckImage: billChackImages,
+      dataBillDetail: billDetails,
+      dataBillCheckDetaillAllCount: resbBillDetiil.totalAll,
+      dataBillCheckDetaillCompleteCount: resbBillDetiil.totalComplete,
+      dataBillCheckDetaillIncompleteCount: resbBillDetiil.totalIncomplete,
     });
   };
 
@@ -124,43 +140,195 @@ export default function PageDetail() {
     });
   };
 
-  async function handleSaveImage(fileList: UploadFile[]) {
-    const billCheckId = managementData.dataBillCheck?.billCheckId;
-    if (billCheckId) {
-      fileList.map(async (file, index) => {
-        let formData: any = new FormData();
-        formData.append("file", file.originFileObj);
-
-        await billCheckServices.uploadBillCheckImage(billCheckId, formData);
-        setManagementData({
-          ...managementData,
-          loading: true,
-        });
+  async function confrimSearch(
+    event: ChangeEvent<HTMLInputElement>
+  ): Promise<void> {
+    const search =
+      event.target.value && event.target.value.trim() !== ""
+        ? event.target.value
+        : undefined;
+    setSearch(search);
+    let resbBillDetiil;
+    let billDetails;
+    resbBillDetiil = await billCheckServices.findBillCheckDetailMobile({
+      billId: params.billid,
+      search: search,
+      status: tabType,
+    });
+    if (resbBillDetiil) {
+      const defaultValues: TBillDetailFormData[] = [];
+      billDetails = await Promise.all(
+        resbBillDetiil.data.map(async (detail) => {
+          defaultValues.push({
+            bcdId: detail.bcdId,
+            proUnit: detail.proUnit,
+            proNum: detail.proNum ? detail.proNum : "0",
+          });
+          const units = await getProductUnit(detail.proId);
+          return { ...detail, units: units };
+        })
+      );
+      //update status
+      if (search) {
+        if (billDetails.length === 1) {
+          setLoadingSave(true);
+          const resUpdate = await billCheckServices
+            .updateBillCheckDetailMobile(defaultValues[0].bcdId, {
+              proNum: defaultValues[0].proNum,
+              proUnit: defaultValues[0].proUnit,
+              status: "COMPLETE",
+            })
+            .then(async () => {
+              message.success("อัพเดทข้อมูลสำเร็จ");
+              resbBillDetiil =
+                await billCheckServices.findBillCheckDetailMobile({
+                  billId: params.billid,
+                  search: search,
+                  status: tabType,
+                });
+              if (resbBillDetiil) {
+                billDetails = await Promise.all(
+                  resbBillDetiil.data.map(async (detail) => {
+                    defaultValues.push({
+                      bcdId: detail.bcdId,
+                      proUnit: detail.proUnit,
+                      proNum: detail.proNum ? detail.proNum : "0",
+                    });
+                    const units = await getProductUnit(detail.proId);
+                    return { ...detail, units: units };
+                  })
+                );
+              }
+            })
+            .catch((err) => message.error("ผิดพลาด"));
+        }
+      }
+      setBillDetailValues(defaultValues);
+      setManagementData({
+        ...managementData,
+        dataBillDetail: billDetails,
+        dataBillCheckDetaillAllCount: resbBillDetiil.totalAll,
+        dataBillCheckDetaillCompleteCount: resbBillDetiil.totalComplete,
+        dataBillCheckDetaillIncompleteCount: resbBillDetiil.totalIncomplete,
       });
+      setLoadingSave(false);
+    } else {
+      setManagementData({
+        ...managementData,
+        dataBillDetail: [],
+        dataBillCheckDetaillAllCount: 0,
+        dataBillCheckDetaillCompleteCount: 0,
+      });
+      setLoadingSave(false);
     }
   }
 
-  function handdleDeleteImage(bciId: string): void {
-    Modal.confirm({
-      title: "แน่ใจแล้วใช่ไหม ?",
-      icon: <ExclamationCircleFilled />,
-      content: "ยืนยันการลบ",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
-      async onOk() {
-        const resDel = await billCheckServices.deleteBillCheckImageByBciId(
-          bciId
-        );
-        if (resDel) {
-          message.success("สำเร็จ");
-          setManagementData({
-            ...managementData,
-            loading: true,
-          });
-        }
-      },
-      onCancel() {},
+  async function changeTab(activeKey: string): Promise<void> {
+    setLoadingSave(true);
+    let status = undefined;
+    if (activeKey === "actived") {
+      status = "COMPLETE";
+      setTabType("COMPLETE");
+    } else if (activeKey === "inactived") {
+      status = "INCOMPLETE";
+      setTabType("INCOMPLETE");
+    } else {
+      status = undefined;
+      setTabType(undefined);
+    }
+
+    const resbBillDetiil = await billCheckServices.findBillCheckDetailMobile({
+      billId: params.billid,
+      search: search,
+      status: status,
     });
+    if (resbBillDetiil) {
+      const defaultValues: TBillDetailFormData[] = [];
+      const billDetails = await Promise.all(
+        resbBillDetiil.data.map(async (detail) => {
+          defaultValues.push({
+            bcdId: detail.bcdId,
+            proUnit: detail.proUnit,
+            proNum: detail.proNum ? detail.proNum : "0",
+          });
+          const units = await getProductUnit(detail.proId);
+          return { ...detail, units: units };
+        })
+      );
+      setBillDetailValues(defaultValues);
+      setManagementData({
+        ...managementData,
+        dataBillDetail: billDetails,
+        dataBillCheckDetaillAllCount: resbBillDetiil.totalAll,
+        dataBillCheckDetaillCompleteCount: resbBillDetiil.totalComplete,
+        dataBillCheckDetaillIncompleteCount: resbBillDetiil.totalIncomplete,
+      });
+      setLoadingSave(false);
+    } else {
+      setManagementData({
+        ...managementData,
+        dataBillDetail: [],
+        dataBillCheckDetaillAllCount: 0,
+        dataBillCheckDetaillCompleteCount: 0,
+      });
+      setLoadingSave(false);
+    }
+  }
+
+  async function submitBillCheck(): Promise<void> {
+    await billServices.createBillLog({
+      billId: params.billid,
+      action: "UPDATE",
+      cusId: managementData.dataBill?.cusId,
+      storeName: managementData.dataBill?.storeName,
+      detail: "บันทึกบิล",
+    });
+    await billServices.updateBill(params.billid, {
+      billCheckStatus: "COMPLETE",
+    });
+    await billCheckServices.updateBillCheck(params.billid, {
+      status: "COMPLETE",
+      completeAt: new Date(),
+    });
+    message.success("ดำเนินการเบิลบิลสำเร็จ");
+  }
+
+  function getProductUnit(productId: string) {
+    return billServices.findProductUnit(productId);
+  }
+
+  async function onConfirmBillDetail(indexRow: number): Promise<void> {
+    setLoadingSave(true);
+    const data = billDetailValues[indexRow];
+    if (data) {
+      await billCheckServices
+        .updateBillCheckDetailMobile(data.bcdId, {
+          proNum: data.proNum,
+          proUnit: data.proUnit,
+          status: "COMPLETE",
+        })
+        .then(() => {
+          message.success("อัพเดทข้อมูลสำเร็จ");
+        })
+        .catch((err) => message.error("ผิดพลาด"));
+    }
+  }
+
+  async function onConfirmNoBillDetail(indexRow: number): Promise<void> {
+    const data = billDetailValues;
+    if (data[indexRow]) {
+      data[indexRow].proNum = "0";
+      await billCheckServices
+        .updateBillCheckDetailMobile(data[indexRow].bcdId, {
+          proNum: "0",
+          status: "COMPLETE",
+        })
+        .then(() => {
+          setBillDetailValues([...data]);
+          message.success("อัพเดทข้อมูลสำเร็จ");
+        })
+        .catch((err) => message.error("ผิดพลาด"));
+    }
   }
 
   return (
@@ -173,47 +341,61 @@ export default function PageDetail() {
               {managementData.dataBill?.storeName}
             </div>
           </div>
+
           <BillDetailFilter
             formFilter={formFilter}
             managementData={managementData}
             setManagementData={setManagementData}
+            confrimSearch={confrimSearch}
           />
           <div className="flex flex-wrap justify-between items-center mt-4 gap-3">
-            <Tabs
-              className="flex-1 min-w-[200px]"
-              items={[
-                {
-                  key: "all",
-                  label: `All ${managementData.dataBill?.billDetail?.length}`,
-                },
-                { key: "actived", label: "Actived " },
-              ]}
-            />
-            <div className="flex-1 text-left min-w-[100px] items-center">
-              รวม {managementData.dataBill?.totalPrice} บาท
-            </div>
-            <div className=" min-w-[100px]">
-              <Button type="primary" size="small">
+            <Spin spinning={loadingSave} size="small">
+              <Tabs
+                tabBarStyle={{ margin: 0 }}
+                // className="flex-1 min-w-[200px]"
+                onChange={changeTab}
+                items={[
+                  {
+                    key: "all",
+                    label: (
+                      <div className="text-blue-600">{`รายการทั้งหมด ${managementData.dataBillCheckDetaillAllCount} รายการ`}</div>
+                    ),
+                  },
+                  {
+                    key: "actived",
+                    label: (
+                      <div className="text-green-700">{`ดำเนินการแล้ว ${managementData.dataBillCheckDetaillCompleteCount} รายการ`}</div>
+                    ),
+                  },
+                  {
+                    key: "inactived",
+                    label: (
+                      <div className="text-red-600">{`ยังไม่ดำเนินการ ${managementData.dataBillCheckDetaillIncompleteCount} รายการ`}</div>
+                    ),
+                  },
+                ]}
+              />
+            </Spin>
+            <div>รวม {managementData.dataBill?.totalPrice} บาท</div>
+            <div className="flex  justify-end">
+              <Button type="primary" size="small" onClick={submitBillCheck}>
                 Save
               </Button>
             </div>
           </div>
         </div>
         <div className="mt-4 ">
-          <BillDetailTable
-            managementData={managementData}
-            onChangePagination={onChangePagination}
-            setValue={setValue}
-            value={value}
-          />
+          <Spin spinning={loadingSave}>
+            <BillDetailList
+              managementData={managementData}
+              onChangePagination={onChangePagination}
+              setBillDetailValues={(value) => setBillDetailValues([...value])}
+              billDetailValues={billDetailValues}
+              onConfirmBillDetail={onConfirmBillDetail}
+              onConfirmNoBillDetail={onConfirmNoBillDetail}
+            />
+          </Spin>
         </div>
-      </Card>
-      <Card title="รูปภาพการเช็คของ">
-        <BillDetailImageForm
-          handleSaveImage={handleSaveImage}
-          images={managementData.dataBillCheckImage}
-          handdleDeleteImage={handdleDeleteImage}
-        />
       </Card>
       {contextHolder}
     </Spin>

@@ -1,6 +1,7 @@
 import { AxiosInstance } from "axios";
 import {
   TBillCheckDetail,
+  TBillCheckDetailMobile,
   TdataBillCheckCreate,
   TdataBillCheckDetail,
   TdataBillCheckUpdate,
@@ -27,16 +28,22 @@ export interface ITBillCheckServices {
     skip?: number,
     take?: number
   ) => Promise<{ data: TdataBillCheckDetail[]; total: number }>;
-  findBillCheckDetailNoPage: (
-    query: TBillCheckDetail
-  ) => Promise<{ data: TdataBillCheckDetail[]; total: number }>;
   validateEndBillCheck: (billId: string) => Promise<any>;
   findBillCheckDetailByBillId: (
     query: TBillCheckDetail,
     skip?: number,
     take?: number
   ) => Promise<{ data: TdataBillCheckDetail[]; total: number }>;
-
+  findBillCheckDetailMobile: (query: {
+    billId: string;
+    search: string | undefined;
+    status: string | undefined;
+  }) => Promise<{
+    data: TBillCheckDetailMobile[];
+    totalAll: number;
+    totalComplete: number;
+    totalIncomplete: number;
+  }>;
   validateProNum: (bcdId: string, proNum: number) => Promise<any>;
   validateProUnit: (
     bcdId: string,
@@ -48,6 +55,7 @@ export interface ITBillCheckServices {
     bcdId: string,
     status: "NEW" | "INPROGRESS" | "COMPLETE"
   ) => Promise<any>;
+  updateBillCheckDetailMobile: (bcdId: string, form: any) => Promise<any>;
   uploadBillCheckImage: (billId: string, form: any) => Promise<any>;
   deleteBillCheckImageByBciId: (bciId: string) => Promise<any>;
   searchProductBarCodeBillCheck: (
@@ -111,13 +119,6 @@ const BillCheckServices = (
         })
         .then((res) => res.data);
     },
-    findBillCheckDetailNoPage: async (query) => {
-      return await axiosInstance
-        .get(`${billCheckDetailUrl}/nopage`, {
-          params: { query: query },
-        })
-        .then((res) => res.data);
-    },
     validateEndBillCheck: async (billId) => {
       return await axiosInstance
         .post(`${billCheckDetailUrl}/validate_endbill/${billId}`)
@@ -130,7 +131,13 @@ const BillCheckServices = (
         })
         .then((res) => res.data);
     },
-
+    findBillCheckDetailMobile: async (query) => {
+      return await axiosInstance
+        .get(`${billCheckDetailUrl}/mobile`, {
+          params: { query: query },
+        })
+        .then((res) => res.data);
+    },
     validateDuplicate: async (bcdId) => {
       return await axiosInstance
         .post(`${billCheckDetailUrl}/validate_duplicate/${bcdId}`)
@@ -155,6 +162,9 @@ const BillCheckServices = (
       return await axiosInstance
         .patch(`${billCheckDetailUrl}/${bcdId}`, { status: status })
         .then((res) => res.data);
+    },
+    updateBillCheckDetailMobile: async (bcdId, form) => {
+      return await axiosInstance.patch(`${billCheckDetailUrl}/${bcdId}`, form);
     },
     uploadBillCheckImage: async (billId, data) => {
       return await axiosInstance

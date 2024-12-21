@@ -8,41 +8,48 @@ import {
   message,
   Modal,
   Select,
+  Space,
+  Spin,
   Image,
+  Tabs,
 } from "antd";
-import React, { useState } from "react";
+import React, { ChangeEvent, useState } from "react";
+
 import BillServices from "../../../services/bill.service";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
+import AudioPlayer from "../../AudioPlay";
 import {
-  TdataBillCheckDetail,
   TdataBillCheckDetailCreate,
   TmanagementDataBillCheck,
 } from "../common/bill-check";
 import BillCheckServices from "../services/bill-check.service";
-import AudioPlayer from "../../AudioPlay";
+// import successAudio from "../../../assets/success-1-6297.mp3";
 
 type Props = {
   formFilter: FormInstance;
   managementData: TmanagementDataBillCheck;
   setManagementData: (data: TmanagementDataBillCheck) => void;
+  confrimSearch: (event: ChangeEvent<HTMLInputElement>) => void;
 };
 
 export const BillDetailFilter: React.FC<Props> = ({
   formFilter,
   managementData,
   setManagementData,
+  confrimSearch,
 }) => {
   const useAxiosAuth = UseAxiosAuth();
-  const billCheckServices = BillCheckServices(useAxiosAuth);
   const billServices = BillServices(useAxiosAuth);
+  const billCheckServices = BillCheckServices(useAxiosAuth);
   const [formSearch] = useForm();
   const [formSearchBarCode] = useForm();
   const [modalConfrim, setModalConfrim] = useState<boolean>(false);
-  const [dataSearch, setDataSearch] = useState<TdataBillCheckDetail[]>([]);
+  // const [dataSearch, setDataSearch] = useState<TdataBillWithDrawDetail[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [isSuccess, setIsSuccess] = useState<boolean>(false);
   const [isFail, setIsFail] = useState<boolean>(false);
+
   const [optionProductUnit, setOptionProductUnit] = useState<
     {
       id: number;
@@ -58,35 +65,11 @@ export const BillDetailFilter: React.FC<Props> = ({
     }[]
   >([]);
 
-  const conFrimSelect = async (bcdId: string) => {
-    if (bcdId === undefined) return;
-    formFilter.resetFields();
-    setModalConfrim(true);
-    const data = dataSearch.filter(
-      (item: TdataBillCheckDetail) => item.bcdId === bcdId
-    );
-    const resProductUnit = await billServices.findProductUnit(data[0].proId);
-    setOptionProductUnit(resProductUnit);
-    formFilter.setFieldsValue({
-      proImage: `http://sangthongsaraburi.com/images/products/${data[0].proImage}`,
-      bcdId: data[0].bcdId,
-      billId: data[0].billId,
-      proName: data[0].proName,
-      proId: data[0].proId,
-      proNum: 0,
-      proUnit: resProductUnit[0].id,
-      proPrice: data[0].proPrice,
-      proPriceTotal: data[0].proPriceTotal,
-      orderNum: data[0].orderNum,
-      proNo: data[0].proNo,
-    });
-  };
-
   const onValidateProNum = (value: number): Promise<string | undefined> =>
-    billCheckServices.validateProNum(formFilter.getFieldValue("bcdId"), value);
+    billServices.validateProNum(formFilter.getFieldValue("bcdId"), value);
 
   const onValidateProUnit = (value: string): Promise<string | undefined> =>
-    billCheckServices.validateProUnit(
+    billServices.validateProUnit(
       formFilter.getFieldValue("bcdId"),
       formFilter.getFieldValue("proId"),
       value
@@ -101,13 +84,12 @@ export const BillDetailFilter: React.FC<Props> = ({
       billId: managementData.params.billId,
       search: event,
     };
-    const { data } = await billCheckServices.findBillCheckDetailByBillId(query);
-    setDataSearch(data);
+
     setLoading(false);
   };
 
   const onSubmitProduct = async (event: TdataBillCheckDetailCreate) => {
-    const validationFailReason = await billCheckServices.validateDuplicate(
+    const validationFailReason = await billServices.validateDuplicate(
       event.bcdId
     );
     if (validationFailReason) {
@@ -120,7 +102,6 @@ export const BillDetailFilter: React.FC<Props> = ({
     });
     message.success("สำเร็จ");
     formSearch.resetFields();
-    setDataSearch([]);
     setModalConfrim(false);
   };
 
@@ -135,10 +116,7 @@ export const BillDetailFilter: React.FC<Props> = ({
         setTimeout(() => setIsSuccess(false), 500);
         message.success("update success");
         formSearchBarCode.setFieldValue("barcode", "");
-        setManagementData({
-          ...managementData,
-          loading: true,
-        });
+        setManagementData({ ...managementData, loading: true });
       } else {
         setIsFail(true);
         setTimeout(() => setIsFail(false), 500);
@@ -148,50 +126,28 @@ export const BillDetailFilter: React.FC<Props> = ({
 
   return (
     <>
-      <Form form={formSearch}>
-        <div className=" grid grid-cols-1 gap-2">
+      <div className=" grid grid-cols-1 gap-2">
+        <Form form={formSearch}>
           <Form.Item
             name={"billDetailId"}
-            rules={[{ required: true, message: "โปรดเลือกข้อมูล!" }]}
+            // rules={[{ required: true, message: "โปรดเลือกข้อมูล!" }]}
           >
-            <Select
-              loading={loading}
-              // disabled={
-              //   managementData.dataBillCheck?.status === "NEW" ? true : false
-              // }
+            <Input
+              // loading={loading}
               allowClear
-              filterOption={false}
-              showSearch
-              placeholder={
-                managementData.dataBillCheck?.status === "NEW"
-                  ? "กรุณากดเริ่มบิล!"
-                  : "ค้นหาสินค้า"
-              }
-              onSearch={findDataBillDetail}
-              onChange={conFrimSelect}
-              options={dataSearch.map((item: TdataBillCheckDetail) => ({
-                value: item.bcdId,
-                label: item.proName,
-              }))}
+              placeholder={"ค้นหาสินค้า"}
+              onChange={confrimSearch}
             />
           </Form.Item>
-          <Form form={formSearchBarCode} onValuesChange={searchBarCode} hidden>
-            <Form.Item name={"barcode"}>
-              <Input className="w-full" placeholder="bar code" />
-            </Form.Item>
-          </Form>
-        </div>
-      </Form>
-      <AudioPlayer
-        src={`${process.env.BACKEND_URL}/api/voice-file/mp3/success`}
-        playOnSuccess={isSuccess}
-      />
-      <AudioPlayer
-        src={`${process.env.BACKEND_URL}/api/voice-file/mp3/fail`}
-        playOnSuccess={isFail}
-      />
+        </Form>
+        <Form form={formSearchBarCode} onValuesChange={searchBarCode} hidden>
+          <Form.Item name={"barcode"}>
+            <Input className="w-full" placeholder="bar code" />
+          </Form.Item>
+        </Form>
+      </div>
       <Modal
-        title="ยืนยันการ เช็คของ"
+        title="ยืนยันการ เบิกบิล"
         open={modalConfrim}
         // onOk={handleOk}
         onCancel={() => {
@@ -334,6 +290,14 @@ export const BillDetailFilter: React.FC<Props> = ({
           </div>
         </Form>
       </Modal>
+      <AudioPlayer
+        src={`${process.env.BACKEND_URL}/api/voice-file/mp3/success`}
+        playOnSuccess={isSuccess}
+      />
+      <AudioPlayer
+        src={`${process.env.BACKEND_URL}/api/voice-file/mp3/fail`}
+        playOnSuccess={isFail}
+      />
     </>
   );
 };
