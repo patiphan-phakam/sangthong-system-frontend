@@ -201,6 +201,7 @@ export default function PageDetail() {
               }
             })
             .catch((err) => message.error("ผิดพลาด"));
+          setLoadingSave(false);
         }
       }
       setBillDetailValues(defaultValues);

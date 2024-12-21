@@ -194,6 +194,7 @@ export default function PageDetail() {
               }
             })
             .catch((err) => message.error("ผิดพลาด"));
+          setLoadingSave(false);
         }
       }
       setBillDetailValues(defaultValues);
@@ -318,6 +319,7 @@ export default function PageDetail() {
         })
         .then(() => {
           setBillDetailValues([...data]);
+
           message.success("อัพเดทข้อมูลสำเร็จ");
         })
         .catch((err) => message.error("ผิดพลาด"));
