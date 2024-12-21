@@ -215,6 +215,7 @@ export type TBillDetailMobile = {
   shelfId?: string;
   stock?: number;
   units?: any;
+  status: string;
 };
 export type TBillDetailFormData = {
   bwddId: string;

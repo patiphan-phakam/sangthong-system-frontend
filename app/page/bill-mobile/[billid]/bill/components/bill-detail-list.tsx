@@ -38,7 +38,6 @@ export const BillDetailList: React.FC<Props> = ({
 }) => {
   const increment = (index: number) => {
     const data = billDetailValues;
-    console.log(data);
     data[index] = {
       ...data[index],
       proNum: String(Number(data[index].proNum) + 1),
@@ -69,7 +68,13 @@ export const BillDetailList: React.FC<Props> = ({
   return (
     <div>
       {managementData.dataBillDetail.map((detail, indexRow) => (
-        <Card styles={{ body: { padding: 5 } }} key={indexRow}>
+        <Card
+          styles={{ body: { padding: 5 } }}
+          key={indexRow}
+          style={{
+            backgroundColor: detail.status === "COMPLETE" ? "#A7D477" : "",
+          }}
+        >
           <div className="  w-full">
             <div className="flex ">
               <div className=" w-1/12 mr-2 flex items-center justify-center ">
@@ -97,7 +102,7 @@ export const BillDetailList: React.FC<Props> = ({
                     <Tag>
                       {
                         <div className=" text-default font-bold">
-                          {`จำนวน ${detail.orderNum} แพ็ค`}
+                          {`จำนวน ${detail.proNum} ${detail.proUnit}`}
                         </div>
                       }
                     </Tag>

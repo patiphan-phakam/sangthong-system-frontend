@@ -33,6 +33,7 @@ export default function PageDetail() {
   const params = useParams<{
     billid: string;
   }>();
+  const [loadingSave, setLoadingSave] = useState<boolean>(false);
   const [formFilter] = useForm();
   const [modal, contextHolder] = Modal.useModal();
   const [billDetailValues, setBillDetailValues] = useState<
@@ -112,6 +113,7 @@ export default function PageDetail() {
     const resBillWithdraw = await billServices.findWithdrawByBillId(
       params.billid
     );
+    setLoadingSave(false);
     setManagementData({
       ...managementData,
       dataBill: resBill,
@@ -140,15 +142,16 @@ export default function PageDetail() {
         ? event.target.value
         : undefined;
     setSearch(search);
-    const resbBillDetiil = await billServices.findBillDetailDetailMobile({
+    let resbBillDetiil;
+    let billDetails;
+    resbBillDetiil = await billServices.findBillDetailDetailMobile({
       billId: params.billid,
       search: search,
       status: tabType,
     });
-
     if (resbBillDetiil) {
       const defaultValues: TBillDetailFormData[] = [];
-      const billDetails = await Promise.all(
+      billDetails = await Promise.all(
         resbBillDetiil.data.map(async (detail) => {
           defaultValues.push({
             bwddId: detail.bwddId,
@@ -159,6 +162,40 @@ export default function PageDetail() {
           return { ...detail, units: units };
         })
       );
+      //update status
+      if (search) {
+        if (billDetails.length === 1) {
+          setLoadingSave(true);
+          const resUpdate = await billServices
+            .updateBillWithdrawDetailMobile(defaultValues[0].bwddId, {
+              proNum: defaultValues[0].proNum,
+              proUnit: defaultValues[0].proUnit,
+              status: "COMPLETE",
+            })
+            .then(async () => {
+              message.success("อัพเดทข้อมูลสำเร็จ");
+              resbBillDetiil = await billServices.findBillDetailDetailMobile({
+                billId: params.billid,
+                search: search,
+                status: tabType,
+              });
+              if (resbBillDetiil) {
+                billDetails = await Promise.all(
+                  resbBillDetiil.data.map(async (detail) => {
+                    defaultValues.push({
+                      bwddId: detail.bwddId,
+                      proUnit: detail.proUnit,
+                      proNum: detail.proNum ? detail.proNum : "0",
+                    });
+                    const units = await getProductUnit(detail.proId);
+                    return { ...detail, units: units };
+                  })
+                );
+              }
+            })
+            .catch((err) => message.error("ผิดพลาด"));
+        }
+      }
       setBillDetailValues(defaultValues);
       setManagementData({
         ...managementData,
@@ -167,6 +204,7 @@ export default function PageDetail() {
         dataBillWithDrawDetaillCompleteCount: resbBillDetiil.totalComplete,
         dataBillWithDrawDetaillIncompleteCount: resbBillDetiil.totalIncomplete,
       });
+      setLoadingSave(false);
     } else {
       setManagementData({
         ...managementData,
@@ -174,10 +212,12 @@ export default function PageDetail() {
         dataBillWithDrawDetaillAllCount: 0,
         dataBillWithDrawDetaillCompleteCount: 0,
       });
+      setLoadingSave(false);
     }
   }
 
   async function changeTab(activeKey: string): Promise<void> {
+    setLoadingSave(true);
     let status = undefined;
     if (activeKey === "actived") {
       status = "COMPLETE";
@@ -216,6 +256,7 @@ export default function PageDetail() {
         dataBillWithDrawDetaillCompleteCount: resbBillDetiil.totalComplete,
         dataBillWithDrawDetaillIncompleteCount: resbBillDetiil.totalIncomplete,
       });
+      setLoadingSave(false);
     } else {
       setManagementData({
         ...managementData,
@@ -223,6 +264,7 @@ export default function PageDetail() {
         dataBillWithDrawDetaillAllCount: 0,
         dataBillWithDrawDetaillCompleteCount: 0,
       });
+      setLoadingSave(false);
     }
   }
 
@@ -249,6 +291,7 @@ export default function PageDetail() {
   }
 
   async function onConfirmBillDetail(indexRow: number): Promise<void> {
+    setLoadingSave(true);
     const data = billDetailValues[indexRow];
     if (data) {
       await billServices
@@ -263,9 +306,9 @@ export default function PageDetail() {
         .catch((err) => message.error("ผิดพลาด"));
     }
   }
+
   async function onConfirmNoBillDetail(indexRow: number): Promise<void> {
     const data = billDetailValues;
-
     if (data[indexRow]) {
       data[indexRow].proNum = "0";
       await billServices
@@ -299,31 +342,33 @@ export default function PageDetail() {
             confrimSearch={confrimSearch}
           />
           <div className="flex flex-wrap justify-between items-center mt-4 gap-3">
-            <Tabs
-              tabBarStyle={{ margin: 0 }}
-              // className="flex-1 min-w-[200px]"
-              onChange={changeTab}
-              items={[
-                {
-                  key: "all",
-                  label: (
-                    <div className="text-blue-600">{`รายการทั้งหมด ${managementData.dataBillWithDrawDetaillAllCount} รายการ`}</div>
-                  ),
-                },
-                {
-                  key: "actived",
-                  label: (
-                    <div className="text-green-700">{`ดำเนินการแล้ว ${managementData.dataBillWithDrawDetaillCompleteCount} รายการ`}</div>
-                  ),
-                },
-                {
-                  key: "inactived",
-                  label: (
-                    <div className="text-red-600">{`ยังไม่ดำเนินการ ${managementData.dataBillWithDrawDetaillIncompleteCount} รายการ`}</div>
-                  ),
-                },
-              ]}
-            />
+            <Spin spinning={loadingSave} size="small">
+              <Tabs
+                tabBarStyle={{ margin: 0 }}
+                // className="flex-1 min-w-[200px]"
+                onChange={changeTab}
+                items={[
+                  {
+                    key: "all",
+                    label: (
+                      <div className="text-blue-600">{`รายการทั้งหมด ${managementData.dataBillWithDrawDetaillAllCount} รายการ`}</div>
+                    ),
+                  },
+                  {
+                    key: "actived",
+                    label: (
+                      <div className="text-green-700">{`ดำเนินการแล้ว ${managementData.dataBillWithDrawDetaillCompleteCount} รายการ`}</div>
+                    ),
+                  },
+                  {
+                    key: "inactived",
+                    label: (
+                      <div className="text-red-600">{`ยังไม่ดำเนินการ ${managementData.dataBillWithDrawDetaillIncompleteCount} รายการ`}</div>
+                    ),
+                  },
+                ]}
+              />
+            </Spin>
             <div>รวม {managementData.dataBill?.totalPrice} บาท</div>
             <div className="flex  justify-end">
               <Button type="primary" size="small" onClick={submitBillWithdraw}>
@@ -333,14 +378,16 @@ export default function PageDetail() {
           </div>
         </div>
         <div className="mt-4 ">
-          <BillDetailList
-            managementData={managementData}
-            onChangePagination={onChangePagination}
-            setBillDetailValues={(value) => setBillDetailValues([...value])}
-            billDetailValues={billDetailValues}
-            onConfirmBillDetail={onConfirmBillDetail}
-            onConfirmNoBillDetail={onConfirmNoBillDetail}
-          />
+          <Spin spinning={loadingSave}>
+            <BillDetailList
+              managementData={managementData}
+              onChangePagination={onChangePagination}
+              setBillDetailValues={(value) => setBillDetailValues([...value])}
+              billDetailValues={billDetailValues}
+              onConfirmBillDetail={onConfirmBillDetail}
+              onConfirmNoBillDetail={onConfirmNoBillDetail}
+            />
+          </Spin>
         </div>
       </Card>
       {contextHolder}
