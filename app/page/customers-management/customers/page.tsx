@@ -57,6 +57,7 @@ export default function Page() {
       const lastName = lastNameParts.join(" ");
       if (fullname.includes(" ")) {
         search = {
+          ...search,
           AND: [
             {
               firstName: { contains: firstName, mode: "insensitive" },
