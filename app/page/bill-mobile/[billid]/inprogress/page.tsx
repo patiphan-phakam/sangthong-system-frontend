@@ -319,6 +319,7 @@ export default function PageDetail() {
           message.success("อัพเดทข้อมูลสำเร็จ");
         })
         .catch((err) => message.error("ผิดพลาด"));
+      setLoadingSave(false);
     }
   }
 
