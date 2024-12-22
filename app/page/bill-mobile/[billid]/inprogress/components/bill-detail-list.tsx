@@ -127,15 +127,7 @@ export const BillDetailList: React.FC<Props> = ({
                   </div>
                 </div>
                 <div className=" grid grid-cols-4 gap-2">
-                  <Tag>
-                    ขาด :
-                    {/* <Button
-                      type="primary"
-                      size="small"
-                      danger
-                      onClick={() => onConfirmNoBillDetail(indexRow)}
-                    >{`ไม่มี`}</Button> */}
-                  </Tag>
+                  <Tag>ขาด :</Tag>
                   <div className=" grid grid-cols-3 ">
                     <Button
                       onClick={() => decrement(indexRow)}

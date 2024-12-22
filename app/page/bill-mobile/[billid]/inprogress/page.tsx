@@ -424,7 +424,7 @@ export default function PageDetail() {
             <div>รวม {managementData.dataBill?.totalPrice} บาท</div>
             <div className="flex  justify-end">
               <Button type="primary" size="small" onClick={submitBillCheck}>
-                Save
+                บันทึก
               </Button>
             </div>
           </div>
