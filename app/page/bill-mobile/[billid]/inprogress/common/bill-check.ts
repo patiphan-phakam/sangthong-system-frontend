@@ -100,6 +100,7 @@ export type TBillCheckDetailMobile = {
   stock?: number;
   units?: any;
   status: string;
+  billDetail?: { proNum: string; proUnit: string };
 };
 export type TBillDetailFormData = {
   bcdId: string;

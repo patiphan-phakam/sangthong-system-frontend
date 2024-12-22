@@ -105,7 +105,7 @@ export default function PageDetail() {
     const resbBillDetiil = await billCheckServices.findBillCheckDetailMobile({
       billId: params.billid,
       search: undefined,
-      status: tabType,
+      status: tabType !== "TOTAL" ? tabType : undefined,
     });
     const defaultValues: TBillDetailFormData[] = [];
     const billDetails = await Promise.all(
@@ -161,7 +161,7 @@ export default function PageDetail() {
     resbBillDetiil = await billCheckServices.findBillCheckDetailMobile({
       billId: params.billid,
       search: search,
-      status: tabType,
+      status: tabType !== "TOTAL" ? tabType : undefined,
     });
     if (resbBillDetiil) {
       const defaultValues: TBillDetailFormData[] = [];
@@ -233,7 +233,7 @@ export default function PageDetail() {
 
   async function changeTab(activeKey: string): Promise<void> {
     setLoadingSave(true);
-    let status = "TOTAL";
+    let status = undefined;
     if (activeKey === "COMPLETE") {
       status = "COMPLETE";
       setTabType("COMPLETE");
@@ -241,7 +241,7 @@ export default function PageDetail() {
       status = "INCOMPLETE";
       setTabType("INCOMPLETE");
     } else {
-      status = "TOTAL";
+      status = undefined;
       setTabType("TOTAL");
     }
 

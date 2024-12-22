@@ -102,7 +102,9 @@ export const BillDetailList: React.FC<Props> = ({
                     <Tag>
                       {
                         <div className=" text-default font-bold">
-                          {`จำนวน ${detail.proNum} ${detail.proUnit}`}
+                          {`จำนวน ${detail.billDetail?.proNum ?? ""} ${
+                            detail.billDetail?.proUnit ?? ""
+                          }`}
                         </div>
                       }
                     </Tag>
