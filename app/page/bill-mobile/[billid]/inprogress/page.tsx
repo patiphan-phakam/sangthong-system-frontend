@@ -299,6 +299,10 @@ export default function PageDetail() {
       completeAt: new Date(),
     });
     message.success("ดำเนินการเบิลบิลสำเร็จ");
+    setManagementData({
+      ...managementData,
+      loading: true,
+    });
   }
 
   function getProductUnit(productId: string) {
@@ -317,6 +321,10 @@ export default function PageDetail() {
         })
         .then(() => {
           message.success("อัพเดทข้อมูลสำเร็จ");
+          setManagementData({
+            ...managementData,
+            loading: true,
+          });
         })
         .catch((err) => message.error("ผิดพลาด"));
       setLoadingSave(false);
@@ -335,6 +343,10 @@ export default function PageDetail() {
         .then(() => {
           setBillDetailValues([...data]);
           message.success("อัพเดทข้อมูลสำเร็จ");
+          setManagementData({
+            ...managementData,
+            loading: true,
+          });
         })
         .catch((err) => message.error("ผิดพลาด"));
     }
