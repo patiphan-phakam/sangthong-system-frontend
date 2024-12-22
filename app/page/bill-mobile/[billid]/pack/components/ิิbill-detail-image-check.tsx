@@ -52,7 +52,7 @@ export const BillDetailImagCheck: React.FC<Props> = ({ images }) => {
                   //   onVisibleChange: (visible) => setPreviewOpen(visible),
                   //   afterOpenChange: (visible) => !visible && setPreviewImage(""),
                   // }}
-                  style={{ width: 100 }}
+                  style={{ width: 80 }}
                   src={
                     img.image
                       ? `http://localhost:4000/api/public/bill/check/${img.image}`

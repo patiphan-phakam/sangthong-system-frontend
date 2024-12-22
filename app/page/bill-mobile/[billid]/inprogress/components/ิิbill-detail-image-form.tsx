@@ -84,7 +84,7 @@ export const BillDetailImageForm: React.FC<Props> = ({
                   //   onVisibleChange: (visible) => setPreviewOpen(visible),
                   //   afterOpenChange: (visible) => !visible && setPreviewImage(""),
                   // }}
-                  style={{ width: 100 }}
+                  style={{ width: 80 }}
                   src={
                     img.image
                       ? `${process.env.BACKEND_URL}/api/public/bill/check/${img.image}`
@@ -98,6 +98,7 @@ export const BillDetailImageForm: React.FC<Props> = ({
                   danger
                   type="primary"
                   onClick={() => handdleDeleteImage(img.bciId)}
+                  // size="small"
                 >
                   ลบ
                 </Button>
