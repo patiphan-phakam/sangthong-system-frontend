@@ -173,7 +173,6 @@ export default function PageDetail() {
               status: "COMPLETE",
             })
             .then(async () => {
-              message.success("อัพเดทข้อมูลสำเร็จ");
               resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
                 billId: params.billid,
                 search: search,
