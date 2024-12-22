@@ -187,7 +187,6 @@ export default function PageDetail() {
               status: "COMPLETE",
             })
             .then(async () => {
-              message.success("อัพเดทข้อมูลสำเร็จ");
               resbBillDetiil =
                 await billCheckServices.findBillCheckDetailMobile({
                   billId: params.billid,
@@ -320,6 +319,7 @@ export default function PageDetail() {
           message.success("อัพเดทข้อมูลสำเร็จ");
         })
         .catch((err) => message.error("ผิดพลาด"));
+      setLoadingSave(false);
     }
   }
 

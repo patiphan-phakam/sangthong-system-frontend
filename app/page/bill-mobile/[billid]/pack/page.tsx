@@ -506,11 +506,12 @@ export default function PageDetail() {
           </div>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3">
-          <div>All {managementData.dataBill?.billDetail?.length}</div>
+          <div>รายการทั้งหมด {managementData.dataBill?.billDetail?.length}</div>
           <div>ราคารวม {managementData.dataBill?.totalPrice} บาท</div>
           <div>
             <Select
               allowClear
+              size="small"
               placeholder={`Please Select`}
               options={[
                 { value: "10", label: "10" },
@@ -528,7 +529,7 @@ export default function PageDetail() {
           </div>
           <div>
             <Button type="primary" size="small">
-              Save
+              บันทึก
             </Button>
           </div>
         </div>

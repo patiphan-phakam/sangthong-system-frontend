@@ -173,7 +173,6 @@ export default function PageDetail() {
               status: "COMPLETE",
             })
             .then(async () => {
-              message.success("อัพเดทข้อมูลสำเร็จ");
               resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
                 billId: params.billid,
                 search: search,
@@ -305,6 +304,7 @@ export default function PageDetail() {
           message.success("อัพเดทข้อมูลสำเร็จ");
         })
         .catch((err) => message.error("ผิดพลาด"));
+      setLoadingSave(false);
     }
   }
 
@@ -347,7 +347,6 @@ export default function PageDetail() {
             <Spin spinning={loadingSave} size="small">
               <Tabs
                 tabBarStyle={{ margin: 0 }}
-                // className="flex-1 min-w-[200px]"
                 onChange={changeTab}
                 items={[
                   {
