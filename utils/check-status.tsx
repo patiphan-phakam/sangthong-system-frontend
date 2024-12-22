@@ -1,5 +1,6 @@
 import { TdataBill } from "@/app/page/bill/common";
 import { Button, Space, Tag } from "antd";
+import { log } from "node:console";
 
 export function checkBillStatus(status: string | null) {
   let color;
@@ -106,7 +107,7 @@ const checkstatusColor = (status: string | null) => {
       return "bg-grey-important";
     } else if (status === "PAUSE") {
       return "bg-orange-important";
-    } else if (status === "SUCCESS") {
+    } else if (status === "COMPLETE") {
       return "bg-green-important";
     } else {
       return "bg-red-important";
