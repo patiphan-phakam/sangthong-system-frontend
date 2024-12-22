@@ -163,39 +163,39 @@ export default function PageDetail() {
         })
       );
       //update status
-      if (search) {
-        if (billDetails.length === 1) {
-          setLoadingSave(true);
-          const resUpdate = await billServices
-            .updateBillWithdrawDetailMobile(defaultValues[0].bwddId, {
-              proNum: defaultValues[0].proNum,
-              proUnit: defaultValues[0].proUnit,
-              status: "COMPLETE",
-            })
-            .then(async () => {
-              resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
-                billId: params.billid,
-                search: search,
-                status: tabType,
-              });
-              if (resbBillDetiil) {
-                billDetails = await Promise.all(
-                  resbBillDetiil.data.map(async (detail) => {
-                    defaultValues.push({
-                      bwddId: detail.bwddId,
-                      proUnit: detail.proUnit,
-                      proNum: detail.proNum ? detail.proNum : "0",
-                    });
-                    const units = await getProductUnit(detail.proId);
-                    return { ...detail, units: units };
-                  })
-                );
-              }
-            })
-            .catch((err) => message.error("ผิดพลาด"));
-          setLoadingSave(false);
-        }
-      }
+      // if (search) {
+      //   if (billDetails.length === 1) {
+      //     setLoadingSave(true);
+      //     const resUpdate = await billServices
+      //       .updateBillWithdrawDetailMobile(defaultValues[0].bwddId, {
+      //         proNum: defaultValues[0].proNum,
+      //         proUnit: defaultValues[0].proUnit,
+      //         status: "COMPLETE",
+      //       })
+      //       .then(async () => {
+      //         resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
+      //           billId: params.billid,
+      //           search: search,
+      //           status: tabType,
+      //         });
+      //         if (resbBillDetiil) {
+      //           billDetails = await Promise.all(
+      //             resbBillDetiil.data.map(async (detail) => {
+      //               defaultValues.push({
+      //                 bwddId: detail.bwddId,
+      //                 proUnit: detail.proUnit,
+      //                 proNum: detail.proNum ? detail.proNum : "0",
+      //               });
+      //               const units = await getProductUnit(detail.proId);
+      //               return { ...detail, units: units };
+      //             })
+      //           );
+      //         }
+      //       })
+      //       .catch((err) => message.error("ผิดพลาด"));
+      //     setLoadingSave(false);
+      //   }
+      // }
       setBillDetailValues(defaultValues);
       setManagementData({
         ...managementData,
