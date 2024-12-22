@@ -38,6 +38,8 @@ export default function Page() {
     const skip = (Number(pagination.current) - 1) * Number(pagination.pageSize);
     const take = Number(pagination.pageSize);
     const res = await customerServices.findCustomers(search, skip, take);
+    console.log(res);
+
     setDataSource(res.data);
     setPagination({ ...pagination, total: res.total });
     setLoading(false);
@@ -50,13 +52,30 @@ export default function Page() {
   const onFilter = async (event: ITCustomerSearchForm) => {
     let search = {};
     if (event.name) {
-      search = {
-        ...search,
-        OR: [
-          { firstName: { contains: event.name } },
-          { lastName: { contains: event.name } },
-        ],
-      };
+      const fullname = event.name.trim();
+      const [firstName, ...lastNameParts] = fullname.split(" ");
+      const lastName = lastNameParts.join(" ");
+      if (fullname.includes(" ")) {
+        search = {
+          ...search,
+          AND: [
+            {
+              firstName: { contains: firstName, mode: "insensitive" },
+            },
+            {
+              lastName: { contains: lastName, mode: "insensitive" },
+            },
+          ],
+        };
+      } else {
+        search = {
+          ...search,
+          OR: [
+            { firstName: { contains: event.name, mode: "insensitive" } },
+            { lastName: { contains: event.name, mode: "insensitive" } },
+          ],
+        };
+      }
     }
     if (event.storeName) {
       search = {
