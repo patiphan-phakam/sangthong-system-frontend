@@ -47,8 +47,8 @@ export default function PageDetail() {
   const [billDetailValues, setBillDetailValues] = useState<
     TBillDetailFormData[]
   >([]);
-  const [tabType, setTabType] = useState<"COMPLETE" | "INCOMPLETE" | undefined>(
-    undefined
+  const [tabType, setTabType] = useState<"COMPLETE" | "INCOMPLETE" | "TOTAL">(
+    "TOTAL"
   );
   const [search, setSearch] = useState<string | undefined>(undefined);
   const [managementData, setManagementData] =
@@ -233,16 +233,16 @@ export default function PageDetail() {
 
   async function changeTab(activeKey: string): Promise<void> {
     setLoadingSave(true);
-    let status = undefined;
-    if (activeKey === "actived") {
+    let status = "TOTAL";
+    if (activeKey === "COMPLETE") {
       status = "COMPLETE";
       setTabType("COMPLETE");
-    } else if (activeKey === "inactived") {
+    } else if (activeKey === "INCOMPLETE") {
       status = "INCOMPLETE";
       setTabType("INCOMPLETE");
     } else {
-      status = undefined;
-      setTabType(undefined);
+      status = "TOTAL";
+      setTabType("TOTAL");
     }
 
     const resbBillDetiil = await billCheckServices.findBillCheckDetailMobile({
@@ -321,10 +321,7 @@ export default function PageDetail() {
         })
         .then(() => {
           message.success("อัพเดทข้อมูลสำเร็จ");
-          setManagementData({
-            ...managementData,
-            loading: true,
-          });
+          changeTab(tabType);
         })
         .catch((err) => message.error("ผิดพลาด"));
       setLoadingSave(false);
@@ -343,10 +340,7 @@ export default function PageDetail() {
         .then(() => {
           setBillDetailValues([...data]);
           message.success("อัพเดทข้อมูลสำเร็จ");
-          setManagementData({
-            ...managementData,
-            loading: true,
-          });
+          changeTab(tabType);
         })
         .catch((err) => message.error("ผิดพลาด"));
     }
@@ -410,24 +404,25 @@ export default function PageDetail() {
               <Tabs
                 tabBarStyle={{ margin: 0 }}
                 // className="flex-1 min-w-[200px]"
+                activeKey={tabType}
                 onChange={changeTab}
                 items={[
                   {
-                    key: "all",
+                    key: "TOTAL",
                     label: (
-                      <div className="text-blue-600">{`รายการทั้งหมด ${managementData.dataBillCheckDetaillAllCount} รายการ`}</div>
+                      <div className="text-blue-600">{`Total ${managementData.dataBillCheckDetaillAllCount}`}</div>
                     ),
                   },
                   {
-                    key: "actived",
+                    key: "COMPLETE",
                     label: (
-                      <div className="text-green-700">{`ดำเนินการแล้ว ${managementData.dataBillCheckDetaillCompleteCount} รายการ`}</div>
+                      <div className="text-green-700">{`Complete ${managementData.dataBillCheckDetaillCompleteCount}`}</div>
                     ),
                   },
                   {
-                    key: "inactived",
+                    key: "INCOMPLETE",
                     label: (
-                      <div className="text-red-600">{`ยังไม่ดำเนินการ ${managementData.dataBillCheckDetaillIncompleteCount} รายการ`}</div>
+                      <div className="text-red-600">{`Not Complete ${managementData.dataBillCheckDetaillIncompleteCount}`}</div>
                     ),
                   },
                 ]}

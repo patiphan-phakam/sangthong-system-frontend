@@ -39,8 +39,8 @@ export default function PageDetail() {
   const [billDetailValues, setBillDetailValues] = useState<
     TBillDetailFormData[]
   >([]);
-  const [tabType, setTabType] = useState<"COMPLETE" | "INCOMPLETE" | undefined>(
-    undefined
+  const [tabType, setTabType] = useState<"COMPLETE" | "INCOMPLETE" | "TOTAL">(
+    "TOTAL"
   );
   const [search, setSearch] = useState<string | undefined>(undefined);
   const [managementData, setManagementData] = useState<TmanagementDataDetail>({
@@ -95,7 +95,7 @@ export default function PageDetail() {
     const resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
       billId: params.billid,
       search: undefined,
-      status: tabType,
+      status: tabType !== "TOTAL" ? tabType : undefined,
     });
     const defaultValues: TBillDetailFormData[] = [];
     const billDetails = await Promise.all(
@@ -147,7 +147,7 @@ export default function PageDetail() {
     resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
       billId: params.billid,
       search: search,
-      status: tabType,
+      status: tabType !== "TOTAL" ? tabType : undefined,
     });
     if (resbBillDetiil) {
       const defaultValues: TBillDetailFormData[] = [];
@@ -219,15 +219,15 @@ export default function PageDetail() {
   async function changeTab(activeKey: string): Promise<void> {
     setLoadingSave(true);
     let status = undefined;
-    if (activeKey === "actived") {
+    if (activeKey === "COMPLETE") {
       status = "COMPLETE";
       setTabType("COMPLETE");
-    } else if (activeKey === "inactived") {
+    } else if (activeKey === "INCOMPLETE") {
       status = "INCOMPLETE";
       setTabType("INCOMPLETE");
     } else {
       status = undefined;
-      setTabType(undefined);
+      setTabType("TOTAL");
     }
 
     const resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
@@ -284,10 +284,6 @@ export default function PageDetail() {
       completeAt: new Date(),
     });
     message.success("ดำเนินการเบิลบิลสำเร็จ");
-    setManagementData({
-      ...managementData,
-      loading: true,
-    });
   }
 
   function getProductUnit(productId: string) {
@@ -306,10 +302,7 @@ export default function PageDetail() {
         })
         .then(() => {
           message.success("อัพเดทข้อมูลสำเร็จ");
-          setManagementData({
-            ...managementData,
-            loading: true,
-          });
+          changeTab(tabType);
         })
         .catch((err) => message.error("ผิดพลาด"));
       setLoadingSave(false);
@@ -329,10 +322,7 @@ export default function PageDetail() {
           setBillDetailValues([...data]);
 
           message.success("อัพเดทข้อมูลสำเร็จ");
-          setManagementData({
-            ...managementData,
-            loading: true,
-          });
+          changeTab(tabType);
         })
         .catch((err) => message.error("ผิดพลาด"));
     }
@@ -364,23 +354,24 @@ export default function PageDetail() {
                   whiteSpace: "nowrap",
                 }}
                 onChange={changeTab}
+                activeKey={tabType}
                 items={[
                   {
-                    key: "all",
+                    key: "TOTA:",
                     label: (
-                      <div className="text-blue-600">{`รายการทั้งหมด ${managementData.dataBillWithDrawDetaillAllCount} รายการ`}</div>
+                      <div className="text-blue-600">{`Total ${managementData.dataBillWithDrawDetaillAllCount}`}</div>
                     ),
                   },
                   {
-                    key: "actived",
+                    key: "COMPLETE",
                     label: (
-                      <div className="text-green-700">{`ดำเนินการแล้ว ${managementData.dataBillWithDrawDetaillCompleteCount} รายการ`}</div>
+                      <div className="text-green-700">{`Complete ${managementData.dataBillWithDrawDetaillCompleteCount}`}</div>
                     ),
                   },
                   {
-                    key: "inactived",
+                    key: "INCOMPLETE",
                     label: (
-                      <div className="text-red-600">{`ยังไม่ดำเนินการ ${managementData.dataBillWithDrawDetaillIncompleteCount} รายการ`}</div>
+                      <div className="text-red-600">{`Not Complete ${managementData.dataBillWithDrawDetaillIncompleteCount}`}</div>
                     ),
                   },
                 ]}
