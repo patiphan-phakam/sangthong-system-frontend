@@ -52,6 +52,7 @@ export default function PageDetail() {
   const billCheckServices = BillCheckServices(useAxiosAuth);
   const customerServices = CustomerServices(useAxiosAuth);
   const billServices = BillServices(useAxiosAuth);
+  const [packForm] = useForm();
   const params = useParams<{
     billid: string;
   }>();
@@ -161,6 +162,9 @@ export default function PageDetail() {
     const billPackImages = await billPackServices.findPackImageByBillPackId(
       resBillPack.billPackId
     );
+    if (resBill?.numberCrates) {
+      packForm.setFieldValue("numberCrates", resBill.numberCrates);
+    }
     setBillCheckDetail(resBill);
     setCustomer(resCustomer);
     setManagementData({
@@ -416,89 +420,44 @@ export default function PageDetail() {
     }
     setModalCrates(false);
   };
-
+  const submitBillPack = async (event: { numberCrates: string }) => {
+    if (event) {
+      const newEvent = { numberCrates: event.numberCrates.toString() };
+      const resCrete = await billServices.updateBill(params.billid, newEvent);
+      if (resCrete) {
+        setManagementData({
+          ...managementData,
+          loading: true,
+        });
+        formCrates.resetFields();
+        await billPackServices.saveBillPack(params.billid);
+        await billServices.createBillLog({
+          billId: params.billid,
+          action: "UPDATE",
+          cusId: managementData.dataBill?.cusId,
+          storeName: managementData.dataBill?.storeName,
+          detail: "บันทึกแพ็กของ",
+        });
+        await billServices.updateBill(params.billid, {
+          billPackingStatus: "COMPLETE",
+        });
+        await billPackServices.updateBillPack(params.billid, {
+          status: "COMPLETE",
+          completeAt: new Date(),
+        });
+        message.success("ดำเนินการแพ็กของสำเร็จ");
+        setManagementData({
+          ...managementData,
+          loading: true,
+        });
+      } else {
+        message.success("ผิดพลาด");
+      }
+    }
+  };
   return (
     <Spin spinning={managementData.loading} size="large">
-      <Card
-      // title={
-      //   <div className="md:flex md:justify-between space-y-4">
-      //     <div className=" text-1xl  items-center mt-2">
-      //       รายละเอียดแพ็กของ
-      //     </div>
-      //     <div>
-      //       {managementData.dataBillPack && (
-      //         <Space>
-      //           <Button
-      //             type="primary"
-      //             onClick={confirm}
-      //             disabled={
-      //               managementData.dataBillPack.status === "NEW" ||
-      //               managementData.dataBillPack.status === "EDIT" ||
-      //               managementData.dataBillPack.status === "PAUSE"
-      //                 ? false
-      //                 : true
-      //             }
-      //           >
-      //             เริ่มแพ็กของ
-      //           </Button>
-      //           <Button
-      //             type="primary"
-      //             disabled={
-      //               managementData.dataBillPack.status === "INPROGRESS"
-      //                 ? false
-      //                 : true
-      //             }
-      //             onClick={stopBillPack}
-      //           >
-      //             หยุด
-      //           </Button>
-      //           <Button
-      //             type="primary"
-      //             disabled={
-      //               managementData.dataBillPack.status === "INPROGRESS" ||
-      //               managementData.dataBillPack.status === "COMPLETE"
-      //                 ? false
-      //                 : true
-      //             }
-      //             onClick={resetBillPack}
-      //           >
-      //             รีเซ็ต
-      //           </Button>
-      //           <Button
-      //             type="primary"
-      //             onClick={submitBillPack}
-      //             // disabled={
-      //             //   managementData.dataBillPack.status === "INPROGRESS"
-      //             //     ? false
-      //             //     : true
-      //             // }
-      //           >
-      //             บันทึก
-      //           </Button>
-      //           <Button
-      //             type="primary"
-      //             onClick={() => {
-      //               formCrates.setFieldValue(
-      //                 "numberCrates",
-      //                 billCheckDetail.numberCrates
-      //               ),
-      //                 setModalCrates(true);
-      //             }}
-      //             // disabled={
-      //             //   managementData.dataBillPack.status === "INPROGRESS"
-      //             //     ? false
-      //             //     : true
-      //             // }
-      //           >
-      //             กำหนดลังแพ็กของ
-      //           </Button>
-      //         </Space>
-      //       )}
-      //     </div>
-      //   </div>
-      // }
-      // styles={{ body: { paddingTop: "0px" } }}
-      >
+      <Card>
         <div className=" w-full flex justify-center mb-3">
           <div className=" text-1xl   items-center font-bold">
             {managementData.dataBill?.billId} /
@@ -507,41 +466,48 @@ export default function PageDetail() {
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3">
           <div>รายการทั้งหมด {managementData.dataBill?.billDetail?.length}</div>
-          <div>ราคารวม {managementData.dataBill?.totalPrice} บาท</div>
-          <div>
-            <Select
-              allowClear
-              size="small"
-              placeholder={`Please Select`}
-              options={[
-                { value: "1", label: "1" },
-                { value: "2", label: "2" },
-                { value: "3", label: "3" },
-                { value: "4", label: "4" },
-                { value: "5", label: "5" },
-                { value: "6", label: "6" },
-                { value: "7", label: "7" },
-                { value: "8", label: "8" },
-                { value: "9", label: "9" },
-                { value: "10", label: "10" },
-                { value: "11", label: "11" },
-                { value: "12", label: "12" },
-                { value: "13", label: "13" },
-                { value: "14", label: "14" },
-                { value: "15", label: "15" },
-                { value: "16", label: "16" },
-                { value: "17", label: "17" },
-                { value: "18", label: "18" },
-                { value: "19", label: "19" },
-                { value: "20", label: "20" },
-              ]}
-            />
-          </div>
-          <div>
-            <Button type="primary" size="small">
-              บันทึก
-            </Button>
-          </div>
+          <div>ราคารวม {managementData.dataBill?.totalPrice} บาท</div>{" "}
+          <Form onFinish={submitBillPack} form={packForm}>
+            <div>
+              <Form.Item
+                name={"numberCrates"}
+                rules={[{ required: true, message: `Please Select` }]}
+              >
+                <Select
+                  allowClear
+                  size="small"
+                  placeholder={`Please Select`}
+                  options={[
+                    { value: "1", label: "1" },
+                    { value: "2", label: "2" },
+                    { value: "3", label: "3" },
+                    { value: "4", label: "4" },
+                    { value: "5", label: "5" },
+                    { value: "6", label: "6" },
+                    { value: "7", label: "7" },
+                    { value: "8", label: "8" },
+                    { value: "9", label: "9" },
+                    { value: "10", label: "10" },
+                    { value: "11", label: "11" },
+                    { value: "12", label: "12" },
+                    { value: "13", label: "13" },
+                    { value: "14", label: "14" },
+                    { value: "15", label: "15" },
+                    { value: "16", label: "16" },
+                    { value: "17", label: "17" },
+                    { value: "18", label: "18" },
+                    { value: "19", label: "19" },
+                    { value: "20", label: "20" },
+                  ]}
+                />
+              </Form.Item>
+            </div>
+            <div>
+              <Button type="primary" size="small" htmlType="submit">
+                บันทึก
+              </Button>
+            </div>
+          </Form>
         </div>
         <Row className="flex justify-start mt-2">
           <Col xs={24} sm={24} md={8} lg={8}>
