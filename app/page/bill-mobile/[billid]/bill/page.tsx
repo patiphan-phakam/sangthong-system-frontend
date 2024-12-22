@@ -345,13 +345,11 @@ export default function PageDetail() {
             setManagementData={setManagementData}
             confrimSearch={confrimSearch}
           />
-          <div className="grid flex-wrap grid-cols-3 justify-between items-center mt-4 gap-1">
+          <div className="flex flex-wrap justify-between items-center mt-4 gap-1">
             <Spin spinning={loadingSave} size="small">
               <Tabs
-                className="col-span-1"
                 tabBarStyle={{
                   margin: 0,
-                  whiteSpace: "nowrap",
                 }}
                 onChange={changeTab}
                 activeKey={tabType}
@@ -377,8 +375,8 @@ export default function PageDetail() {
                 ]}
               />
             </Spin>
-            <div className="col-span-1 flex  justify-center">{`รวม ${managementData.dataBill?.totalPrice} บาท`}</div>
-            <div className="flex  justify-end col-span-1">
+            <div>{`รวม ${managementData.dataBill?.totalPrice} บาท`}</div>
+            <div className="flex  justify-end ">
               <Button type="primary" size="small" onClick={submitBillWithdraw}>
                 บันทึก
               </Button>
