@@ -13,6 +13,7 @@ import {
   Modal,
   Tabs,
   message,
+  UploadFile,
 } from "antd";
 import React, { ChangeEvent, useEffect, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
@@ -26,6 +27,8 @@ import {
   TBillDetailFormData,
   TmanagementDataBillCheck,
 } from "./common/bill-check";
+import { BillDetailImageForm } from "./components/ิิbill-detail-image-form";
+import { ExclamationCircleFilled } from "@ant-design/icons";
 // import { ExclamationCircleOutlined } from "@ant-design/icons";
 // import { formatDateTimeTh } from "@/utils";
 
@@ -65,6 +68,7 @@ export default function PageDetail() {
       dataBill: null,
       dataBillCheck: null,
       dataBillDetail: [],
+      dataBillCheckImage: [],
     });
 
   useEffect(() => {
@@ -119,6 +123,9 @@ export default function PageDetail() {
     const resBillCheck = await billCheckServices.findCheckByBillId(
       params.billid
     );
+    const billChackImages = await billCheckServices.findCheckImageByBillCheckId(
+      resBillCheck.billCheckId
+    );
     setLoadingSave(false);
     setManagementData({
       ...managementData,
@@ -129,6 +136,7 @@ export default function PageDetail() {
       dataBillCheckDetaillAllCount: resbBillDetiil.totalAll,
       dataBillCheckDetaillCompleteCount: resbBillDetiil.totalComplete,
       dataBillCheckDetaillIncompleteCount: resbBillDetiil.totalIncomplete,
+      dataBillCheckImage: billChackImages,
     });
   };
 
@@ -331,7 +339,43 @@ export default function PageDetail() {
         .catch((err) => message.error("ผิดพลาด"));
     }
   }
+  async function handleSaveImage(fileList: UploadFile[]) {
+    const billCheckId = managementData.dataBillCheck?.billCheckId;
+    if (billCheckId) {
+      fileList.map(async (file, index) => {
+        let formData: any = new FormData();
+        formData.append("file", file.originFileObj);
 
+        await billCheckServices.uploadBillCheckImage(billCheckId, formData);
+        setManagementData({
+          ...managementData,
+          loading: true,
+        });
+      });
+    }
+  }
+  function handdleDeleteImage(bciId: string): void {
+    Modal.confirm({
+      title: "แน่ใจแล้วใช่ไหม ?",
+      icon: <ExclamationCircleFilled />,
+      content: "ยืนยันการลบ",
+      okText: "ยืนยัน",
+      cancelText: "ยกเลิก",
+      async onOk() {
+        const resDel = await billCheckServices.deleteBillCheckImageByBciId(
+          bciId
+        );
+        if (resDel) {
+          message.success("สำเร็จ");
+          setManagementData({
+            ...managementData,
+            loading: true,
+          });
+        }
+      },
+      onCancel() {},
+    });
+  }
   return (
     <Spin spinning={managementData.loading} size="large">
       <Card>
@@ -397,6 +441,13 @@ export default function PageDetail() {
             />
           </Spin>
         </div>
+      </Card>
+      <Card title="รูปภาพการเช็คของ">
+        <BillDetailImageForm
+          handleSaveImage={handleSaveImage}
+          images={managementData.dataBillCheckImage}
+          handdleDeleteImage={handdleDeleteImage}
+        />
       </Card>
       {contextHolder}
     </Spin>

@@ -12,7 +12,7 @@ export type TmanagementDataBillCheck = {
   dataBillCheckDetaillIncompleteCount: number;
   dataBill: TdataBill | null;
   dataBillCheck: TdataBillCheck | null;
-  // dataBillCheckImage: TdataBillCheckImages[];
+  dataBillCheckImage: TdataBillCheckImages[];
   dataBillDetail: TBillCheckDetailMobile[];
 };
 
