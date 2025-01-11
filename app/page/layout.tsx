@@ -45,11 +45,7 @@ export default function MainLayout({
   const currentPath = pathname.split("/")[2];
 
   if (!session) {
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <Spin />
-      </div>
-    );
+    return <div className="flex justify-center items-center h-screen"></div>;
   }
 
   return (

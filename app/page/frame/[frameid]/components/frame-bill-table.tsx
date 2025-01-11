@@ -148,6 +148,7 @@ export const FrameBillTable: React.FC<Props> = ({
       title: "หมายเหตุ",
       dataIndex: "remark",
       key: "remark",
+      render: (data) => (data && data !== "null" ? data : ""),
     },
     {
       title: "สถานะบิล",

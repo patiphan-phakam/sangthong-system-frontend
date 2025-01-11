@@ -23,7 +23,7 @@ export function checkBillStatus(status: string | null) {
   }
   return (
     <div className=" flex justify-center">
-      <Tag color={color}>{`${status}`}</Tag>
+      <Tag color={color}>{`${status && status !== "null" ? status : "-"}`}</Tag>
     </div>
   );
 }
