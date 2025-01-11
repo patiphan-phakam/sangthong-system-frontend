@@ -452,6 +452,7 @@ export default function PageDetail() {
                 <Select
                   allowClear
                   options={[
+                    { value: "ซื้อหน้าร้าน", option: "ซื้อหน้าร้าน" },
                     { value: "ขนส่งร้าน", option: "ขนส่งร้าน" },
                     { value: "ขนส่งเอกชน", option: "ขนส่งเอกชน" },
                     { value: "มารับเอง", option: "มารับเอง" },
