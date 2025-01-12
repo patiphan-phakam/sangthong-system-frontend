@@ -325,7 +325,7 @@ export default function PageDetail() {
               status: undefined,
             });
           if (resBillCheck && resBillCheck.data.length > 0) {
-            await billServices.updateBillWithdrawDetailMobile(
+            await billCheckServices.updateBillCheckDetailMobile(
               resBillCheck.data[0].bcdId,
               {
                 proNum: data.proNum,
@@ -362,7 +362,7 @@ export default function PageDetail() {
               status: undefined,
             });
           if (resBillCheck && resBillCheck.data.length > 0) {
-            await billServices.updateBillWithdrawDetailMobile(
+            await billCheckServices.updateBillCheckDetailMobile(
               resBillCheck.data[0].bcdId,
               {
                 proNum: "0",
