@@ -315,6 +315,7 @@ export default function PageDetail() {
           proNum: data.proNum,
           proUnit: data.proUnit,
           status: "COMPLETE",
+          proPriceTotal: String(Number(data.proPrice) * Number(data.proNum)),
         })
         .then(async () => {
           const resBillCheck =
@@ -351,8 +352,24 @@ export default function PageDetail() {
         .updateBillWithdrawDetailMobile(data[indexRow].bwddId, {
           proNum: "0",
           status: "COMPLETE",
+          proPriceTotal: "0",
         })
-        .then(() => {
+        .then(async () => {
+          const resBillCheck =
+            await billCheckServices.findBillCheckDetailMobile({
+              billId: params.billid,
+              search: data[indexRow].proId,
+              status: undefined,
+            });
+          if (resBillCheck && resBillCheck.data.length > 0) {
+            await billServices.updateBillWithdrawDetailMobile(
+              resBillCheck.data[0].bcdId,
+              {
+                proNum: "0",
+                proPriceTotal: "0",
+              }
+            );
+          }
           setBillDetailValues([...data]);
 
           message.success("อัพเดทข้อมูลสำเร็จ");
