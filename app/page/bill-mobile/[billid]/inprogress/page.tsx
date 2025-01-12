@@ -320,6 +320,7 @@ export default function PageDetail() {
           accumulator + Number(cerent.proNum) * Number(cerent.proPrice),
         0
       );
+
       await billServices
         .updateBill(params.billid, {
           totalPrice: totalPrice,
@@ -335,7 +336,26 @@ export default function PageDetail() {
           proPriceTotal: String(Number(data.proPrice) * Number(data.proNum)),
           status: "COMPLETE",
         })
-        .then(() => {
+        .then(async () => {
+          const resBillWithdraw =
+            await billServices.findBillWithdrawDetailMobile({
+              billId: params.billid,
+              search: data.proId,
+              status: undefined,
+            });
+          if (resBillWithdraw && resBillWithdraw.data.length > 0) {
+            await billServices.updateBillWithdrawDetailMobile(
+              resBillWithdraw.data[0].bwddId,
+              {
+                proNum: data.proNum,
+                proUnit: data.proUnit,
+                proPriceTotal: String(
+                  Number(data.proPrice) * Number(data.proNum)
+                ),
+              }
+            );
+          }
+
           message.success("อัพเดทข้อมูลสำเร็จ");
           changeTab(tabType);
         })
@@ -345,23 +365,23 @@ export default function PageDetail() {
     }
   }
 
-  async function onConfirmNoBillDetail(indexRow: number): Promise<void> {
-    const data = billDetailValues;
-    if (data[indexRow]) {
-      data[indexRow].proNum = "0";
-      await billCheckServices
-        .updateBillCheckDetailMobile(data[indexRow].bcdId, {
-          proNum: "0",
-          status: "COMPLETE",
-        })
-        .then(() => {
-          setBillDetailValues([...data]);
-          message.success("อัพเดทข้อมูลสำเร็จ");
-          changeTab(tabType);
-        })
-        .catch((err) => message.error("ผิดพลาด"));
-    }
-  }
+  // async function onConfirmNoBillDetail(indexRow: number): Promise<void> {
+  //   const data = billDetailValues;
+  //   if (data[indexRow]) {
+  //     data[indexRow].proNum = "0";
+  //     await billCheckServices
+  //       .updateBillCheckDetailMobile(data[indexRow].bcdId, {
+  //         proNum: "0",
+  //         status: "COMPLETE",
+  //       })
+  //       .then(() => {
+  //         setBillDetailValues([...data]);
+  //         message.success("อัพเดทข้อมูลสำเร็จ");
+  //         changeTab(tabType);
+  //       })
+  //       .catch((err) => message.error("ผิดพลาด"));
+  //   }
+  // }
   async function handleSaveImage(fileList: UploadFile[]) {
     const billCheckId = managementData.dataBillCheck?.billCheckId;
     if (billCheckId) {
@@ -469,7 +489,6 @@ export default function PageDetail() {
               setBillDetailValues={(value) => setBillDetailValues([...value])}
               billDetailValues={billDetailValues}
               onConfirmBillDetail={onConfirmBillDetail}
-              onConfirmNoBillDetail={onConfirmNoBillDetail}
             />
           </Spin>
         </div>

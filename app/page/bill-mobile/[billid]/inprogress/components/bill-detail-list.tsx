@@ -27,7 +27,6 @@ type Props = {
   setBillDetailValues: (value: any) => void;
   billDetailValues: TBillDetailFormData[];
   onConfirmBillDetail: (indexRow: number) => void;
-  onConfirmNoBillDetail: (indexRow: number) => void;
 };
 export const BillDetailList: React.FC<Props> = ({
   managementData,
@@ -35,7 +34,6 @@ export const BillDetailList: React.FC<Props> = ({
   setBillDetailValues,
   billDetailValues,
   onConfirmBillDetail,
-  onConfirmNoBillDetail,
 }) => {
   useEffect(() => {
     const data = billDetailValues;
@@ -69,6 +67,7 @@ export const BillDetailList: React.FC<Props> = ({
         (selectedUnit?.unitNumPrice ? selectedUnit.unitNumPrice : 1);
       data[indexRow] = {
         ...dataRow,
+        proId: detail.proId,
         proPrice: price,
         countStock: countStock,
       };
