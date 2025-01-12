@@ -26,6 +26,7 @@ import BillCheckServices from "./services/bill-check.service";
 import {
   TBillDetailFormData,
   TmanagementDataBillCheck,
+  TUnit,
 } from "./common/bill-check";
 import { BillDetailImageForm } from "./components/ิิbill-detail-image-form";
 import { ExclamationCircleFilled } from "@ant-design/icons";
@@ -115,8 +116,9 @@ export default function PageDetail() {
           proUnit: detail.proUnit,
           proNum: detail.proNum ? detail.proNum : "0",
         });
-        setBillDetailValues(defaultValues);
         const units = await getProductUnit(detail.proId);
+        setBillDetailValues(defaultValues);
+
         return { ...detail, units: units };
       })
     );
@@ -313,10 +315,24 @@ export default function PageDetail() {
     setLoadingSave(true);
     const data = billDetailValues[indexRow];
     if (data) {
+      const totalPrice = billDetailValues.reduce(
+        (accumulator, cerent) =>
+          accumulator + Number(cerent.proNum) * Number(cerent.proPrice),
+        0
+      );
+      await billServices
+        .updateBill(params.billid, {
+          totalPrice: totalPrice,
+        })
+        .then(() => {
+          message.success("อัพเดทข้อมูลสำเร็จ");
+        })
+        .catch((err) => message.error("ผิดพลาด"));
       await billCheckServices
         .updateBillCheckDetailMobile(data.bcdId, {
           proNum: data.proNum,
           proUnit: data.proUnit,
+          proPriceTotal: String(Number(data.proPrice) * Number(data.proNum)),
           status: "COMPLETE",
         })
         .then(() => {
@@ -324,6 +340,7 @@ export default function PageDetail() {
           changeTab(tabType);
         })
         .catch((err) => message.error("ผิดพลาด"));
+
       setLoadingSave(false);
     }
   }
@@ -428,7 +445,15 @@ export default function PageDetail() {
                 ]}
               />
             </Spin>
-            <div>รวม {managementData.dataBill?.totalPrice} บาท</div>
+            <div>
+              รวม{" "}
+              {billDetailValues.reduce(
+                (accumulator, cerent) =>
+                  accumulator + Number(cerent.proNum) * Number(cerent.proPrice),
+                0
+              )}{" "}
+              บาท
+            </div>
             <div className="flex  justify-end">
               <Button type="primary" size="small" onClick={submitBillCheck}>
                 บันทึก

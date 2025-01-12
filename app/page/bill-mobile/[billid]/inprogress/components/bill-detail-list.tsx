@@ -11,13 +11,14 @@ import {
   Select,
   InputNumber,
 } from "antd";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 import { CheckCircleFilled, CloseCircleFilled } from "@ant-design/icons";
 import { DefaultOptionType } from "antd/es/select";
 import {
   TBillDetailFormData,
   TmanagementDataBillCheck,
+  TUnit,
 } from "../common/bill-check";
 
 type Props = {
@@ -36,31 +37,81 @@ export const BillDetailList: React.FC<Props> = ({
   onConfirmBillDetail,
   onConfirmNoBillDetail,
 }) => {
-  const increment = (index: number) => {
+  useEffect(() => {
     const data = billDetailValues;
+    managementData.dataBillDetail.map((detail, indexRow) => {
+      let dataRow = data[indexRow];
+      const selectedUnit: TUnit = detail.units.find(
+        (unit: TUnit) => unit.unitName === dataRow.proUnit
+      );
+      let countStock = 0;
+      if (detail.billDetail?.proUnit === dataRow.proUnit) {
+        // console.log(detail.billDetail?.proNum,dataRow.proNum );
+
+        countStock =
+          Number(dataRow.proNum ? dataRow.proNum : 0) -
+          Number(detail.billDetail?.proNum);
+      } else {
+        const mianUnit: TUnit = detail.units.find(
+          (unit: TUnit) => unit.unitName === detail.billDetail?.proUnit
+        );
+
+        const selectNum =
+          (Number(dataRow.proNum) * selectedUnit?.unitNum
+            ? selectedUnit.unitNum
+            : 0) / mianUnit?.unitNum
+            ? mianUnit.unitNum
+            : 0;
+        countStock = selectNum - Number(detail.billDetail?.proNum);
+      }
+      const price =
+        Number(detail.proPrice) /
+        (selectedUnit?.unitNumPrice ? selectedUnit.unitNumPrice : 1);
+      data[indexRow] = {
+        ...dataRow,
+        proPrice: price,
+        countStock: countStock,
+      };
+    });
+    setBillDetailValues(data);
+  }, [managementData.dataBillDetail]);
+
+  const increment = (index: number, units: TUnit[], proPrice: number) => {
+    const data = billDetailValues;
+    const unit = units.find((u) => u.unitName === data[index].proUnit);
     data[index] = {
       ...data[index],
       proNum: String(Number(data[index].proNum) + 1),
+      proPrice: unit ? proPrice / unit.unitNumPrice : proPrice,
     };
     setBillDetailValues(data);
   };
 
-  const decrement = (index: number) => {
+  const decrement = (index: number, units: TUnit[], proPrice: number) => {
     const data = billDetailValues;
+    const unit = units.find((u) => u.unitName === data[index].proUnit);
     data[index] = {
       ...data[index],
       proNum: String(
         data[index].proNum !== "0" ? Number(data[index].proNum) - 1 : "0"
       ),
+      proPrice: unit ? proPrice / unit.unitNumPrice : proPrice,
     };
     setBillDetailValues(data);
   };
 
-  function changeUnitProduct(index: number, option: DefaultOptionType): void {
+  function changeUnitProduct(
+    index: number,
+    option: DefaultOptionType,
+    units: TUnit[],
+    proPrice: number
+  ): void {
     const data = billDetailValues;
+    const unit = units.find((u) => u.id === option.value);
     data[index] = {
       ...data[index],
       proUnit: option.label ? String(option.label) : "",
+      proPrice: unit ? proPrice / unit.unitNumPrice : proPrice,
     };
     setBillDetailValues(data);
   }
@@ -90,7 +141,9 @@ export const BillDetailList: React.FC<Props> = ({
                 />
               </div>
               <div className="w-11/12 text-xs">
-                <div className="mb-2 font-bold text-md underline">{`${detail.proNo}: ${detail.proName}`}</div>
+                <div className="mb-2 font-bold text-md underline">
+                  {`${detail.proNo}: ${detail.proName}`}{" "}
+                </div>
                 <div className=" grid grid-cols-5 mb-1 gap-2">
                   <div>
                     <Tag>{` ${detail.shelfId ? detail.shelfId : ""}`}</Tag>
@@ -113,7 +166,7 @@ export const BillDetailList: React.FC<Props> = ({
                     <Tag>
                       {
                         <div className=" text-default font-bold">
-                          {` ${detail.proPrice} บาท /${detail.proUnit}`}
+                          {`  ${detail.proPrice} บาท /${billDetailValues[indexRow].proUnit}`}
                         </div>
                       }
                     </Tag>
@@ -122,17 +175,46 @@ export const BillDetailList: React.FC<Props> = ({
                     <Tag>
                       {
                         <div className=" text-default font-bold">
-                          {`${detail.proPriceTotal} บาท`}
+                          {`${
+                            billDetailValues[indexRow].proPrice
+                              ? (
+                                  Number(
+                                    Number(billDetailValues[indexRow].proPrice)
+                                  ) * Number(billDetailValues[indexRow].proNum)
+                                ).toFixed(2)
+                              : Number(detail.proPriceTotal).toFixed(2)
+                          } บาท`}
                         </div>
                       }
                     </Tag>
                   </div>
                 </div>
                 <div className=" grid grid-cols-4 gap-2">
-                  <Tag>ขาด :</Tag>
+                  <Tag>
+                    {billDetailValues[indexRow].countStock &&
+                    billDetailValues[indexRow].countStock === 0
+                      ? `-`
+                      : billDetailValues[indexRow].countStock &&
+                        billDetailValues[indexRow].countStock < 0
+                      ? `ขาด : ${-Number(
+                          billDetailValues[indexRow].countStock
+                        )}`
+                      : billDetailValues[indexRow].countStock &&
+                        billDetailValues[indexRow].countStock > 0
+                      ? `เกิน : ${Number(
+                          billDetailValues[indexRow].countStock
+                        )}`
+                      : "-"}
+                  </Tag>
                   <div className=" grid grid-cols-3 ">
                     <Button
-                      onClick={() => decrement(indexRow)}
+                      onClick={() =>
+                        decrement(
+                          indexRow,
+                          detail.units,
+                          Number(detail.proPrice)
+                        )
+                      }
                       size="small"
                       type="primary"
                       danger
@@ -144,7 +226,13 @@ export const BillDetailList: React.FC<Props> = ({
                       {billDetailValues[indexRow].proNum}
                     </div>
                     <Button
-                      onClick={() => increment(indexRow)}
+                      onClick={() =>
+                        increment(
+                          indexRow,
+                          detail.units,
+                          Number(detail.proPrice)
+                        )
+                      }
                       size="small"
                       type="primary"
                       ghost
@@ -161,23 +249,20 @@ export const BillDetailList: React.FC<Props> = ({
                       onChange={(
                         value: string,
                         option: DefaultOptionType | DefaultOptionType[]
-                      ) => changeUnitProduct(indexRow, option)}
+                      ) =>
+                        changeUnitProduct(
+                          indexRow,
+                          option,
+                          detail.units,
+                          Number(detail.proPrice)
+                        )
+                      }
                       options={
                         detail.units
-                          ? detail.units.map(
-                              (item: {
-                                id: number;
-                                unitId: null;
-                                orderUnit: number;
-                                unitName: string;
-                                unitNum: number;
-                                unitNumPrice: number;
-                                unitNumCheck: number;
-                                createdAt: string;
-                                updatedAt: null;
-                                proId: string;
-                              }) => ({ value: item.id, label: item.unitName })
-                            )
+                          ? detail.units.map((item: TUnit) => ({
+                              value: item.id,
+                              label: item.unitName,
+                            }))
                           : []
                       }
                     />
