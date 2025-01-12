@@ -416,7 +416,7 @@ export default function PageDetail() {
             setManagementData={setManagementData}
             confrimSearch={confrimSearch}
           />
-          <div className="flex flex-wrap justify-between items-center mt-4 gap-3">
+          <div className="grid grid-cols-3">
             <Spin spinning={loadingSave} size="small">
               <Tabs
                 tabBarStyle={{ margin: 0 }}
@@ -445,7 +445,7 @@ export default function PageDetail() {
                 ]}
               />
             </Spin>
-            <div>
+            <div className="  text-center">
               รวม{" "}
               {billDetailValues.reduce(
                 (accumulator, cerent) =>
@@ -454,7 +454,7 @@ export default function PageDetail() {
               )}{" "}
               บาท
             </div>
-            <div className="flex  justify-end">
+            <div className=" text-right">
               <Button type="primary" size="small" onClick={submitBillCheck}>
                 บันทึก
               </Button>

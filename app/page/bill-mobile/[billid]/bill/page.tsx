@@ -338,48 +338,56 @@ export default function PageDetail() {
               {managementData.dataBill?.storeName}
             </div>
           </div>
-
           <BillDetailFilter
             formFilter={formFilter}
             managementData={managementData}
             setManagementData={setManagementData}
             confrimSearch={confrimSearch}
           />
-          <div className="flex flex-wrap justify-between items-center mt-4 gap-1">
-            <Spin spinning={loadingSave} size="small">
-              <Tabs
-                tabBarStyle={{
-                  margin: 0,
-                }}
-                onChange={changeTab}
-                activeKey={tabType}
-                items={[
-                  {
-                    key: "TOTA:",
-                    label: (
-                      <div className="text-blue-600">{`Total ${managementData.dataBillWithDrawDetaillAllCount}`}</div>
-                    ),
-                  },
-                  {
-                    key: "COMPLETE",
-                    label: (
-                      <div className="text-green-700">{`Complete ${managementData.dataBillWithDrawDetaillCompleteCount}`}</div>
-                    ),
-                  },
-                  {
-                    key: "INCOMPLETE",
-                    label: (
-                      <div className="text-red-600">{`Not Complete ${managementData.dataBillWithDrawDetaillIncompleteCount}`}</div>
-                    ),
-                  },
-                ]}
-              />
-            </Spin>
-            <div>{`รวม ${managementData.dataBill?.totalPrice} บาท`}</div>
-            <div className="flex  justify-end ">
-              <Button type="primary" size="small" onClick={submitBillWithdraw}>
-                บันทึก
-              </Button>
+          <div className="grid grid-cols-6 gap-1">
+            <div className="col-span-4">
+              <Spin spinning={loadingSave} size="small">
+                <Tabs
+                  tabBarStyle={{
+                    margin: 0,
+                  }}
+                  onChange={changeTab}
+                  activeKey={tabType}
+                  items={[
+                    {
+                      key: "TOTA:",
+                      label: (
+                        <div className="text-blue-600">{`Total ${managementData.dataBillWithDrawDetaillAllCount}`}</div>
+                      ),
+                    },
+                    {
+                      key: "COMPLETE",
+                      label: (
+                        <div className="text-green-700">{`Complete ${managementData.dataBillWithDrawDetaillCompleteCount}`}</div>
+                      ),
+                    },
+                    {
+                      key: "INCOMPLETE",
+                      label: (
+                        <div className="text-red-600">{`Not Complete ${managementData.dataBillWithDrawDetaillIncompleteCount}`}</div>
+                      ),
+                    },
+                  ]}
+                />
+              </Spin>
+            </div>
+
+            <div className="col-span-1">{`รวม ${managementData.dataBill?.totalPrice} บาท`}</div>
+            <div className="col-span-1">
+              <div className="flex  justify-end ">
+                <Button
+                  type="primary"
+                  size="small"
+                  onClick={submitBillWithdraw}
+                >
+                  บันทึก
+                </Button>
+              </div>
             </div>
           </div>
         </div>
