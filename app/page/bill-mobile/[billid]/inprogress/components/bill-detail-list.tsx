@@ -190,20 +190,20 @@ export const BillDetailList: React.FC<Props> = ({
                 </div>
                 <div className=" grid grid-cols-4 gap-2">
                   <Tag>
-                    {billDetailValues[indexRow].countStock &&
-                    billDetailValues[indexRow].countStock === 0
-                      ? `-`
-                      : billDetailValues[indexRow].countStock &&
-                        billDetailValues[indexRow].countStock < 0
-                      ? `ขาด : ${-Number(
-                          billDetailValues[indexRow].countStock
-                        )}`
-                      : billDetailValues[indexRow].countStock &&
-                        billDetailValues[indexRow].countStock > 0
-                      ? `เกิน : ${Number(
-                          billDetailValues[indexRow].countStock
-                        )}`
-                      : "-"}
+                    {billDetailValues &&
+                      billDetailValues[indexRow]?.countStock !== undefined && (
+                        <div>
+                          {billDetailValues[indexRow].countStock === 0 && `-`}
+                          {Number(billDetailValues[indexRow].countStock) < 0 &&
+                            `ขาด : ${-Number(
+                              billDetailValues[indexRow].countStock
+                            )}`}
+                          {Number(billDetailValues[indexRow].countStock) > 0 &&
+                            `เกิน : ${Number(
+                              billDetailValues[indexRow].countStock
+                            )}`}
+                        </div>
+                      )}
                   </Tag>
                   <div className=" grid grid-cols-3 ">
                     <Button
