@@ -22,6 +22,7 @@ import { TBillDetailFormData, TmanagementDataDetail } from "../../common";
 import { useParams } from "next/navigation";
 import { BillDetailList } from "./components/bill-detail-list";
 import { BillDetailFilter } from "./components/bill-detail-filter";
+import BillCheckServices from "../inprogress/services/bill-check.service";
 // import { ExclamationCircleOutlined } from "@ant-design/icons";
 // import { formatDateTimeTh } from "@/utils";
 
@@ -30,6 +31,7 @@ const { Title, Text } = Typography;
 export default function PageDetail() {
   const useAxiosAuth = UseAxiosAuth();
   const billServices = BillServices(useAxiosAuth);
+  const billCheckServices = BillCheckServices(useAxiosAuth);
   const params = useParams<{
     billid: string;
   }>();
@@ -294,13 +296,46 @@ export default function PageDetail() {
     setLoadingSave(true);
     const data = billDetailValues[indexRow];
     if (data) {
+      const totalPrice = billDetailValues.reduce(
+        (accumulator, cerent) =>
+          accumulator + Number(cerent.proNum) * Number(cerent.proPrice),
+        0
+      );
+
+      await billServices
+        .updateBill(params.billid, {
+          totalPrice: totalPrice,
+        })
+        .then(() => {
+          message.success("อัพเดทข้อมูลสำเร็จ");
+        })
+        .catch((err) => message.error("ผิดพลาด"));
       await billServices
         .updateBillWithdrawDetailMobile(data.bwddId, {
           proNum: data.proNum,
           proUnit: data.proUnit,
           status: "COMPLETE",
+          proPriceTotal: String(Number(data.proPrice) * Number(data.proNum)),
         })
-        .then(() => {
+        .then(async () => {
+          const resBillCheck =
+            await billCheckServices.findBillCheckDetailMobile({
+              billId: params.billid,
+              search: data.proId,
+              status: undefined,
+            });
+          if (resBillCheck && resBillCheck.data.length > 0) {
+            await billCheckServices.updateBillCheckDetailMobile(
+              resBillCheck.data[0].bcdId,
+              {
+                proNum: data.proNum,
+                proUnit: data.proUnit,
+                proPriceTotal: String(
+                  Number(data.proPrice) * Number(data.proNum)
+                ),
+              }
+            );
+          }
           message.success("อัพเดทข้อมูลสำเร็จ");
           changeTab(tabType);
         })
@@ -317,8 +352,24 @@ export default function PageDetail() {
         .updateBillWithdrawDetailMobile(data[indexRow].bwddId, {
           proNum: "0",
           status: "COMPLETE",
+          proPriceTotal: "0",
         })
-        .then(() => {
+        .then(async () => {
+          const resBillCheck =
+            await billCheckServices.findBillCheckDetailMobile({
+              billId: params.billid,
+              search: data[indexRow].proId,
+              status: undefined,
+            });
+          if (resBillCheck && resBillCheck.data.length > 0) {
+            await billCheckServices.updateBillCheckDetailMobile(
+              resBillCheck.data[0].bcdId,
+              {
+                proNum: "0",
+                proPriceTotal: "0",
+              }
+            );
+          }
           setBillDetailValues([...data]);
 
           message.success("อัพเดทข้อมูลสำเร็จ");
@@ -377,7 +428,12 @@ export default function PageDetail() {
               </Spin>
             </div>
 
-            <div className="col-span-1">{`รวม ${managementData.dataBill?.totalPrice} บาท`}</div>
+            <div className="col-span-1">{`รวม 
+              ${billDetailValues.reduce(
+                (accumulator, cerent) =>
+                  accumulator + Number(cerent.proNum) * Number(cerent.proPrice),
+                0
+              )}  บาท`}</div>
             <div className="col-span-1">
               <div className="flex  justify-end ">
                 <Button

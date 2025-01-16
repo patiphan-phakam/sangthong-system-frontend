@@ -11,11 +11,12 @@ import {
   Select,
   InputNumber,
 } from "antd";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   TBillDetailFormData,
   TdataBillWithDrawDetail,
   TmanagementDataDetail,
+  TUnit,
 } from "../../../common";
 import { CheckCircleFilled, CloseCircleFilled } from "@ant-design/icons";
 import { DefaultOptionType } from "antd/es/select";
@@ -36,6 +37,25 @@ export const BillDetailList: React.FC<Props> = ({
   onConfirmBillDetail,
   onConfirmNoBillDetail,
 }) => {
+  useEffect(() => {
+    const data = billDetailValues;
+    managementData.dataBillDetail.map((detail, indexRow) => {
+      let dataRow = data[indexRow];
+      const selectedUnit: TUnit = detail.units.find(
+        (unit: TUnit) => unit.unitName === dataRow.proUnit
+      );
+
+      const price =
+        Number(detail.proPrice) /
+        (selectedUnit?.unitNumPrice ? selectedUnit.unitNumPrice : 1);
+      data[indexRow] = {
+        ...dataRow,
+        proId: detail.proId,
+        proPrice: price,
+      };
+    });
+    setBillDetailValues(data);
+  }, [managementData.dataBillDetail]);
   const increment = (index: number) => {
     const data = billDetailValues;
     data[index] = {
@@ -56,11 +76,18 @@ export const BillDetailList: React.FC<Props> = ({
     setBillDetailValues(data);
   };
 
-  function changeUnitProduct(index: number, option: DefaultOptionType): void {
+  function changeUnitProduct(
+    index: number,
+    option: DefaultOptionType,
+    units: TUnit[],
+    proPrice: number
+  ): void {
     const data = billDetailValues;
+    const unit = units.find((u) => u.id === option.value);
     data[index] = {
       ...data[index],
       proUnit: option.label ? String(option.label) : "",
+      proPrice: unit ? proPrice / unit.unitNumPrice : proPrice,
     };
     setBillDetailValues(data);
   }
@@ -150,23 +177,20 @@ export const BillDetailList: React.FC<Props> = ({
                       onChange={(
                         value: string,
                         option: DefaultOptionType | DefaultOptionType[]
-                      ) => changeUnitProduct(indexRow, option)}
+                      ) =>
+                        changeUnitProduct(
+                          indexRow,
+                          option,
+                          detail.units,
+                          Number(detail.proPrice)
+                        )
+                      }
                       options={
                         detail.units
-                          ? detail.units.map(
-                              (item: {
-                                id: number;
-                                unitId: null;
-                                orderUnit: number;
-                                unitName: string;
-                                unitNum: number;
-                                unitNumPrice: number;
-                                unitNumCheck: number;
-                                createdAt: string;
-                                updatedAt: null;
-                                proId: string;
-                              }) => ({ value: item.id, label: item.unitName })
-                            )
+                          ? detail.units.map((item: TUnit) => ({
+                              value: item.id,
+                              label: item.unitName,
+                            }))
                           : []
                       }
                     />

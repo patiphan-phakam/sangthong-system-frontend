@@ -105,5 +105,20 @@ export type TBillCheckDetailMobile = {
 export type TBillDetailFormData = {
   bcdId: string;
   proUnit?: string;
+  proId?: string;
   proNum?: string;
+  proPrice?: number;
+  countStock?: number;
+};
+export type TUnit = {
+  id: number;
+  unitId: null;
+  orderUnit: number;
+  unitName: string;
+  unitNum: number;
+  unitNumPrice: number;
+  unitNumCheck: number;
+  createdAt: string;
+  updatedAt: null;
+  proId: string;
 };
