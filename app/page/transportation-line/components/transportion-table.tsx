@@ -103,7 +103,10 @@ export const TransportTable: React.FC<Props> = ({
       size="small"
       dataSource={managementData.dataTransport}
       columns={columns}
-      pagination={managementData.pagination}
+      pagination={{
+        ...managementData.pagination,
+        total: managementData.dataTransportCount,
+      }}
       onChange={onChangePagination}
       rowKey={(data, index?: number) => data.id}
       scroll={{ x: 750 }}
