@@ -63,8 +63,8 @@ export const CarManagementTable: React.FC<prop> = ({
                   shape="square"
                   size={150}
                   src={
-                    events?.pathImage
-                      ? URL.createObjectURL(events?.pathImage)
+                    events.pathImage instanceof Blob
+                      ? URL.createObjectURL(events.pathImage)
                       : ""
                   }
                 />
@@ -75,7 +75,9 @@ export const CarManagementTable: React.FC<prop> = ({
               shape="square"
               size={50}
               src={
-                events?.pathImage ? URL.createObjectURL(events?.pathImage) : ""
+                events.pathImage instanceof Blob
+                  ? URL.createObjectURL(events.pathImage)
+                  : ""
               }
             />
           </Tooltip>

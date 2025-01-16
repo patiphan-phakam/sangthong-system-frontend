@@ -1,4 +1,11 @@
-import { Button, Table, TablePaginationConfig, TableProps } from "antd";
+import {
+  Button,
+  Table,
+  TablePaginationConfig,
+  TableProps,
+  Tooltip,
+  Typography,
+} from "antd";
 import React, { useEffect, useState } from "react";
 import { TdataBill, TmanagementData } from "../common";
 import {
@@ -7,6 +14,7 @@ import {
   checkStatusBillMobile,
 } from "@/utils/check-status";
 import { formatDateTh, formatDateTime, formatNumberWithCommas } from "@/utils";
+import Paragraph from "antd/es/typography/Paragraph";
 
 type Props = {
   onClickModal: (status: "detail", record: TdataBill) => void;
@@ -20,6 +28,7 @@ export const BillTable: React.FC<Props> = ({
   onChangePagination,
   showConfirm,
 }) => {
+  const { Paragraph, Text } = Typography;
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 767);
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth <= 767);
@@ -69,7 +78,13 @@ export const BillTable: React.FC<Props> = ({
       dataIndex: "storeName",
       key: "storeName",
       render: (event: string) => {
-        return <div className="w-40">{event}</div>;
+        return (
+          <div className="w-32">
+            <Tooltip title={event}>
+              <Text ellipsis>{event}</Text>
+            </Tooltip>
+          </div>
+        );
       },
     },
     {
