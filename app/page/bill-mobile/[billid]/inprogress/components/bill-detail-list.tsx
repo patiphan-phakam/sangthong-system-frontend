@@ -20,6 +20,7 @@ import {
   TmanagementDataBillCheck,
   TUnit,
 } from "../common/bill-check";
+import { formatNumberWithCommas } from "@/utils";
 
 type Props = {
   managementData: TmanagementDataBillCheck;
@@ -148,7 +149,9 @@ export const BillDetailList: React.FC<Props> = ({
                     <Tag>{` ${detail.shelfId ? detail.shelfId : ""}`}</Tag>
                   </div>
                   <div>
-                    <Tag>{`stock : ${detail.stock ? detail.stock : 0}`}</Tag>
+                    <Tag>{`stock : ${
+                      detail.stock ? formatNumberWithCommas(detail.stock) : 0
+                    }`}</Tag>
                   </div>
                   <div>
                     <Tag>
@@ -165,7 +168,9 @@ export const BillDetailList: React.FC<Props> = ({
                     <Tag>
                       {
                         <div className=" text-default font-bold">
-                          {`  ${detail.proPrice} บาท /${billDetailValues[indexRow].proUnit}`}
+                          {`  ${formatNumberWithCommas(
+                            +detail.proPrice
+                          )} บาท /${billDetailValues[indexRow].proUnit}`}
                         </div>
                       }
                     </Tag>
@@ -176,12 +181,12 @@ export const BillDetailList: React.FC<Props> = ({
                         <div className=" text-default font-bold">
                           {`${
                             billDetailValues[indexRow].proPrice
-                              ? (
+                              ? formatNumberWithCommas(
                                   Number(
                                     Number(billDetailValues[indexRow].proPrice)
                                   ) * Number(billDetailValues[indexRow].proNum)
-                                ).toFixed(2)
-                              : Number(detail.proPriceTotal).toFixed(2)
+                                )
+                              : formatNumberWithCommas(+detail.proPriceTotal)
                           } บาท`}
                         </div>
                       }

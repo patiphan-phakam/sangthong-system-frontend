@@ -20,6 +20,7 @@ import {
 } from "../../../common";
 import { CheckCircleFilled, CloseCircleFilled } from "@ant-design/icons";
 import { DefaultOptionType } from "antd/es/select";
+import { formatNumberWithCommas } from "@/utils";
 
 type Props = {
   managementData: TmanagementDataDetail;
@@ -123,7 +124,11 @@ export const BillDetailList: React.FC<Props> = ({
                     <Tag>{` ${detail.shelfId ? detail.shelfId : ""}`}</Tag>
                   </div>
                   <div>
-                    <Tag>{`stock : ${detail.stock ? detail.stock : 0}`}</Tag>
+                    <Tag>{`stock : ${
+                      detail.stock
+                        ? formatNumberWithCommas(detail.stock)
+                        : formatNumberWithCommas(0)
+                    }`}</Tag>
                   </div>
                   <div>
                     <Tag>

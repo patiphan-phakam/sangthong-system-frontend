@@ -24,8 +24,8 @@ import {
 import React, { useEffect, useRef, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
-import { useParams } from "next/navigation";
-import { formatDateTimeTh } from "@/utils";
+import { useParams, useRouter } from "next/navigation";
+import { formatDateTimeTh, formatNumberWithCommas } from "@/utils";
 import {
   ExclamationCircleFilled,
   ExclamationCircleOutlined,
@@ -47,6 +47,7 @@ import { ITCustomer } from "@/app/page/frame/common";
 const { Title, Text } = Typography;
 
 export default function PageDetail() {
+  const router = useRouter();
   const useAxiosAuth = UseAxiosAuth();
   const billPackServices = BillPackServices(useAxiosAuth);
   const billCheckServices = BillCheckServices(useAxiosAuth);
@@ -454,6 +455,7 @@ export default function PageDetail() {
         message.success("ผิดพลาด");
       }
     }
+    router.push("/page/bill-mobile");
   };
   return (
     <Spin spinning={managementData.loading} size="large">
@@ -466,7 +468,10 @@ export default function PageDetail() {
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3">
           <div>รายการทั้งหมด {managementData.dataBill?.billDetail?.length}</div>
-          <div>ราคารวม {managementData.dataBill?.totalPrice} บาท</div>{" "}
+          <div>
+            ราคารวม{" "}
+            {formatNumberWithCommas(managementData.dataBill?.totalPrice)} บาท
+          </div>{" "}
           <Form onFinish={submitBillPack} form={packForm}>
             <div>
               <Form.Item

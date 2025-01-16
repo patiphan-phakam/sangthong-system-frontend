@@ -68,6 +68,9 @@ export const BillTable: React.FC<Props> = ({
       title: "ชื่อร้าน",
       dataIndex: "storeName",
       key: "storeName",
+      render: (event: string) => {
+        return <div className="w-40">{event}</div>;
+      },
     },
     {
       title: "ประเภทการจัดส่ง",

@@ -19,16 +19,18 @@ import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
 import BillServices from "../../services/bill.service";
 import { TBillDetailFormData, TmanagementDataDetail } from "../../common";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { BillDetailList } from "./components/bill-detail-list";
 import { BillDetailFilter } from "./components/bill-detail-filter";
 import BillCheckServices from "../inprogress/services/bill-check.service";
+import { formatNumberWithCommas } from "@/utils";
 // import { ExclamationCircleOutlined } from "@ant-design/icons";
 // import { formatDateTimeTh } from "@/utils";
 
 const { Title, Text } = Typography;
 
 export default function PageDetail() {
+  const router = useRouter();
   const useAxiosAuth = UseAxiosAuth();
   const billServices = BillServices(useAxiosAuth);
   const billCheckServices = BillCheckServices(useAxiosAuth);
@@ -286,6 +288,7 @@ export default function PageDetail() {
       completeAt: new Date(),
     });
     message.success("ดำเนินการเบิลบิลสำเร็จ");
+    router.push("/page/bill-mobile");
   }
 
   function getProductUnit(productId: string) {
@@ -379,6 +382,12 @@ export default function PageDetail() {
     }
   }
 
+  const total = billDetailValues.reduce(
+    (accumulator, cerent) =>
+      accumulator + Number(cerent.proNum) * Number(cerent.proPrice),
+    0
+  );
+
   return (
     <Spin spinning={managementData.loading} size="large">
       <Card>
@@ -429,11 +438,7 @@ export default function PageDetail() {
             </div>
 
             <div className="col-span-1">{`รวม 
-              ${billDetailValues.reduce(
-                (accumulator, cerent) =>
-                  accumulator + Number(cerent.proNum) * Number(cerent.proPrice),
-                0
-              )}  บาท`}</div>
+              ${formatNumberWithCommas(total)}  บาท`}</div>
             <div className="col-span-1">
               <div className="flex  justify-end ">
                 <Button

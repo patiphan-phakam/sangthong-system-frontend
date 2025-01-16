@@ -2,14 +2,17 @@ import dayjs from "dayjs";
 
 export const getRangeDate = (value: string) => {
   if (value === "toDay") {
-    return [dayjs(new Date()).startOf('date'), dayjs(new Date()).endOf('date')];
+    return [dayjs(new Date()).startOf("date"), dayjs(new Date()).endOf("date")];
   } else if (value === "yesTerDay") {
     return [
-      dayjs(new Date()).startOf('date').subtract(1, "day"),
-      dayjs(new Date()).endOf('date').subtract(1, "day"),
+      dayjs(new Date()).startOf("date").subtract(1, "day"),
+      dayjs(new Date()).endOf("date").subtract(1, "day"),
     ];
   } else if (value === "thisWeek") {
-    return [dayjs(new Date()).startOf('date').startOf("week"), dayjs(new Date()).endOf('date').endOf("week")];
+    return [
+      dayjs(new Date()).startOf("date").startOf("week"),
+      dayjs(new Date()).endOf("date").endOf("week"),
+    ];
   } else if (value === "lastWeek") {
     return [
       dayjs(new Date()).subtract(1, "week").startOf("week"),
@@ -32,12 +35,14 @@ export const getRangeDate = (value: string) => {
 };
 
 export function formatNumberWithCommas(number: number | undefined) {
-  if (!number) return "";
+  if (!number) return "0.00";
   const formatter = new Intl.NumberFormat("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
   const formattedNumber = formatter.format(number);
+  console.log(formattedNumber);
+
   return formattedNumber;
 }
 

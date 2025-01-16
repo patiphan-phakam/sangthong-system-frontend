@@ -19,7 +19,7 @@ import React, { ChangeEvent, useEffect, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
 import BillServices from "../../services/bill.service";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { BillDetailList } from "./components/bill-detail-list";
 import { BillDetailFilter } from "./components/bill-detail-filter";
 import BillCheckServices from "./services/bill-check.service";
@@ -30,12 +30,14 @@ import {
 } from "./common/bill-check";
 import { BillDetailImageForm } from "./components/ิิbill-detail-image-form";
 import { ExclamationCircleFilled } from "@ant-design/icons";
+import { formatNumberWithCommas } from "@/utils";
 // import { ExclamationCircleOutlined } from "@ant-design/icons";
 // import { formatDateTimeTh } from "@/utils";
 
 const { Title, Text } = Typography;
 
 export default function PageDetail() {
+  const router = useRouter();
   const useAxiosAuth = UseAxiosAuth();
   const billServices = BillServices(useAxiosAuth);
   const billCheckServices = BillCheckServices(useAxiosAuth);
@@ -305,6 +307,7 @@ export default function PageDetail() {
       ...managementData,
       loading: true,
     });
+    router.push("/page/bill-mobile");
   }
 
   function getProductUnit(productId: string) {
@@ -419,6 +422,12 @@ export default function PageDetail() {
       onCancel() {},
     });
   }
+
+  const total = billDetailValues.reduce(
+    (accumulator, cerent) =>
+      accumulator + Number(cerent.proNum) * Number(cerent.proPrice),
+    0
+  );
   return (
     <Spin spinning={managementData.loading} size="large">
       <Card>
@@ -466,13 +475,7 @@ export default function PageDetail() {
               />
             </Spin>
             <div className="  text-center">
-              รวม{" "}
-              {billDetailValues.reduce(
-                (accumulator, cerent) =>
-                  accumulator + Number(cerent.proNum) * Number(cerent.proPrice),
-                0
-              )}{" "}
-              บาท
+              รวม {formatNumberWithCommas(total)} บาท
             </div>
             <div className=" text-right">
               <Button type="primary" size="small" onClick={submitBillCheck}>
