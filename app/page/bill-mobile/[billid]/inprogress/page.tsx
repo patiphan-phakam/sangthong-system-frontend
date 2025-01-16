@@ -345,18 +345,42 @@ export default function PageDetail() {
         .catch((err) => message.error("ผิดพลาด"));
     }
   }
+  // async function handleSaveImage(fileList: UploadFile[]) {
+  //   const billCheckId = managementData.dataBillCheck?.billCheckId;
+  //   if (billCheckId) {
+  //     fileList.map(async (file, index) => {
+  //       let formData: any = new FormData();
+  //       formData.append("file", file.originFileObj);
+
+  //       await billCheckServices.uploadBillCheckImage(billCheckId, formData);
+  //       setManagementData({
+  //         ...managementData,
+  //         loading: true,
+  //       });
+  //     });
+  //   }
+  // }
   async function handleSaveImage(fileList: UploadFile[]) {
     const billCheckId = managementData.dataBillCheck?.billCheckId;
     if (billCheckId) {
       fileList.map(async (file, index) => {
-        let formData: any = new FormData();
-        formData.append("file", file.originFileObj);
-
-        await billCheckServices.uploadBillCheckImage(billCheckId, formData);
-        setManagementData({
-          ...managementData,
-          loading: true,
-        });
+        console.log("Processing file:", file);
+        if (file.originFileObj instanceof File) {
+          let formData: any = new FormData();
+          formData.append("file", file.originFileObj);
+          try {
+            await billCheckServices.uploadBillCheckImage(billCheckId, formData);
+            console.log("Upload successful");
+          } catch (error) {
+            console.error("Upload failed:", error);
+          }
+          setManagementData({
+            ...managementData,
+            loading: true,
+          });
+        } else {
+          console.error("Invalid file detected:", file);
+        }
       });
     }
   }
