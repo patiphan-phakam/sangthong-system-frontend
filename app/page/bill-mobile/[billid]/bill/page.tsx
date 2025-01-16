@@ -95,7 +95,26 @@ export default function PageDetail() {
         detail: "เบิคบิล",
       });
     }
-
+    const checkFristBillCheck = await billCheckServices.findCheckByBillId(
+      params.billid
+    );
+    if (!checkFristBillCheck) {
+      // await billServices.updateBill(params.billid, {
+      //   billCheckStatus: "NEW",
+      // });
+      await billCheckServices.createBillCheck({
+        billId: params.billid,
+        status: "NEW",
+      });
+      await billCheckServices.createManyBillCheckDetail(params.billid);
+      await billServices.createBillLog({
+        billId: params.billid,
+        action: "CREATE",
+        cusId: resBill.cusId,
+        storeName: resBill.storeName,
+        detail: "เช็คของ",
+      });
+    }
     const resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
       billId: params.billid,
       search: undefined,

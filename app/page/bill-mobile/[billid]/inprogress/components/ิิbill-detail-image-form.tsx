@@ -106,6 +106,8 @@ export const BillDetailImageForm: React.FC<Props> = ({
             </div>
           ))}
         <Upload
+          accept="image/*"
+          capture={true}
           listType="picture-card"
           fileList={fileList}
           onPreview={handlePreview}

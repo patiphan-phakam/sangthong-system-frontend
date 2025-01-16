@@ -104,7 +104,26 @@ export default function PageDetail() {
         detail: "เช็คของ",
       });
     }
-
+    const checkFristBillWithDraw = await billServices.findWithdrawByBillId(
+      params.billid
+    );
+    if (!checkFristBillWithDraw) {
+      // await billServices.updateBill(params.billid, {
+      //   billWithdrawStatus: "NEW",
+      // });
+      await billServices.createBillWithdraw({
+        billId: params.billid,
+        status: "NEW",
+      });
+      await billServices.createManyBillWithdrawDetail(params.billid);
+      await billServices.createBillLog({
+        billId: params.billid,
+        action: "CREATE",
+        cusId: resBill.cusId,
+        storeName: resBill.storeName,
+        detail: "เบิคบิล",
+      });
+    }
     const resbBillDetiil = await billCheckServices.findBillCheckDetailMobile({
       billId: params.billid,
       search: undefined,
@@ -389,14 +408,23 @@ export default function PageDetail() {
     const billCheckId = managementData.dataBillCheck?.billCheckId;
     if (billCheckId) {
       fileList.map(async (file, index) => {
-        let formData: any = new FormData();
-        formData.append("file", file.originFileObj);
-
-        await billCheckServices.uploadBillCheckImage(billCheckId, formData);
-        setManagementData({
-          ...managementData,
-          loading: true,
-        });
+        console.log("Processing file:", file);
+        if (file.originFileObj instanceof File) {
+          let formData: any = new FormData();
+          formData.append("file", file.originFileObj);
+          try {
+            await billCheckServices.uploadBillCheckImage(billCheckId, formData);
+            console.log("Upload successful");
+          } catch (error) {
+            console.error("Upload failed:", error);
+          }
+          setManagementData({
+            ...managementData,
+            loading: true,
+          });
+        } else {
+          console.error("Invalid file detected:", file);
+        }
       });
     }
   }
