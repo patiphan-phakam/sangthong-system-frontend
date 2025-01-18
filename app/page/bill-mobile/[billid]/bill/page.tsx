@@ -409,7 +409,7 @@ export default function PageDetail() {
 
   return (
     <Spin spinning={managementData.loading} size="large">
-      <Card>
+      <Card styles={{ body: { padding: 1 } }}>
         <div className="sticky top-0 bg-white z-10">
           <div className="w-full flex justify-center mb-3">
             <div className="text-xl font-bold text-center">
