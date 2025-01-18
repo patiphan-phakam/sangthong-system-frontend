@@ -473,39 +473,41 @@ export default function PageDetail() {
             setManagementData={setManagementData}
             confrimSearch={confrimSearch}
           />
-          <div className="grid grid-cols-3">
-            <Spin spinning={loadingSave} size="small">
-              <Tabs
-                tabBarStyle={{ margin: 0 }}
-                // className="flex-1 min-w-[200px]"
-                activeKey={tabType}
-                onChange={changeTab}
-                items={[
-                  {
-                    key: "TOTAL",
-                    label: (
-                      <div className="text-blue-600">{`Total ${managementData.dataBillCheckDetaillAllCount}`}</div>
-                    ),
-                  },
-                  {
-                    key: "COMPLETE",
-                    label: (
-                      <div className="text-green-700">{`Complete ${managementData.dataBillCheckDetaillCompleteCount}`}</div>
-                    ),
-                  },
-                  {
-                    key: "INCOMPLETE",
-                    label: (
-                      <div className="text-red-600">{`Not Complete ${managementData.dataBillCheckDetaillIncompleteCount}`}</div>
-                    ),
-                  },
-                ]}
-              />
-            </Spin>
-            <div className="  text-center">
+          <div className="grid sm:grid-cols-2 md:grid-cols-6 gap-1">
+            <div className=" sm:col-span-2 md:col-span-4">
+              <Spin spinning={loadingSave} size="small">
+                <Tabs
+                  tabBarStyle={{ margin: 0 }}
+                  // className="flex-1 min-w-[200px]"
+                  activeKey={tabType}
+                  onChange={changeTab}
+                  items={[
+                    {
+                      key: "TOTAL",
+                      label: (
+                        <div className="text-blue-600">{`Total ${managementData.dataBillCheckDetaillAllCount}`}</div>
+                      ),
+                    },
+                    {
+                      key: "COMPLETE",
+                      label: (
+                        <div className="text-green-700">{`Complete ${managementData.dataBillCheckDetaillCompleteCount}`}</div>
+                      ),
+                    },
+                    {
+                      key: "INCOMPLETE",
+                      label: (
+                        <div className="text-red-600">{`Not Complete ${managementData.dataBillCheckDetaillIncompleteCount}`}</div>
+                      ),
+                    },
+                  ]}
+                />
+              </Spin>
+            </div>
+            <div className="sm:col-span-1 md:col-span-1 ">
               รวม {formatNumberWithCommas(total)} บาท
             </div>
-            <div className=" text-right">
+            <div className="sm:col-span-1 md:col-span-1  flex justify-end">
               <Button type="primary" size="small" onClick={submitBillCheck}>
                 บันทึก
               </Button>

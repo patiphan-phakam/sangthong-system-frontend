@@ -423,8 +423,8 @@ export default function PageDetail() {
             setManagementData={setManagementData}
             confrimSearch={confrimSearch}
           />
-          <div className="grid grid-cols-6 gap-1">
-            <div className="col-span-4">
+          <div className="grid sm:grid-cols-2 md:grid-cols-6 gap-1">
+            <div className=" sm:col-span-2 md:col-span-4">
               <Spin spinning={loadingSave} size="small">
                 <Tabs
                   tabBarStyle={{
@@ -456,18 +456,14 @@ export default function PageDetail() {
               </Spin>
             </div>
 
-            <div className="col-span-1">{`รวม 
+            <div className="sm:col-span-1 md:col-span-1 ">
+              <div>{`รวม 
               ${formatNumberWithCommas(total)}  บาท`}</div>
-            <div className="col-span-1">
-              <div className="flex  justify-end ">
-                <Button
-                  type="primary"
-                  size="small"
-                  onClick={submitBillWithdraw}
-                >
-                  บันทึก
-                </Button>
-              </div>
+            </div>
+            <div className="sm:col-span-1 md:col-span-1  flex justify-end">
+              <Button type="primary" size="small" onClick={submitBillWithdraw}>
+                บันทึก
+              </Button>
             </div>
           </div>
         </div>
