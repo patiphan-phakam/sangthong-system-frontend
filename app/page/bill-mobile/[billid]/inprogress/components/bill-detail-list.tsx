@@ -144,14 +144,14 @@ export const BillDetailList: React.FC<Props> = ({
                 <div className="mb-2 font-bold text-md underline">
                   {`${detail.proNo}: ${detail.proName}`}{" "}
                 </div>
-                <div className="flex  justify-between">
-                  <div>
+                <div className=" w-full flex ">
+                  <div className=" md:w-1/2">
                     <Tag>{` ${detail.shelfId ? detail.shelfId : ""}`}</Tag>
                     <Tag>{`stock : ${
                       detail.stock ? formatNumberWithCommas(detail.stock) : 0
                     }`}</Tag>
                   </div>
-                  <div>
+                  <div className="md:w-1/2">
                     <Tag>
                       {
                         <div className=" text-default font-bold">
@@ -186,12 +186,11 @@ export const BillDetailList: React.FC<Props> = ({
                       }
                     </Tag>
                   </div>
-                  <div></div>
                 </div>
-                <div className="flex justify-between  ">
+                <div className="  w-full flex ">
                   {billDetailValues &&
                     billDetailValues[indexRow]?.countStock !== undefined && (
-                      <div>
+                      <div className=" md:w-1/2">
                         {billDetailValues[indexRow].countStock === 0 && (
                           <Tag className="m-1 font-bold">`-`</Tag>
                         )}
@@ -209,7 +208,7 @@ export const BillDetailList: React.FC<Props> = ({
                         )}
                       </div>
                     )}
-                  <div className=" flex">
+                  <div className="md:w-1/2 flex">
                     <div className=" grid grid-cols-3 ">
                       <Button
                         onClick={() =>

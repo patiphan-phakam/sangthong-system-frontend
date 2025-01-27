@@ -1,5 +1,6 @@
 import {
   Col,
+  ConfigProvider,
   Divider,
   Form,
   Modal,
@@ -28,6 +29,20 @@ export const BillDetail: React.FC<Props> = ({
   onCancelModal,
   dataBillDetail,
 }) => {
+  const layout = {
+    labelCol: {
+      xs: { span: 8 },
+      sm: { span: 8 },
+      md: { span: 8 },
+      lg: { span: 8 },
+    },
+    wrapperCol: {
+      xs: { span: 16 },
+      sm: { span: 16 },
+      md: { span: 16 },
+      lg: { span: 16 },
+    },
+  };
   const columns: TableProps<TdataBillDetail>["columns"] = [
     {
       title: "ลำดับ",
@@ -97,64 +112,70 @@ export const BillDetail: React.FC<Props> = ({
         <div className="font-bold text-xl underline">{`รายละเอียดบิล`}</div>
       }
     >
-      <Form labelCol={{ span: 6 }} wrapperCol={{ span: 18 }}>
-        <Row gutter={[2, 0]}>
-          <Col xs={24} sm={12} md={12} lg={12}>
-            <Form.Item
-              label={<div className="font-bold text-base">{`รหัสลูกค้า`}</div>}
-            >
-              <Typography className="text-base">{`${
-                form?.cusIdMembersoft ?? form?.cusIdMembersoft
-              }`}</Typography>
-            </Form.Item>
-          </Col>
-          <Col xs={24} sm={12} md={12} lg={12}>
-            <Form.Item
-              label={<div className="font-bold text-base">{`เลขที่บิล`}</div>}
-            >
-              <Typography className="text-base">{`${
-                form?.billId ?? form?.billId
-              }`}</Typography>
-            </Form.Item>
-          </Col>
-          <Col xs={24} sm={12} md={12} lg={12}>
-            <Form.Item
-              label={<div className="font-bold text-base">{`ชื่อลูกค้า`}</div>}
-            >
-              <Typography className="text-base">{`${
-                form?.cusName ?? form?.cusName
-              }`}</Typography>
-            </Form.Item>
-          </Col>
-          <Col xs={24} sm={12} md={12} lg={12}>
-            <Form.Item
-              label={<div className="font-bold text-base">{`วันที่`}</div>}
-            >
-              <Typography className="text-base">{`${formatDateTimeTh(
-                form?.createdAt ?? form?.createdAt
-              )}`}</Typography>
-            </Form.Item>
-          </Col>
-          <Col xs={24} sm={12} md={12} lg={12}>
-            <Form.Item
-              label={<div className="font-bold text-base">{`ชื่อร้าน`}</div>}
-            >
-              <Typography className="text-base">{`${
-                form?.storeName ?? form?.storeName
-              }`}</Typography>
-            </Form.Item>
-          </Col>
-          <Col xs={24} sm={12} md={12} lg={12}>
-            <Form.Item
-              label={<div className="font-bold text-base">{`หมายเหตุ`}</div>}
-            >
-              <Typography className="text-base">{`${
-                form?.remark ? form?.remark : "-"
-              }`}</Typography>
-            </Form.Item>
-          </Col>
-        </Row>
-      </Form>
+      <ConfigProvider theme={{ components: { Form: { itemMarginBottom: 2 } } }}>
+        <Form {...layout}>
+          <Row gutter={[2, 0]}>
+            <Col xs={24} sm={12} md={12} lg={12}>
+              <Form.Item
+                label={
+                  <div className="font-bold text-base">{`รหัสลูกค้า`}</div>
+                }
+              >
+                <Typography className="text-base">{`${
+                  form?.cusIdMembersoft ?? form?.cusIdMembersoft
+                }`}</Typography>
+              </Form.Item>
+            </Col>
+            <Col xs={24} sm={12} md={12} lg={12}>
+              <Form.Item
+                label={<div className="font-bold text-base">{`เลขที่บิล`}</div>}
+              >
+                <Typography className="text-base">{`${
+                  form?.billId ?? form?.billId
+                }`}</Typography>
+              </Form.Item>
+            </Col>
+            <Col xs={24} sm={12} md={12} lg={12}>
+              <Form.Item
+                label={
+                  <div className="font-bold text-base">{`ชื่อลูกค้า`}</div>
+                }
+              >
+                <Typography className="text-base">{`${
+                  form?.cusName ?? form?.cusName
+                }`}</Typography>
+              </Form.Item>
+            </Col>
+            <Col xs={24} sm={12} md={12} lg={12}>
+              <Form.Item
+                label={<div className="font-bold text-base">{`วันที่`}</div>}
+              >
+                <Typography className="text-base">{`${formatDateTimeTh(
+                  form?.createdAt ?? form?.createdAt
+                )}`}</Typography>
+              </Form.Item>
+            </Col>
+            <Col xs={24} sm={12} md={12} lg={12}>
+              <Form.Item
+                label={<div className="font-bold text-base">{`ชื่อร้าน`}</div>}
+              >
+                <Typography className="text-base">{`${
+                  form?.storeName ?? form?.storeName
+                }`}</Typography>
+              </Form.Item>
+            </Col>
+            <Col xs={24} sm={12} md={12} lg={12}>
+              <Form.Item
+                label={<div className="font-bold text-base">{`หมายเหตุ`}</div>}
+              >
+                <Typography className="text-base">{`${
+                  form?.remark ? form?.remark : "-"
+                }`}</Typography>
+              </Form.Item>
+            </Col>
+          </Row>
+        </Form>
+      </ConfigProvider>
       <Divider orientation="left" plain>
         {`ตารางสินค้า`}
       </Divider>
