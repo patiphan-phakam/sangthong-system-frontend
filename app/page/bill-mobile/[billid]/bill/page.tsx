@@ -64,6 +64,8 @@ export default function PageDetail() {
     dataBillWithdraw: null,
     dataBillDetail: [],
   });
+  const delay = (ms: number) =>
+    new Promise((resolve) => setTimeout(resolve, ms));
 
   useEffect(() => {
     if (managementData.loading) featchData();
@@ -160,81 +162,55 @@ export default function PageDetail() {
   async function confrimSearch(
     event: ChangeEvent<HTMLInputElement>
   ): Promise<void> {
-    const search =
-      event.target.value && event.target.value.trim() !== ""
-        ? event.target.value
-        : undefined;
+    await delay(2000);
+    const search = event.target.value?.trim() || undefined;
     setSearch(search);
+
     let resbBillDetiil;
     let billDetails;
-    resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
-      billId: params.billid,
-      search: search,
-      status: tabType !== "TOTAL" ? tabType : undefined,
-    });
-    if (resbBillDetiil) {
-      const defaultValues: TBillDetailFormData[] = [];
-      billDetails = await Promise.all(
-        resbBillDetiil.data.map(async (detail) => {
-          defaultValues.push({
-            bwddId: detail.bwddId,
-            proUnit: detail.proUnit,
-            proNum: detail.proNum ? detail.proNum : "0",
-          });
-          const units = await getProductUnit(detail.proId);
-          return { ...detail, units: units };
-        })
-      );
-      //update status
-      // if (search) {
-      //   if (billDetails.length === 1) {
-      //     setLoadingSave(true);
-      //     const resUpdate = await billServices
-      //       .updateBillWithdrawDetailMobile(defaultValues[0].bwddId, {
-      //         proNum: defaultValues[0].proNum,
-      //         proUnit: defaultValues[0].proUnit,
-      //         status: "COMPLETE",
-      //       })
-      //       .then(async () => {
-      //         resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
-      //           billId: params.billid,
-      //           search: search,
-      //           status: tabType,
-      //         });
-      //         if (resbBillDetiil) {
-      //           billDetails = await Promise.all(
-      //             resbBillDetiil.data.map(async (detail) => {
-      //               defaultValues.push({
-      //                 bwddId: detail.bwddId,
-      //                 proUnit: detail.proUnit,
-      //                 proNum: detail.proNum ? detail.proNum : "0",
-      //               });
-      //               const units = await getProductUnit(detail.proId);
-      //               return { ...detail, units: units };
-      //             })
-      //           );
-      //         }
-      //       })
-      //       .catch((err) => message.error("ผิดพลาด"));
-      //     setLoadingSave(false);
-      //   }
-      // }
-      setBillDetailValues(defaultValues);
-      setManagementData({
-        ...managementData,
-        dataBillDetail: billDetails,
-        dataBillWithDrawDetaillAllCount: resbBillDetiil.totalAll,
-        dataBillWithDrawDetaillCompleteCount: resbBillDetiil.totalComplete,
-        dataBillWithDrawDetaillIncompleteCount: resbBillDetiil.totalIncomplete,
+
+    try {
+      resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
+        billId: params.billid,
+        search,
+        status: tabType !== "TOTAL" ? tabType : undefined,
       });
-      setLoadingSave(false);
-    } else {
-      setManagementData({
-        ...managementData,
-        dataBillDetail: [],
-        dataBillWithDrawDetaillAllCount: 0,
-        dataBillWithDrawDetaillCompleteCount: 0,
-      });
+
+      if (resbBillDetiil) {
+        const defaultValues: TBillDetailFormData[] = [];
+        billDetails = await Promise.all(
+          resbBillDetiil.data.map(async (detail) => {
+            defaultValues.push({
+              bwddId: detail.bwddId,
+              proUnit: detail.proUnit,
+              proNum: detail.proNum || "0",
+            });
+            const units = await getProductUnit(detail.proId);
+            return { ...detail, units };
+          })
+        );
+
+        setBillDetailValues(defaultValues);
+
+        setManagementData({
+          ...managementData,
+          dataBillDetail: billDetails,
+          dataBillWithDrawDetaillAllCount: resbBillDetiil.totalAll,
+          dataBillWithDrawDetaillCompleteCount: resbBillDetiil.totalComplete,
+          dataBillWithDrawDetaillIncompleteCount:
+            resbBillDetiil.totalIncomplete,
+        });
+      } else {
+        setManagementData({
+          ...managementData,
+          dataBillDetail: [],
+          dataBillWithDrawDetaillAllCount: 0,
+          dataBillWithDrawDetaillCompleteCount: 0,
+        });
+      }
+    } catch (error) {
+      console.error("Error fetching bill details:", error);
+    } finally {
       setLoadingSave(false);
     }
   }

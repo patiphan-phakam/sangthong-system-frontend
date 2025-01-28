@@ -41,8 +41,6 @@ export function formatNumberWithCommas(number: number | undefined) {
     maximumFractionDigits: 2,
   });
   const formattedNumber = formatter.format(number);
-  console.log(formattedNumber);
-
   return formattedNumber;
 }
 
