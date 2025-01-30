@@ -14,6 +14,7 @@ import {
   Tabs,
   message,
   Switch,
+  InputProps,
 } from "antd";
 import React, { ChangeEvent, useEffect, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
@@ -48,6 +49,7 @@ export default function PageDetail() {
     "TOTAL"
   );
   const [search, setSearch] = useState<string | undefined>(undefined);
+  const [reloadInput, setReloadInput] = useState<boolean>(false);
   const [managementData, setManagementData] = useState<TmanagementDataDetail>({
     pagination: {
       total: 0,
@@ -66,12 +68,20 @@ export default function PageDetail() {
     dataBillDetail: [],
   });
 
-  const delay = (ms: number) =>
-    new Promise((resolve) => setTimeout(resolve, ms));
+  const searchInputProps = Number(localStorage.getItem("value_switch_bill"))
+    ? {
+        onPressEnter: confrimSearch,
+      }
+    : {
+        onChange: confrimSearch,
+      };
 
   useEffect(() => {
     if (managementData.loading) featchData();
   }, [managementData.loading]);
+
+  const delay = (ms: number) =>
+    new Promise((resolve) => setTimeout(resolve, ms));
 
   const featchData = async () => {
     const skip =
@@ -162,15 +172,15 @@ export default function PageDetail() {
   };
 
   const onChangeSwitch = async (event: boolean) => {
+    setReloadInput(true);
     localStorage.setItem("value_switch_bill", event ? "1" : "0");
+    await delay(500);
+    setReloadInput(false);
   };
 
   async function confrimSearch(
     event: ChangeEvent<HTMLInputElement>
   ): Promise<void> {
-    if (Number(localStorage.getItem("value_switch_bill"))) {
-      await delay(2000);
-    }
     const search = event.target.value?.trim() || undefined;
     setSearch(search);
 
@@ -405,7 +415,8 @@ export default function PageDetail() {
             formFilter={formFilter}
             managementData={managementData}
             setManagementData={setManagementData}
-            confrimSearch={confrimSearch}
+            searchInputProps={searchInputProps}
+            reloadInput={reloadInput}
           />
           <div className="grid sm:grid-cols-2 md:grid-cols-6 gap-1">
             <div className=" sm:col-span-2 md:col-span-4">

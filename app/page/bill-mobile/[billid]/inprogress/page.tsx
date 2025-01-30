@@ -54,6 +54,7 @@ export default function PageDetail() {
   const [tabType, setTabType] = useState<"COMPLETE" | "INCOMPLETE" | "TOTAL">(
     "TOTAL"
   );
+  const [reloadInput, setReloadInput] = useState<boolean>(false);
   const [search, setSearch] = useState<string | undefined>(undefined);
   const [managementData, setManagementData] =
     useState<TmanagementDataBillCheck>({
@@ -74,6 +75,14 @@ export default function PageDetail() {
       dataBillDetail: [],
       dataBillCheckImage: [],
     });
+
+  const searchInputProps = Number(localStorage.getItem("value_switch_bill"))
+    ? {
+        onPressEnter: confrimSearch,
+      }
+    : {
+        onChange: confrimSearch,
+      };
 
   useEffect(() => {
     if (managementData.loading) featchData();
@@ -168,7 +177,10 @@ export default function PageDetail() {
   };
 
   const onChangeSwitch = async (event: boolean) => {
+    setReloadInput(true);
     localStorage.setItem("value_switch_inprogress", event ? "1" : "0");
+    await delay(500);
+    setReloadInput(false);
   };
 
   const onChangePagination = (pagination: TablePaginationConfig) => {
@@ -210,41 +222,6 @@ export default function PageDetail() {
           return { ...detail, units: units };
         })
       );
-      //update status
-      // if (search) {
-      //   if (billDetails.length === 1) {
-      //     setLoadingSave(true);
-      //     const resUpdate = await billCheckServices
-      //       .updateBillCheckDetailMobile(defaultValues[0].bcdId, {
-      //         proNum: defaultValues[0].proNum,
-      //         proUnit: defaultValues[0].proUnit,
-      //         status: "COMPLETE",
-      //       })
-      //       .then(async () => {
-      //         resbBillDetiil =
-      //           await billCheckServices.findBillCheckDetailMobile({
-      //             billId: params.billid,
-      //             search: search,
-      //             status: tabType,
-      //           });
-      //         if (resbBillDetiil) {
-      //           billDetails = await Promise.all(
-      //             resbBillDetiil.data.map(async (detail) => {
-      //               defaultValues.push({
-      //                 bcdId: detail.bcdId,
-      //                 proUnit: detail.proUnit,
-      //                 proNum: detail.proNum ? detail.proNum : "0",
-      //               });
-      //               const units = await getProductUnit(detail.proId);
-      //               return { ...detail, units: units };
-      //             })
-      //           );
-      //         }
-      //       })
-      //       .catch((err) => message.error("ผิดพลาด"));
-      //     setLoadingSave(false);
-      //   }
-      // }
       setBillDetailValues(defaultValues);
       setManagementData({
         ...managementData,
@@ -398,23 +375,6 @@ export default function PageDetail() {
     }
   }
 
-  // async function onConfirmNoBillDetail(indexRow: number): Promise<void> {
-  //   const data = billDetailValues;
-  //   if (data[indexRow]) {
-  //     data[indexRow].proNum = "0";
-  //     await billCheckServices
-  //       .updateBillCheckDetailMobile(data[indexRow].bcdId, {
-  //         proNum: "0",
-  //         status: "COMPLETE",
-  //       })
-  //       .then(() => {
-  //         setBillDetailValues([...data]);
-  //         message.success("อัพเดทข้อมูลสำเร็จ");
-  //         changeTab(tabType);
-  //       })
-  //       .catch((err) => message.error("ผิดพลาด"));
-  //   }
-  // }
   async function handleSaveImage(fileList: UploadFile[]) {
     const billCheckId = managementData.dataBillCheck?.billCheckId;
     if (billCheckId) {
@@ -483,6 +443,8 @@ export default function PageDetail() {
             managementData={managementData}
             setManagementData={setManagementData}
             confrimSearch={confrimSearch}
+            searchInputProps={searchInputProps}
+            reloadInput={reloadInput}
           />
           <div className="grid sm:grid-cols-2 md:grid-cols-6 gap-1">
             <div className=" sm:col-span-2 md:col-span-4">

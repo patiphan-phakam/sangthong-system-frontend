@@ -31,6 +31,8 @@ type Props = {
   managementData: TmanagementDataBillCheck;
   setManagementData: (data: TmanagementDataBillCheck) => void;
   confrimSearch: (event: ChangeEvent<HTMLInputElement>) => void;
+  searchInputProps: any;
+  reloadInput: boolean;
 };
 
 export const BillDetailFilter: React.FC<Props> = ({
@@ -38,6 +40,8 @@ export const BillDetailFilter: React.FC<Props> = ({
   managementData,
   setManagementData,
   confrimSearch,
+  searchInputProps,
+  reloadInput,
 }) => {
   const useAxiosAuth = UseAxiosAuth();
   const billServices = BillServices(useAxiosAuth);
@@ -133,10 +137,10 @@ export const BillDetailFilter: React.FC<Props> = ({
             // rules={[{ required: true, message: "โปรดเลือกข้อมูล!" }]}
           >
             <Input
-              // loading={loading}
+              loading={reloadInput}
               allowClear
               placeholder={"ค้นหาสินค้า"}
-              onChange={confrimSearch}
+              {...searchInputProps}
             />
           </Form.Item>
         </Form>

@@ -12,6 +12,7 @@ import {
   Spin,
   Image,
   Tabs,
+  InputProps,
 } from "antd";
 import React, { ChangeEvent, useState } from "react";
 import {
@@ -29,14 +30,16 @@ type Props = {
   formFilter: FormInstance;
   managementData: TmanagementDataDetail;
   setManagementData: (data: TmanagementDataDetail) => void;
-  confrimSearch: (event: ChangeEvent<HTMLInputElement>) => void;
+  searchInputProps: any;
+  reloadInput: boolean;
 };
 
 export const BillDetailFilter: React.FC<Props> = ({
   formFilter,
   managementData,
   setManagementData,
-  confrimSearch,
+  searchInputProps,
+  reloadInput,
 }) => {
   const useAxiosAuth = UseAxiosAuth();
   const billServices = BillServices(useAxiosAuth);
@@ -131,10 +134,10 @@ export const BillDetailFilter: React.FC<Props> = ({
             // rules={[{ required: true, message: "โปรดเลือกข้อมูล!" }]}
           >
             <Input
-              // loading={loading}
+              loading={reloadInput}
               allowClear
               placeholder={"ค้นหาสินค้า"}
-              onChange={confrimSearch}
+              {...searchInputProps}
             />
           </Form.Item>
         </Form>
