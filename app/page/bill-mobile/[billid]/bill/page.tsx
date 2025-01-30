@@ -13,6 +13,7 @@ import {
   Modal,
   Tabs,
   message,
+  Switch,
 } from "antd";
 import React, { ChangeEvent, useEffect, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
@@ -64,6 +65,7 @@ export default function PageDetail() {
     dataBillWithdraw: null,
     dataBillDetail: [],
   });
+
   const delay = (ms: number) =>
     new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -159,10 +161,16 @@ export default function PageDetail() {
     });
   };
 
+  const onChangeSwitch = async (event: boolean) => {
+    localStorage.setItem("value_switch_bill", event ? "1" : "0");
+  };
+
   async function confrimSearch(
     event: ChangeEvent<HTMLInputElement>
   ): Promise<void> {
-    await delay(2000);
+    if (Number(localStorage.getItem("value_switch_bill"))) {
+      await delay(2000);
+    }
     const search = event.target.value?.trim() || undefined;
     setSearch(search);
 
@@ -437,6 +445,11 @@ export default function PageDetail() {
               ${formatNumberWithCommas(total)}  บาท`}</div>
             </div>
             <div className="sm:col-span-1 md:col-span-1  flex justify-end">
+              <Switch
+                onChange={onChangeSwitch}
+                checkedChildren="เปิด"
+                unCheckedChildren="ปิด"
+              />
               <Button type="primary" size="small" onClick={submitBillWithdraw}>
                 บันทึก
               </Button>

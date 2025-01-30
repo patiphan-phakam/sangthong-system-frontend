@@ -14,6 +14,7 @@ import {
   Tabs,
   message,
   UploadFile,
+  Switch,
 } from "antd";
 import React, { ChangeEvent, useEffect, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
@@ -77,6 +78,9 @@ export default function PageDetail() {
   useEffect(() => {
     if (managementData.loading) featchData();
   }, [managementData.loading]);
+
+  const delay = (ms: number) =>
+    new Promise((resolve) => setTimeout(resolve, ms));
 
   const featchData = async () => {
     const skip =
@@ -163,6 +167,10 @@ export default function PageDetail() {
     });
   };
 
+  const onChangeSwitch = async (event: boolean) => {
+    localStorage.setItem("value_switch_inprogress", event ? "1" : "0");
+  };
+
   const onChangePagination = (pagination: TablePaginationConfig) => {
     setManagementData({
       ...managementData,
@@ -174,6 +182,9 @@ export default function PageDetail() {
   async function confrimSearch(
     event: ChangeEvent<HTMLInputElement>
   ): Promise<void> {
+    if (Number(localStorage.getItem("value_switch_bill"))) {
+      await delay(2000);
+    }
     const search =
       event.target.value && event.target.value.trim() !== ""
         ? event.target.value
@@ -508,6 +519,11 @@ export default function PageDetail() {
               รวม {formatNumberWithCommas(total)} บาท
             </div>
             <div className="sm:col-span-1 md:col-span-1  flex justify-end">
+              <Switch
+                onChange={onChangeSwitch}
+                checkedChildren="เปิด"
+                unCheckedChildren="ปิด"
+              />
               <Button type="primary" size="small" onClick={submitBillCheck}>
                 บันทึก
               </Button>
