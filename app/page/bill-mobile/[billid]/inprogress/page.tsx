@@ -482,6 +482,11 @@ export default function PageDetail() {
             </div>
             <div className="sm:col-span-1 md:col-span-1  flex justify-end">
               <Switch
+                defaultChecked={
+                  Number(localStorage.getItem("value_switch_bill"))
+                    ? true
+                    : false
+                }
                 onChange={onChangeSwitch}
                 checkedChildren="เปิด"
                 unCheckedChildren="ปิด"
