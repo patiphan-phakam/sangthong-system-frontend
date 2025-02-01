@@ -76,7 +76,7 @@ export default function PageDetail() {
       dataBillCheckImage: [],
     });
 
-  const searchInputProps = Number(localStorage.getItem("value_switch_bill"))
+  const searchInputProps = Number(localStorage.getItem("value_switch_inprogress"))
     ? {
         onPressEnter: confrimSearch,
       }
@@ -194,7 +194,7 @@ export default function PageDetail() {
   async function confrimSearch(
     event: ChangeEvent<HTMLInputElement>
   ): Promise<void> {
-    if (Number(localStorage.getItem("value_switch_bill"))) {
+    if (Number(localStorage.getItem("value_switch_inprogress"))) {
       await delay(2000);
     }
     const search =
@@ -483,7 +483,7 @@ export default function PageDetail() {
             <div className="sm:col-span-1 md:col-span-1  flex justify-end">
               <Switch
                 defaultChecked={
-                  Number(localStorage.getItem("value_switch_bill"))
+                  Number(localStorage.getItem("value_switch_inprogress"))
                     ? true
                     : false
                 }
