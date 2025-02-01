@@ -71,6 +71,11 @@ export default function PageDetail() {
   const searchInputProps = Number(localStorage.getItem("value_switch_bill"))
     ? {
         onPressEnter: confrimSearch,
+        onChange: (event: ChangeEvent<HTMLInputElement>) => {
+          if (event.target.value === "" || !event.target.value) {
+            confrimSearch(event);
+          }
+        },
       }
     : {
         onChange: confrimSearch,
@@ -183,7 +188,6 @@ export default function PageDetail() {
   ): Promise<void> {
     const search = event.target.value?.trim() || undefined;
     setSearch(search);
-
     let resbBillDetiil;
     let billDetails;
 
