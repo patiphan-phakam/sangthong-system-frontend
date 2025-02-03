@@ -76,7 +76,9 @@ export default function PageDetail() {
       dataBillCheckImage: [],
     });
 
-  const searchInputProps = Number(localStorage.getItem("value_switch_inprogress"))
+  const searchInputProps = Number(
+    localStorage.getItem("value_switch_inprogress")
+  )
     ? {
         onPressEnter: confrimSearch,
         onChange: (event: ChangeEvent<HTMLInputElement>) => {
@@ -199,9 +201,6 @@ export default function PageDetail() {
   async function confrimSearch(
     event: ChangeEvent<HTMLInputElement>
   ): Promise<void> {
-    if (Number(localStorage.getItem("value_switch_inprogress"))) {
-      await delay(2000);
-    }
     const search =
       event.target.value && event.target.value.trim() !== ""
         ? event.target.value
