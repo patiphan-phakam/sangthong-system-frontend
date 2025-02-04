@@ -76,7 +76,9 @@ export default function PageDetail() {
       dataBillCheckImage: [],
     });
 
-  const searchInputProps = Number(localStorage.getItem("value_switch_inprogress"))
+  const searchInputProps = Number(
+    localStorage.getItem("value_switch_inprogress")
+  )
     ? {
         onPressEnter: confrimSearch,
         onChange: (event: ChangeEvent<HTMLInputElement>) => {
@@ -107,11 +109,11 @@ export default function PageDetail() {
     const resBill = await billServices.findBillById(params.billid);
     if (!checkFristBillCheck) {
       await billServices.updateBill(params.billid, {
-        billCheckStatus: "NEW",
+        billCheckStatus: "INPROGRESS",
       });
       await billCheckServices.createBillCheck({
         billId: params.billid,
-        status: "NEW",
+        status: "INPROGRESS",
       });
       await billCheckServices.createManyBillCheckDetail(params.billid);
       await billServices.createBillLog({
@@ -122,13 +124,22 @@ export default function PageDetail() {
         detail: "เช็คของ",
       });
     }
+    // กรณีถูกสร้างแล้วแต่ยังเป็น NEW
+    if (checkFristBillCheck.status === "NEW") {
+      await billServices.updateBill(params.billid, {
+        billCheckStatus: "INPROGRESS",
+      });
+      await billCheckServices.updateBillCheck(params.billid, {
+        status: "INPROGRESS",
+      });
+    }
     const checkFristBillWithDraw = await billServices.findWithdrawByBillId(
       params.billid
     );
     if (!checkFristBillWithDraw) {
-      // await billServices.updateBill(params.billid, {
-      //   billWithdrawStatus: "NEW",
-      // });
+      await billServices.updateBill(params.billid, {
+        billWithdrawStatus: "NEW",
+      });
       await billServices.createBillWithdraw({
         billId: params.billid,
         status: "NEW",
@@ -199,9 +210,6 @@ export default function PageDetail() {
   async function confrimSearch(
     event: ChangeEvent<HTMLInputElement>
   ): Promise<void> {
-    if (Number(localStorage.getItem("value_switch_inprogress"))) {
-      await delay(2000);
-    }
     const search =
       event.target.value && event.target.value.trim() !== ""
         ? event.target.value

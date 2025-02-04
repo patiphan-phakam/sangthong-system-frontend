@@ -8,6 +8,7 @@ import {
   TdataBillCreateDto,
   TdataBillDetail,
   TdataBillUpdateDto,
+  TdataBillWithdraw,
   TdataBillWithdrawCreate,
   TdataBillWithDrawDetail,
   TdataBillWithdrawDetailCreate,
@@ -43,7 +44,7 @@ export interface ITBillServices {
   ) => Promise<any>;
   validateDuplicate: (bwddId: string) => Promise<any>;
   findWithdrawByBillWithdrawId: (billWithdrawId: string) => Promise<any>;
-  findWithdrawByBillId: (billId: string) => Promise<any>;
+  findWithdrawByBillId: (billId: string) => Promise<TdataBillWithdraw>;
   createBillWithdraw: (
     createForm: TdataBillWithdrawCreate
   ) => Promise<TdataBill>;

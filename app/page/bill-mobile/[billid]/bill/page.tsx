@@ -26,6 +26,7 @@ import { BillDetailList } from "./components/bill-detail-list";
 import { BillDetailFilter } from "./components/bill-detail-filter";
 import BillCheckServices from "../inprogress/services/bill-check.service";
 import { formatNumberWithCommas } from "@/utils";
+import { ExclamationCircleFilled } from "@ant-design/icons";
 // import { ExclamationCircleOutlined } from "@ant-design/icons";
 // import { formatDateTimeTh } from "@/utils";
 
@@ -99,11 +100,11 @@ export default function PageDetail() {
     const resBill = await billServices.findBillById(params.billid);
     if (!checkFristBillWithDraw) {
       await billServices.updateBill(params.billid, {
-        billWithdrawStatus: "NEW",
+        billWithdrawStatus: "INPROGRESS",
       });
       await billServices.createBillWithdraw({
         billId: params.billid,
-        status: "NEW",
+        status: "INPROGRESS",
       });
       await billServices.createManyBillWithdrawDetail(params.billid);
       await billServices.createBillLog({
@@ -114,13 +115,23 @@ export default function PageDetail() {
         detail: "เบิคบิล",
       });
     }
+    // กรณีถูกสร้างแล้วแต่ยังเป็น NEW
+    if (checkFristBillWithDraw.status === "NEW") {
+      await billServices.updateBill(params.billid, {
+        billWithdrawStatus: "INPROGRESS",
+      });
+      await billServices.updateBillWithdraw(params.billid, {
+        status: "INPROGRESS",
+      });
+    }
+
     const checkFristBillCheck = await billCheckServices.findCheckByBillId(
       params.billid
     );
     if (!checkFristBillCheck) {
-      // await billServices.updateBill(params.billid, {
-      //   billCheckStatus: "NEW",
-      // });
+      await billServices.updateBill(params.billid, {
+        billCheckStatus: "NEW",
+      });
       await billCheckServices.createBillCheck({
         billId: params.billid,
         status: "NEW",

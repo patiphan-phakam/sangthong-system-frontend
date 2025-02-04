@@ -1,5 +1,7 @@
 import {
   Button,
+  Modal,
+  Space,
   Table,
   TablePaginationConfig,
   TableProps,
@@ -12,9 +14,16 @@ import {
   checkBillStatus,
   checkStatusBill,
   checkStatusBillMobile,
+  checkstatusColor,
 } from "@/utils/check-status";
 import { formatDateTh, formatDateTime, formatNumberWithCommas } from "@/utils";
-import Paragraph from "antd/es/typography/Paragraph";
+import { ExclamationCircleFilled } from "@ant-design/icons";
+import BillServices from "../services/bill.service";
+import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
+import { useRouter } from "next/navigation";
+
+const { confirm } = Modal;
+const { Paragraph, Text } = Typography;
 
 type Props = {
   onClickModal: (status: "detail", record: TdataBill) => void;
@@ -28,8 +37,12 @@ export const BillTable: React.FC<Props> = ({
   onChangePagination,
   showConfirm,
 }) => {
-  const { Paragraph, Text } = Typography;
+  const useAxiosAuth = UseAxiosAuth();
+  const billServices = BillServices(useAxiosAuth);
+  const router = useRouter();
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 767);
+  const [loadingTable, setloadingTable] = useState<boolean>(false);
+
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth <= 767);
     window.addEventListener("resize", handleResize);
@@ -64,8 +77,42 @@ export const BillTable: React.FC<Props> = ({
       fixed: !isMobile && "right",
       width: !isMobile ? "7%" : "auto",
       align: "center",
-      render: (billId: string, record: TdataBill) =>
-        checkStatusBillMobile(record, billId),
+      render: (billId: string, record: TdataBill) => (
+        <div className=" flex justify-center">
+          <Space>
+            <Button
+              className={checkstatusColor(record.billWithdrawStatus)}
+              size="small"
+              type="primary"
+              onClick={() =>
+                onClickBill(billId, record.billWithdrawStatus, `bill`)
+              }
+            >
+              เบิกบิล
+            </Button>
+            <Button
+              className={checkstatusColor(record.billCheckStatus)}
+              size="small"
+              type="primary"
+              onClick={() =>
+                onClickBill(billId, record.billCheckStatus, `inprogress`)
+              }
+            >
+              เช็คของ
+            </Button>
+            <Button
+              className={checkstatusColor(record.billPackingStatus)}
+              size="small"
+              type="primary"
+              onClick={() =>
+                onClickBill(billId, record.billPackingStatus, `pack`)
+              }
+            >
+              แพ็กของ
+            </Button>
+          </Space>
+        </div>
+      ),
     },
     {
       title: "รหัสลูกค้า",
@@ -169,6 +216,62 @@ export const BillTable: React.FC<Props> = ({
     },
   ];
 
+  const onClickBill = async (
+    billId: string,
+    billStatus: string,
+    billType: "bill" | "inprogress" | "pack"
+  ) => {
+    // if (billType === "bill") {
+    //   billStatus === "INPROGRESS"
+    //     ? confirmEdit(billId, billType)
+    //     : router.push(`bill-mobile/${billId}/${billType}`);
+    // } else if (billType === "inprogress") {
+    //   billStatus === "INPROGRESS"
+    //     ? confirmEdit(billId, billType)
+    //     : router.push(`bill-mobile/${billId}/${billType}`);
+    // } else {
+    //   billStatus === "INPROGRESS"
+    //     ? confirmEdit(billId, billType)
+    //     : router.push(`bill-mobile/${billId}/${billType}`);
+    // }
+
+    billStatus === "INPROGRESS"
+      ? confirmEdit(billId, billType)
+      : router.push(`bill-mobile/${billId}/${billType}`);
+  };
+
+  const confirmEdit = (
+    billId: string,
+    billType: "bill" | "inprogress" | "pack"
+  ) => {
+    confirm({
+      title: "ยื่นยันที่จะกำเนินการต่อหรือไม่?",
+      icon: <ExclamationCircleFilled />,
+      content: "ขณะนี้มีผู้กำลังดำเนินการอยู่ ยื่นยันที่จะกำเนินการต่อหรือไม่?",
+      onOk: async () => {
+        setloadingTable(true);
+        const resBill = await billServices.findBillById(billId);
+        await billServices.createBillLog({
+          billId: billId,
+          action: "INPROGRESS",
+          cusId: resBill.cusId,
+          storeName: resBill.storeName,
+          detail:
+            billType === "bill"
+              ? "เบิคบิล"
+              : billType === "inprogress"
+              ? "เช็คของ"
+              : "แพ็กของ",
+        });
+        router.push(`bill-mobile/${billId}/${billType}`);
+        setloadingTable(false);
+      },
+      onCancel() {
+        console.log("Cancel");
+      },
+    });
+  };
+
   return (
     <Table
       size="small"
@@ -178,6 +281,7 @@ export const BillTable: React.FC<Props> = ({
       onChange={onChangePagination}
       rowKey={(data, index?: number) => data.id}
       scroll={{ x: "max-content" }}
+      loading={loadingTable}
     />
   );
 };

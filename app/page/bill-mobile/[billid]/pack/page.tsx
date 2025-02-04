@@ -123,17 +123,17 @@ export default function PageDetail() {
       (Number(managementData.pagination.current) - 1) *
       Number(managementData.pagination.pageSize);
     const take = Number(managementData.pagination.pageSize);
-    const PackFristBillPack = await billPackServices.findPackByBillId(
+    const packFristBillPack = await billPackServices.findPackByBillId(
       params.billid
     );
     const resBill = await billServices.findBillById(params.billid);
-    if (!PackFristBillPack) {
+    if (!packFristBillPack) {
       await billServices.updateBill(params.billid, {
-        billPackingStatus: "NEW",
+        billPackingStatus: "INPROGRESS",
       });
       await billPackServices.createBillPack({
         billId: params.billid,
-        status: "NEW",
+        status: "INPROGRESS",
       });
       await billPackServices.createManyBillPackDetail(params.billid);
       await billServices.createBillLog({
@@ -142,6 +142,15 @@ export default function PageDetail() {
         cusId: resBill.cusId,
         storeName: resBill.storeName,
         detail: "แพ็กของ",
+      });
+    }
+    // กรณีถูกสร้างแล้วแต่ยังเป็น NEW
+    if (packFristBillPack.status === "NEW") {
+      await billServices.updateBill(params.billid, {
+        billPackingStatus: "INPROGRESS",
+      });
+      await billPackServices.updateBillPack(params.billid, {
+        status: "INPROGRESS",
       });
     }
 
