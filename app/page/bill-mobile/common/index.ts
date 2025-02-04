@@ -38,9 +38,9 @@ export type TdataBill = {
   totalPrice: number;
   remark?: string | null;
   billStatus: "NEW" | "INPROGRESS" | "CANCEL" | "COMPLETE";
-  billWithdrawStatus: string | null;
-  billCheckStatus: string | null;
-  billPackingStatus: string | null;
+  billWithdrawStatus: string ;
+  billCheckStatus: string ;
+  billPackingStatus: string ;
   packingStatus: string | null;
   paymentType: string;
   paymentPeriod: string;
