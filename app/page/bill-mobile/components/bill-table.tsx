@@ -88,7 +88,7 @@ export const BillTable: React.FC<Props> = ({
                 onClickBill(billId, record.billWithdrawStatus, `bill`)
               }
             >
-              เบิกบิล
+              เบิก
             </Button>
             <Button
               className={checkstatusColor(record.billCheckStatus)}
@@ -98,7 +98,7 @@ export const BillTable: React.FC<Props> = ({
                 onClickBill(billId, record.billCheckStatus, `inprogress`)
               }
             >
-              เช็คของ
+              เช็ค
             </Button>
             <Button
               className={checkstatusColor(record.billPackingStatus)}
@@ -108,7 +108,7 @@ export const BillTable: React.FC<Props> = ({
                 onClickBill(billId, record.billPackingStatus, `pack`)
               }
             >
-              แพ็กของ
+              แพ็ก
             </Button>
           </Space>
         </div>
@@ -247,7 +247,7 @@ export const BillTable: React.FC<Props> = ({
     confirm({
       title: "ยื่นยันที่จะกำเนินการต่อหรือไม่?",
       icon: <ExclamationCircleFilled />,
-      content: "ขณะนี้มีผู้กำลังดำเนินการอยู่ ยื่นยันที่จะกำเนินการต่อหรือไม่?",
+      content: "ขณะนี้มีผู้กำลังดำเนินการอยู่ ยื่นยันที่จะดำเนินการต่อหรือไม่?",
       onOk: async () => {
         setloadingTable(true);
         const resBill = await billServices.findBillById(billId);

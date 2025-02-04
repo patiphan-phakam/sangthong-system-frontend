@@ -3,7 +3,7 @@ import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Button, Modal, Space, Tag } from "antd";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import BillServices from "@/app/page/bill/services/bill.service";
-import { useRouter } from 'next/navigation'
+import { useRouter } from "next/navigation";
 
 const { confirm } = Modal;
 
@@ -43,7 +43,7 @@ export function checkStatusBill(values: TdataBill, billId: string) {
     confirm({
       title: "ยื่นยันที่จะกำเนินการต่อหรือไม่?",
       icon: <ExclamationCircleFilled />,
-      content: "ขณะนี้มีผู้กำลังดำเนินการอยู่ ยื่นยันที่จะกำเนินการต่อหรือไม่?",
+      content: "ขณะนี้มีผู้กำลังดำเนินการอยู่ ยื่นยันที่จะดำเนินการต่อหรือไม่?",
       onOk: async () => {
         const resBill = await billServices.findBillById(billId);
         await billServices.createBillLog({
@@ -103,7 +103,7 @@ export function checkStatusBill(values: TdataBill, billId: string) {
   );
 }
 export function checkStatusBillMobile(values: TdataBill, billId: string) {
-  console.log(billId)
+  console.log(billId);
   const { billCheckStatus, billPackingStatus, billWithdrawStatus } = values;
   // const router = useRouter();
   // const useAxiosAuth = UseAxiosAuth();
@@ -113,7 +113,7 @@ export function checkStatusBillMobile(values: TdataBill, billId: string) {
   //   confirm({
   //     title: "ยื่นยันที่จะกำเนินการต่อหรือไม่?",
   //     icon: <ExclamationCircleFilled />,
-  //     content: "ขณะนี้มีผู้กำลังดำเนินการอยู่ ยื่นยันที่จะกำเนินการต่อหรือไม่?",
+  //     content: "ขณะนี้มีผู้กำลังดำเนินการอยู่ ยื่นยันที่จะดำเนินการต่อหรือไม่?",
   //     onOk: async () => {
   //       const resBill = await billServices.findBillById(billId);
   //       await billServices.createBillLog({
