@@ -75,7 +75,7 @@ export function checkStatusBillMobile(
           type="primary"
           href={`bill-mobile/${billId}/bill`}
         >
-          เบิกบิล
+          เบิก
         </Button>
         <Button
           className={checkstatusColor(billCheckStatus)}
@@ -83,7 +83,7 @@ export function checkStatusBillMobile(
           type="primary"
           href={`bill-mobile/${billId}/inprogress`}
         >
-          เช็คของ
+          เช็ค
         </Button>
         <Button
           className={checkstatusColor(billPackingStatus)}
@@ -91,7 +91,7 @@ export function checkStatusBillMobile(
           type="primary"
           href={`bill-mobile/${billId}/pack`}
         >
-          แพ็กของ
+          แพ็ก
         </Button>
       </Space>
     </div>
