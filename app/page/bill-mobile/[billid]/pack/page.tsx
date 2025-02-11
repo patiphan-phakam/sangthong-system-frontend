@@ -129,6 +129,7 @@ export default function PageDetail() {
     const resBill = await billServices.findBillById(params.billid);
     if (!packFristBillPack) {
       await billServices.updateBill(params.billid, {
+        billStatus: "INPROGRESS",
         billPackingStatus: "INPROGRESS",
       });
       await billPackServices.createBillPack({

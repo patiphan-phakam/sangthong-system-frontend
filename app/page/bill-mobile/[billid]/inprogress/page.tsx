@@ -109,6 +109,7 @@ export default function PageDetail() {
     const resBill = await billServices.findBillById(params.billid);
     if (!checkFristBillCheck) {
       await billServices.updateBill(params.billid, {
+        billStatus: "INPROGRESS",
         billCheckStatus: "INPROGRESS",
       });
       await billCheckServices.createBillCheck({
