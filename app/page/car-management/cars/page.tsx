@@ -12,7 +12,7 @@ import {
 } from "antd";
 import useAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import CarManagementService from "./services";
-import { ITypeCar, ITypeCarImage, ITypeRes, InForm } from "./common";
+import { ITypeCar, ITypeCarImage, InForm } from "./common";
 import { CarManagementCreate } from "./components/car-management-create";
 import { CarManagementTable } from "./components/car-management-table";
 import { CarManagementEdit } from "./components/car-management-edit";
@@ -74,23 +74,26 @@ export default function Page() {
 
   const dataImages = async (values: string) => {
     const resImage = await carmanagementservice.getCarImageByUserId(values);
-    return resImage ? resImage : [];
+    return resImage.length > 0 ? resImage : [];
   };
 
   const dataImagesAny = async (events: ITypeCar) => {
     const { carImage } = events;
     let resImage: ITypeCarImage[] = [];
     if (carImage.length > 0) {
-      const result = carImage.map(async (e: ITypeCarImage) => {
-        return await carmanagementservice.getCarImageAnyByUserId(
-          events.carId,
-          e.level
-        );
-      });
-      resImage = await Promise.all(result);
+      const result = (
+        await Promise.all(
+          carImage.map(async (e: ITypeCarImage) => {
+            const res = await carmanagementservice.getCarImageAnyByUserId(
+              events.carId,
+              e.level
+            );
+            return res.length > 0 ? res : [];
+          })
+        )
+      ).flat();
+      return result.length > 0 ? result : [];
     }
-
-    return resImage ? resImage : [];
   };
 
   const onSubmitFilters = async (form: InForm) => {

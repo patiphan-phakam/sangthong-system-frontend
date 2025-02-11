@@ -111,20 +111,35 @@ const CarManagementService = (axiosinstance: AxiosInstance): ITUserServices => {
         .then(({ data }) => data);
     },
     getCarImageByUserId: async (carId) => {
-      return await axiosinstance
-        .get(`${bascarUrl}/upload-image/${carId}`, {
-          responseType: "blob",
-        })
-        .then(({ data }) => data)
-        .catch((error) => error);
+      try {
+        const response = await axiosinstance.get(
+          `${bascarUrl}/upload-image/${carId}`,
+          {
+            responseType: "blob",
+          }
+        );
+        const text = await response.data.text();
+        return JSON.parse(text).length > 0 ? response.data : [];
+      } catch {
+        return [];
+      }
     },
     getCarImageAnyByUserId: async (carId, level) => {
-      return await axiosinstance
-        .get(`${bascarUrl}/upload-image-any/${carId}/${level}`, {
-          responseType: "blob",
-        })
-        .then(({ data }) => data)
-        .catch((error) => error);
+      try {
+        const response = await axiosinstance.get(
+          `${bascarUrl}/upload-image-any/${carId}/${level}`,
+          {
+            responseType: "blob",
+          }
+        );
+        const text = await response.data.text();
+        return JSON.parse(text).length > 0 ? response.data : [];
+      } catch {
+        return [];
+      }
+      // return
+      //   .then(({ data }) => data)
+      //   .catch((error) => error);
     },
   };
 };
