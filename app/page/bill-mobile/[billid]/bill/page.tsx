@@ -100,6 +100,7 @@ export default function PageDetail() {
     const resBill = await billServices.findBillById(params.billid);
     if (!checkFristBillWithDraw) {
       await billServices.updateBill(params.billid, {
+        billStatus: "INPROGRESS",
         billWithdrawStatus: "INPROGRESS",
       });
       await billServices.createBillWithdraw({

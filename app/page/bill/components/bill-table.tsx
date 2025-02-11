@@ -73,8 +73,8 @@ export const BillTable: React.FC<Props> = ({
     },
     {
       title: "วันที่",
-      dataIndex: "createdAt",
-      key: "createdAt",
+      dataIndex: "billDate",
+      key: "billDate",
       render: formatDateTime,
     },
     {
