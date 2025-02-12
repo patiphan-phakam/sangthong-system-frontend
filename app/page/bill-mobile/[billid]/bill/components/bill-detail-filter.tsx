@@ -13,8 +13,9 @@ import {
   Image,
   Tabs,
   InputProps,
+  InputRef,
 } from "antd";
-import React, { ChangeEvent, useState } from "react";
+import React, { ChangeEvent, RefObject, useState } from "react";
 import {
   TdataBillWithdrawDetailCreate,
   TdataBillWithDrawDetail,
@@ -32,6 +33,8 @@ type Props = {
   setManagementData: (data: TmanagementDataDetail) => void;
   searchInputProps: any;
   reloadInput: boolean;
+  formSearch: FormInstance;
+  inputRef: RefObject<InputRef>;
 };
 
 export const BillDetailFilter: React.FC<Props> = ({
@@ -40,10 +43,11 @@ export const BillDetailFilter: React.FC<Props> = ({
   setManagementData,
   searchInputProps,
   reloadInput,
+  formSearch,
+  inputRef,
 }) => {
   const useAxiosAuth = UseAxiosAuth();
   const billServices = BillServices(useAxiosAuth);
-  const [formSearch] = useForm();
   const [formSearchBarCode] = useForm();
   const [modalConfrim, setModalConfrim] = useState<boolean>(false);
   // const [dataSearch, setDataSearch] = useState<TdataBillWithDrawDetail[]>([]);
@@ -136,6 +140,7 @@ export const BillDetailFilter: React.FC<Props> = ({
             <Input
               loading={reloadInput}
               allowClear
+              ref={inputRef}
               placeholder={"ค้นหาสินค้า"}
               {...searchInputProps}
             />
