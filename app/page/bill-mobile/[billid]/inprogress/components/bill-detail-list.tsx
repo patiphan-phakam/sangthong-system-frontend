@@ -152,27 +152,27 @@ export const BillDetailList: React.FC<Props> = ({
                     }`}</Tag>
                   </div>
                   <div className="md:w-1/2">
-                    <Tag>
+                    <Tag color="#f10f68 ">
                       {
-                        <div className=" text-default font-bold">
+                        <div className="font-bold">
                           {`จำนวน ${detail.billDetail?.proNum ?? ""} ${
                             detail.billDetail?.proUnit ?? ""
                           }`}
                         </div>
                       }
                     </Tag>
-                    <Tag>
+                    <Tag color="#f1870f">
                       {
-                        <div className=" text-default font-bold">
+                        <div className=" font-bold">
                           {`  ${formatNumberWithCommas(
                             +detail.proPrice
                           )} บาท /${billDetailValues[indexRow].proUnit}`}
                         </div>
                       }
                     </Tag>
-                    <Tag>
+                    <Tag color="#108ee9">
                       {
-                        <div className=" text-default font-bold">
+                        <div className="  font-bold">
                           {`${
                             billDetailValues[indexRow].proPrice
                               ? formatNumberWithCommas(

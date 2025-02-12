@@ -12,8 +12,9 @@ import {
   Spin,
   Image,
   Tabs,
+  InputRef,
 } from "antd";
-import React, { ChangeEvent, useState } from "react";
+import React, { ChangeEvent, RefObject, useState } from "react";
 
 import BillServices from "../../../services/bill.service";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
@@ -33,6 +34,8 @@ type Props = {
   confrimSearch: (event: ChangeEvent<HTMLInputElement>) => void;
   searchInputProps: any;
   reloadInput: boolean;
+  inputRef: RefObject<InputRef>;
+  formSearch: FormInstance;
 };
 
 export const BillDetailFilter: React.FC<Props> = ({
@@ -42,18 +45,18 @@ export const BillDetailFilter: React.FC<Props> = ({
   confrimSearch,
   searchInputProps,
   reloadInput,
+  inputRef,
+  formSearch,
 }) => {
   const useAxiosAuth = UseAxiosAuth();
   const billServices = BillServices(useAxiosAuth);
   const billCheckServices = BillCheckServices(useAxiosAuth);
-  const [formSearch] = useForm();
   const [formSearchBarCode] = useForm();
   const [modalConfrim, setModalConfrim] = useState<boolean>(false);
   // const [dataSearch, setDataSearch] = useState<TdataBillWithDrawDetail[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [isSuccess, setIsSuccess] = useState<boolean>(false);
   const [isFail, setIsFail] = useState<boolean>(false);
-
   const [optionProductUnit, setOptionProductUnit] = useState<
     {
       id: number;
@@ -139,6 +142,7 @@ export const BillDetailFilter: React.FC<Props> = ({
             <Input
               loading={reloadInput}
               allowClear
+              ref={inputRef}
               placeholder={"ค้นหาสินค้า"}
               {...searchInputProps}
             />

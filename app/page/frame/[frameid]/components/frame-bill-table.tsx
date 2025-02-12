@@ -223,6 +223,8 @@ export const FrameBillTable: React.FC<Props> = ({
         dataSource={managementData.dataBill}
         pagination={managementData.pagination}
         key={"id"}
+        size="small"
+        scroll={{ x: "max-content" }}
       />
     </ConfigProvider>
   );

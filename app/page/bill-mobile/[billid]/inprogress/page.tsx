@@ -15,8 +15,9 @@ import {
   message,
   UploadFile,
   Switch,
+  InputRef,
 } from "antd";
-import React, { ChangeEvent, useEffect, useState } from "react";
+import React, { ChangeEvent, useEffect, useRef, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
 import BillServices from "../../services/bill.service";
@@ -48,6 +49,8 @@ export default function PageDetail() {
   const [loadingSave, setLoadingSave] = useState<boolean>(false);
   const [formFilter] = useForm();
   const [modal, contextHolder] = Modal.useModal();
+  const [formSearch] = useForm();
+  const inputRef = useRef<InputRef>(null);
   const [billDetailValues, setBillDetailValues] = useState<
     TBillDetailFormData[]
   >([]);
@@ -385,6 +388,12 @@ export default function PageDetail() {
         })
         .catch((err) => message.error("ผิดพลาด"));
 
+      formSearch.setFieldValue("billDetailId", "");
+      inputRef.current?.focus();
+      setManagementData({
+        ...managementData,
+        loading: true,
+      });
       setLoadingSave(false);
     }
   }
@@ -413,6 +422,7 @@ export default function PageDetail() {
       });
     }
   }
+
   function handdleDeleteImage(bciId: string): void {
     Modal.confirm({
       title: "แน่ใจแล้วใช่ไหม ?",
@@ -441,6 +451,7 @@ export default function PageDetail() {
       accumulator + Number(cerent.proNum) * Number(cerent.proPrice),
     0
   );
+
   return (
     <Spin spinning={managementData.loading} size="large">
       <Card styles={{ body: { padding: 1 } }}>
@@ -459,6 +470,8 @@ export default function PageDetail() {
             confrimSearch={confrimSearch}
             searchInputProps={searchInputProps}
             reloadInput={reloadInput}
+            inputRef={inputRef}
+            formSearch={formSearch}
           />
           <div className="grid sm:grid-cols-2 md:grid-cols-6 gap-1">
             <div className=" sm:col-span-2 md:col-span-4">

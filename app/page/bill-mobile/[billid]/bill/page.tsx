@@ -15,8 +15,9 @@ import {
   message,
   Switch,
   InputProps,
+  InputRef,
 } from "antd";
-import React, { ChangeEvent, useEffect, useState } from "react";
+import React, { ChangeEvent, useEffect, useRef, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
 import BillServices from "../../services/bill.service";
@@ -42,6 +43,8 @@ export default function PageDetail() {
   }>();
   const [loadingSave, setLoadingSave] = useState<boolean>(false);
   const [formFilter] = useForm();
+  const [formSearch] = useForm();
+  const inputRef = useRef<InputRef>(null);
   const [modal, contextHolder] = Modal.useModal();
   const [billDetailValues, setBillDetailValues] = useState<
     TBillDetailFormData[]
@@ -372,6 +375,12 @@ export default function PageDetail() {
           changeTab(tabType);
         })
         .catch((err) => message.error("ผิดพลาด"));
+      formSearch.setFieldValue("billDetailId", "");
+      inputRef.current?.focus();
+      setManagementData({
+        ...managementData,
+        loading: true,
+      });
       setLoadingSave(false);
     }
   }
@@ -433,6 +442,8 @@ export default function PageDetail() {
             setManagementData={setManagementData}
             searchInputProps={searchInputProps}
             reloadInput={reloadInput}
+            formSearch={formSearch}
+            inputRef={inputRef}
           />
           <div className="grid sm:grid-cols-2 md:grid-cols-6 gap-1">
             <div className=" sm:col-span-2 md:col-span-4">
@@ -497,6 +508,7 @@ export default function PageDetail() {
               billDetailValues={billDetailValues}
               onConfirmBillDetail={onConfirmBillDetail}
               onConfirmNoBillDetail={onConfirmNoBillDetail}
+
             />
           </Spin>
         </div>
