@@ -221,20 +221,6 @@ export const BillTable: React.FC<Props> = ({
     billStatus: string,
     billType: "bill" | "inprogress" | "pack"
   ) => {
-    // if (billType === "bill") {
-    //   billStatus === "INPROGRESS"
-    //     ? confirmEdit(billId, billType)
-    //     : router.push(`bill-mobile/${billId}/${billType}`);
-    // } else if (billType === "inprogress") {
-    //   billStatus === "INPROGRESS"
-    //     ? confirmEdit(billId, billType)
-    //     : router.push(`bill-mobile/${billId}/${billType}`);
-    // } else {
-    //   billStatus === "INPROGRESS"
-    //     ? confirmEdit(billId, billType)
-    //     : router.push(`bill-mobile/${billId}/${billType}`);
-    // }
-
     billStatus === "INPROGRESS"
       ? confirmEdit(billId, billType)
       : router.push(`bill-mobile/${billId}/${billType}`);
