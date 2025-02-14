@@ -162,7 +162,15 @@ export const BillTable: React.FC<Props> = ({
       title: "หมายเหตุ",
       dataIndex: "remark",
       key: "remark",
-      render: (data) => (data && data !== "null" ? data : ""),
+      render: (data) => {
+        return (
+          <div className="w-24">
+            <Tooltip title={data ? data : ""}>
+              <Text ellipsis>{data ? data : ""}</Text>
+            </Tooltip>
+          </div>
+        );
+      },
     },
     {
       title: "สถานะบิล",
