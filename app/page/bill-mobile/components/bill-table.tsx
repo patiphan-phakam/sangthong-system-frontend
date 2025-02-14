@@ -163,10 +163,12 @@ export const BillTable: React.FC<Props> = ({
       dataIndex: "remark",
       key: "remark",
       render: (data) => {
+        console.log(data);
+
         return (
           <div className="w-24">
-            <Tooltip title={data ? data : ""}>
-              <Text ellipsis>{data ? data : ""}</Text>
+            <Tooltip title={data !== "null" ? data : "-"}>
+              <Text ellipsis>{data !== "null" ? data : "-"}</Text>
             </Tooltip>
           </div>
         );
