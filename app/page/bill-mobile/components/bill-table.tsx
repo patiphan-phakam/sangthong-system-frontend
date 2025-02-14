@@ -163,8 +163,6 @@ export const BillTable: React.FC<Props> = ({
       dataIndex: "remark",
       key: "remark",
       render: (data) => {
-        console.log(data);
-
         return (
           <div className="w-24">
             <Tooltip title={data !== "null" ? data : "-"}>

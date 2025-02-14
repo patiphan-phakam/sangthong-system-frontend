@@ -192,7 +192,7 @@ export const BillDetailList: React.FC<Props> = ({
                     billDetailValues[indexRow]?.countStock !== undefined && (
                       <div className=" md:w-1/2">
                         {billDetailValues[indexRow].countStock === 0 && (
-                          <Tag className="m-1 font-bold">`-`</Tag>
+                          <Tag className="m-1 font-bold">-</Tag>
                         )}
                         {Number(billDetailValues[indexRow].countStock) < 0 && (
                           <Tag className="m-1 font-bold" color="#f50">

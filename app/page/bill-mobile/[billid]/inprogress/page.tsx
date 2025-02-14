@@ -339,7 +339,6 @@ export default function PageDetail() {
   }
 
   async function onConfirmBillDetail(indexRow: number): Promise<void> {
-    setLoadingSave(true);
     const data = billDetailValues[indexRow];
     if (data) {
       const totalPrice = billDetailValues.reduce(
@@ -347,7 +346,15 @@ export default function PageDetail() {
           accumulator + Number(cerent.proNum) * Number(cerent.proPrice),
         0
       );
+      // play audio
+      const resAudio = await billServices.voiceText(
+        `${data.proNum} ${data.proUnit}`
+      );
+      const audioUrl = URL.createObjectURL(resAudio);
+      const audio = new Audio(audioUrl);
+      audio.play();
 
+      setLoadingSave(true);
       await billServices
         .updateBill(params.billid, {
           totalPrice: totalPrice,

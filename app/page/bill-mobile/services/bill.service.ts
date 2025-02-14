@@ -14,6 +14,8 @@ import {
   TdataBillWithdrawDetailCreate,
   TdataBillWithdrawUpdate,
 } from "../common";
+import axios from "@/app/lib/axios/axios";
+import { default as axiosdefault } from "axios";
 
 export interface ITBillServices {
   findBills: (
@@ -96,6 +98,7 @@ export interface ITBillServices {
     skip?: number,
     take?: number
   ) => Promise<{ data: TdataBill[]; total: number }>;
+  voiceText: (value: string) => Promise<any>;
 }
 
 const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
@@ -107,6 +110,7 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
   const productUnit = `api/product-unit`;
   const productPeice = `api/product-price`;
   const productBarcodeUrl = `api/product-barcode`;
+  const textspeakUrl = `http://sangthongadmin.com/textspeak`;
 
   return {
     //Bill
@@ -294,6 +298,17 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
         .get(`${billUrl}/bill-by-frame-id/${frameId}`, {
           params: { take: take, skip: skip },
         })
+        .then((res) => res.data);
+    },
+    voiceText: async (value) => {
+      return await axiosdefault
+        .post(
+          `${textspeakUrl}/speak`,
+          {
+            text: value,
+          },
+          { responseType: "blob" }
+        )
         .then((res) => res.data);
     },
   };
