@@ -55,7 +55,7 @@ export const BillTable: React.FC<Props> = ({
       dataIndex: "id",
       key: "id",
       render: (id: number, row: TdataBill, index: number) => {
-        // checkBillStatus;
+        checkBillStatus;
         if (
           managementData.pagination.current &&
           managementData.pagination.pageSize
