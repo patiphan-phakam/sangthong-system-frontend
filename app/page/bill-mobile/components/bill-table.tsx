@@ -55,7 +55,7 @@ export const BillTable: React.FC<Props> = ({
       dataIndex: "id",
       key: "id",
       render: (id: number, row: TdataBill, index: number) => {
-        checkBillStatus;
+        // checkBillStatus;
         if (
           managementData.pagination.current &&
           managementData.pagination.pageSize
@@ -265,13 +265,15 @@ export const BillTable: React.FC<Props> = ({
       },
     });
   };
-
   return (
     <Table
       size="small"
       dataSource={managementData.dataBill}
       columns={columns}
-      pagination={{ defaultPageSize: 100, total: managementData.dataBillCount }}
+      pagination={{
+        defaultPageSize: 100,
+        total: managementData.dataBillCount,
+      }}
       onChange={onChangePagination}
       rowKey={(data, index?: number) => data.id}
       scroll={{ x: "max-content" }}

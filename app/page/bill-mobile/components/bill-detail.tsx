@@ -11,7 +11,7 @@ import {
   TableProps,
   Typography,
 } from "antd";
-import React from "react";
+import React, { useState } from "react";
 import { TdataBillDetail, TmanagementData } from "../common";
 import { CheckCircleFilled, CloseCircleFilled } from "@ant-design/icons";
 import { formatDateTimeTh } from "@/utils";
@@ -21,6 +21,8 @@ type Props = {
   form: any;
   onCancelModal: () => void;
   dataBillDetail: any;
+  setPaginationDetail: (data: any) => void;
+  paginationDetail: any;
 };
 
 export const BillDetail: React.FC<Props> = ({
@@ -28,7 +30,11 @@ export const BillDetail: React.FC<Props> = ({
   form,
   onCancelModal,
   dataBillDetail,
+  setPaginationDetail,
+  paginationDetail,
 }) => {
+  const [loadingTable, setloadingTable] = useState<boolean>(false);
+
   const layout = {
     labelCol: {
       xs: { span: 8 },
@@ -48,7 +54,16 @@ export const BillDetail: React.FC<Props> = ({
       title: "ลำดับ",
       dataIndex: "id",
       key: "id",
-      render: (value: number, row: TdataBillDetail, index: number) => index + 1,
+      render: (value: number, row: TdataBillDetail, index: number) => {
+        if (paginationDetail.current && paginationDetail.pageSize) {
+          return (
+            paginationDetail.pageSize * (paginationDetail.current - 1) +
+            1 +
+            index
+          );
+        }
+        return null;
+      },
     },
     {
       title: "สถานะ",
@@ -101,6 +116,13 @@ export const BillDetail: React.FC<Props> = ({
       align: "right",
     },
   ];
+
+  const onChangePagination = (pagination: TablePaginationConfig) => {
+    setloadingTable(true);
+    setPaginationDetail({ ...pagination });
+    setloadingTable(false);
+  };
+
   return (
     <Modal
       open={managementData.statusModal}
@@ -185,10 +207,15 @@ export const BillDetail: React.FC<Props> = ({
           columns={columns}
           rowKey={(e) => e.id}
           size="small"
+          onChange={onChangePagination}
           scroll={{ x: "max-content" }}
           pagination={{
             defaultPageSize: 100,
+            total: dataBillDetail?.length,
+            showSizeChanger: false,
+            current: paginationDetail.current,
           }}
+          loading={loadingTable}
         />
       </div>
     </Modal>
