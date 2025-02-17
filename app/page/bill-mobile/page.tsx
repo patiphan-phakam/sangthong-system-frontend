@@ -32,6 +32,11 @@ export default function Page() {
   const billServices = BillServices(useAxiosAuth);
   const [form] = useForm();
   const [formFilter] = useForm();
+  const [paginationDetail, setPaginationDetail] = useState<any>({
+    total: 0,
+    current: 1,
+    pageSize: 100,
+  });
   const [managementData, setManagementData] = useState<TmanagementData>({
     pagination: {
       total: 0,
@@ -140,6 +145,7 @@ export default function Page() {
   const onCancelModal = async () => {
     form.resetFields();
     setManagementData({ ...managementData, statusModal: false });
+    setPaginationDetail({ ...paginationDetail, current: 1, pageSize: 100 });
   };
 
   return (
@@ -169,6 +175,8 @@ export default function Page() {
           managementData={managementData}
           onCancelModal={onCancelModal}
           dataBillDetail={dataBillDetail}
+          setPaginationDetail={setPaginationDetail}
+          paginationDetail={paginationDetail}
         />
       </Card>
     </Spin>
