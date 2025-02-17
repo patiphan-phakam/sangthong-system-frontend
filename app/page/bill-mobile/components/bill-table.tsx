@@ -85,7 +85,7 @@ export const BillTable: React.FC<Props> = ({
               size="small"
               type="primary"
               onClick={() =>
-                onClickBill(billId, record.billWithdrawStatus, `bill`)
+                onClickBill(billId, record.billWithdrawStatus, `bills`)
               }
             >
               เบิก
@@ -227,7 +227,7 @@ export const BillTable: React.FC<Props> = ({
   const onClickBill = async (
     billId: string,
     billStatus: string,
-    billType: "bill" | "inprogress" | "pack"
+    billType: "bill" | "inprogress" | "pack" | "bills"
   ) => {
     billStatus === "INPROGRESS"
       ? confirmEdit(billId, billType)
@@ -236,7 +236,7 @@ export const BillTable: React.FC<Props> = ({
 
   const confirmEdit = (
     billId: string,
-    billType: "bill" | "inprogress" | "pack"
+    billType: "bill" | "inprogress" | "pack" | "bills"
   ) => {
     confirm({
       title: "ยื่นยันที่จะกำเนินการต่อหรือไม่?",

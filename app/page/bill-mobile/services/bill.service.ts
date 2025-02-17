@@ -13,6 +13,7 @@ import {
   TdataBillWithDrawDetail,
   TdataBillWithdrawDetailCreate,
   TdataBillWithdrawUpdate,
+  TUnit,
 } from "../common";
 import axios from "@/app/lib/axios/axios";
 import { default as axiosdefault } from "axios";
@@ -86,7 +87,7 @@ export interface ITBillServices {
   updateBillWithdrawDetailMobile: (bwddId: string, form: any) => Promise<any>;
   createManyBillWithdrawDetail: (billId: string) => Promise<any>;
   createBillLog: (createForm: TbillDetailLog) => Promise<any>;
-  findProductUnit: (proId: string) => Promise<any>;
+  findProductUnit: (proId: string) => Promise<TUnit[]>;
   findPriceBySelectProduct: (proId: string, orderPrice: string) => Promise<any>;
   CompleteBill: (id: number) => Promise<any>;
   searchProductBarCodeBill: (

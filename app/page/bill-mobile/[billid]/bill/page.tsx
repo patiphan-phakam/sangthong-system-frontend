@@ -86,17 +86,14 @@ export default function PageDetail() {
       };
 
   useEffect(() => {
-    if (managementData.loading) featchData();
+    featchDataDefault();
+  }, []);
+  useEffect(() => {
+    if (managementData.loading) featchDataReload();
   }, [managementData.loading]);
-
   const delay = (ms: number) =>
     new Promise((resolve) => setTimeout(resolve, ms));
-
-  const featchData = async () => {
-    const skip =
-      (Number(managementData.pagination.current) - 1) *
-      Number(managementData.pagination.pageSize);
-    const take = Number(managementData.pagination.pageSize);
+  const featchDataDefault = async () => {
     console.time("checkFristBillWithDraw");
     const checkFristBillWithDraw = await billServices.findWithdrawByBillId(
       params.billid
@@ -155,6 +152,9 @@ export default function PageDetail() {
         detail: "เช็คของ",
       });
     }
+  };
+  const featchDataReload = async () => {
+    const resBill = await billServices.findBillById(params.billid);
     console.time("resbBillDetiil");
     const resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
       billId: params.billid,
