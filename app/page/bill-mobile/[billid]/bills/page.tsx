@@ -94,14 +94,14 @@ export default function PageDetail() {
   const delay = (ms: number) =>
     new Promise((resolve) => setTimeout(resolve, ms));
   const featchDataDefault = async () => {
-    console.time("checkFristBillWithDraw");
+    // console.time("checkFristBillWithDraw");
     const checkFristBillWithDraw = await billServices.findWithdrawByBillId(
       params.billid
     );
-    console.timeEnd("checkFristBillWithDraw");
-    console.time("resBill");
+    // console.timeEnd("checkFristBillWithDraw");
+    // console.time("resBill");
     const resBill = await billServices.findBillById(params.billid);
-    console.timeEnd("resBill");
+    // console.timeEnd("resBill");
     if (!checkFristBillWithDraw) {
       await billServices.updateBill(params.billid, {
         billStatus: "INPROGRESS",
@@ -130,11 +130,11 @@ export default function PageDetail() {
       });
     }
 
-    console.time("checkFristBillCheck");
+    // console.time("checkFristBillCheck");
     const checkFristBillCheck = await billCheckServices.findCheckByBillId(
       params.billid
     );
-    console.timeEnd("checkFristBillCheck");
+    // console.timeEnd("checkFristBillCheck");
     if (!checkFristBillCheck) {
       await billServices.updateBill(params.billid, {
         billCheckStatus: "NEW",
@@ -159,15 +159,15 @@ export default function PageDetail() {
     //   Number(managementData.pagination.pageSize);
     // const take = Number(managementData.pagination.pageSize);
     const resBill = await billServices.findBillById(params.billid);
-    console.time("resbBillDetiil");
+    // console.time("resbBillDetiil");
     const resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
       billId: params.billid,
       search: undefined,
       status: tabType !== "TOTAL" ? tabType : undefined,
     });
-    console.timeEnd("resbBillDetiil");
+    // console.timeEnd("resbBillDetiil");
     const defaultValues: TBillDetailFormData[] = [];
-    console.time("billDetails");
+    // console.time("billDetails");
     const billDetails = await Promise.all(
       resbBillDetiil.data.map(async (detail) => {
         defaultValues.push({
@@ -183,12 +183,12 @@ export default function PageDetail() {
         return { ...detail };
       })
     );
-    console.timeEnd("billDetails");
-    console.time("resBillWithdraw");
+    // console.timeEnd("billDetails");
+    // console.time("resBillWithdraw");
     const resBillWithdraw = await billServices.findWithdrawByBillId(
       params.billid
     );
-    console.timeEnd("resBillWithdraw");
+    // console.timeEnd("resBillWithdraw");
     setLoadingSave(false);
     setManagementData({
       ...managementData,
@@ -420,7 +420,7 @@ export default function PageDetail() {
   async function onConfirmBillDetail(indexRow: number): Promise<void> {
     const data = billDetailValues[indexRow];
     if (data) {
-      console.time(`Calculate Total Price`);
+      // console.time(`Calculate Total Price`);
       const units = await getProductUnit(data.proId);
       const unit = units.find((unit) => unit.unitName === data.proUnit);
       if (unit) {
@@ -434,28 +434,28 @@ export default function PageDetail() {
         (accumulator, cerent) => accumulator + Number(cerent.proPriceTotal),
         0
       );
-      console.timeEnd(`totalPrice`);
+      // console.timeEnd(`totalPrice`);
       // play audio
-      console.time(`resAudio`);
+      // console.time(`resAudio`);
       const resAudio = await billServices.voiceText(
         `${data.proNum} ${data.proUnit}`
       );
       const audioUrl = URL.createObjectURL(resAudio);
       const audio = new Audio(audioUrl);
       audio.play();
-      console.timeEnd(`resAudio`);
+      // console.timeEnd(`resAudio`);
 
       setLoadingSave(true);
       try {
-        console.time(`updateBill`);
+        // console.time(`updateBill`);
         const updateBill = await billServices.updateBill(params.billid, {
           totalPrice: totalPrice,
         });
-        console.timeEnd(`updateBill`);
+        // console.timeEnd(`updateBill`);
         if (updateBill) {
           message.success("อัพเดทข้อมูลสำเร็จ");
         }
-        console.time(`resUpdateBillWithDraw`);
+        // console.time(`resUpdateBillWithDraw`);
         const resUpdateBillWithDraw =
           await billServices.updateBillWithdrawDetailMobile(data.bwddId, {
             proNum: data.proNum,
@@ -463,18 +463,18 @@ export default function PageDetail() {
             status: "COMPLETE",
             proPriceTotal: String(data.proPriceTotal),
           });
-        console.timeEnd(`resUpdateBillWithDraw`);
+        // console.timeEnd(`resUpdateBillWithDraw`);
         if (resUpdateBillWithDraw) {
-          console.time(`findBillCheckDetailMobile`);
+          // console.time(`findBillCheckDetailMobile`);
           const resBillCheck =
             await billCheckServices.findBillCheckDetailMobile({
               billId: params.billid,
               search: data.proId,
               status: undefined,
             });
-          console.timeEnd(`findBillCheckDetailMobile`);
+          // console.timeEnd(`findBillCheckDetailMobile`);
           if (resBillCheck && resBillCheck.data.length > 0) {
-            console.time(`updateBillCheckDetailMobile`);
+            // console.time(`updateBillCheckDetailMobile`);
             await billCheckServices.updateBillCheckDetailMobile(
               resBillCheck.data[0].bcdId,
               {
@@ -483,7 +483,7 @@ export default function PageDetail() {
                 proPriceTotal: String(data.proPriceTotal),
               }
             );
-            console.timeEnd(`updateBillCheckDetailMobile`);
+            // console.timeEnd(`updateBillCheckDetailMobile`);
             message.success("อัพเดทข้อมูลสำเร็จ");
             changeTab(tabType);
             formSearch.setFieldValue("billDetailId", "");
@@ -509,7 +509,7 @@ export default function PageDetail() {
         (accumulator, cerent) => accumulator + Number(cerent.proPriceTotal),
         0
       );
-      console.time(`updateBill`);
+      // // console.time(`updateBill`);
       await billServices.updateBill(params.billid, {
         totalPrice: totalPrice,
       });

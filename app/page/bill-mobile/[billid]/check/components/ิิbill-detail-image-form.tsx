@@ -74,8 +74,8 @@ export const BillDetailImageForm: React.FC<Props> = ({
     <>
       <div className=" flex  flex-wrap gap-2 ">
         {images &&
-          images.map((img) => (
-            <div>
+          images.map((img, index) => (
+            <div key={index}>
               <div className=" h-25">
                 <Image
                   // wrapperStyle={{ display: "none" }}

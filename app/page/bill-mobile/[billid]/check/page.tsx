@@ -347,15 +347,15 @@ export default function PageDetail() {
   async function onConfirmBillDetail(indexRow: number): Promise<void> {
     const data = billDetailValues[indexRow];
     if (data) {
-      console.time(`Calculate Total Price`);
+      // console.time(`Calculate Total Price`);
       const units = await getProductUnit(data.proId);
-      console.log(units);
+      // console.log(units);
       const unit = units.find((unit) => unit.unitName === data.proUnit);
       if (unit) {
         data.proPriceTotal = data?.proPrice
           ? (data.proPrice / unit.unitNumPrice) * Number(data.proNum)
           : 0;
-        console.log(data.proPriceTotal);
+        // console.log(data.proPriceTotal);
       } else {
         data.proPriceTotal = 0;
       }
@@ -425,13 +425,13 @@ export default function PageDetail() {
     const billCheckId = managementData.dataBillCheck?.billCheckId;
     if (billCheckId) {
       fileList.map(async (file, index) => {
-        console.log("Processing file:", file);
+        // console.log("Processing file:", file);
         if (file.originFileObj instanceof File) {
           let formData: any = new FormData();
           formData.append("file", file.originFileObj);
           try {
             await billCheckServices.uploadBillCheckImage(billCheckId, formData);
-            console.log("Upload successful");
+            // console.log("Upload successful");
           } catch (error) {
             console.error("Upload failed:", error);
           }

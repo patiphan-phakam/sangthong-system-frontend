@@ -51,22 +51,18 @@ export const BillDetailList: React.FC<Props> = ({
           Number(dataRow.proNum ? dataRow.proNum : 0) -
           Number(detail.billDetail?.proNum);
       } else {
-        const mianUnit: TUnit | undefined = detail.proUnits
+        const withDrawUnit: TUnit | undefined = detail.proUnits
           ? detail.proUnits.find(
               (unit: TUnit) => unit.unitName === detail.billDetail?.proUnit
             )
           : undefined;
         let selectNum = 0;
-        if (mianUnit?.unitNum && selectedUnit?.unitNum) {
+        if (withDrawUnit?.unitNum && selectedUnit?.unitNum) {
           selectNum =
-            (Number(dataRow.proNum) * selectedUnit?.unitNum
-              ? selectedUnit.unitNum
-              : 0) / mianUnit?.unitNum
-              ? mianUnit.unitNum
-              : 0;
+            Number(dataRow.proNum) * selectedUnit?.unitNum -
+            Number(detail.billDetail?.proNum) * withDrawUnit.unitNum;
+          countStock = selectNum / withDrawUnit?.unitNum;
         }
-
-        countStock = selectNum - Number(detail.billDetail?.proNum);
       }
       data[indexRow] = {
         ...dataRow,
@@ -82,7 +78,7 @@ export const BillDetailList: React.FC<Props> = ({
       ...data[index],
       proNum: String(Number(data[index].proNum) + 1),
     };
-    console.log(data[index]);
+    // console.log(data[index]);
     setBillDetailValues(data);
   };
 
@@ -185,13 +181,17 @@ export const BillDetailList: React.FC<Props> = ({
                         {Number(billDetailValues[indexRow].countStock) < 0 && (
                           <Tag className="m-1 font-bold" color="#f50">
                             ขาด :
-                            {-Number(billDetailValues[indexRow].countStock)}
+                            {(-Number(
+                              billDetailValues[indexRow].countStock
+                            )).toFixed(2)}
                           </Tag>
                         )}
                         {Number(billDetailValues[indexRow].countStock) > 0 && (
                           <Tag className="m-1 font-bold" color="#108ee9">
                             เกิน :
-                            {Number(billDetailValues[indexRow].countStock)}
+                            {Number(
+                              billDetailValues[indexRow].countStock
+                            ).toFixed(2)}
                           </Tag>
                         )}
                       </div>
