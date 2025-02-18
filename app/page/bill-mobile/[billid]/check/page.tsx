@@ -469,12 +469,6 @@ export default function PageDetail() {
     });
   }
 
-  const total = billDetailValues.reduce(
-    (accumulator, cerent) =>
-      accumulator + Number(cerent.proNum) * Number(cerent.proPrice),
-    0
-  );
-
   return (
     <Spin spinning={managementData.loading} size="large">
       <Card styles={{ body: { padding: 1 } }}>
@@ -528,7 +522,8 @@ export default function PageDetail() {
               </Spin>
             </div>
             <div className="sm:col-span-1 md:col-span-1 ">
-              รวม {formatNumberWithCommas(total)} บาท
+              รวม {formatNumberWithCommas(managementData.dataBill?.totalPrice)}{" "}
+              บาท
             </div>
             <div className="sm:col-span-1 md:col-span-1  flex justify-end">
               <Switch
