@@ -196,14 +196,16 @@ export const BillDetailList: React.FC<Props> = ({
                         )}
                         {Number(billDetailValues[indexRow].countStock) < 0 && (
                           <Tag className="m-1 font-bold" color="#f50">
-                            ขาด :
-                            {-Number(billDetailValues[indexRow].countStock)}
+                            {`ขาด : ${-Number(
+                              billDetailValues[indexRow].countStock
+                            )}`}
                           </Tag>
                         )}
                         {Number(billDetailValues[indexRow].countStock) > 0 && (
                           <Tag className="m-1 font-bold" color="#108ee9">
-                            เกิน :
-                            {Number(billDetailValues[indexRow].countStock)}
+                            {`เกิน : ${Number(
+                              billDetailValues[indexRow].countStock
+                            )}`}
                           </Tag>
                         )}
                       </div>
