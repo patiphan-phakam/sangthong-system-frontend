@@ -214,7 +214,6 @@ export type TBillDetailMobile = {
   proImage: string;
   shelfId?: string;
   stock?: number;
-  units?: any;
   status: string;
   billDetail?: { proNum: string; proUnit: string };
   proUnits: TUnit[];

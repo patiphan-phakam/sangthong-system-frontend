@@ -38,25 +38,25 @@ export const BillDetailList: React.FC<Props> = ({
   onConfirmBillDetail,
   onConfirmNoBillDetail,
 }) => {
-  useEffect(() => {
-    const data = billDetailValues;
-    managementData.dataBillDetail.map((detail, indexRow) => {
-      let dataRow = data[indexRow];
-      // const selectedUnit: TUnit = detail.units.find(
-      //   (unit: TUnit) => unit.unitName === dataRow.proUnit
-      // );
+  // useEffect(() => {
+  //   const data = billDetailValues;
+  //   managementData.dataBillDetail.map((detail, indexRow) => {
+  //     let dataRow = data[indexRow];
+  //     // const selectedUnit: TUnit = detail.units.find(
+  //     //   (unit: TUnit) => unit.unitName === dataRow.proUnit
+  //     // );
 
-      // const price =
-      //   Number(detail.proPrice) /
-      //   (selectedUnit?.unitNumPrice ? selectedUnit.unitNumPrice : 1);
-      data[indexRow] = {
-        ...dataRow,
-        proId: detail.proId,
-        // proPrice: price,
-      };
-    });
-    setBillDetailValues(data);
-  }, [managementData.dataBillDetail]);
+  //     // const price =
+  //     //   Number(detail.proPrice) /
+  //     //   (selectedUnit?.unitNumPrice ? selectedUnit.unitNumPrice : 1);
+  //     data[indexRow] = {
+  //       ...dataRow,
+  //       proId: detail.proId,
+  //       // proPrice: price,
+  //     };
+  //   });
+  //   setBillDetailValues(data);
+  // }, [managementData.dataBillDetail]);
   const increment = (index: number) => {
     const data = billDetailValues;
     data[index] = {
