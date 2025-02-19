@@ -360,8 +360,7 @@ export default function PageDetail() {
         data.proPriceTotal = 0;
       }
       const totalPrice = billDetailValues.reduce(
-        (accumulator, cerent) =>
-          accumulator + accumulator + Number(cerent.proPriceTotal),
+        (accumulator, cerent) => accumulator + Number(cerent.proPriceTotal),
         0
       );
       // play audio
