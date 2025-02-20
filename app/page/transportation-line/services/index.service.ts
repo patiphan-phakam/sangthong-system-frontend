@@ -7,6 +7,7 @@ import {
   TdataTransportUpdateDto,
 } from "../common";
 import message from "antd/es/message";
+import dayjs from "dayjs";
 
 export interface ITtransportServices {
   findTransports: (
@@ -19,6 +20,10 @@ export interface ITtransportServices {
   findTransportsLineByTptlId: (
     tptlId: string
   ) => Promise<{ data: ITTransport[]; total: number }>;
+  findListBillByTptlId: (
+    tptlId: string,
+    date: string | dayjs.Dayjs
+  ) => Promise<any>;
   findCustomerList: () => Promise<ITCustomer[]>;
   //   findtransportBytransportId: (transportId: string) => Promise<ITtransports>;
   createTransport: (
@@ -59,6 +64,14 @@ const TransportServices = (
       return await axiosInstance
         .get(`${transportationLineUrl}`, {
           params: { query: { tptlId: tptlId } },
+        })
+        .then((res) => res.data);
+    },
+    findListBillByTptlId: async (tptlId, date) => {
+      const params = { date: date };
+      return await axiosInstance
+        .get(`${transportationLineUrl}/listbill/${tptlId}`, {
+          params,
         })
         .then((res) => res.data);
     },

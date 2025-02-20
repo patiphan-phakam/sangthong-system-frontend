@@ -171,9 +171,9 @@ export const MenuSider = [
         roles: [groupRolesConfig.frame, groupRolesConfig.admin],
       },
       {
-        key: `frame/description`,
+        key: `frame/list`,
         icon: <FileTextOutlined />,
-        label: "Description",
+        label: "list",
         roles: [groupRolesConfig.frame, groupRolesConfig.admin],
       },
     ],
