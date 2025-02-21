@@ -14,11 +14,12 @@ import {
   Space,
   Table,
   TableProps,
+  Transfer,
   Upload,
   UploadFile,
   UploadProps,
 } from "antd";
-import React from "react";
+import React, { useEffect } from "react";
 import { checkBillStatus } from "@/utils/check-status";
 import { formatDateTime, formatNumberWithCommas } from "@/utils";
 import { ITypeCar } from "@/app/page/car-management/cars/common";
@@ -29,13 +30,20 @@ import { now } from "next-auth/client/_utils";
 import dayjs from "dayjs";
 
 type Props = {
-  createForm: FormInstance<any>;
+  createForm: FormInstance;
   carDetails: ITypeCar[];
   transportations: TdataTransport[];
   imageCars: UploadFile[];
   handdleSelectCar: (carId: string) => void;
   handleSetImageCars: (newFileList: UploadFile<any>[]) => void;
   handdleSaveFrame: (values: any) => void;
+  onChangSelectLise: (
+    value: string,
+    option:
+      | { value: string; label: string }
+      | { value: string; label: string }[]
+  ) => void;
+  onChangeDateBill: (value: any) => void;
 };
 
 export const CreateFrameForm: React.FC<Props> = ({
@@ -46,8 +54,9 @@ export const CreateFrameForm: React.FC<Props> = ({
   handdleSelectCar,
   handleSetImageCars,
   handdleSaveFrame,
+  onChangSelectLise,
+  onChangeDateBill,
 }) => {
-  createForm.setFieldValue("date", dayjs().format("DD/MM/YYYY"));
   const handleChangeImage: UploadProps["onChange"] = ({
     fileList: newFileList,
   }) => {
@@ -76,7 +85,7 @@ export const CreateFrameForm: React.FC<Props> = ({
     >
       <div className=" grid grid-cols-2 gap-4">
         <Form.Item label="วันที่ :" name={"date"}>
-          <Input readOnly />
+          <DatePicker className=" w-full" />
         </Form.Item>
         <div></div>
         <Form.Item
@@ -94,18 +103,6 @@ export const CreateFrameForm: React.FC<Props> = ({
           />
         </Form.Item>
         <Form.Item
-          label="เลือกสายขนส่ง :"
-          name={"tptlId"}
-          rules={[{ required: true, message: "โปรดระบุ" }]}
-        >
-          <Select
-            options={transportations.map((transpot) => ({
-              value: transpot.tptlId,
-              label: transpot.name,
-            }))}
-          />
-        </Form.Item>
-        <Form.Item
           label="ทะเบียนรถ :"
           name={"carRegistration"}
           rules={[{ required: true, message: "โปรดระบุ" }]}
@@ -119,7 +116,39 @@ export const CreateFrameForm: React.FC<Props> = ({
         >
           <InputNumber min={0} className="w-full" />
         </Form.Item>
+        <Form.Item
+          label="เลือกสายขนส่ง :"
+          name={"tptlId"}
+          rules={[{ required: true, message: "โปรดระบุ" }]}
+        >
+          <Select
+            onChange={(value, option) => onChangSelectLise(value, option)}
+            options={transportations.map((transpot) => ({
+              value: transpot.tptlId,
+              label: transpot.name,
+            }))}
+          />
+        </Form.Item>
+        <Form.Item label="bill date" name={"billDate"}>
+          <DatePicker className=" w-full" onChange={onChangeDateBill} />
+        </Form.Item>
+        <div></div>
+        <div className=" grid col-span-2">
+          <div className=" flex justify-center">
+            <Transfer
+            // dataSource={mockData}
+            // titles={["Source", "Target"]}
+            // targetKeys={targetKeys}
+            // selectedKeys={selectedKeys}
+            // onChange={onChange}
+            // onSelectChange={onSelectChange}
+            // onScroll={onScroll}
+            // render={(item) => item.title}
+            />
+          </div>
+        </div>
       </div>
+      <div></div>
       <div>
         <div>เลือกรูปภาพรถ :</div>
         <Upload
@@ -136,24 +165,6 @@ export const CreateFrameForm: React.FC<Props> = ({
         </Upload>
         <div>จำนวน : {imageCars.length}</div>
       </div>
-
-      <Divider orientation="left" orientationMargin="0">
-        <div className=" font-bold">กรุณาเช็คสภาพรถ</div>
-      </Divider>
-      <div className=" grid grid-cols-1">
-        <div>1. เช็คลมยาง</div>
-        <div>2. เช็คน้ำมันเครื่อง</div>
-        <div>3. เช็คน้ำหม้อน้ำ</div>
-        <div>4. เช็คน้ำมันเพาว์เวอร์</div>
-        <div>5. เช็คน้ำมันเบรค</div>
-        <div>6. เช็คไฟหน้า-ไฟท้าย</div>
-        <div>7. เช็คเบรค</div>
-      </div>
-      <Form.Item className=" flex justify-end">
-        <Button htmlType="submit" type="primary">
-          Next
-        </Button>
-      </Form.Item>
     </Form>
   );
 };

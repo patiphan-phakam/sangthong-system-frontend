@@ -4,6 +4,7 @@ import {
   Button,
   Card,
   Divider,
+  Form,
   message,
   Spin,
   TablePaginationConfig,
@@ -24,6 +25,7 @@ import { TdataTransport } from "../../transportation-line/common";
 import { Cabin_Sketch } from "next/font/google";
 import { useSession } from "next-auth/react";
 import { ITFrameForm } from "../common";
+import dayjs from "dayjs";
 
 export default function CreateUserPage() {
   const { data: session } = useSession();
@@ -37,15 +39,19 @@ export default function CreateUserPage() {
   const [carDetails, setCarDetails] = useState<ITypeCar[]>([]);
   const [imageCars, setImageCars] = useState<UploadFile[]>([]);
   const [transportations, setTransportations] = useState<TdataTransport[]>([]);
+  const [tptlIdValue, setTptlIdValue] = useState<string>("");
+
   useEffect(() => {
     getConfig();
   }, []);
+
   const getConfig = async () => {
     const cars = await carServices.findCarOptions();
-    setCarDetails(cars);
     const transportations =
       await transportationServices.findTransportsOptions();
+    setCarDetails(cars);
     setTransportations(transportations);
+    createForm.setFieldValue("date", dayjs());
     setLoading(false);
   };
 
@@ -57,9 +63,11 @@ export default function CreateUserPage() {
       createForm.setFieldValue("carRegistration", undefined);
     }
   }
+
   function handleSetImageCars(images: UploadFile[]): void {
     setImageCars(images);
   }
+
   async function handdleSaveFrame(value: ITFrameForm) {
     setLoading(true);
     const tptl = transportations.find(
@@ -92,6 +100,32 @@ export default function CreateUserPage() {
     setLoading(false);
   }
 
+  const onChangSelectLise = async (
+    value: string,
+    option:
+      | { value: string; label: string }
+      | { value: string; label: string }[]
+  ) => {
+    setTptlIdValue(value);
+    createForm.setFieldsValue({ billDate: dayjs().startOf("day") });
+    const transportations =
+      await transportationServices.findTransportsLineByTptlId(value);
+
+    const resBillList = await transportationServices.findListBillByTptlId(
+      value,
+      dayjs().startOf("day")
+    );
+  };
+
+  const onChangeDateBill = async (e: dayjs.Dayjs) => {
+    if (tptlIdValue) {
+      const resBillList = await transportationServices.findListBillByTptlId(
+        tptlIdValue,
+        e
+      );
+    }
+  };
+
   return (
     <Spin spinning={loading} size="large">
       <Card
@@ -106,7 +140,26 @@ export default function CreateUserPage() {
           imageCars={imageCars}
           handleSetImageCars={handleSetImageCars}
           handdleSaveFrame={handdleSaveFrame}
+          onChangSelectLise={onChangSelectLise}
+          onChangeDateBill={onChangeDateBill}
         />
+        <Divider orientation="left" orientationMargin="0">
+          <div className=" font-bold">กรุณาเช็คสภาพรถ</div>
+        </Divider>
+        <div className=" grid grid-cols-1">
+          <div>1. เช็คลมยาง</div>
+          <div>2. เช็คน้ำมันเครื่อง</div>
+          <div>3. เช็คน้ำหม้อน้ำ</div>
+          <div>4. เช็คน้ำมันเพาว์เวอร์</div>
+          <div>5. เช็คน้ำมันเบรค</div>
+          <div>6. เช็คไฟหน้า-ไฟท้าย</div>
+          <div>7. เช็คเบรค</div>
+        </div>
+        <Form.Item className=" flex justify-end">
+          <Button htmlType="submit" type="primary">
+            Next
+          </Button>
+        </Form.Item>
       </Card>
     </Spin>
   );

@@ -85,7 +85,7 @@ export const FrameDescriptionTable: React.FC<Props> = ({
         columns={columns}
         pagination={managementData.pagination}
         onChange={onChangePagination}
-        rowKey={(data, index?: number) => data.id}
+        rowKey={`name`}
         scroll={{ x: "max-content" }}
       />
     </div>
