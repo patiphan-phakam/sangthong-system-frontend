@@ -26,7 +26,7 @@ export const FrameDescriptionFilter: React.FC<Props> = ({
 }) => {
   const { RangePicker } = DatePicker;
   return (
-    <Form form={formFilter} onFinish={onFilter} layout="vertical">
+    <Form form={formFilter} onFinish={onFilter} layout="vertical" name="framForm">
       <div className=" grid md:grid-cols-4   gap-2">
         <div>
           <Form.Item<TdataTransportCreateDto>

@@ -1,6 +1,11 @@
 import { TdataBill } from "@/app/page/bill/common";
-import { Button, Space, Tag } from "antd";
-import { log } from "node:console";
+import { ExclamationCircleFilled } from "@ant-design/icons";
+import { Button, Modal, Space, Tag } from "antd";
+import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
+import BillServices from "@/app/page/bill/services/bill.service";
+import { useRouter } from "next/navigation";
+
+const { confirm } = Modal;
 
 export function checkBillStatus(status: string | null) {
   let color;
@@ -28,8 +33,43 @@ export function checkBillStatus(status: string | null) {
   );
 }
 
-export function checkStatusBill(values: TdataBill, billId: string | null) {
+export function checkStatusBill(values: TdataBill, billId: string) {
+  const router = useRouter();
   const { billCheckStatus, billPackingStatus, billWithdrawStatus } = values;
+  const useAxiosAuth = UseAxiosAuth();
+  const billServices = BillServices(useAxiosAuth);
+
+  const showConfirm = () => {
+    confirm({
+      title: "ยื่นยันที่จะกำเนินการต่อหรือไม่?",
+      icon: <ExclamationCircleFilled />,
+      content: "ขณะนี้มีผู้กำลังดำเนินการอยู่ ยื่นยันที่จะดำเนินการต่อหรือไม่?",
+      onOk: async () => {
+        const resBill = await billServices.findBillById(billId);
+        await billServices.createBillLog({
+          billId: billId,
+          action: "INPROGRESS",
+          cusId: resBill.cusId,
+          storeName: resBill.storeName,
+          detail: "เบิคบิล",
+        });
+        router.push(`bill/${billId}/bill`);
+      },
+      onCancel() {
+        console.log("Cancel");
+      },
+    });
+  };
+
+  const onClickBill = async () => {
+    const checkFristBillWithDraw = await billServices.findWithdrawByBillId(
+      billId
+    );
+    if (checkFristBillWithDraw.status === "INPROGRESS") {
+      showConfirm();
+    }
+  };
+
   return (
     <div className=" flex justify-center">
       <Space>
@@ -37,7 +77,8 @@ export function checkStatusBill(values: TdataBill, billId: string | null) {
           className={checkstatusColor(billWithdrawStatus)}
           size="small"
           type="primary"
-          href={`bill/${billId}/bill`}
+          onClick={onClickBill}
+          // href={`bill/${billId}/bill`}
         >
           เบิกบิล
         </Button>
@@ -45,7 +86,7 @@ export function checkStatusBill(values: TdataBill, billId: string | null) {
           className={checkstatusColor(billCheckStatus)}
           size="small"
           type="primary"
-          href={`bill/${billId}/inprogress`}
+          // href={`bill/${billId}/inprogress`}
         >
           เช็คของ
         </Button>
@@ -53,7 +94,7 @@ export function checkStatusBill(values: TdataBill, billId: string | null) {
           className={checkstatusColor(billPackingStatus)}
           size="small"
           type="primary"
-          href={`bill/${billId}/pack`}
+          // href={`bill/${billId}/pack`}
         >
           แพ็กของ
         </Button>
@@ -61,11 +102,43 @@ export function checkStatusBill(values: TdataBill, billId: string | null) {
     </div>
   );
 }
-export function checkStatusBillMobile(
-  values: TdataBill,
-  billId: string | null
-) {
+export function checkStatusBillMobile(values: TdataBill, billId: string) {
+  console.log(billId);
   const { billCheckStatus, billPackingStatus, billWithdrawStatus } = values;
+  // const router = useRouter();
+  // const useAxiosAuth = UseAxiosAuth();
+  // const billServices = BillServices(useAxiosAuth);
+
+  // const showConfirm = () => {
+  //   confirm({
+  //     title: "ยื่นยันที่จะกำเนินการต่อหรือไม่?",
+  //     icon: <ExclamationCircleFilled />,
+  //     content: "ขณะนี้มีผู้กำลังดำเนินการอยู่ ยื่นยันที่จะดำเนินการต่อหรือไม่?",
+  //     onOk: async () => {
+  //       const resBill = await billServices.findBillById(billId);
+  //       await billServices.createBillLog({
+  //         billId: billId,
+  //         action: "INPROGRESS",
+  //         cusId: resBill.cusId,
+  //         storeName: resBill.storeName,
+  //         detail: "เบิคบิล",
+  //       });
+  //       router.push(`bill-mobile/${billId}/bill`);
+  //     },
+  //     onCancel() {
+  //       console.log("Cancel");
+  //     },
+  //   });
+  // };
+
+  // const onClickBill = async () => {
+  //   const checkFristBillWithDraw = await billServices.findWithdrawByBillId(
+  //     billId
+  //   );
+  //   if (checkFristBillWithDraw.status === "INPROGRESS") {
+  //     showConfirm();
+  //   }
+  // };
   return (
     <div className=" flex justify-center">
       <Space>
@@ -73,9 +146,9 @@ export function checkStatusBillMobile(
           className={checkstatusColor(billWithdrawStatus)}
           size="small"
           type="primary"
-          href={`bill-mobile/${billId}/bill`}
+          // onClick={onClickBill}
         >
-          เบิกบิล
+          เบิก
         </Button>
         <Button
           className={checkstatusColor(billCheckStatus)}
@@ -83,7 +156,7 @@ export function checkStatusBillMobile(
           type="primary"
           href={`bill-mobile/${billId}/inprogress`}
         >
-          เช็คของ
+          เช็ค
         </Button>
         <Button
           className={checkstatusColor(billPackingStatus)}
@@ -91,13 +164,13 @@ export function checkStatusBillMobile(
           type="primary"
           href={`bill-mobile/${billId}/pack`}
         >
-          แพ็กของ
+          แพ็ก
         </Button>
       </Space>
     </div>
   );
 }
-const checkstatusColor = (status: string | null) => {
+export const checkstatusColor = (status: string | null) => {
   if (status) {
     if (status === "INPROGRESS") {
       return "bg-blue-important";

@@ -20,6 +20,7 @@ import {
   TmanagementDataBillCheck,
   TUnit,
 } from "../common/bill-check";
+import { formatNumberWithCommas } from "@/utils";
 
 type Props = {
   managementData: TmanagementDataBillCheck;
@@ -129,8 +130,8 @@ export const BillDetailList: React.FC<Props> = ({
             <div className="flex ">
               <div className=" w-1/12 mr-2 flex items-center justify-center ">
                 <Image
-                  width={"30px"}
-                  height={"30px"}
+                  width={"50px"}
+                  height={"50px"}
                   src={
                     detail.proImage
                       ? `http://sangthongsaraburi.com/images/products/${detail.proImage}`
@@ -143,137 +144,142 @@ export const BillDetailList: React.FC<Props> = ({
                 <div className="mb-2 font-bold text-md underline">
                   {`${detail.proNo}: ${detail.proName}`}{" "}
                 </div>
-                <div className=" grid grid-cols-5 mb-1 gap-2">
-                  <div>
+                <div className=" w-full flex ">
+                  <div className=" md:w-1/2">
                     <Tag>{` ${detail.shelfId ? detail.shelfId : ""}`}</Tag>
+                    <Tag>{`stock : ${
+                      detail.stock ? formatNumberWithCommas(detail.stock) : 0
+                    }`}</Tag>
                   </div>
-                  <div>
-                    <Tag>{`stock : ${detail.stock ? detail.stock : 0}`}</Tag>
-                  </div>
-                  <div>
-                    <Tag>
+                  <div className="md:w-1/2">
+                    <Tag color="#f10f68 ">
                       {
-                        <div className=" text-default font-bold">
+                        <div className="font-bold">
                           {`จำนวน ${detail.billDetail?.proNum ?? ""} ${
                             detail.billDetail?.proUnit ?? ""
                           }`}
                         </div>
                       }
                     </Tag>
-                  </div>
-                  <div>
-                    <Tag>
+                    <Tag color="#f1870f">
                       {
-                        <div className=" text-default font-bold">
-                          {`  ${detail.proPrice} บาท /${billDetailValues[indexRow].proUnit}`}
+                        <div className=" font-bold">
+                          {`  ${formatNumberWithCommas(
+                            +detail.proPrice
+                          )} บาท /${billDetailValues[indexRow].proUnit}`}
                         </div>
                       }
                     </Tag>
-                  </div>
-                  <div>
-                    <Tag>
+                    <Tag color="#108ee9">
                       {
-                        <div className=" text-default font-bold">
+                        <div className="  font-bold">
                           {`${
                             billDetailValues[indexRow].proPrice
-                              ? (
+                              ? formatNumberWithCommas(
                                   Number(
                                     Number(billDetailValues[indexRow].proPrice)
                                   ) * Number(billDetailValues[indexRow].proNum)
-                                ).toFixed(2)
-                              : Number(detail.proPriceTotal).toFixed(2)
+                                )
+                              : formatNumberWithCommas(+detail.proPriceTotal)
                           } บาท`}
                         </div>
                       }
                     </Tag>
                   </div>
                 </div>
-                <div className=" grid grid-cols-4 gap-2">
-                  <Tag>
-                    {billDetailValues &&
-                      billDetailValues[indexRow]?.countStock !== undefined && (
-                        <div>
-                          {billDetailValues[indexRow].countStock === 0 && `-`}
-                          {Number(billDetailValues[indexRow].countStock) < 0 &&
-                            `ขาด : ${-Number(
+                <div className="  w-full flex ">
+                  {billDetailValues &&
+                    billDetailValues[indexRow]?.countStock !== undefined && (
+                      <div className=" md:w-1/2">
+                        {billDetailValues[indexRow].countStock === 0 && (
+                          <Tag className="m-1 font-bold">-</Tag>
+                        )}
+                        {Number(billDetailValues[indexRow].countStock) < 0 && (
+                          <Tag className="m-1 font-bold" color="#f50">
+                            {`ขาด : ${-Number(
                               billDetailValues[indexRow].countStock
                             )}`}
-                          {Number(billDetailValues[indexRow].countStock) > 0 &&
-                            `เกิน : ${Number(
+                          </Tag>
+                        )}
+                        {Number(billDetailValues[indexRow].countStock) > 0 && (
+                          <Tag className="m-1 font-bold" color="#108ee9">
+                            {`เกิน : ${Number(
                               billDetailValues[indexRow].countStock
                             )}`}
-                        </div>
-                      )}
-                  </Tag>
-                  <div className=" grid grid-cols-3 ">
-                    <Button
-                      onClick={() =>
-                        decrement(
-                          indexRow,
-                          detail.units,
-                          Number(detail.proPrice)
-                        )
-                      }
-                      size="small"
-                      type="primary"
-                      danger
-                      ghost
-                    >
-                      -
-                    </Button>
-                    <div className="flex justify-center items-center">
-                      {billDetailValues[indexRow].proNum}
+                          </Tag>
+                        )}
+                      </div>
+                    )}
+                  <div className="md:w-1/2 flex">
+                    <div className=" grid grid-cols-3 ">
+                      <Button
+                        onClick={() =>
+                          decrement(
+                            indexRow,
+                            detail.units,
+                            Number(detail.proPrice)
+                          )
+                        }
+                        // size="small"
+                        type="primary"
+                        danger
+                        ghost
+                      >
+                        -
+                      </Button>
+                      <div className="flex justify-center items-center ">
+                        {billDetailValues[indexRow].proNum}
+                      </div>
+                      <Button
+                        onClick={() =>
+                          increment(
+                            indexRow,
+                            detail.units,
+                            Number(detail.proPrice)
+                          )
+                        }
+                        // size="small"
+                        type="primary"
+                        ghost
+                      >
+                        +
+                      </Button>
                     </div>
-                    <Button
-                      onClick={() =>
-                        increment(
-                          indexRow,
-                          detail.units,
-                          Number(detail.proPrice)
-                        )
-                      }
-                      size="small"
-                      type="primary"
-                      ghost
-                    >
-                      +
-                    </Button>
-                  </div>
 
-                  <div className="flex justify-start items-center">
-                    <Select
-                      size="small"
-                      placeholder={"Select Unit"}
-                      value={billDetailValues[indexRow].proUnit}
-                      onChange={(
-                        value: string,
-                        option: DefaultOptionType | DefaultOptionType[]
-                      ) =>
-                        changeUnitProduct(
-                          indexRow,
-                          option,
-                          detail.units,
-                          Number(detail.proPrice)
-                        )
-                      }
-                      options={
-                        detail.units
-                          ? detail.units.map((item: TUnit) => ({
-                              value: item.id,
-                              label: item.unitName,
-                            }))
-                          : []
-                      }
-                    />
-                    {/* <Button type="default" size="small">{`แพ็ค`}</Button> */}
+                    <div className="flex  space-x-1">
+                      <Select
+                        // size="small"
+                        placeholder={"Select Unit"}
+                        value={billDetailValues[indexRow].proUnit}
+                        onChange={(
+                          value: string,
+                          option: DefaultOptionType | DefaultOptionType[]
+                        ) =>
+                          changeUnitProduct(
+                            indexRow,
+                            option,
+                            detail.units,
+                            Number(detail.proPrice)
+                          )
+                        }
+                        options={
+                          detail.units
+                            ? detail.units.map((item: TUnit) => ({
+                                value: item.id,
+                                label: item.unitName,
+                              }))
+                            : []
+                        }
+                      />
+                      <Button
+                        type="primary"
+                        // size="small"
+                        onClick={() => onConfirmBillDetail(indexRow)}
+                      >{`ยืนยัน`}</Button>
+                      {/* <Button type="default" size="small">{`แพ็ค`}</Button> */}
+                    </div>
                   </div>
-                  <div className=" flex justify-end mr-1">
-                    <Button
-                      type="primary"
-                      size="small"
-                      onClick={() => onConfirmBillDetail(indexRow)}
-                    >{`ยืนยัน`}</Button>
-                  </div>
+                  <div className=" flex justify-end mr-1"></div>
                 </div>
               </div>
             </div>

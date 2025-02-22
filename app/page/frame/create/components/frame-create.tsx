@@ -11,14 +11,17 @@ import {
   message,
   Modal,
   Select,
+  Skeleton,
   Space,
   Table,
   TableProps,
+  Transfer,
+  TransferProps,
   Upload,
   UploadFile,
   UploadProps,
 } from "antd";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { checkBillStatus } from "@/utils/check-status";
 import { formatDateTime, formatNumberWithCommas } from "@/utils";
 import { ITypeCar } from "@/app/page/car-management/cars/common";
@@ -29,13 +32,25 @@ import { now } from "next-auth/client/_utils";
 import dayjs from "dayjs";
 
 type Props = {
-  createForm: FormInstance<any>;
+  createForm: FormInstance;
   carDetails: ITypeCar[];
   transportations: TdataTransport[];
   imageCars: UploadFile[];
   handdleSelectCar: (carId: string) => void;
   handleSetImageCars: (newFileList: UploadFile<any>[]) => void;
-  handdleSaveFrame: (values: any) => void;
+  onChangSelectLise: (
+    value: string,
+    option:
+      | { value: string; label: string }
+      | { value: string; label: string }[]
+  ) => void;
+  onChangeDateBill: (value: any) => void;
+  dataBills: { key: string; title: string; description: string }[];
+  setTargetKeys: (value: TransferProps["targetKeys"]) => void;
+  setSelectedKeys: (value: TransferProps["targetKeys"]) => void;
+  targetKeys: TransferProps["targetKeys"];
+  selectedKeys: TransferProps["targetKeys"];
+  loadingTranfer: boolean;
 };
 
 export const CreateFrameForm: React.FC<Props> = ({
@@ -45,9 +60,15 @@ export const CreateFrameForm: React.FC<Props> = ({
   imageCars,
   handdleSelectCar,
   handleSetImageCars,
-  handdleSaveFrame,
+  onChangSelectLise,
+  onChangeDateBill,
+  dataBills,
+  setTargetKeys,
+  setSelectedKeys,
+  targetKeys,
+  selectedKeys,
+  loadingTranfer,
 }) => {
-  createForm.setFieldValue("date", dayjs().format("DD/MM/YYYY"));
   const handleChangeImage: UploadProps["onChange"] = ({
     fileList: newFileList,
   }) => {
@@ -68,15 +89,26 @@ export const CreateFrameForm: React.FC<Props> = ({
     return false;
   };
 
+  const onChange: TransferProps["onChange"] = (
+    nextTargetKeys,
+    direction,
+    moveKeys
+  ) => {
+    setTargetKeys(nextTargetKeys);
+  };
+
+  const onSelectChange: TransferProps["onSelectChange"] = (
+    sourceSelectedKeys,
+    targetSelectedKeys
+  ) => {
+    setSelectedKeys([...sourceSelectedKeys, ...targetSelectedKeys]);
+  };
+
   return (
-    <Form
-      form={createForm}
-      labelCol={{ sm: 2, md: 10, lg: 4, xl: 4 }}
-      onFinish={handdleSaveFrame}
-    >
+    <>
       <div className=" grid grid-cols-2 gap-4">
         <Form.Item label="วันที่ :" name={"date"}>
-          <Input readOnly />
+          <DatePicker className=" w-full" />
         </Form.Item>
         <div></div>
         <Form.Item
@@ -94,18 +126,6 @@ export const CreateFrameForm: React.FC<Props> = ({
           />
         </Form.Item>
         <Form.Item
-          label="เลือกสายขนส่ง :"
-          name={"tptlId"}
-          rules={[{ required: true, message: "โปรดระบุ" }]}
-        >
-          <Select
-            options={transportations.map((transpot) => ({
-              value: transpot.tptlId,
-              label: transpot.name,
-            }))}
-          />
-        </Form.Item>
-        <Form.Item
           label="ทะเบียนรถ :"
           name={"carRegistration"}
           rules={[{ required: true, message: "โปรดระบุ" }]}
@@ -119,7 +139,50 @@ export const CreateFrameForm: React.FC<Props> = ({
         >
           <InputNumber min={0} className="w-full" />
         </Form.Item>
+        <Form.Item
+          label="เลือกสายขนส่ง :"
+          name={"tptlId"}
+          rules={[{ required: true, message: "โปรดระบุ" }]}
+        >
+          <Select
+            onChange={(value, option) => onChangSelectLise(value, option)}
+            options={transportations.map((transpot) => ({
+              value: transpot.tptlId,
+              label: transpot.name,
+            }))}
+          />
+        </Form.Item>
+        <Form.Item label="bill date" name={"billDate"}>
+          <DatePicker
+            className=" w-full"
+            onChange={onChangeDateBill}
+            allowClear={false}
+          />
+        </Form.Item>
+        <div></div>
+        <div className=" grid col-span-2">
+          <div className=" flex justify-center">
+            {loadingTranfer ? (
+              <Skeleton style={{ width: 250, height: 300 }} />
+            ) : (
+              <Transfer
+                dataSource={dataBills}
+                titles={["รายชื่อร้าน", "รายชื่อร้านที่ถูกเลือก"]}
+                targetKeys={targetKeys}
+                selectedKeys={selectedKeys}
+                onChange={onChange}
+                onSelectChange={onSelectChange}
+                render={(item) => item.title}
+                listStyle={{
+                  width: 250,
+                  height: 300,
+                }}
+              />
+            )}
+          </div>
+        </div>
       </div>
+      <div></div>
       <div>
         <div>เลือกรูปภาพรถ :</div>
         <Upload
@@ -136,24 +199,6 @@ export const CreateFrameForm: React.FC<Props> = ({
         </Upload>
         <div>จำนวน : {imageCars.length}</div>
       </div>
-
-      <Divider orientation="left" orientationMargin="0">
-        <div className=" font-bold">กรุณาเช็คสภาพรถ</div>
-      </Divider>
-      <div className=" grid grid-cols-1">
-        <div>1. เช็คลมยาง</div>
-        <div>2. เช็คน้ำมันเครื่อง</div>
-        <div>3. เช็คน้ำหม้อน้ำ</div>
-        <div>4. เช็คน้ำมันเพาว์เวอร์</div>
-        <div>5. เช็คน้ำมันเบรค</div>
-        <div>6. เช็คไฟหน้า-ไฟท้าย</div>
-        <div>7. เช็คเบรค</div>
-      </div>
-      <Form.Item className=" flex justify-end">
-        <Button htmlType="submit" type="primary">
-          Next
-        </Button>
-      </Form.Item>
-    </Form>
+    </>
   );
 };

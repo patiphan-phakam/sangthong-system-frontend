@@ -1,12 +1,29 @@
-import { Button, Table, TablePaginationConfig, TableProps } from "antd";
+import {
+  Button,
+  Modal,
+  Space,
+  Table,
+  TablePaginationConfig,
+  TableProps,
+  Tooltip,
+  Typography,
+} from "antd";
 import React, { useEffect, useState } from "react";
 import { TdataBill, TmanagementData } from "../common";
 import {
   checkBillStatus,
   checkStatusBill,
   checkStatusBillMobile,
+  checkstatusColor,
 } from "@/utils/check-status";
 import { formatDateTh, formatDateTime, formatNumberWithCommas } from "@/utils";
+import { ExclamationCircleFilled } from "@ant-design/icons";
+import BillServices from "../services/bill.service";
+import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
+import { useRouter } from "next/navigation";
+
+const { confirm } = Modal;
+const { Paragraph, Text } = Typography;
 
 type Props = {
   onClickModal: (status: "detail", record: TdataBill) => void;
@@ -20,7 +37,12 @@ export const BillTable: React.FC<Props> = ({
   onChangePagination,
   showConfirm,
 }) => {
+  const useAxiosAuth = UseAxiosAuth();
+  const billServices = BillServices(useAxiosAuth);
+  const router = useRouter();
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 767);
+  const [loadingTable, setloadingTable] = useState<boolean>(false);
+
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth <= 767);
     window.addEventListener("resize", handleResize);
@@ -55,8 +77,42 @@ export const BillTable: React.FC<Props> = ({
       fixed: !isMobile && "right",
       width: !isMobile ? "7%" : "auto",
       align: "center",
-      render: (billId: string, record: TdataBill) =>
-        checkStatusBillMobile(record, billId),
+      render: (billId: string, record: TdataBill) => (
+        <div className=" flex justify-center">
+          <Space>
+            <Button
+              className={checkstatusColor(record.billWithdrawStatus)}
+              size="small"
+              type="primary"
+              onClick={() =>
+                onClickBill(billId, record.billWithdrawStatus, `bills`)
+              }
+            >
+              เบิก
+            </Button>
+            <Button
+              className={checkstatusColor(record.billCheckStatus)}
+              size="small"
+              type="primary"
+              onClick={() =>
+                onClickBill(billId, record.billCheckStatus, `check`)
+              }
+            >
+              เช็ค
+            </Button>
+            <Button
+              className={checkstatusColor(record.billPackingStatus)}
+              size="small"
+              type="primary"
+              onClick={() =>
+                onClickBill(billId, record.billPackingStatus, `pack`)
+              }
+            >
+              แพ็ก
+            </Button>
+          </Space>
+        </div>
+      ),
     },
     {
       title: "รหัสลูกค้า",
@@ -68,6 +124,15 @@ export const BillTable: React.FC<Props> = ({
       title: "ชื่อร้าน",
       dataIndex: "storeName",
       key: "storeName",
+      render: (event: string) => {
+        return (
+          <div className="w-32">
+            <Tooltip title={event}>
+              <Text ellipsis>{event}</Text>
+            </Tooltip>
+          </div>
+        );
+      },
     },
     {
       title: "ประเภทการจัดส่ง",
@@ -77,8 +142,8 @@ export const BillTable: React.FC<Props> = ({
     },
     {
       title: "วันที่",
-      dataIndex: "createdAt",
-      key: "createdAt",
+      dataIndex: "billDate",
+      key: "billDate",
       render: formatDateTime,
     },
     {
@@ -97,7 +162,15 @@ export const BillTable: React.FC<Props> = ({
       title: "หมายเหตุ",
       dataIndex: "remark",
       key: "remark",
-      render: (data) => (data && data !== "null" ? data : ""),
+      render: (data) => {
+        return (
+          <div className="w-24">
+            <Tooltip title={data !== "null" ? data : "-"}>
+              <Text ellipsis>{data !== "null" ? data : "-"}</Text>
+            </Tooltip>
+          </div>
+        );
+      },
     },
     {
       title: "สถานะบิล",
@@ -151,15 +224,60 @@ export const BillTable: React.FC<Props> = ({
     },
   ];
 
+  const onClickBill = async (
+    billId: string,
+    billStatus: string,
+    billType: "bill" | "inprogress" | "pack" | "bills" | "check"
+  ) => {
+    billStatus === "INPROGRESS"
+      ? confirmEdit(billId, billType)
+      : router.push(`bill-mobile/${billId}/${billType}`);
+  };
+
+  const confirmEdit = (
+    billId: string,
+    billType: "bill" | "inprogress" | "pack" | "bills" | "check"
+  ) => {
+    confirm({
+      title: "ยื่นยันที่จะกำเนินการต่อหรือไม่?",
+      icon: <ExclamationCircleFilled />,
+      content: "ขณะนี้มีผู้กำลังดำเนินการอยู่ ยื่นยันที่จะดำเนินการต่อหรือไม่?",
+      onOk: async () => {
+        setloadingTable(true);
+        const resBill = await billServices.findBillById(billId);
+        await billServices.createBillLog({
+          billId: billId,
+          action: "INPROGRESS",
+          cusId: resBill.cusId,
+          storeName: resBill.storeName,
+          detail:
+            billType === "bill"
+              ? "เบิคบิล"
+              : billType === "inprogress"
+              ? "เช็คของ"
+              : "แพ็กของ",
+        });
+        router.push(`bill-mobile/${billId}/${billType}`);
+        setloadingTable(false);
+      },
+      onCancel() {
+        console.log("Cancel");
+      },
+    });
+  };
   return (
     <Table
       size="small"
       dataSource={managementData.dataBill}
       columns={columns}
-      pagination={{ defaultPageSize: 100, total: managementData.dataBillCount }}
+      pagination={{
+        defaultPageSize: 100,
+        total: managementData.dataBillCount,
+      }}
       onChange={onChangePagination}
       rowKey={(data, index?: number) => data.id}
       scroll={{ x: "max-content" }}
+      loading={loadingTable}
     />
   );
 };

@@ -20,6 +20,7 @@ import {
 } from "../../../common";
 import { CheckCircleFilled, CloseCircleFilled } from "@ant-design/icons";
 import { DefaultOptionType } from "antd/es/select";
+import { formatNumberWithCommas } from "@/utils";
 
 type Props = {
   managementData: TmanagementDataDetail;
@@ -106,8 +107,8 @@ export const BillDetailList: React.FC<Props> = ({
             <div className="flex ">
               <div className=" w-1/12 mr-2 flex items-center justify-center ">
                 <Image
-                  width={"30px"}
-                  height={"30px"}
+                  width={"50px"}
+                  height={"50px"}
                   src={
                     detail.proImage
                       ? `http://sangthongsaraburi.com/images/products/${detail.proImage}`
@@ -118,17 +119,19 @@ export const BillDetailList: React.FC<Props> = ({
               </div>
               <div className="w-11/12 text-xs">
                 <div className="mb-2 font-bold text-md underline">{`${detail.proNo}: ${detail.proName}`}</div>
-                <div className=" grid grid-cols-4 mb-1 gap-2">
+                <div className="flex justify-between">
                   <div>
                     <Tag>{` ${detail.shelfId ? detail.shelfId : ""}`}</Tag>
+                    <Tag>{`stock : ${
+                      detail.stock
+                        ? formatNumberWithCommas(detail.stock)
+                        : formatNumberWithCommas(0)
+                    }`}</Tag>
                   </div>
                   <div>
-                    <Tag>{`stock : ${detail.stock ? detail.stock : 0}`}</Tag>
-                  </div>
-                  <div>
-                    <Tag>
+                    <Tag color="#f10f68">
                       {
-                        <div className=" text-default font-bold">
+                        <div className=" font-bold">
                           {`จำนวน ${detail.billDetail?.proNum ?? ""} ${
                             detail.billDetail?.proUnit ?? ""
                           }`}
@@ -136,12 +139,12 @@ export const BillDetailList: React.FC<Props> = ({
                       }
                     </Tag>
                   </div>
+                  <div></div>
                 </div>
-                <div className=" grid grid-cols-4 gap-2">
+                <div className=" flex justify-center">
                   <div>
                     <Button
                       type="primary"
-                      size="small"
                       danger
                       onClick={() => onConfirmNoBillDetail(indexRow)}
                     >{`ไม่มี`}</Button>
@@ -149,7 +152,6 @@ export const BillDetailList: React.FC<Props> = ({
                   <div className=" grid grid-cols-3 ">
                     <Button
                       onClick={() => decrement(indexRow)}
-                      size="small"
                       type="primary"
                       danger
                       ghost
@@ -161,7 +163,6 @@ export const BillDetailList: React.FC<Props> = ({
                     </div>
                     <Button
                       onClick={() => increment(indexRow)}
-                      size="small"
                       type="primary"
                       ghost
                     >
@@ -171,7 +172,6 @@ export const BillDetailList: React.FC<Props> = ({
 
                   <div className="flex justify-start items-center">
                     <Select
-                      size="small"
                       placeholder={"Select Unit"}
                       value={billDetailValues[indexRow].proUnit}
                       onChange={(
@@ -199,7 +199,6 @@ export const BillDetailList: React.FC<Props> = ({
                   <div className=" flex justify-end mr-1">
                     <Button
                       type="primary"
-                      size="small"
                       onClick={() => onConfirmBillDetail(indexRow)}
                     >{`ยืนยัน`}</Button>
                   </div>

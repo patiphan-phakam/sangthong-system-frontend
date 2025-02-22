@@ -14,12 +14,14 @@ import {
   Tabs,
   message,
   UploadFile,
+  Switch,
+  InputRef,
 } from "antd";
-import React, { ChangeEvent, useEffect, useState } from "react";
+import React, { ChangeEvent, useEffect, useRef, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
 import BillServices from "../../services/bill.service";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { BillDetailList } from "./components/bill-detail-list";
 import { BillDetailFilter } from "./components/bill-detail-filter";
 import BillCheckServices from "./services/bill-check.service";
@@ -30,12 +32,14 @@ import {
 } from "./common/bill-check";
 import { BillDetailImageForm } from "./components/ิิbill-detail-image-form";
 import { ExclamationCircleFilled } from "@ant-design/icons";
+import { formatNumberWithCommas } from "@/utils";
 // import { ExclamationCircleOutlined } from "@ant-design/icons";
 // import { formatDateTimeTh } from "@/utils";
 
 const { Title, Text } = Typography;
 
 export default function PageDetail() {
+  const router = useRouter();
   const useAxiosAuth = UseAxiosAuth();
   const billServices = BillServices(useAxiosAuth);
   const billCheckServices = BillCheckServices(useAxiosAuth);
@@ -45,12 +49,15 @@ export default function PageDetail() {
   const [loadingSave, setLoadingSave] = useState<boolean>(false);
   const [formFilter] = useForm();
   const [modal, contextHolder] = Modal.useModal();
+  const [formSearch] = useForm();
+  const inputRef = useRef<InputRef>(null);
   const [billDetailValues, setBillDetailValues] = useState<
     TBillDetailFormData[]
   >([]);
   const [tabType, setTabType] = useState<"COMPLETE" | "INCOMPLETE" | "TOTAL">(
     "TOTAL"
   );
+  const [reloadInput, setReloadInput] = useState<boolean>(false);
   const [search, setSearch] = useState<string | undefined>(undefined);
   const [managementData, setManagementData] =
     useState<TmanagementDataBillCheck>({
@@ -72,9 +79,27 @@ export default function PageDetail() {
       dataBillCheckImage: [],
     });
 
+  const searchInputProps = Number(
+    localStorage.getItem("value_switch_inprogress")
+  )
+    ? {
+        onPressEnter: confrimSearch,
+        onChange: (event: ChangeEvent<HTMLInputElement>) => {
+          if (event.target.value === "" || !event.target.value) {
+            confrimSearch(event);
+          }
+        },
+      }
+    : {
+        onChange: confrimSearch,
+      };
+
   useEffect(() => {
     if (managementData.loading) featchData();
   }, [managementData.loading]);
+
+  const delay = (ms: number) =>
+    new Promise((resolve) => setTimeout(resolve, ms));
 
   const featchData = async () => {
     const skip =
@@ -87,11 +112,12 @@ export default function PageDetail() {
     const resBill = await billServices.findBillById(params.billid);
     if (!checkFristBillCheck) {
       await billServices.updateBill(params.billid, {
-        billCheckStatus: "NEW",
+        billStatus: "INPROGRESS",
+        billCheckStatus: "INPROGRESS",
       });
       await billCheckServices.createBillCheck({
         billId: params.billid,
-        status: "NEW",
+        status: "INPROGRESS",
       });
       await billCheckServices.createManyBillCheckDetail(params.billid);
       await billServices.createBillLog({
@@ -102,7 +128,35 @@ export default function PageDetail() {
         detail: "เช็คของ",
       });
     }
-
+    // กรณีถูกสร้างแล้วแต่ยังเป็น NEW
+    if (checkFristBillCheck.status === "NEW") {
+      await billServices.updateBill(params.billid, {
+        billCheckStatus: "INPROGRESS",
+      });
+      await billCheckServices.updateBillCheck(params.billid, {
+        status: "INPROGRESS",
+      });
+    }
+    const checkFristBillWithDraw = await billServices.findWithdrawByBillId(
+      params.billid
+    );
+    if (!checkFristBillWithDraw) {
+      await billServices.updateBill(params.billid, {
+        billWithdrawStatus: "NEW",
+      });
+      await billServices.createBillWithdraw({
+        billId: params.billid,
+        status: "NEW",
+      });
+      await billServices.createManyBillWithdrawDetail(params.billid);
+      await billServices.createBillLog({
+        billId: params.billid,
+        action: "CREATE",
+        cusId: resBill.cusId,
+        storeName: resBill.storeName,
+        detail: "เบิคบิล",
+      });
+    }
     const resbBillDetiil = await billCheckServices.findBillCheckDetailMobile({
       billId: params.billid,
       search: undefined,
@@ -142,6 +196,13 @@ export default function PageDetail() {
     });
   };
 
+  const onChangeSwitch = async (event: boolean) => {
+    setReloadInput(true);
+    localStorage.setItem("value_switch_inprogress", event ? "1" : "0");
+    await delay(500);
+    setReloadInput(false);
+  };
+
   const onChangePagination = (pagination: TablePaginationConfig) => {
     setManagementData({
       ...managementData,
@@ -178,41 +239,6 @@ export default function PageDetail() {
           return { ...detail, units: units };
         })
       );
-      //update status
-      // if (search) {
-      //   if (billDetails.length === 1) {
-      //     setLoadingSave(true);
-      //     const resUpdate = await billCheckServices
-      //       .updateBillCheckDetailMobile(defaultValues[0].bcdId, {
-      //         proNum: defaultValues[0].proNum,
-      //         proUnit: defaultValues[0].proUnit,
-      //         status: "COMPLETE",
-      //       })
-      //       .then(async () => {
-      //         resbBillDetiil =
-      //           await billCheckServices.findBillCheckDetailMobile({
-      //             billId: params.billid,
-      //             search: search,
-      //             status: tabType,
-      //           });
-      //         if (resbBillDetiil) {
-      //           billDetails = await Promise.all(
-      //             resbBillDetiil.data.map(async (detail) => {
-      //               defaultValues.push({
-      //                 bcdId: detail.bcdId,
-      //                 proUnit: detail.proUnit,
-      //                 proNum: detail.proNum ? detail.proNum : "0",
-      //               });
-      //               const units = await getProductUnit(detail.proId);
-      //               return { ...detail, units: units };
-      //             })
-      //           );
-      //         }
-      //       })
-      //       .catch((err) => message.error("ผิดพลาด"));
-      //     setLoadingSave(false);
-      //   }
-      // }
       setBillDetailValues(defaultValues);
       setManagementData({
         ...managementData,
@@ -305,6 +331,7 @@ export default function PageDetail() {
       ...managementData,
       loading: true,
     });
+    router.push("/page/bill-mobile");
   }
 
   function getProductUnit(productId: string) {
@@ -312,7 +339,6 @@ export default function PageDetail() {
   }
 
   async function onConfirmBillDetail(indexRow: number): Promise<void> {
-    setLoadingSave(true);
     const data = billDetailValues[indexRow];
     if (data) {
       const totalPrice = billDetailValues.reduce(
@@ -320,7 +346,15 @@ export default function PageDetail() {
           accumulator + Number(cerent.proNum) * Number(cerent.proPrice),
         0
       );
+      // play audio
+      const resAudio = await billServices.voiceText(
+        `${data.proNum} ${data.proUnit}`
+      );
+      const audioUrl = URL.createObjectURL(resAudio);
+      const audio = new Audio(audioUrl);
+      audio.play();
 
+      setLoadingSave(true);
       await billServices
         .updateBill(params.billid, {
           totalPrice: totalPrice,
@@ -361,42 +395,41 @@ export default function PageDetail() {
         })
         .catch((err) => message.error("ผิดพลาด"));
 
+      formSearch.setFieldValue("billDetailId", "");
+      inputRef.current?.focus();
+      setManagementData({
+        ...managementData,
+        loading: true,
+      });
       setLoadingSave(false);
     }
   }
 
-  // async function onConfirmNoBillDetail(indexRow: number): Promise<void> {
-  //   const data = billDetailValues;
-  //   if (data[indexRow]) {
-  //     data[indexRow].proNum = "0";
-  //     await billCheckServices
-  //       .updateBillCheckDetailMobile(data[indexRow].bcdId, {
-  //         proNum: "0",
-  //         status: "COMPLETE",
-  //       })
-  //       .then(() => {
-  //         setBillDetailValues([...data]);
-  //         message.success("อัพเดทข้อมูลสำเร็จ");
-  //         changeTab(tabType);
-  //       })
-  //       .catch((err) => message.error("ผิดพลาด"));
-  //   }
-  // }
   async function handleSaveImage(fileList: UploadFile[]) {
     const billCheckId = managementData.dataBillCheck?.billCheckId;
     if (billCheckId) {
       fileList.map(async (file, index) => {
-        let formData: any = new FormData();
-        formData.append("file", file.originFileObj);
-
-        await billCheckServices.uploadBillCheckImage(billCheckId, formData);
-        setManagementData({
-          ...managementData,
-          loading: true,
-        });
+        console.log("Processing file:", file);
+        if (file.originFileObj instanceof File) {
+          let formData: any = new FormData();
+          formData.append("file", file.originFileObj);
+          try {
+            await billCheckServices.uploadBillCheckImage(billCheckId, formData);
+            console.log("Upload successful");
+          } catch (error) {
+            console.error("Upload failed:", error);
+          }
+          setManagementData({
+            ...managementData,
+            loading: true,
+          });
+        } else {
+          console.error("Invalid file detected:", file);
+        }
       });
     }
   }
+
   function handdleDeleteImage(bciId: string): void {
     Modal.confirm({
       title: "แน่ใจแล้วใช่ไหม ?",
@@ -419,9 +452,16 @@ export default function PageDetail() {
       onCancel() {},
     });
   }
+
+  const total = billDetailValues.reduce(
+    (accumulator, cerent) =>
+      accumulator + Number(cerent.proNum) * Number(cerent.proPrice),
+    0
+  );
+
   return (
     <Spin spinning={managementData.loading} size="large">
-      <Card>
+      <Card styles={{ body: { padding: 1 } }}>
         <div className="sticky top-0 bg-white z-10">
           <div className="w-full flex justify-center mb-3">
             <div className="text-xl font-bold text-center">
@@ -435,46 +475,56 @@ export default function PageDetail() {
             managementData={managementData}
             setManagementData={setManagementData}
             confrimSearch={confrimSearch}
+            searchInputProps={searchInputProps}
+            reloadInput={reloadInput}
+            inputRef={inputRef}
+            formSearch={formSearch}
           />
-          <div className="grid grid-cols-3">
-            <Spin spinning={loadingSave} size="small">
-              <Tabs
-                tabBarStyle={{ margin: 0 }}
-                // className="flex-1 min-w-[200px]"
-                activeKey={tabType}
-                onChange={changeTab}
-                items={[
-                  {
-                    key: "TOTAL",
-                    label: (
-                      <div className="text-blue-600">{`Total ${managementData.dataBillCheckDetaillAllCount}`}</div>
-                    ),
-                  },
-                  {
-                    key: "COMPLETE",
-                    label: (
-                      <div className="text-green-700">{`Complete ${managementData.dataBillCheckDetaillCompleteCount}`}</div>
-                    ),
-                  },
-                  {
-                    key: "INCOMPLETE",
-                    label: (
-                      <div className="text-red-600">{`Not Complete ${managementData.dataBillCheckDetaillIncompleteCount}`}</div>
-                    ),
-                  },
-                ]}
-              />
-            </Spin>
-            <div className="  text-center">
-              รวม{" "}
-              {billDetailValues.reduce(
-                (accumulator, cerent) =>
-                  accumulator + Number(cerent.proNum) * Number(cerent.proPrice),
-                0
-              )}{" "}
-              บาท
+          <div className="grid sm:grid-cols-2 md:grid-cols-6 gap-1">
+            <div className=" sm:col-span-2 md:col-span-4">
+              <Spin spinning={loadingSave} size="small">
+                <Tabs
+                  tabBarStyle={{ margin: 0 }}
+                  // className="flex-1 min-w-[200px]"
+                  activeKey={tabType}
+                  onChange={changeTab}
+                  items={[
+                    {
+                      key: "TOTAL",
+                      label: (
+                        <div className="text-blue-600">{`Total ${managementData.dataBillCheckDetaillAllCount}`}</div>
+                      ),
+                    },
+                    {
+                      key: "COMPLETE",
+                      label: (
+                        <div className="text-green-700">{`Complete ${managementData.dataBillCheckDetaillCompleteCount}`}</div>
+                      ),
+                    },
+                    {
+                      key: "INCOMPLETE",
+                      label: (
+                        <div className="text-red-600">{`Not Complete ${managementData.dataBillCheckDetaillIncompleteCount}`}</div>
+                      ),
+                    },
+                  ]}
+                />
+              </Spin>
             </div>
-            <div className=" text-right">
+            <div className="sm:col-span-1 md:col-span-1 ">
+              รวม {formatNumberWithCommas(total)} บาท
+            </div>
+            <div className="sm:col-span-1 md:col-span-1  flex justify-end">
+              <Switch
+                defaultChecked={
+                  Number(localStorage.getItem("value_switch_inprogress"))
+                    ? true
+                    : false
+                }
+                onChange={onChangeSwitch}
+                checkedChildren="เปิด"
+                unCheckedChildren="ปิด"
+              />
               <Button type="primary" size="small" onClick={submitBillCheck}>
                 บันทึก
               </Button>

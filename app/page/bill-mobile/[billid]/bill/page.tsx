@@ -13,22 +13,28 @@ import {
   Modal,
   Tabs,
   message,
+  Switch,
+  InputProps,
+  InputRef,
 } from "antd";
-import React, { ChangeEvent, useEffect, useState } from "react";
+import React, { ChangeEvent, useEffect, useRef, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
 import BillServices from "../../services/bill.service";
 import { TBillDetailFormData, TmanagementDataDetail } from "../../common";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { BillDetailList } from "./components/bill-detail-list";
 import { BillDetailFilter } from "./components/bill-detail-filter";
 import BillCheckServices from "../inprogress/services/bill-check.service";
+import { formatNumberWithCommas } from "@/utils";
+import { ExclamationCircleFilled } from "@ant-design/icons";
 // import { ExclamationCircleOutlined } from "@ant-design/icons";
 // import { formatDateTimeTh } from "@/utils";
 
 const { Title, Text } = Typography;
 
 export default function PageDetail() {
+  const router = useRouter();
   const useAxiosAuth = UseAxiosAuth();
   const billServices = BillServices(useAxiosAuth);
   const billCheckServices = BillCheckServices(useAxiosAuth);
@@ -37,6 +43,8 @@ export default function PageDetail() {
   }>();
   const [loadingSave, setLoadingSave] = useState<boolean>(false);
   const [formFilter] = useForm();
+  const [formSearch] = useForm();
+  const inputRef = useRef<InputRef>(null);
   const [modal, contextHolder] = Modal.useModal();
   const [billDetailValues, setBillDetailValues] = useState<
     TBillDetailFormData[]
@@ -45,6 +53,7 @@ export default function PageDetail() {
     "TOTAL"
   );
   const [search, setSearch] = useState<string | undefined>(undefined);
+  const [reloadInput, setReloadInput] = useState<boolean>(false);
   const [managementData, setManagementData] = useState<TmanagementDataDetail>({
     pagination: {
       total: 0,
@@ -63,26 +72,44 @@ export default function PageDetail() {
     dataBillDetail: [],
   });
 
-  useEffect(() => {
-    if (managementData.loading) featchData();
-  }, [managementData.loading]);
+  const searchInputProps = Number(localStorage.getItem("value_switch_bill"))
+    ? {
+        onPressEnter: confrimSearch,
+        onChange: (event: ChangeEvent<HTMLInputElement>) => {
+          if (event.target.value === "" || !event.target.value) {
+            confrimSearch(event);
+          }
+        },
+      }
+    : {
+        onChange: confrimSearch,
+      };
 
-  const featchData = async () => {
-    const skip =
-      (Number(managementData.pagination.current) - 1) *
-      Number(managementData.pagination.pageSize);
-    const take = Number(managementData.pagination.pageSize);
+  useEffect(() => {
+    featchDataDefault();
+  }, []);
+  useEffect(() => {
+    if (managementData.loading) featchDataReload();
+  }, [managementData.loading]);
+  const delay = (ms: number) =>
+    new Promise((resolve) => setTimeout(resolve, ms));
+  const featchDataDefault = async () => {
+    console.time("checkFristBillWithDraw");
     const checkFristBillWithDraw = await billServices.findWithdrawByBillId(
       params.billid
     );
+    console.timeEnd("checkFristBillWithDraw");
+    console.time("resBill");
     const resBill = await billServices.findBillById(params.billid);
+    console.timeEnd("resBill");
     if (!checkFristBillWithDraw) {
       await billServices.updateBill(params.billid, {
-        billWithdrawStatus: "NEW",
+        billStatus: "INPROGRESS",
+        billWithdrawStatus: "INPROGRESS",
       });
       await billServices.createBillWithdraw({
         billId: params.billid,
-        status: "NEW",
+        status: "INPROGRESS",
       });
       await billServices.createManyBillWithdrawDetail(params.billid);
       await billServices.createBillLog({
@@ -93,13 +120,50 @@ export default function PageDetail() {
         detail: "เบิคบิล",
       });
     }
+    // กรณีถูกสร้างแล้วแต่ยังเป็น NEW
+    if (checkFristBillWithDraw.status === "NEW") {
+      await billServices.updateBill(params.billid, {
+        billWithdrawStatus: "INPROGRESS",
+      });
+      await billServices.updateBillWithdraw(params.billid, {
+        status: "INPROGRESS",
+      });
+    }
 
+    console.time("checkFristBillCheck");
+    const checkFristBillCheck = await billCheckServices.findCheckByBillId(
+      params.billid
+    );
+    console.timeEnd("checkFristBillCheck");
+    if (!checkFristBillCheck) {
+      await billServices.updateBill(params.billid, {
+        billCheckStatus: "NEW",
+      });
+      await billCheckServices.createBillCheck({
+        billId: params.billid,
+        status: "NEW",
+      });
+      await billCheckServices.createManyBillCheckDetail(params.billid);
+      await billServices.createBillLog({
+        billId: params.billid,
+        action: "CREATE",
+        cusId: resBill.cusId,
+        storeName: resBill.storeName,
+        detail: "เช็คของ",
+      });
+    }
+  };
+  const featchDataReload = async () => {
+    const resBill = await billServices.findBillById(params.billid);
+    console.time("resbBillDetiil");
     const resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
       billId: params.billid,
       search: undefined,
       status: tabType !== "TOTAL" ? tabType : undefined,
     });
+    console.timeEnd("resbBillDetiil");
     const defaultValues: TBillDetailFormData[] = [];
+    console.time("billDetails");
     const billDetails = await Promise.all(
       resbBillDetiil.data.map(async (detail) => {
         defaultValues.push({
@@ -112,9 +176,12 @@ export default function PageDetail() {
         return { ...detail, units: units };
       })
     );
+    console.timeEnd("billDetails");
+    console.time("resBillWithdraw");
     const resBillWithdraw = await billServices.findWithdrawByBillId(
       params.billid
     );
+    console.timeEnd("resBillWithdraw");
     setLoadingSave(false);
     setManagementData({
       ...managementData,
@@ -136,84 +203,63 @@ export default function PageDetail() {
     });
   };
 
+  const onChangeSwitch = async (event: boolean) => {
+    setReloadInput(true);
+    localStorage.setItem("value_switch_bill", event ? "1" : "0");
+    await delay(500);
+    setReloadInput(false);
+  };
+
   async function confrimSearch(
     event: ChangeEvent<HTMLInputElement>
   ): Promise<void> {
-    const search =
-      event.target.value && event.target.value.trim() !== ""
-        ? event.target.value
-        : undefined;
+    const search = event.target.value?.trim() || undefined;
     setSearch(search);
     let resbBillDetiil;
     let billDetails;
-    resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
-      billId: params.billid,
-      search: search,
-      status: tabType !== "TOTAL" ? tabType : undefined,
-    });
-    if (resbBillDetiil) {
-      const defaultValues: TBillDetailFormData[] = [];
-      billDetails = await Promise.all(
-        resbBillDetiil.data.map(async (detail) => {
-          defaultValues.push({
-            bwddId: detail.bwddId,
-            proUnit: detail.proUnit,
-            proNum: detail.proNum ? detail.proNum : "0",
-          });
-          const units = await getProductUnit(detail.proId);
-          return { ...detail, units: units };
-        })
-      );
-      //update status
-      // if (search) {
-      //   if (billDetails.length === 1) {
-      //     setLoadingSave(true);
-      //     const resUpdate = await billServices
-      //       .updateBillWithdrawDetailMobile(defaultValues[0].bwddId, {
-      //         proNum: defaultValues[0].proNum,
-      //         proUnit: defaultValues[0].proUnit,
-      //         status: "COMPLETE",
-      //       })
-      //       .then(async () => {
-      //         resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
-      //           billId: params.billid,
-      //           search: search,
-      //           status: tabType,
-      //         });
-      //         if (resbBillDetiil) {
-      //           billDetails = await Promise.all(
-      //             resbBillDetiil.data.map(async (detail) => {
-      //               defaultValues.push({
-      //                 bwddId: detail.bwddId,
-      //                 proUnit: detail.proUnit,
-      //                 proNum: detail.proNum ? detail.proNum : "0",
-      //               });
-      //               const units = await getProductUnit(detail.proId);
-      //               return { ...detail, units: units };
-      //             })
-      //           );
-      //         }
-      //       })
-      //       .catch((err) => message.error("ผิดพลาด"));
-      //     setLoadingSave(false);
-      //   }
-      // }
-      setBillDetailValues(defaultValues);
-      setManagementData({
-        ...managementData,
-        dataBillDetail: billDetails,
-        dataBillWithDrawDetaillAllCount: resbBillDetiil.totalAll,
-        dataBillWithDrawDetaillCompleteCount: resbBillDetiil.totalComplete,
-        dataBillWithDrawDetaillIncompleteCount: resbBillDetiil.totalIncomplete,
+
+    try {
+      resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
+        billId: params.billid,
+        search,
+        status: tabType !== "TOTAL" ? tabType : undefined,
       });
-      setLoadingSave(false);
-    } else {
-      setManagementData({
-        ...managementData,
-        dataBillDetail: [],
-        dataBillWithDrawDetaillAllCount: 0,
-        dataBillWithDrawDetaillCompleteCount: 0,
-      });
+
+      if (resbBillDetiil) {
+        const defaultValues: TBillDetailFormData[] = [];
+        billDetails = await Promise.all(
+          resbBillDetiil.data.map(async (detail) => {
+            defaultValues.push({
+              bwddId: detail.bwddId,
+              proUnit: detail.proUnit,
+              proNum: detail.proNum || "0",
+            });
+            const units = await getProductUnit(detail.proId);
+            return { ...detail, units };
+          })
+        );
+
+        setBillDetailValues(defaultValues);
+
+        setManagementData({
+          ...managementData,
+          dataBillDetail: billDetails,
+          dataBillWithDrawDetaillAllCount: resbBillDetiil.totalAll,
+          dataBillWithDrawDetaillCompleteCount: resbBillDetiil.totalComplete,
+          dataBillWithDrawDetaillIncompleteCount:
+            resbBillDetiil.totalIncomplete,
+        });
+      } else {
+        setManagementData({
+          ...managementData,
+          dataBillDetail: [],
+          dataBillWithDrawDetaillAllCount: 0,
+          dataBillWithDrawDetaillCompleteCount: 0,
+        });
+      }
+    } catch (error) {
+      console.error("Error fetching bill details:", error);
+    } finally {
       setLoadingSave(false);
     }
   }
@@ -286,45 +332,128 @@ export default function PageDetail() {
       completeAt: new Date(),
     });
     message.success("ดำเนินการเบิลบิลสำเร็จ");
+    router.push("/page/bill-mobile");
   }
 
   function getProductUnit(productId: string) {
     return billServices.findProductUnit(productId);
   }
 
+  // async function onConfirmBillDetail(indexRow: number): Promise<void> {
+  //   const data = billDetailValues[indexRow];
+  //   if (data) {
+  //     const totalPrice = billDetailValues.reduce(
+  //       (accumulator, cerent) =>
+  //         accumulator + Number(cerent.proNum) * Number(cerent.proPrice),
+  //       0
+  //     );
+  //     // play audio
+  //     const resAudio = await billServices.voiceText(
+  //       `${data.proNum} ${data.proUnit}`
+  //     );
+  //     const audioUrl = URL.createObjectURL(resAudio);
+  //     const audio = new Audio(audioUrl);
+  //     audio.play();
+
+  //     setLoadingSave(true);
+  //     await billServices
+  //       .updateBill(params.billid, {
+  //         totalPrice: totalPrice,
+  //       })
+  //       .then(() => {
+  //         message.success("อัพเดทข้อมูลสำเร็จ");
+  //       })
+  //       .catch((err) => message.error("ผิดพลาด"));
+  //     await billServices
+  //       .updateBillWithdrawDetailMobile(data.bwddId, {
+  //         proNum: data.proNum,
+  //         proUnit: data.proUnit,
+  //         status: "COMPLETE",
+  //         proPriceTotal: String(Number(data.proPrice) * Number(data.proNum)),
+  //       })
+  //       .then(async () => {
+  //         const resBillCheck =
+  //           await billCheckServices.findBillCheckDetailMobile({
+  //             billId: params.billid,
+  //             search: data.proId,
+  //             status: undefined,
+  //           });
+  //         if (resBillCheck && resBillCheck.data.length > 0) {
+  //           await billCheckServices.updateBillCheckDetailMobile(
+  //             resBillCheck.data[0].bcdId,
+  //             {
+  //               proNum: data.proNum,
+  //               proUnit: data.proUnit,
+  //               proPriceTotal: String(
+  //                 Number(data.proPrice) * Number(data.proNum)
+  //               ),
+  //             }
+  //           );
+  //         }
+  //         message.success("อัพเดทข้อมูลสำเร็จ");
+  //         changeTab(tabType);
+  //       })
+  //       .catch((err) => message.error("ผิดพลาด"));
+  //     formSearch.setFieldValue("billDetailId", "");
+  //     inputRef.current?.focus();
+  //     setManagementData({
+  //       ...managementData,
+  //       loading: true,
+  //     });
+  //     setLoadingSave(false);
+  //   }
+  // }
+
   async function onConfirmBillDetail(indexRow: number): Promise<void> {
-    setLoadingSave(true);
     const data = billDetailValues[indexRow];
     if (data) {
+      console.time(`totalPrice`);
       const totalPrice = billDetailValues.reduce(
         (accumulator, cerent) =>
           accumulator + Number(cerent.proNum) * Number(cerent.proPrice),
         0
       );
+      console.timeEnd(`totalPrice`);
+      // play audio
+      console.time(`resAudio`);
+      const resAudio = await billServices.voiceText(
+        `${data.proNum} ${data.proUnit}`
+      );
+      const audioUrl = URL.createObjectURL(resAudio);
+      const audio = new Audio(audioUrl);
+      audio.play();
+      console.timeEnd(`resAudio`);
 
-      await billServices
-        .updateBill(params.billid, {
+      setLoadingSave(true);
+      try {
+        console.time(`updateBill`);
+        const updateBill = await billServices.updateBill(params.billid, {
           totalPrice: totalPrice,
-        })
-        .then(() => {
+        });
+        console.timeEnd(`updateBill`);
+        if (updateBill) {
           message.success("อัพเดทข้อมูลสำเร็จ");
-        })
-        .catch((err) => message.error("ผิดพลาด"));
-      await billServices
-        .updateBillWithdrawDetailMobile(data.bwddId, {
-          proNum: data.proNum,
-          proUnit: data.proUnit,
-          status: "COMPLETE",
-          proPriceTotal: String(Number(data.proPrice) * Number(data.proNum)),
-        })
-        .then(async () => {
+        }
+        console.time(`resUpdateBillWithDraw`);
+        const resUpdateBillWithDraw =
+          await billServices.updateBillWithdrawDetailMobile(data.bwddId, {
+            proNum: data.proNum,
+            proUnit: data.proUnit,
+            status: "COMPLETE",
+            proPriceTotal: String(Number(data.proPrice) * Number(data.proNum)),
+          });
+        console.timeEnd(`resUpdateBillWithDraw`);
+        if (resUpdateBillWithDraw) {
+          console.time(`findBillCheckDetailMobile`);
           const resBillCheck =
             await billCheckServices.findBillCheckDetailMobile({
               billId: params.billid,
               search: data.proId,
               status: undefined,
             });
+          console.timeEnd(`findBillCheckDetailMobile`);
           if (resBillCheck && resBillCheck.data.length > 0) {
+            console.time(`updateBillCheckDetailMobile`);
             await billCheckServices.updateBillCheckDetailMobile(
               resBillCheck.data[0].bcdId,
               {
@@ -335,12 +464,21 @@ export default function PageDetail() {
                 ),
               }
             );
+            console.timeEnd(`updateBillCheckDetailMobile`);
+            message.success("อัพเดทข้อมูลสำเร็จ");
+            changeTab(tabType);
+            formSearch.setFieldValue("billDetailId", "");
+            inputRef.current?.focus();
+            setManagementData({
+              ...managementData,
+              loading: true,
+            });
+            setLoadingSave(false);
           }
-          message.success("อัพเดทข้อมูลสำเร็จ");
-          changeTab(tabType);
-        })
-        .catch((err) => message.error("ผิดพลาด"));
-      setLoadingSave(false);
+        }
+      } catch (err) {
+        message.error("ผิดพลาด");
+      }
     }
   }
 
@@ -379,9 +517,15 @@ export default function PageDetail() {
     }
   }
 
+  const total = billDetailValues.reduce(
+    (accumulator, cerent) =>
+      accumulator + Number(cerent.proNum) * Number(cerent.proPrice),
+    0
+  );
+
   return (
     <Spin spinning={managementData.loading} size="large">
-      <Card>
+      <Card styles={{ body: { padding: 1 } }}>
         <div className="sticky top-0 bg-white z-10">
           <div className="w-full flex justify-center mb-3">
             <div className="text-xl font-bold text-center">
@@ -393,10 +537,13 @@ export default function PageDetail() {
             formFilter={formFilter}
             managementData={managementData}
             setManagementData={setManagementData}
-            confrimSearch={confrimSearch}
+            searchInputProps={searchInputProps}
+            reloadInput={reloadInput}
+            formSearch={formSearch}
+            inputRef={inputRef}
           />
-          <div className="grid grid-cols-6 gap-1">
-            <div className="col-span-4">
+          <div className="grid sm:grid-cols-2 md:grid-cols-6 gap-1">
+            <div className=" sm:col-span-2 md:col-span-4">
               <Spin spinning={loadingSave} size="small">
                 <Tabs
                   tabBarStyle={{
@@ -428,22 +575,24 @@ export default function PageDetail() {
               </Spin>
             </div>
 
-            <div className="col-span-1">{`รวม 
-              ${billDetailValues.reduce(
-                (accumulator, cerent) =>
-                  accumulator + Number(cerent.proNum) * Number(cerent.proPrice),
-                0
-              )}  บาท`}</div>
-            <div className="col-span-1">
-              <div className="flex  justify-end ">
-                <Button
-                  type="primary"
-                  size="small"
-                  onClick={submitBillWithdraw}
-                >
-                  บันทึก
-                </Button>
-              </div>
+            <div className="sm:col-span-1 md:col-span-1 ">
+              <div>{`รวม 
+              ${formatNumberWithCommas(total)}  บาท`}</div>
+            </div>
+            <div className="sm:col-span-1 md:col-span-1  flex justify-end">
+              <Switch
+                defaultChecked={
+                  Number(localStorage.getItem("value_switch_bill"))
+                    ? true
+                    : false
+                }
+                onChange={onChangeSwitch}
+                checkedChildren="เปิด"
+                unCheckedChildren="ปิด"
+              />
+              <Button type="primary" size="small" onClick={submitBillWithdraw}>
+                บันทึก
+              </Button>
             </div>
           </div>
         </div>

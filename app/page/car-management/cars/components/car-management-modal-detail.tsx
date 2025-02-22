@@ -91,12 +91,12 @@ export const CarManagementModalDetail: React.FC<
       title: "ประเภทการซ่อมบำรุง",
     },
     {
-      key: ["carActivity", "wayOfCalculator"],
+      key: "id",
       dataIndex: ["carActivity", "wayOfCalculator"],
       title: "รอบตรวจเช็ค",
     },
     {
-      key: ["carActivity", "numbersOrDays"],
+      key: "id",
       dataIndex: ["carActivity", "numbersOrDays"],
       title: "กำหนดที่ต้องไปตรวจ",
       render: formatNumberWithCommas,
@@ -107,7 +107,7 @@ export const CarManagementModalDetail: React.FC<
       title: "คนทำรายการ",
     },
     {
-      key: ["carActivity", "createdAt"],
+      key: "id",
       dataIndex: ["carActivity", "createdAt"],
       title: "วันที่ทำรายการ",
       render: (e: string) => formatDate(e),
@@ -116,17 +116,17 @@ export const CarManagementModalDetail: React.FC<
 
   const columnsCal = [
     {
-      key: ["carActivity", "activityName"],
+      key: "id",
       dataIndex: ["carActivity", "activityName"],
       title: "ประเภทการซ่อมบำรุง",
     },
     {
-      key: ["carActivity", "wayOfCalculator"],
+      key: "id",
       dataIndex: ["carActivity", "wayOfCalculator"],
       title: "รอบตรวจเช็ค",
     },
     {
-      key: ["carActivity", "numbersOrDays"],
+      key: "id",
       dataIndex: ["carActivity", "numbersOrDays"],
       title: "กำหนดที่ต้องไปตรวจ",
       render: formatNumberWithCommas,
@@ -137,13 +137,13 @@ export const CarManagementModalDetail: React.FC<
       title: "คนทำรายการ",
     },
     {
-      key: ["carActivity", "createdAt"],
+      key: "id",
       dataIndex: ["carActivity", "createdAt"],
       title: "วันที่ทำรายการ",
       render: (e: string) => formatDate(e),
     },
     {
-      key: ["carActivity", "totalSum"],
+      key: "id",
       dataIndex: ["carActivity", "totalSum"],
       title: "กำหนดรายการ",
     },
@@ -179,17 +179,19 @@ export const CarManagementModalDetail: React.FC<
                 label={<div className="font-bold">{`รูปภาพ :`}</div>}
                 className="text-center"
               >
-                {detail?.pathImageAny.length > 0
-                  ? detail?.pathImageAny.map((event: Blob) => {
-                      return (
-                        <Avatar
-                          shape="square"
-                          size={200}
-                          src={event ? URL.createObjectURL(event) : ""}
-                        />
-                      );
-                    })
-                  : null}
+                {detail?.pathImageAny.length > 0 ? (
+                  detail?.pathImageAny.map((event: Blob) => {
+                    return (
+                      <Avatar
+                        shape="square"
+                        size={200}
+                        src={URL.createObjectURL(event)}
+                      />
+                    );
+                  })
+                ) : (
+                  <Avatar shape="square" size={200} src={""} />
+                )}
               </Form.Item>
             </Col>
             <Col md={6} sm={12} xs={12}>

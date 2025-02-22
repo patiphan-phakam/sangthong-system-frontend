@@ -172,7 +172,7 @@ export default function CreateUserPage() {
       <Divider orientation="left" orientationMargin="0">
         <div className=" font-bold text-2xl ">จัดการการขึ้นโครง</div>
       </Divider>
-      <Card styles={{ body: { padding: 15 } }}>
+      <Card styles={{ body: { padding: 1 } }}>
         {frameData && (
           <FrameDetail frameData={frameData} imageCars={imageCars} key={1} />
         )}
