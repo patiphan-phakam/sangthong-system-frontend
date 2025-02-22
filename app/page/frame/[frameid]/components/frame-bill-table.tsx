@@ -91,156 +91,76 @@ export const FrameBillTable: React.FC<Props> = ({
       },
     },
     {
-      title: "...",
+      title: "รหัส",
       dataIndex: "billId",
       key: "billId",
       align: "center",
-      render: (billId: string, record: TdataBill) =>
-        !billSuccess.includes(billId) ? (
-          <Button
-            type="primary"
-            size="small"
-            onClick={() => handleActionBill(billId, "COMPLETE")}
-          >
-            สำเร็จ
-          </Button>
-        ) : (
-          <Tag color="green">เรียบร้อย</Tag>
-        ),
     },
     {
-      title: "รหัสลูกค้า",
-      dataIndex: "cusId",
-      key: "cusId",
-      width: "200",
+      title: "ชื่อ",
+      dataIndex: "cusName",
+      key: "cusName",
     },
     {
-      title: "ชื่อร้าน",
-      dataIndex: "storeName",
-      key: "storeName",
-      width: "200",
-    },
-    {
-      title: "ประเภทการจัดส่ง",
-      dataIndex: "deliveryStatus",
-      key: "deliveryStatus",
-      width: "200",
-      render: checkBillStatus,
-    },
-    {
-      title: "วันที่",
-      dataIndex: "createdAt",
-      key: "createdAt",
-      width: "200",
-      render: formatDateTime,
-    },
-    {
-      title: "เลขที่บิล",
-      dataIndex: "billId",
-      key: "billId",
-    },
-    {
-      title: "ยอดรวม",
-      dataIndex: "totalPrice",
-      key: "totalPrice",
-      align: "right",
-      render: formatNumberWithCommas,
-    },
-    {
-      title: "หมายเหตุ",
-      dataIndex: "remark",
-      key: "remark",
-      render: (data) => (data && data !== "null" ? data : ""),
-    },
-    {
-      title: "สถานะบิล",
-      dataIndex: "billStatus",
-      key: "billStatus",
-      align: "center",
-      render: checkBillStatus,
-    },
-    // {
-    //   title: "รายละเอียด",
-    //   dataIndex: "billId",
-    //   key: "billId",
-    //   render: (billId: number, record: TdataBill) => (
-    //     <div className=" flex space-x-2">
-    //       <Button
-    //         size="small"
-    //         type="primary"
-    //         onClick={() => onClickBillModal(billId, record)}
-    //       >
-    //         รายละเอียด
-    //       </Button>
-    //     </div>
-    //   ),
-    // },
-    {
-      title: "รูปภาพ",
-      dataIndex: "billId",
-      key: "billId",
-      align: "center",
-      width: "200px",
-      render: (billId: number, record: TdataBill) => (
-        <BillDetailImageForm
-          key={billId}
-          onSaveImage={(fileList: UploadFile[]) =>
-            handleSaveImage(billId, fileList)
-          }
-          handdleDeleteImage={handdleDeleteImage}
-          images={record.images ? record.images : []}
+      title: "ชำระโดย",
+      dataIndex: "",
+      key: "",
+      render: () => (
+        <Select
+          size="middle"
+          className="w-full"
+          value={"เงินสด"}
+          options={[
+            { value: "เงินสด", label: "เงินสด" },
+            { value: "เช็ค", label: "เช็ค" },
+            { value: "เครดิต", label: "เครดิต" },
+            { value: "รอโอน", label: "เงินสด" },
+          ]}
         />
       ),
     },
-    // {
-    //   title: "#",
-    //   dataIndex: "billId",
-    //   key: "billId",
-    //   render: (billId: number, record: TdataBill) => (
-    //     <div className=" flex space-x-2">
-    //       <Button
-    //         size="small"
-    //         type="primary"
-    //         onClick={() => showConfirm(billId)}
-    //         disabled={
-    //           record.billStatus === "CANCEL" || record.billStatus === "COMPLETE"
-    //             ? true
-    //             : false
-    //         }
-    //       >
-    //         จบบิล
-    //       </Button>
-    //     </div>
-    //   ),
-    // },
+    {
+      title: "ของคืน",
+      dataIndex: "",
+      key: "",
+      render: () => (
+        <TextArea
+          rows={1}
+          placeholder="ของคืน"
+          className="w-full "
+          size="small"
+        />
+      ),
+    },
+    {
+      title: "หมายเหตุ",
+      dataIndex: "",
+      key: "",
+      render: () => (
+        <TextArea
+          rows={1}
+          placeholder="หมายเหตุ"
+          className="w-full "
+          size="small"
+        />
+      ),
+    },
+    {
+      title: "จำนวนชื้น",
+      dataIndex: "",
+      key: "",
+      render: () => <InputNumber size="middle" className="w-full" />,
+    },
   ];
-  console.log(managementData.dataBill);
   return (
-    // <ConfigProvider>
-    //   <Divider orientation="left" orientationMargin="0">
-    //     <div className=" font-bold">รายการบิล</div>
-    //   </Divider>
-    //   <Table
-    //     columns={columns}
-    //     onChange={onChangePagination}
-    //     dataSource={managementData.dataBill}
-    //     pagination={managementData.pagination}
-    //     rowKey={"billId"}
-    //     size="small"
-    //     scroll={{ x: "max-content" }}
-    //   />
-    // </ConfigProvider>
     <div>
-      {managementData.dataBill.map((item: TdataBill, indexRow) => (
+      {/* {managementData.dataBill.map((item: TdataBill, indexRow) => (
         <Card
           styles={{
             body: { padding: 5 },
             header: { padding: 5 },
           }}
           key={indexRow}
-          // style={{
-          //   backgroundColor: detail.status === "COMPLETE" ? "#A7D477" : "",
-          // }}
           title={
             <div className=" w-full">
               <div className="flex"></div>
@@ -292,12 +212,26 @@ export const FrameBillTable: React.FC<Props> = ({
                 <div className=" col-span-2 text-xs row-span-2 pr-1">
                   <TextArea rows={2} placeholder="หมายเหตุ" />
                 </div>
-                <div className=" col-span-1 text-xs"><InputNumber size="small" className=" w-10" /></div>
+                <div className=" col-span-1 text-xs">
+                  <InputNumber size="small" className=" w-10" />
+                </div>
               </div>
             </div>
           </div>
         </Card>
-      ))}
+      ))} */}
+      <Table
+        dataSource={managementData.dataBill}
+        columns={columns}
+        scroll={{ x: "max-content" }}
+        size="small"
+        rowKey={(records) => records.id}
+        onChange={onChangePagination}
+        pagination={{
+          ...managementData.pagination,
+          total: managementData.dataBillCount,
+        }}
+      />
     </div>
   );
 };
