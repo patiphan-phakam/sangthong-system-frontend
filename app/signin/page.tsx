@@ -25,14 +25,22 @@ export default function Login() {
   const [form] = useForm();
   const [loading, setLoading] = useState<boolean>(true);
   const [remember, setRemember] = useState<boolean>(false);
+
   const [user, setUser] = useState<IUserLogin>({
     username: "",
     password: "",
   });
+
   const onFinish = () => {
     if (remember) {
-      localStorage.setItem("username", user.username);
-      localStorage.setItem("password", user.password);
+      const getUsername = localStorage.getItem("username") as string;
+      const getPassword = localStorage.getItem("password") as string;
+      if (!getUsername) {
+        localStorage.setItem("username", user.username);
+      }
+      if (!getPassword) {
+        localStorage.setItem("password", user.password);
+      }
     }
     form.validateFields().then(async (values) => {
       const result = await signIn("username-login", {
@@ -62,10 +70,18 @@ export default function Login() {
     localStorage.setItem("remember", event.target.checked);
   };
 
+  const setUserFromLocalStorage = () => {
+    setUser({
+      username: localStorage.getItem("username") ?? "",
+      password: localStorage.getItem("password") ?? "",
+    });
+  };
+
   useEffect(() => {
     setTimeout(() => {
       setLoading(false);
     }, 1000);
+    setUserFromLocalStorage();
   }, []);
 
   useEffect(() => {
@@ -97,13 +113,11 @@ export default function Login() {
           token: {
             colorPrimary: "#00a191",
           },
-        }}
-      >
+        }}>
         <div className="grid grid-cols-1 md:grid-cols-2">
           <div
             className=" hidden md:block  overflow-hidden"
-            style={{ backgroundColor: "#fff" }}
-          >
+            style={{ backgroundColor: "#fff" }}>
             <img
               src="/images/sangthong.png"
               alt="logo-page"
@@ -112,8 +126,7 @@ export default function Login() {
           </div>
           <div
             className="  overflow-hidden"
-            style={{ backgroundColor: "#00a191" }}
-          >
+            style={{ backgroundColor: "#00a191" }}>
             <div className="flex justify-center items-center h-screen w-full ">
               <Card className="p-5">
                 <Form
@@ -121,8 +134,7 @@ export default function Login() {
                   initialValues={{ remember: false }}
                   onFinish={onFinish}
                   autoComplete="off"
-                  layout="vertical"
-                >
+                  layout="vertical">
                   <div className="flex justify-center m-5 mb-8">
                     <img
                       src="/sangthong.png"
@@ -138,8 +150,7 @@ export default function Login() {
                         required: true,
                         message: "Please input your username!",
                       },
-                    ]}
-                  >
+                    ]}>
                     <Input
                       style={{ width: "100%" }}
                       onChange={(event) =>
@@ -159,8 +170,7 @@ export default function Login() {
                         required: true,
                         message: "Please input your password!",
                       },
-                    ]}
-                  >
+                    ]}>
                     <Input.Password
                       onChange={(event) =>
                         setUser((prev: any) => ({
