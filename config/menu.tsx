@@ -62,6 +62,7 @@ export const groupRolesConfig = {
   orderList: "ol",
   car: "car",
   frame: "frame",
+  driver: "driver",
 };
 
 export const MenuSider = [
@@ -151,7 +152,20 @@ export const MenuSider = [
       },
     ],
   },
-
+  {
+    key: `driver`,
+    icon: <TruckOutlined />,
+    label: `driver`,
+    roles: [groupRolesConfig.driver, groupRolesConfig.admin],
+    children: [
+      {
+        key: `driver/transpots`,
+        icon: <CarOutlined />,
+        label: "Transpots",
+        roles: [groupRolesConfig.driver, groupRolesConfig.admin],
+      },
+    ],
+  },
   {
     key: `transportation-line`,
     icon: <TruckOutlined />,
