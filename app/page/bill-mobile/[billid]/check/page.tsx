@@ -59,6 +59,8 @@ export default function PageDetail() {
   );
   const [reloadInput, setReloadInput] = useState<boolean>(false);
   const [search, setSearch] = useState<string | undefined>(undefined);
+  const [firstLoading, setFirstLoading] = useState<boolean>(true);
+
   const [managementData, setManagementData] =
     useState<TmanagementDataBillCheck>({
       pagination: {
@@ -67,7 +69,7 @@ export default function PageDetail() {
         pageSize: 100,
       },
       params: { billId: params.billid },
-      loading: true,
+      loading: false,
       dataBillCheckDetail: [],
       dataBillCheckDetailCount: 0,
       dataBillCheckDetaillAllCount: 0,
@@ -154,6 +156,8 @@ export default function PageDetail() {
         detail: "เบิคบิล",
       });
     }
+    await featchDataReload();
+    setFirstLoading(false);
   };
   const featchDataReload = async () => {
     const resBill = await billServices.findBillById(params.billid);
@@ -469,7 +473,7 @@ export default function PageDetail() {
   }
 
   return (
-    <Spin spinning={managementData.loading} size="large">
+    <Spin spinning={managementData.loading || firstLoading} size="large">
       <Card styles={{ body: { padding: 1 } }}>
         <div className="sticky top-0 bg-white z-10">
           <div className="w-full flex justify-center mb-3">
