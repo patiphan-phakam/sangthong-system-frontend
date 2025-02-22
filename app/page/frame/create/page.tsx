@@ -23,7 +23,6 @@ import TransportationServices from "../../transportation-line/services/index.ser
 import { CreateFrameForm } from "./components/frame-create";
 import { ITypeCar } from "../../car-management/cars/common";
 import { TdataTransport } from "../../transportation-line/common";
-import { Cabin_Sketch } from "next/font/google";
 import { useSession } from "next-auth/react";
 import { ITFrameForm, TBillsTranfer } from "../common";
 import dayjs from "dayjs";
@@ -49,6 +48,9 @@ export default function CreateUserPage() {
     []
   );
   const [loadingTranfer, setLoadingTranfer] = useState<boolean>(false);
+  const [dataBillsPrevious, setDataBillsPrevious] = useState<
+    { key: string; title: string; description: string }[]
+  >([]);
 
   useEffect(() => {
     getConfig();
@@ -110,7 +112,7 @@ export default function CreateUserPage() {
     setLoading(false);
   }
 
-  const fetchAndSetBills = async (tptlId: string, date: dayjs.Dayjs) => {
+  const fetchAndSetBills = async (tptlId: string, date: dayjs.Dayjs[]) => {
     const resBillList = await transportationServices.findListBillByTptlId(
       tptlId,
       date
@@ -120,9 +122,7 @@ export default function CreateUserPage() {
       title: item.store_name,
       description: item.store_name,
     }));
-
-    setDataBills(formattedBills);
-    setTargetKeys([]);
+    setDataBills([...dataBillsPrevious, ...formattedBills]);
     setLoadingTranfer(false);
   };
 
@@ -133,16 +133,47 @@ export default function CreateUserPage() {
       | { value: string; label: string }[]
   ) => {
     setTptlIdValue(value);
-    createForm.setFieldsValue({ billDate: dayjs().startOf("day") });
+    const startDate = dayjs().startOf("day");
+    const endDate = dayjs().endOf("day");
+    createForm.setFieldsValue({
+      billDate: [startDate, endDate],
+    });
     setLoadingTranfer(true);
-    await fetchAndSetBills(value, dayjs().startOf("day"));
+    const resBillList = await transportationServices.findListBillByTptlId(
+      value,
+      [startDate, endDate]
+    );
+    const formattedBills = resBillList.map((item: TBillsTranfer) => ({
+      key: item.bill_id,
+      title: item.store_name,
+      description: item.store_name,
+    }));
+    setTargetKeys([]);
+    setDataBillsPrevious([]);
+    setDataBills(formattedBills);
+    setLoadingTranfer(false);
   };
 
-  const onChangeDateBill = async (day: dayjs.Dayjs) => {
+  const onChangeDateBill = async (day: dayjs.Dayjs[]) => {
     if (tptlIdValue) {
       setLoadingTranfer(true);
       await fetchAndSetBills(tptlIdValue, day);
     }
+  };
+
+  const onClickReset = async () => {
+    const resBillList = await transportationServices.findListBillByTptlId(
+      tptlIdValue,
+      createForm.getFieldValue("billDate")
+    );
+    const formattedBills = resBillList.map((item: TBillsTranfer) => ({
+      key: item.bill_id,
+      title: item.store_name,
+      description: item.store_name,
+    }));
+    setTargetKeys([]);
+    setDataBillsPrevious([]);
+    setDataBills(formattedBills);
   };
 
   return (
@@ -157,7 +188,6 @@ export default function CreateUserPage() {
           onFinish={handdleSaveFrame}
         >
           <CreateFrameForm
-            createForm={createForm}
             carDetails={carDetails}
             transportations={transportations}
             handdleSelectCar={handdleSelectCar}
@@ -171,6 +201,8 @@ export default function CreateUserPage() {
             targetKeys={targetKeys}
             selectedKeys={selectedKeys}
             loadingTranfer={loadingTranfer}
+            setDataBillsPrevious={setDataBillsPrevious}
+            onClickReset={onClickReset}
           />
           <Divider orientation="left" orientationMargin="0">
             <div className=" font-bold">กรุณาเช็คสภาพรถ</div>

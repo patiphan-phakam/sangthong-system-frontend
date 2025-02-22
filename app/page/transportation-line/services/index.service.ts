@@ -22,7 +22,7 @@ export interface ITtransportServices {
   ) => Promise<{ data: ITTransport[]; total: number }>;
   findListBillByTptlId: (
     tptlId: string,
-    date: string | dayjs.Dayjs
+    date: string | dayjs.Dayjs[]
   ) => Promise<any>;
   findCustomerList: () => Promise<TBillsTranfer[]>;
   //   findtransportBytransportId: (transportId: string) => Promise<ITtransports>;

@@ -1,38 +1,27 @@
 import {
   Button,
-  Card,
-  Checkbox,
   DatePicker,
-  Divider,
   Form,
   FormInstance,
   Input,
   InputNumber,
   message,
-  Modal,
   Select,
   Skeleton,
-  Space,
-  Table,
-  TableProps,
   Transfer,
   TransferProps,
   Upload,
   UploadFile,
   UploadProps,
 } from "antd";
-import React, { useEffect, useState } from "react";
-import { checkBillStatus } from "@/utils/check-status";
-import { formatDateTime, formatNumberWithCommas } from "@/utils";
+import "../css/index.css";
+import React from "react";
 import { ITypeCar } from "@/app/page/car-management/cars/common";
 import { TdataTransport } from "@/app/page/transportation-line/common";
 import { PlusOutlined } from "@ant-design/icons";
 import { RcFile } from "antd/es/upload";
-import { now } from "next-auth/client/_utils";
-import dayjs from "dayjs";
 
 type Props = {
-  createForm: FormInstance;
   carDetails: ITypeCar[];
   transportations: TdataTransport[];
   imageCars: UploadFile[];
@@ -51,10 +40,15 @@ type Props = {
   targetKeys: TransferProps["targetKeys"];
   selectedKeys: TransferProps["targetKeys"];
   loadingTranfer: boolean;
+  setDataBillsPrevious: (
+    value: { key: string; title: string; description: string }[]
+  ) => void;
+  onClickReset: (e: any) => void;
 };
 
+const { RangePicker } = DatePicker;
+
 export const CreateFrameForm: React.FC<Props> = ({
-  createForm,
   carDetails,
   transportations,
   imageCars,
@@ -68,6 +62,8 @@ export const CreateFrameForm: React.FC<Props> = ({
   targetKeys,
   selectedKeys,
   loadingTranfer,
+  setDataBillsPrevious,
+  onClickReset,
 }) => {
   const handleChangeImage: UploadProps["onChange"] = ({
     fileList: newFileList,
@@ -94,6 +90,9 @@ export const CreateFrameForm: React.FC<Props> = ({
     direction,
     moveKeys
   ) => {
+    setDataBillsPrevious(
+      dataBills.filter((item) => nextTargetKeys.includes(item.key))
+    );
     setTargetKeys(nextTargetKeys);
   };
 
@@ -108,7 +107,7 @@ export const CreateFrameForm: React.FC<Props> = ({
     <>
       <div className=" grid grid-cols-2 gap-4">
         <Form.Item label="วันที่ :" name={"date"}>
-          <DatePicker className=" w-full" />
+          <DatePicker className="w-full" allowClear disabled />
         </Form.Item>
         <div></div>
         <Form.Item
@@ -152,31 +151,41 @@ export const CreateFrameForm: React.FC<Props> = ({
             }))}
           />
         </Form.Item>
-        <Form.Item label="bill date" name={"billDate"}>
-          <DatePicker
-            className=" w-full"
-            onChange={onChangeDateBill}
+        <Form.Item label="วันที่ บิล" name={"billDate"}>
+          <RangePicker
+            className="w-full"
             allowClear={false}
+            onChange={onChangeDateBill}
           />
         </Form.Item>
         <div></div>
         <div className=" grid col-span-2">
           <div className=" flex justify-center">
             {loadingTranfer ? (
-              <Skeleton style={{ width: 250, height: 300 }} />
+              <Skeleton style={{ width: 300, height: 300 }} />
             ) : (
               <Transfer
+                // className="ant-transfer-list-content-item-remove"
                 dataSource={dataBills}
-                titles={["รายชื่อร้าน", "รายชื่อร้านที่ถูกเลือก"]}
+                titles={[
+                  "รายชื่อร้าน",
+                  <>
+                    รายชื่อร้านที่ถูกเลือก{" "}
+                    <Button size="small" onClick={onClickReset} danger>
+                      รีเซ็ต
+                    </Button>
+                  </>,
+                ]}
                 targetKeys={targetKeys}
                 selectedKeys={selectedKeys}
                 onChange={onChange}
                 onSelectChange={onSelectChange}
-                render={(item) => item.title}
+                render={(item) => `[${item.key}] ${item.title}`}
                 listStyle={{
-                  width: 250,
+                  width: 300,
                   height: 300,
                 }}
+                oneWay
               />
             )}
           </div>
