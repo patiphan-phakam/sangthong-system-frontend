@@ -4,9 +4,11 @@ import {
   Button,
   Card,
   Divider,
+  Form,
   message,
   Spin,
   TablePaginationConfig,
+  TransferProps,
   UploadFile,
 } from "antd";
 import { useRouter } from "next/navigation";
@@ -23,7 +25,8 @@ import { ITypeCar } from "../../car-management/cars/common";
 import { TdataTransport } from "../../transportation-line/common";
 import { Cabin_Sketch } from "next/font/google";
 import { useSession } from "next-auth/react";
-import { ITFrameForm } from "../common";
+import { ITFrameForm, TBillsTranfer } from "../common";
+import dayjs from "dayjs";
 
 export default function CreateUserPage() {
   const { data: session } = useSession();
@@ -37,15 +40,27 @@ export default function CreateUserPage() {
   const [carDetails, setCarDetails] = useState<ITypeCar[]>([]);
   const [imageCars, setImageCars] = useState<UploadFile[]>([]);
   const [transportations, setTransportations] = useState<TdataTransport[]>([]);
+  const [tptlIdValue, setTptlIdValue] = useState<string>("");
+  const [dataBills, setDataBills] = useState<
+    { key: string; title: string; description: string }[]
+  >([]);
+  const [targetKeys, setTargetKeys] = useState<TransferProps["targetKeys"]>();
+  const [selectedKeys, setSelectedKeys] = useState<TransferProps["targetKeys"]>(
+    []
+  );
+  const [loadingTranfer, setLoadingTranfer] = useState<boolean>(false);
+
   useEffect(() => {
     getConfig();
   }, []);
+
   const getConfig = async () => {
     const cars = await carServices.findCarOptions();
-    setCarDetails(cars);
     const transportations =
       await transportationServices.findTransportsOptions();
+    setCarDetails(cars);
     setTransportations(transportations);
+    createForm.setFieldValue("date", dayjs());
     setLoading(false);
   };
 
@@ -57,9 +72,11 @@ export default function CreateUserPage() {
       createForm.setFieldValue("carRegistration", undefined);
     }
   }
+
   function handleSetImageCars(images: UploadFile[]): void {
     setImageCars(images);
   }
+
   async function handdleSaveFrame(value: ITFrameForm) {
     setLoading(true);
     const tptl = transportations.find(
@@ -79,6 +96,7 @@ export default function CreateUserPage() {
     const response = await frameServices.create(form);
     if (response.frameId) {
       const frameId = response.frameId;
+      await frameServices.createFrameDetailAll(frameId, targetKeys);
       imageCars.map(async (file, index) => {
         let formData: any = new FormData();
         formData.append("file", file.originFileObj);
@@ -92,21 +110,86 @@ export default function CreateUserPage() {
     setLoading(false);
   }
 
+  const fetchAndSetBills = async (tptlId: string, date: dayjs.Dayjs) => {
+    const resBillList = await transportationServices.findListBillByTptlId(
+      tptlId,
+      date
+    );
+    const formattedBills = resBillList.map((item: TBillsTranfer) => ({
+      key: item.bill_id,
+      title: item.store_name,
+      description: item.store_name,
+    }));
+
+    setDataBills(formattedBills);
+    setTargetKeys([]);
+    setLoadingTranfer(false);
+  };
+
+  const onChangSelectLise = async (
+    value: string,
+    option:
+      | { value: string; label: string }
+      | { value: string; label: string }[]
+  ) => {
+    setTptlIdValue(value);
+    createForm.setFieldsValue({ billDate: dayjs().startOf("day") });
+    setLoadingTranfer(true);
+    await fetchAndSetBills(value, dayjs().startOf("day"));
+  };
+
+  const onChangeDateBill = async (day: dayjs.Dayjs) => {
+    if (tptlIdValue) {
+      setLoadingTranfer(true);
+      await fetchAndSetBills(tptlIdValue, day);
+    }
+  };
+
   return (
     <Spin spinning={loading} size="large">
       <Card
         styles={{ body: { padding: 15 } }}
         title={<div className=" font-bold text-2xl ">สร้างโครง</div>}
       >
-        <CreateFrameForm
-          createForm={createForm}
-          carDetails={carDetails}
-          transportations={transportations}
-          handdleSelectCar={handdleSelectCar}
-          imageCars={imageCars}
-          handleSetImageCars={handleSetImageCars}
-          handdleSaveFrame={handdleSaveFrame}
-        />
+        <Form
+          form={createForm}
+          labelCol={{ sm: 2, md: 10, lg: 4, xl: 4 }}
+          onFinish={handdleSaveFrame}
+        >
+          <CreateFrameForm
+            createForm={createForm}
+            carDetails={carDetails}
+            transportations={transportations}
+            handdleSelectCar={handdleSelectCar}
+            imageCars={imageCars}
+            handleSetImageCars={handleSetImageCars}
+            onChangSelectLise={onChangSelectLise}
+            onChangeDateBill={onChangeDateBill}
+            dataBills={dataBills}
+            setTargetKeys={setTargetKeys}
+            setSelectedKeys={setSelectedKeys}
+            targetKeys={targetKeys}
+            selectedKeys={selectedKeys}
+            loadingTranfer={loadingTranfer}
+          />
+          <Divider orientation="left" orientationMargin="0">
+            <div className=" font-bold">กรุณาเช็คสภาพรถ</div>
+          </Divider>
+          <div className=" grid grid-cols-1">
+            <div>1. เช็คลมยาง</div>
+            <div>2. เช็คน้ำมันเครื่อง</div>
+            <div>3. เช็คน้ำหม้อน้ำ</div>
+            <div>4. เช็คน้ำมันเพาว์เวอร์</div>
+            <div>5. เช็คน้ำมันเบรค</div>
+            <div>6. เช็คไฟหน้า-ไฟท้าย</div>
+            <div>7. เช็คเบรค</div>
+          </div>
+          <Form.Item className=" flex justify-end">
+            <Button htmlType="submit" type="primary">
+              ยืนยัน
+            </Button>
+          </Form.Item>
+        </Form>
       </Card>
     </Spin>
   );

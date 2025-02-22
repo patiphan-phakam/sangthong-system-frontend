@@ -132,3 +132,8 @@ export type TdataBill = {
   billDetail: any[] | null;
   images?: TdataBillImages[];
 };
+
+export type TBillsTranfer = {
+  bill_id: string;
+  store_name:string;
+};

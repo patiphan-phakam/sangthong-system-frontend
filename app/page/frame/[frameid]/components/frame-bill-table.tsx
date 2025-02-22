@@ -34,6 +34,8 @@ import { ColumnType, TablePaginationConfig } from "antd/es/table";
 import { TdataBill, TmanagementData } from "../../common/index";
 import { BillDetailImageForm } from "./ิิframe-bill-detail-image";
 
+const { TextArea } = Input;
+
 type Props = {
   billSuccess: string[];
   frameData: ITFrameForm;
@@ -212,20 +214,90 @@ export const FrameBillTable: React.FC<Props> = ({
     //   ),
     // },
   ];
+  console.log(managementData.dataBill);
   return (
-    <ConfigProvider>
-      <Divider orientation="left" orientationMargin="0">
-        <div className=" font-bold">รายการบิล</div>
-      </Divider>
-      <Table
-        columns={columns}
-        onChange={onChangePagination}
-        dataSource={managementData.dataBill}
-        pagination={managementData.pagination}
-        key={"id"}
-        size="small"
-        scroll={{ x: "max-content" }}
-      />
-    </ConfigProvider>
+    // <ConfigProvider>
+    //   <Divider orientation="left" orientationMargin="0">
+    //     <div className=" font-bold">รายการบิล</div>
+    //   </Divider>
+    //   <Table
+    //     columns={columns}
+    //     onChange={onChangePagination}
+    //     dataSource={managementData.dataBill}
+    //     pagination={managementData.pagination}
+    //     rowKey={"billId"}
+    //     size="small"
+    //     scroll={{ x: "max-content" }}
+    //   />
+    // </ConfigProvider>
+    <div>
+      {managementData.dataBill.map((item: TdataBill, indexRow) => (
+        <Card
+          styles={{
+            body: { padding: 5 },
+            header: { padding: 5 },
+          }}
+          key={indexRow}
+          // style={{
+          //   backgroundColor: detail.status === "COMPLETE" ? "#A7D477" : "",
+          // }}
+          title={
+            <div className=" w-full">
+              <div className="flex"></div>
+              <div className="w-12/12 text-xs">
+                <div className=" grid grid-cols-10">
+                  <div className=" col-span-1 text-xs">ลำดับ</div>
+                  <div className=" col-span-1 text-xs">รหัส</div>
+                  <div className=" col-span-1 text-xs">ชื่อ</div>
+                  <div className=" col-span-2 text-xs">ชำระโดย</div>
+                  <div className=" col-span-2 text-xs">ของคืน</div>
+                  <div className=" col-span-2 text-xs">หมายเหตุ</div>
+                  <div className=" col-span-1 text-xs">จำนวนชื้น</div>
+                </div>
+              </div>
+            </div>
+          }
+        >
+          <div className=" w-full">
+            <div className="flex "></div>
+            <div className="w-12/12 text-xs">
+              <div className=" grid grid-cols-10 grid-rows-2">
+                <div className=" col-span-1 text-xs">
+                  {managementData.pagination.pageSize &&
+                  managementData.pagination.current
+                    ? managementData.pagination.pageSize *
+                        (managementData.pagination.current - 1) +
+                      1 +
+                      indexRow
+                    : 0}
+                </div>
+                <div className=" col-span-1 text-xs">{item.billId}</div>
+                <div className=" col-span-1 text-xs">{item.cusName}</div>
+                <div className=" col-span-2 text-xs pr-1">
+                  <Select
+                    size="small"
+                    className="w-full"
+                    value={"เงินสด"}
+                    options={[
+                      { value: "เงินสด", label: "เงินสด" },
+                      { value: "เช็ค", label: "เช็ค" },
+                      { value: "เครดิต", label: "เครดิต" },
+                      { value: "รอโอน", label: "เงินสด" },
+                    ]}
+                  />
+                </div>
+                <div className=" col-span-2 text-xs row-span-2 pr-1">
+                  <TextArea rows={2} placeholder="ของคืน" />
+                </div>
+                <div className=" col-span-2 text-xs row-span-2 pr-1">
+                  <TextArea rows={2} placeholder="หมายเหตุ" />
+                </div>
+                <div className=" col-span-1 text-xs"><InputNumber size="small" className=" w-10" /></div>
+              </div>
+            </div>
+          </div>
+        </Card>
+      ))}
+    </div>
   );
 };
