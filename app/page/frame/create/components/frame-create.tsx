@@ -11,15 +11,17 @@ import {
   message,
   Modal,
   Select,
+  Skeleton,
   Space,
   Table,
   TableProps,
   Transfer,
+  TransferProps,
   Upload,
   UploadFile,
   UploadProps,
 } from "antd";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { checkBillStatus } from "@/utils/check-status";
 import { formatDateTime, formatNumberWithCommas } from "@/utils";
 import { ITypeCar } from "@/app/page/car-management/cars/common";
@@ -36,7 +38,6 @@ type Props = {
   imageCars: UploadFile[];
   handdleSelectCar: (carId: string) => void;
   handleSetImageCars: (newFileList: UploadFile<any>[]) => void;
-  handdleSaveFrame: (values: any) => void;
   onChangSelectLise: (
     value: string,
     option:
@@ -44,6 +45,12 @@ type Props = {
       | { value: string; label: string }[]
   ) => void;
   onChangeDateBill: (value: any) => void;
+  dataBills: { key: string; title: string; description: string }[];
+  setTargetKeys: (value: TransferProps["targetKeys"]) => void;
+  setSelectedKeys: (value: TransferProps["targetKeys"]) => void;
+  targetKeys: TransferProps["targetKeys"];
+  selectedKeys: TransferProps["targetKeys"];
+  loadingTranfer: boolean;
 };
 
 export const CreateFrameForm: React.FC<Props> = ({
@@ -53,9 +60,14 @@ export const CreateFrameForm: React.FC<Props> = ({
   imageCars,
   handdleSelectCar,
   handleSetImageCars,
-  handdleSaveFrame,
   onChangSelectLise,
   onChangeDateBill,
+  dataBills,
+  setTargetKeys,
+  setSelectedKeys,
+  targetKeys,
+  selectedKeys,
+  loadingTranfer,
 }) => {
   const handleChangeImage: UploadProps["onChange"] = ({
     fileList: newFileList,
@@ -77,12 +89,23 @@ export const CreateFrameForm: React.FC<Props> = ({
     return false;
   };
 
+  const onChange: TransferProps["onChange"] = (
+    nextTargetKeys,
+    direction,
+    moveKeys
+  ) => {
+    setTargetKeys(nextTargetKeys);
+  };
+
+  const onSelectChange: TransferProps["onSelectChange"] = (
+    sourceSelectedKeys,
+    targetSelectedKeys
+  ) => {
+    setSelectedKeys([...sourceSelectedKeys, ...targetSelectedKeys]);
+  };
+
   return (
-    <Form
-      form={createForm}
-      labelCol={{ sm: 2, md: 10, lg: 4, xl: 4 }}
-      onFinish={handdleSaveFrame}
-    >
+    <>
       <div className=" grid grid-cols-2 gap-4">
         <Form.Item label="วันที่ :" name={"date"}>
           <DatePicker className=" w-full" />
@@ -130,21 +153,32 @@ export const CreateFrameForm: React.FC<Props> = ({
           />
         </Form.Item>
         <Form.Item label="bill date" name={"billDate"}>
-          <DatePicker className=" w-full" onChange={onChangeDateBill} />
+          <DatePicker
+            className=" w-full"
+            onChange={onChangeDateBill}
+            allowClear={false}
+          />
         </Form.Item>
         <div></div>
         <div className=" grid col-span-2">
           <div className=" flex justify-center">
-            <Transfer
-            // dataSource={mockData}
-            // titles={["Source", "Target"]}
-            // targetKeys={targetKeys}
-            // selectedKeys={selectedKeys}
-            // onChange={onChange}
-            // onSelectChange={onSelectChange}
-            // onScroll={onScroll}
-            // render={(item) => item.title}
-            />
+            {loadingTranfer ? (
+              <Skeleton style={{ width: 250, height: 300 }} />
+            ) : (
+              <Transfer
+                dataSource={dataBills}
+                titles={["รายชื่อร้าน", "รายชื่อร้านที่ถูกเลือก"]}
+                targetKeys={targetKeys}
+                selectedKeys={selectedKeys}
+                onChange={onChange}
+                onSelectChange={onSelectChange}
+                render={(item) => item.title}
+                listStyle={{
+                  width: 250,
+                  height: 300,
+                }}
+              />
+            )}
           </div>
         </div>
       </div>
@@ -165,6 +199,6 @@ export const CreateFrameForm: React.FC<Props> = ({
         </Upload>
         <div>จำนวน : {imageCars.length}</div>
       </div>
-    </Form>
+    </>
   );
 };

@@ -11,6 +11,7 @@ import {
 } from "../common";
 import message from "antd/es/message";
 import { TdataBill } from "../../bill/common";
+import { TransferProps } from "antd";
 
 export interface ITFrameServices {
   findFrameAll: (take: number, skip: number, params: any) => Promise<any>;
@@ -19,6 +20,7 @@ export interface ITFrameServices {
   findFrameCarImagesByFramelId: (frameId: string) => Promise<TFrameCarImage[]>;
   create: (createForm: ITFrameForm) => Promise<ITFrameForm>;
   createFrameDetail: (createForm: any) => Promise<any>;
+  createFrameDetailAll: (frameId: string, bills: TransferProps["targetKeys"]) => Promise<any>;
   uploadCarImage: (frameId: string, form: any) => Promise<any>;
   findFrameBillImage: (query: object) => Promise<any>;
   uploadFrameBillImages: (
@@ -63,6 +65,11 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
     createFrameDetail: async (createForm) => {
       return await axiosInstance
         .post(`${frameDetail}`, createForm)
+        .then((res) => res.data);
+    },
+    createFrameDetailAll: async (frameId, bills) => {
+      return await axiosInstance
+        .post(`${frameDetail}/createMany/${frameId}`, bills)
         .then((res) => res.data);
     },
     uploadCarImage: async (frameId, data) => {

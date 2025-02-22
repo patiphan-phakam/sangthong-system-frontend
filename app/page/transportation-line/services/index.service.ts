@@ -6,8 +6,8 @@ import {
   TdataTransportCreateDto,
   TdataTransportUpdateDto,
 } from "../common";
-import message from "antd/es/message";
 import dayjs from "dayjs";
+import { TBillsTranfer } from "../../frame/common";
 
 export interface ITtransportServices {
   findTransports: (
@@ -24,7 +24,7 @@ export interface ITtransportServices {
     tptlId: string,
     date: string | dayjs.Dayjs
   ) => Promise<any>;
-  findCustomerList: () => Promise<ITCustomer[]>;
+  findCustomerList: () => Promise<TBillsTranfer[]>;
   //   findtransportBytransportId: (transportId: string) => Promise<ITtransports>;
   createTransport: (
     createForm: TdataTransportCreateDto
