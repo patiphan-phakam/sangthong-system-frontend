@@ -234,7 +234,6 @@ export type TUnit = {
   unitNumPrice: number;
   unitNumPack: number;
   unitNumCheck: number;
-  unitNumPack: number;
   createdAt: string;
   updatedAt: null;
   proId: string;
