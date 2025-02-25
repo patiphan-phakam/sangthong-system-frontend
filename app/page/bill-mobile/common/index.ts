@@ -232,6 +232,7 @@ export type TUnit = {
   unitName: string;
   unitNum: number;
   unitNumPrice: number;
+  unitNumPack: number;
   unitNumCheck: number;
   createdAt: string;
   updatedAt: null;

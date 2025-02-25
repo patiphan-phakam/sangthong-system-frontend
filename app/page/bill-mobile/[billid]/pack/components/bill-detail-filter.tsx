@@ -14,7 +14,11 @@ import React, { useState } from "react";
 import BillServices from "../../../services/bill.service";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { useForm } from "antd/es/form/Form";
-import { TdataBillPackDetail, TdataBillPackDetailCreate, TmanagementDataBillPack } from "../common/bill-pack";
+import {
+  TdataBillPackDetail,
+  TdataBillPackDetailCreate,
+  TmanagementDataBillPack,
+} from "../common/bill-pack";
 import BillPackServices from "../services/bill-pack.service";
 
 type Props = {
