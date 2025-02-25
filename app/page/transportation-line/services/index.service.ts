@@ -24,7 +24,7 @@ export interface ITtransportServices {
     tptlId: string,
     date: string | dayjs.Dayjs[]
   ) => Promise<any>;
-  findCustomerList: () => Promise<TBillsTranfer[]>;
+  findCustomerList: () => Promise<ITCustomer[]>;
   //   findtransportBytransportId: (transportId: string) => Promise<ITtransports>;
   createTransport: (
     createForm: TdataTransportCreateDto
