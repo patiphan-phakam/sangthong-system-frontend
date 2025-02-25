@@ -79,15 +79,15 @@ export const BillDetailList: React.FC<Props> = ({
 
   function changeUnitProduct(
     index: number,
-    option: DefaultOptionType,
+    option: DefaultOptionType | undefined,
     units: TUnit[],
     proPrice: number
   ): void {
     const data = billDetailValues;
-    const unit = units.find((u) => u.id === option.value);
+    const unit = units.find((u) => u.id === option?.value);
     data[index] = {
       ...data[index],
-      proUnit: option.label ? String(option.label) : "",
+      proUnit: option?.label ? String(option?.label) : "",
       proPrice: unit ? proPrice / unit.unitNumPrice : proPrice,
     };
     setBillDetailValues(data);
@@ -174,10 +174,7 @@ export const BillDetailList: React.FC<Props> = ({
                     <Select
                       placeholder={"Select Unit"}
                       value={billDetailValues[indexRow].proUnit}
-                      onChange={(
-                        value: string,
-                        option: DefaultOptionType | DefaultOptionType[]
-                      ) =>
+                      onChange={(value: string, option) =>
                         changeUnitProduct(
                           indexRow,
                           option,
