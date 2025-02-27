@@ -21,6 +21,17 @@ const CustomerTable: React.FC<prop> = ({
 }) => {
   const columns: TableColumnsType<ITCustomer> = [
     {
+      title: "ลำดับ",
+      dataIndex: "id",
+      key: "id",
+      render: (values: number, records: ITCustomer, index: number) => {
+        if (pagination.current && pagination.pageSize) {
+          return pagination.pageSize * (pagination.current - 1) + 1 + index;
+        }
+        return null;
+      },
+    },
+    {
       title: " Membersoft",
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
