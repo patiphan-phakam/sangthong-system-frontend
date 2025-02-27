@@ -44,6 +44,10 @@ export interface ITBillCheckServices {
     totalComplete: number;
     totalIncomplete: number;
   }>;
+  findBillCheckDetailByBillIdAndProId: (
+    billId: string,
+    proId: string
+  ) => Promise<TBillCheckDetailMobile>;
   validateProNum: (bcdId: string, proNum: number) => Promise<any>;
   validateProUnit: (
     bcdId: string,
@@ -136,6 +140,11 @@ const BillCheckServices = (
         .get(`${billCheckDetailUrl}/mobile`, {
           params: { query: query },
         })
+        .then((res) => res.data);
+    },
+    findBillCheckDetailByBillIdAndProId: async (billId, proId) => {
+      return await axiosInstance
+        .get(`${billCheckDetailUrl}/find-by-billid-proid/${billId}/${proId}`)
         .then((res) => res.data);
     },
     validateDuplicate: async (bcdId) => {

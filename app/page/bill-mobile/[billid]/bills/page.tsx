@@ -470,16 +470,15 @@ export default function PageDetail() {
         if (resUpdateBillWithDraw) {
           // console.time(`findBillCheckDetailMobile`);
           const resBillCheck =
-            await billCheckServices.findBillCheckDetailMobile({
-              billId: params.billid,
-              search: data.proId,
-              status: undefined,
-            });
+            await billCheckServices.findBillCheckDetailByBillIdAndProId(
+              params.billid,
+              data.proId
+            );
           // console.timeEnd(`findBillCheckDetailMobile`);
-          if (resBillCheck && resBillCheck.data.length > 0) {
+          if (resBillCheck) {
             // console.time(`updateBillCheckDetailMobile`);
             await billCheckServices.updateBillCheckDetailMobile(
-              resBillCheck.data[0].bcdId,
+              resBillCheck.bcdId,
               {
                 proNum: data.proNum,
                 proUnit: data.proUnit,

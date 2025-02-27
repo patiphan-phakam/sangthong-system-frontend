@@ -384,6 +384,7 @@ export default function PageDetail() {
           message.success("อัพเดทข้อมูลสำเร็จ");
         })
         .catch((err) => message.error("ผิดพลาด"));
+      console.log(data.bcdId, data.proId);
       await billCheckServices
         .updateBillCheckDetailMobile(data.bcdId, {
           proNum: data.proNum,
@@ -393,14 +394,14 @@ export default function PageDetail() {
         })
         .then(async () => {
           const resBillWithdraw =
-            await billServices.findBillWithdrawDetailMobile({
-              billId: params.billid,
-              search: data.proId,
-              status: undefined,
-            });
-          if (resBillWithdraw && resBillWithdraw.data.length > 0) {
+            await billServices.findBillWithdrawDetailByBillIdAndProId(
+              params.billid,
+              data.proId
+            );
+          console.log(resBillWithdraw);
+          if (resBillWithdraw) {
             await billServices.updateBillWithdrawDetailMobile(
-              resBillWithdraw.data[0].bwddId,
+              resBillWithdraw.bwddId,
               {
                 proNum: data.proNum,
                 proUnit: data.proUnit,
