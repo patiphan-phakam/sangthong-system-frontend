@@ -350,23 +350,28 @@ export default function PageDetail() {
 
   async function onConfirmBillDetail(indexRow: number): Promise<void> {
     const data = billDetailValues[indexRow];
+    let newProPriceTotal = data.proPriceTotal || 0;
+    const oldProPriceTotal = data.proPriceTotal || 0;
     if (data) {
-      // console.time(`Calculate Total Price`);
       const units = await getProductUnit(data.proId);
-      // console.log(units);
       const unit = units.find((unit) => unit.unitName === data.proUnit);
       if (unit) {
-        data.proPriceTotal = data?.proPrice
+        newProPriceTotal = data?.proPrice
           ? (data.proPrice / unit.unitNumPrice) * Number(data.proNum)
           : 0;
         // console.log(data.proPriceTotal);
       } else {
-        data.proPriceTotal = 0;
+        newProPriceTotal = 0;
       }
-      const totalPrice = billDetailValues.reduce(
-        (accumulator, cerent) => accumulator + Number(cerent.proPriceTotal),
-        0
-      );
+      // const totalPrice = billDetailValues.reduce(
+      //   (accumulator, cerent) => accumulator + Number(cerent.proPriceTotal),
+      //   0
+      // );
+      //คำนวณ Bill Total
+      const totalPrice =
+        Number(managementData.dataBill?.totalPrice || 0) -
+        oldProPriceTotal +
+        newProPriceTotal;
       // play audio
       const resAudio = await billServices.voiceText(
         `${data.proNum} ${data.proUnit}`
@@ -389,7 +394,7 @@ export default function PageDetail() {
         .updateBillCheckDetailMobile(data.bcdId, {
           proNum: data.proNum,
           proUnit: data.proUnit,
-          proPriceTotal: String(data.proPriceTotal),
+          proPriceTotal: String(newProPriceTotal),
           status: "COMPLETE",
         })
         .then(async () => {
@@ -405,7 +410,7 @@ export default function PageDetail() {
               {
                 proNum: data.proNum,
                 proUnit: data.proUnit,
-                proPriceTotal: String(Number(data.proPriceTotal)),
+                proPriceTotal: String(Number(newProPriceTotal)),
               }
             );
           }
