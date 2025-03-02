@@ -63,7 +63,7 @@ const TransportServices = (
     findTransportsLineByTptlId: async (tptlId) => {
       return await axiosInstance
         .get(`${transportationLineUrl}`, {
-          params: { query: { tptlId: tptlId } },
+          params: { query: { tptlId: tptlId }, skip: 0, take: 4000  },
         })
         .then((res) => res.data);
     },

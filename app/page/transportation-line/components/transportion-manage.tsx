@@ -209,7 +209,9 @@ const TransportionManage: React.FC<prop> = ({
             size="small"
             dataSource={dataSource}
             columns={columns}
-            pagination={false}
+            pagination={{
+              defaultPageSize: 2000,
+            }}
             rowKey="level"
             scroll={{ x: 100 }}
             components={{
@@ -237,7 +239,7 @@ const TransportionManage: React.FC<prop> = ({
               optionFilterProp="label"
               options={customerList.map((cus) => ({
                 value: cus.cusId,
-                label: `${cus.storeName} `,
+                label: `${cus.cusIdMembersoft} ${cus.storeName} `,
 
                 // label: `${cus.titleName}${cus.firstName} ${cus.lastName} ${
                 //   cus.storeName
