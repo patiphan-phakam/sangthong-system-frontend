@@ -422,21 +422,23 @@ export default function PageDetail() {
 
   async function onConfirmBillDetail(indexRow: number): Promise<void> {
     const data = billDetailValues[indexRow];
+    let newProPriceTotal = data.proPriceTotal || 0;
+    const oldProPriceTotal = data.proPriceTotal || 0;
     if (data) {
       // console.time(`Calculate Total Price`);
       const units = await getProductUnit(data.proId);
       const unit = units.find((unit) => unit.unitName === data.proUnit);
       if (unit) {
-        data.proPriceTotal = data?.proPrice
+        newProPriceTotal = data?.proPrice
           ? (data.proPrice / unit.unitNumPrice) * Number(data.proNum)
           : 0;
       } else {
-        data.proPriceTotal = 0;
+        newProPriceTotal = 0;
       }
-      const totalPrice = billDetailValues.reduce(
-        (accumulator, cerent) => accumulator + Number(cerent.proPriceTotal),
-        0
-      );
+      const totalPrice =
+        Number(managementData.dataBill?.totalPrice || 0) -
+        oldProPriceTotal +
+        newProPriceTotal;
       // console.timeEnd(`totalPrice`);
       // play audio
       // console.time(`resAudio`);
@@ -464,7 +466,7 @@ export default function PageDetail() {
             proNum: data.proNum,
             proUnit: data.proUnit,
             status: "COMPLETE",
-            proPriceTotal: String(data.proPriceTotal),
+            proPriceTotal: String(newProPriceTotal),
           });
         // console.timeEnd(`resUpdateBillWithDraw`);
         if (resUpdateBillWithDraw) {
@@ -482,7 +484,7 @@ export default function PageDetail() {
               {
                 proNum: data.proNum,
                 proUnit: data.proUnit,
-                proPriceTotal: String(data.proPriceTotal),
+                proPriceTotal: String(newProPriceTotal),
               }
             );
             // console.timeEnd(`updateBillCheckDetailMobile`);
@@ -507,10 +509,9 @@ export default function PageDetail() {
     const data = billDetailValues;
     if (data[indexRow]) {
       data[indexRow].proNum = "0";
-      const totalPrice = billDetailValues.reduce(
-        (accumulator, cerent) => accumulator + Number(cerent.proPriceTotal),
-        0
-      );
+      const oldProPriceTotal = data[indexRow].proPriceTotal || 0;
+      const totalPrice =
+        Number(managementData.dataBill?.totalPrice || 0) - oldProPriceTotal;
       // // console.time(`updateBill`);
       await billServices.updateBill(params.billid, {
         totalPrice: totalPrice,
