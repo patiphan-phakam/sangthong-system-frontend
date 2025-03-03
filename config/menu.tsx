@@ -56,13 +56,23 @@ export const groupRolesConfig = {
   userManagmentRole: "um-r",
   userManagmentModule: "um-m",
   product: "pd",
-  customer: "c",
+  productDetail: "pd-d",
+  productType: "pd-t",
+  customer: "ct",
+  customerDetail: "ct-d",
+  car: "ca",
+  carDetail: "ca-d",
+  carActive: "ca-a",
+  carActiveLog: "ca-a-l",
+  driver: "dv",
+  driverTranspots: "dv-t",
+  transportationLine: "tsl",
+  frame: "fr",
+  frameCreate: "fr-c",
+  frameList: "fr-l",
+  orderList: "or-l",
   bill: "b",
-  transportationLine: "tl",
-  orderList: "ol",
-  car: "car",
-  frame: "frame",
-  driver: "driver",
+  billMobile: "b-m",
 };
 
 export const MenuSider = [
@@ -76,13 +86,13 @@ export const MenuSider = [
         key: `products/product`,
         icon: <FileTextOutlined />,
         label: "Product",
-        roles: [groupRolesConfig.admin, groupRolesConfig.product],
+        roles: [groupRolesConfig.admin, groupRolesConfig.productDetail],
       },
       {
         key: `products/product-type`,
         icon: <ControlOutlined />,
         label: "Product Type",
-        roles: [groupRolesConfig.admin, groupRolesConfig.product],
+        roles: [groupRolesConfig.admin, groupRolesConfig.productType],
       },
     ],
   },
@@ -102,13 +112,13 @@ export const MenuSider = [
         key: `users-management/rules`,
         icon: <FileTextOutlined />,
         label: "Rules",
-        roles: [groupRolesConfig.userManagmentUser, groupRolesConfig.admin],
+        roles: [groupRolesConfig.userManagmentRole, groupRolesConfig.admin],
       },
       {
         key: `users-management/module`,
         icon: <ControlOutlined />,
         label: "Module",
-        roles: [groupRolesConfig.userManagment, groupRolesConfig.admin],
+        roles: [groupRolesConfig.userManagmentModule, groupRolesConfig.admin],
       },
     ],
   },
@@ -122,7 +132,7 @@ export const MenuSider = [
         key: `customers-management/customers`,
         icon: <FileTextOutlined />,
         label: "Customers",
-        roles: [groupRolesConfig.customer, groupRolesConfig.admin],
+        roles: [groupRolesConfig.customerDetail, groupRolesConfig.admin],
       },
     ],
   },
@@ -136,19 +146,19 @@ export const MenuSider = [
         key: `car-management/cars`,
         icon: <FileTextOutlined />,
         label: "Cars",
-        roles: [groupRolesConfig.car, groupRolesConfig.admin],
+        roles: [groupRolesConfig.carDetail, groupRolesConfig.admin],
       },
       {
         key: `car-management/cars-activity`,
         icon: <FileTextOutlined />,
         label: "Cars-Activity",
-        roles: [groupRolesConfig.car, groupRolesConfig.admin],
+        roles: [groupRolesConfig.carActive, groupRolesConfig.admin],
       },
       {
         key: `car-management/cars-activity-log`,
         icon: <FileTextOutlined />,
         label: "Cars-Activity-log",
-        roles: [groupRolesConfig.car, groupRolesConfig.admin],
+        roles: [groupRolesConfig.carActiveLog, groupRolesConfig.admin],
       },
     ],
   },
@@ -162,7 +172,7 @@ export const MenuSider = [
         key: `driver/transpots`,
         icon: <CarOutlined />,
         label: "Transpots",
-        roles: [groupRolesConfig.driver, groupRolesConfig.admin],
+        roles: [groupRolesConfig.driverTranspots, groupRolesConfig.admin],
       },
     ],
   },
@@ -182,13 +192,13 @@ export const MenuSider = [
         key: `frame/create`,
         icon: <FileTextOutlined />,
         label: "Create",
-        roles: [groupRolesConfig.frame, groupRolesConfig.admin],
+        roles: [groupRolesConfig.frameCreate, groupRolesConfig.admin],
       },
       {
         key: `frame/list`,
         icon: <FileTextOutlined />,
         label: "list",
-        roles: [groupRolesConfig.frame, groupRolesConfig.admin],
+        roles: [groupRolesConfig.frameList, groupRolesConfig.admin],
       },
     ],
   },
@@ -208,7 +218,7 @@ export const MenuSider = [
     key: `bill-mobile`,
     icon: <ContainerOutlined />,
     label: `Bill Mobile`,
-    roles: [groupRolesConfig.bill, groupRolesConfig.admin],
+    roles: [groupRolesConfig.billMobile, groupRolesConfig.admin],
   },
 ];
 
@@ -242,7 +252,7 @@ export const menuSider = (user: any) => {
   }
 
   return mapMenu.filter((item) => {
-    if (item.roles) {
+    if (user.module) {
       return item.roles.some((role: any) => user.module?.includes(role));
     }
   });
