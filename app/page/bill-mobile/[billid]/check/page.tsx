@@ -232,7 +232,7 @@ export default function PageDetail() {
       search: search,
       status: tabType !== "TOTAL" ? tabType : undefined,
     });
-    if (resbBillDetiil) {
+    if (resbBillDetiil.totalAll) {
       const defaultValues: TBillDetailFormData[] = [];
       billDetails = await Promise.all(
         resbBillDetiil.data.map(async (detail) => {
@@ -336,7 +336,12 @@ export default function PageDetail() {
       status: "COMPLETE",
       completeAt: new Date(),
     });
-    message.success("ดำเนินการเบิลบิลสำเร็จ");
+    
+    const resAudio = await billServices.voiceText(`เช็คของสำเร็จ`);
+    const audioUrl = URL.createObjectURL(resAudio);
+    const audio = new Audio(audioUrl);
+    audio.play();
+    message.success("ดำเนินการเช็คของสำเร็จ");
     setManagementData({
       ...managementData,
       loading: true,

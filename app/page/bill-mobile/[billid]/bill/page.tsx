@@ -225,7 +225,7 @@ export default function PageDetail() {
         status: tabType !== "TOTAL" ? tabType : undefined,
       });
 
-      if (resbBillDetiil) {
+      if (resbBillDetiil.totalAll) {
         const defaultValues: TBillDetailFormData[] = [];
         billDetails = await Promise.all(
           resbBillDetiil.data.map(async (detail) => {
