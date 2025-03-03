@@ -60,6 +60,7 @@ export default function Page() {
       loading: false,
       dataModule: resModuleAll.data,
       dataModuleCount: resModuleAll.total,
+      pagination: { ...managementData.pagination, total: resModuleAll.total },
     });
   };
 

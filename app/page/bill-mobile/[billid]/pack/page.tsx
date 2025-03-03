@@ -456,6 +456,10 @@ export default function PageDetail() {
           status: "COMPLETE",
           completeAt: new Date(),
         });
+        const resAudio = await billServices.voiceText(`แพ็กของสำเร็จ`);
+        const audioUrl = URL.createObjectURL(resAudio);
+        const audio = new Audio(audioUrl);
+        audio.play();
         message.success("ดำเนินการแพ็กของสำเร็จ");
         setManagementData({
           ...managementData,
