@@ -89,11 +89,14 @@ export default function PageDetail() {
   useEffect(() => {
     featchDataDefault();
   }, []);
+
   useEffect(() => {
     if (managementData.loading) featchDataReload();
   }, [managementData.loading]);
+
   const delay = (ms: number) =>
     new Promise((resolve) => setTimeout(resolve, ms));
+  
   const featchDataDefault = async () => {
     // console.time("checkFristBillWithDraw");
     const checkFristBillWithDraw = await billServices.findWithdrawByBillId(
@@ -156,6 +159,7 @@ export default function PageDetail() {
     await featchDataReload();
     setFirstLoading(false);
   };
+
   const featchDataReload = async () => {
     //   const skip =
     //   (Number(managementData.pagination.current) - 1) *
@@ -235,7 +239,7 @@ export default function PageDetail() {
         status: tabType !== "TOTAL" ? tabType : undefined,
       });
 
-      if (resbBillDetiil) {
+      if (resbBillDetiil.totalAll) {
         const defaultValues: TBillDetailFormData[] = [];
         billDetails = await Promise.all(
           resbBillDetiil.data.map(async (detail) => {
@@ -263,6 +267,10 @@ export default function PageDetail() {
             resbBillDetiil.totalIncomplete,
         });
       } else {
+        const resAudio = await billServices.voiceText(`ไม่พบข้อมูล`);
+        const audioUrl = URL.createObjectURL(resAudio);
+        const audio = new Audio(audioUrl);
+        audio.play();
         setManagementData({
           ...managementData,
           dataBillDetail: [],
@@ -347,7 +355,11 @@ export default function PageDetail() {
       status: "COMPLETE",
       completeAt: new Date(),
     });
-    message.success("ดำเนินการเบิลบิลสำเร็จ");
+    const resAudio = await billServices.voiceText(`เบิกบิลสำเร็จ`);
+    const audioUrl = URL.createObjectURL(resAudio);
+    const audio = new Audio(audioUrl);
+    audio.play();
+    message.success("ดำเนินการเบิกบิลสำเร็จ");
     router.push("/page/bill-mobile");
   }
 
@@ -491,7 +503,9 @@ export default function PageDetail() {
             message.success("อัพเดทข้อมูลสำเร็จ");
             changeTab(tabType);
             formSearch.setFieldValue("billDetailId", "");
-            inputRef.current?.focus();
+            if (Number(localStorage.getItem("value_switch_bill"))) {
+              inputRef.current?.focus();
+            }
             setManagementData({
               ...managementData,
               loading: true,
