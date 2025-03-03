@@ -46,5 +46,5 @@ export type TdataRole = {
   parentRoleId: string | null;
   createAt: string;
   updateAt: string;
-  RoleMapModule: { moduleId: string }[];
+  roleMapModule: { moduleId: string }[];
 };

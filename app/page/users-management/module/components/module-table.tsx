@@ -55,15 +55,16 @@ export const ModuleTable: React.FC<Props> = ({
       ),
     },
   ];
-
   return (
-    <Table
-      size="small"
-      dataSource={managementData.dataModule}
-      columns={columns}
-      pagination={managementData.pagination}
-      onChange={onChangePagination}
-      rowKey={(data, index?: number) => data.id}
-    />
+    <div>
+      <Table
+        size="small"
+        dataSource={managementData.dataModule}
+        columns={columns}
+        pagination={managementData.pagination}
+        onChange={onChangePagination}
+        rowKey={(data, index?: number) => data.id}
+      />
+    </div>
   );
 };

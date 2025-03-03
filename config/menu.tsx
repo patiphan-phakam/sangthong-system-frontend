@@ -155,7 +155,7 @@ export const MenuSider = [
   {
     key: `driver`,
     icon: <TruckOutlined />,
-    label: `driver`,
+    label: `Driver`,
     roles: [groupRolesConfig.driver, groupRolesConfig.admin],
     children: [
       {

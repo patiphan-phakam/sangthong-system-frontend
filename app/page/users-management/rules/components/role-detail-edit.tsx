@@ -46,7 +46,7 @@ export const RoleDetail: React.FC<Props> = ({
       parentRoleId: "",
       createAt: "",
       updateAt: "",
-      RoleMapModule: [],
+      roleMapModule: [],
     },
     optionModule: [],
   });
@@ -60,22 +60,30 @@ export const RoleDetail: React.FC<Props> = ({
       managementData.roleSelect
     );
     const resModule = await moduleServices.findOptionSelect();
-    formEdit.setFieldsValue({
-      ...resRoleOne,
-      moduleId: resRoleOne.RoleMapModule
-        ? resRoleOne.RoleMapModule.map(
-            (item: { moduleId: string }) => item.moduleId
-          )
-        : [],
-    });
+    console.log(
+      resModule.map((item: TdataModule) => ({
+        label: item.name,
+        value: item.moduleId,
+        desc: item.description,
+      }))
+    );
     setDetailData({
       ...detailData,
       roleDetail: resRoleOne,
       optionModule: resModule.map((item: TdataModule) => ({
-        label: item.name,
+        label: item.description || "",
         value: item.moduleId,
         desc: item.description,
       })),
+    });
+    const moduleIds = resRoleOne.roleMapModule
+      ? resRoleOne.roleMapModule.map(
+          (item: { moduleId: string }) => item.moduleId
+        )
+      : [];
+    formEdit.setFieldsValue({
+      ...resRoleOne,
+      moduleId: moduleIds,
     });
   };
 
