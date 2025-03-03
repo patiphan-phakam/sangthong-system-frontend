@@ -14,6 +14,7 @@ import {
 import React, { useEffect, useState } from "react";
 import {
   TBillDetailFormData,
+  TBillDetailMobile,
   TdataBillWithDrawDetail,
   TmanagementDataDetail,
   TUnit,
@@ -27,7 +28,7 @@ type Props = {
   onChangePagination: (pagination: TablePaginationConfig) => void;
   setBillDetailValues: (value: any) => void;
   billDetailValues: TBillDetailFormData[];
-  onConfirmBillDetail: (indexRow: number) => void;
+  onConfirmBillDetail: (indexRow: number, detail: TBillDetailMobile) => void;
   onConfirmNoBillDetail: (indexRow: number) => void;
 };
 export const BillDetailList: React.FC<Props> = ({
@@ -204,7 +205,7 @@ export const BillDetailList: React.FC<Props> = ({
                   <div className=" flex justify-end mr-1">
                     <Button
                       type="primary"
-                      onClick={() => onConfirmBillDetail(indexRow)}
+                      onClick={() => onConfirmBillDetail(indexRow, detail)}
                     >{`ยืนยัน`}</Button>
                   </div>
                 </div>
