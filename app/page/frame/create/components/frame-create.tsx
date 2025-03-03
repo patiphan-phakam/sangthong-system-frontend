@@ -27,12 +27,7 @@ type Props = {
   imageCars: UploadFile[];
   handdleSelectCar: (carId: string) => void;
   handleSetImageCars: (newFileList: UploadFile<any>[]) => void;
-  onChangSelectLise: (
-    value: string,
-    option:
-      | { value: string; label: string }
-      | { value: string; label: string }[]
-  ) => void;
+  onChangSelectLise: (value: string) => void;
   onChangeDateBill: (value: any) => void;
   dataBills: { key: string; title: string; description: string }[];
   setTargetKeys: (value: TransferProps["targetKeys"]) => void;
@@ -144,7 +139,7 @@ export const CreateFrameForm: React.FC<Props> = ({
           rules={[{ required: true, message: "โปรดระบุ" }]}
         >
           <Select
-            onChange={(value, option) => onChangSelectLise(value, option)}
+            onChange={(value) => onChangSelectLise(value)}
             options={transportations.map((transpot) => ({
               value: transpot.tptlId,
               label: transpot.name,

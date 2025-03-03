@@ -1,13 +1,4 @@
-import {
-  Button,
-  Card,
-  Divider,
-  Table,
-  TableColumnsType,
-  TablePaginationConfig,
-  Tag,
-} from "antd";
-import { ColumnType } from "antd/es/table";
+import { Card, Table, TableColumnsType, TablePaginationConfig } from "antd";
 import React from "react";
 import { TmanagementOrderDetail, TOrderDetail } from "../../common";
 import { formatNumberWithCommas } from "@/utils";
@@ -20,12 +11,12 @@ const OrderListTable: React.FC<prop> = ({
   managementData,
   onChangePagination,
 }) => {
-  const columns: TableColumnsType = [
+  const columns: TableColumnsType<TOrderDetail> = [
     {
       title: "รหัสรายการ",
       dataIndex: "orderDetailId",
       key: "orderDetailId",
-      render: (orderId: string, row: TOrderDetail[], index: number) => {
+      render: (orderId: string, row: TOrderDetail, index: number) => {
         if (
           managementData.pagination.current &&
           managementData.pagination.pageSize
@@ -39,7 +30,6 @@ const OrderListTable: React.FC<prop> = ({
         }
       },
     },
-
     {
       title: "รหัสสินค้า",
       dataIndex: "proNo",

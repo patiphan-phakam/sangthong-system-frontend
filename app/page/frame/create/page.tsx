@@ -126,12 +126,7 @@ export default function CreateUserPage() {
     setLoadingTranfer(false);
   };
 
-  const onChangSelectLise = async (
-    value: string,
-    option:
-      | { value: string; label: string }
-      | { value: string; label: string }[]
-  ) => {
+  const onChangSelectLise = async (value: string) => {
     setTptlIdValue(value);
     const startDate = dayjs().startOf("day");
     const endDate = dayjs().endOf("day");
