@@ -26,7 +26,7 @@ export const AssignRole: React.FC<Props> = ({
   const roleServices = RoleServices(useAxiosAuth);
   const userServices = UserServices(useAxiosAuth);
   const [optionRole, setOptionRole] = useState<
-    { label: string; value: string; desc?: string }[]
+    { label: string; value: string; desc?: string; emoji?: string }[]
   >([]);
 
   useEffect(() => {

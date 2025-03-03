@@ -9,7 +9,7 @@ import {
 } from "antd";
 import { ColumnType } from "antd/es/table";
 import React from "react";
-import { TmanagementOrder } from "../common";
+import { TmanagementOrder, TOrder } from "../common";
 import { formatDateTimeTh, formatNumberWithCommas } from "@/utils";
 
 export interface prop {
@@ -20,7 +20,7 @@ const OrderListTable: React.FC<prop> = ({
   managementData,
   onChangePagination,
 }) => {
-  const columns: TableColumnsType = [
+  const columns: TableColumnsType<TOrder> = [
     {
       title: "รหัสคำสั่งซื้อ",
       dataIndex: "orderId",
@@ -80,7 +80,7 @@ const OrderListTable: React.FC<prop> = ({
         columns={columns}
         pagination={managementData.pagination}
         onChange={onChangePagination}
-        rowKey={(orderId: string) => orderId}
+        rowKey={(order: TOrder) => order.orderId}
         scroll={{ x: "max-content" }}
       />
     </Card>
