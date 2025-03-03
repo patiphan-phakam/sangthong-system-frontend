@@ -80,7 +80,7 @@ const OrderListTable: React.FC<prop> = ({
         columns={columns}
         pagination={managementData.pagination}
         onChange={onChangePagination}
-        rowKey={(orderId: string) => orderId}
+        rowKey={(order: TOrderDetail) => order.orderId}
         scroll={{ x: "max-content" }}
       />
     </Card>
