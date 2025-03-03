@@ -50,6 +50,7 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
       size="small"
       form={addUserForm}
       onFinish={(data: ITUsersForm) => onCreateUser(data, imageFiles)}
+      initialValues={{ accountStatus: "Active" }}
     >
       <Row gutter={[20, 0]}>
         <Col span={24} md={24} className=" flex ml-5 mb-5 space-x-4">
@@ -94,7 +95,7 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
               ({ getFieldValue }) => ({
                 validator(_, value) {
                   const password = addUserForm.getFieldValue("password");
-                  console.log(password, value);
+                  // console.log(password, value);
                   if (password !== value) {
                     return Promise.reject(new Error("รหัสผ่านไม่ถูกต้อง"));
                   } else {
@@ -390,7 +391,14 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
             label={"สถานะบัญชี"}
             rules={[{ required: true, message: "โปรดระบุ" }]}
           >
-            <Input placeholder="โปรดระบุ" />
+            <Select
+              defaultValue={"Active"}
+              value={"Active"}
+              options={[
+                { value: "Active", label: "Active" },
+                { value: "Inactive", label: "In-Active" },
+              ]}
+            />
           </Form.Item>
         </Col>
         <Col span={24} md={24}>

@@ -4,7 +4,10 @@ import { TdataTransport, TmanagementData } from "../common";
 import { formatDate } from "@/utils";
 
 type Props = {
-  onClickModal: (status: "create" | "edit", record: TdataTransport) => void;
+  onClickModal: (
+    status: "create" | "edit" | "delete",
+    record: TdataTransport
+  ) => void;
   onManageLine: (tptlId: string) => void;
   managementData: TmanagementData;
   onChangePagination: (pagination: TablePaginationConfig) => void;
@@ -92,6 +95,14 @@ export const TransportTable: React.FC<Props> = ({
             onClick={() => onManageLine(record.tptlId)}
           >
             จัดการ
+          </Button>
+          <Button
+            size="small"
+            type="primary"
+            danger
+            onClick={() => onClickModal("delete", record)}
+          >
+            ลบ
           </Button>
         </div>
       ),

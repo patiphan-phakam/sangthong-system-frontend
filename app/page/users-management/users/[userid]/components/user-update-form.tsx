@@ -450,9 +450,11 @@ const UserUpdateForm: React.FC<prop> = ({
                 label={"สถานะบัญชี"}
                 rules={[{ required: true, message: "โปรดระบุ" }]}
               >
-                <Input
-                  className=" disabled:text-black disabled:bg-white"
-                  placeholder="โปรดระบุ"
+                <Select
+                  options={[
+                    { value: "Active", label: "Active" },
+                    { value: "Inactive", label: "In-Active" },
+                  ]}
                 />
               </Form.Item>
             </Col>

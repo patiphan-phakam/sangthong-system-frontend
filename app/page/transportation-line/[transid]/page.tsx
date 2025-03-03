@@ -57,11 +57,13 @@ export default function Page() {
     const lines = await transportServices.findTransportsLineByTptlId(tptlId);
     // setTranspotLineManage({ tptlId: tptlId, transpotLine: lines.data });
     if (lines.data && lines.data.length > 0) {
-      const items = lines.data.map((line, index) => ({
-        children: line.Customer?.storeName ? line.Customer?.storeName : "",
-        // color: "green",
-        dot: <div style={{ fontSize: "25px" }}>{index + 1}</div>,
-      }));
+      const items = lines.data.map((line, index) => {
+        return {
+          children: line.customer?.storeName ? line.customer?.storeName : "",
+          // color: "green",
+          dot: <div style={{ fontSize: "25px" }}>{index + 1}</div>,
+        };
+      });
       setLineItems([
         {
           dot: (
@@ -88,15 +90,6 @@ export default function Page() {
 
   return (
     <Spin spinning={loading} size="large">
-      {/* <Card
-        title={
-          <div className="flex justify-between pb-2">
-            <div className=" ont-bold text-2xl">Transport Line</div>
-            <div></div>
-          </div>
-        }
-      > {transport ?
-      <div></div>:<></>}</Card> */}
       <Card
         title={
           <div className="flex justify-between pb-2">

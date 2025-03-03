@@ -54,7 +54,8 @@ export const TransportCreat: React.FC<Props> = ({
             <InputNumber />
           </Form.Item>
         </div>
-        {managementData.titleModal === "edit" ? (
+        {managementData.titleModal === "edit" ||
+        managementData.titleModal === "delete" ? (
           <>
             <div>
               <Form.Item<TdataTransportUpdateDto>
