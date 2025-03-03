@@ -34,7 +34,7 @@ export type ITTransportForm = {
   cusId: string;
   cusName?: string;
   level: number;
-  Customer?: ITCustomer;
+  customer?: ITCustomer;
 };
 export type ITTransport = {
   id: number;

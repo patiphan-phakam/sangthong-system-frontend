@@ -33,6 +33,7 @@ export interface ITtransportServices {
     transportId: string,
     createForm: TdataTransportUpdateDto
   ) => Promise<any>;
+  deleteTransport: (transportId: string) => Promise<any>;
   setTranspotLine: (tptlId: string, form: any[]) => Promise<any>;
 }
 
@@ -63,7 +64,7 @@ const TransportServices = (
     findTransportsLineByTptlId: async (tptlId) => {
       return await axiosInstance
         .get(`${transportationLineUrl}`, {
-          params: { query: { tptlId: tptlId }, skip: 0, take: 4000  },
+          params: { query: { tptlId: tptlId }, skip: 0, take: 4000 },
         })
         .then((res) => res.data);
     },
@@ -90,6 +91,9 @@ const TransportServices = (
     },
     updateTransport: async (transportId, from) => {
       return await axiosInstance.patch(`${transportUrl}/${transportId}`, from);
+    },
+    deleteTransport: async (transportId) => {
+      return await axiosInstance.delete(`${transportUrl}/${transportId}`);
     },
     setTranspotLine: async (transportId, from) => {
       return await axiosInstance.post(

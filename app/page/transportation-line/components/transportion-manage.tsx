@@ -103,25 +103,22 @@ const TransportionManage: React.FC<prop> = ({
       title: "ลำดับ",
       dataIndex: "level",
       key: "level",
-      width: 20,
       align: "center",
     },
-    // {
-    //   title: "Customer",
-    //   dataIndex: "cusName",
-    //   key: "cusName",
-    // },
+    {
+      title: "รหัสร้าน",
+      dataIndex: ["customer", "cusIdMembersoft"],
+      key: "cusName",
+    },
     {
       title: "ร้านค้า",
       dataIndex: ["customer", "storeName"],
       key: "Customer",
-      width: 70,
     },
     {
       title: "ลบ",
       dataIndex: "level",
       key: "level",
-      width: 10,
       align: "center",
       render: (data, record, index) => (
         <Button
@@ -211,6 +208,7 @@ const TransportionManage: React.FC<prop> = ({
             columns={columns}
             pagination={{
               defaultPageSize: 2000,
+              hideOnSinglePage: true,
             }}
             rowKey="level"
             scroll={{ x: 100 }}

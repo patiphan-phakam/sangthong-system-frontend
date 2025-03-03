@@ -76,10 +76,10 @@ export default function Page() {
   };
 
   const onClickModal = async (
-    status: "create" | "edit",
+    status: "create" | "edit" | "delete",
     record: TdataTransport | null
   ) => {
-    if (status === "edit") {
+    if (status === "edit" || status === "delete") {
       form.setFieldsValue(record);
     }
     setManagementData({
@@ -101,6 +101,17 @@ export default function Page() {
           ...event,
           updatedAt: new Date(),
         })
+        .then(({ data, err }) => {
+          message.success("success");
+        })
+        .catch((err) => {
+          console.log(err);
+          message.error("error");
+        });
+    } else if (managementData.titleModal === "delete") {
+      console.log(event);
+      await transportServices
+        .deleteTransport(event.tptlId)
         .then(({ data, err }) => {
           message.success("success");
         })
