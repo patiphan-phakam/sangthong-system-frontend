@@ -63,7 +63,7 @@ export const CarManagementTable: React.FC<prop> = ({
                 <Image
                   src={
                     events.pathImage
-                      ? `${process.env.BACKEND_URL}/api/public/car/get-image/${events.pathImage.carImageId}`
+                      ? `${process.env.BACKEND_URL}/api/car/get-image/${events.pathImage.carImageId}`
                       : "error"
                   }
                   preview={false}
@@ -75,7 +75,7 @@ export const CarManagementTable: React.FC<prop> = ({
             <Image
               src={
                 events.pathImage
-                  ? `${process.env.BACKEND_URL}/api/public/car/get-image/${events.pathImage.carImageId}`
+                  ? `${process.env.BACKEND_URL}/api/car/get-image/${events.pathImage.carImageId}`
                   : "error"
               }
               preview={false}
