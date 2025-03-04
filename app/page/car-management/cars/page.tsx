@@ -51,14 +51,13 @@ export default function Page() {
     const skip = (Number(pagination.current) - 1) * Number(pagination.pageSize);
     const take = pagination.pageSize;
     const result = await carmanagementservice.findAll(take, skip, params);
+
     const bese = await Promise.all(
       result?.data.map(async (event: ITypeCar) => {
         const path = await dataImages(event.carId);
-        const pathAny = await dataImagesAny(event);
         const mapData = {
           ...event,
           pathImage: path,
-          pathImageAny: pathAny,
         };
 
         return mapData;
@@ -74,26 +73,7 @@ export default function Page() {
 
   const dataImages = async (values: string) => {
     const resImage = await carmanagementservice.getCarImageByUserId(values);
-    return resImage.length > 0 ? resImage : [];
-  };
-
-  const dataImagesAny = async (events: ITypeCar) => {
-    const { carImage } = events;
-    let resImage: ITypeCarImage[] = [];
-    if (carImage.length > 0) {
-      const result = (
-        await Promise.all(
-          carImage.map(async (e: ITypeCarImage) => {
-            const res = await carmanagementservice.getCarImageAnyByUserId(
-              events.carId,
-              e.level
-            );
-            return res.length > 0 ? res : [];
-          })
-        )
-      ).flat();
-      return result.length > 0 ? result : [];
-    }
+    return resImage;
   };
 
   const onSubmitFilters = async (form: InForm) => {

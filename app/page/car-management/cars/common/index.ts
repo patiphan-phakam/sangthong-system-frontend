@@ -9,9 +9,8 @@ export interface ITypeCar {
   status: boolean;
   createAt: Date;
   updateAt: Date;
-  pathImage: Blob;
+  pathImage: any;
   carActivityLog?: [];
-  pathImageAny: any;
   carImage: ITypeCarImage[];
 }
 

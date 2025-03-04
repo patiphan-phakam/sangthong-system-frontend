@@ -19,7 +19,6 @@ export interface ITUserServices {
     imageForm: IDocument
   ) => Promise<RcFile>;
   getCarImageByUserId: (carId: string) => Promise<any>;
-  getCarImageAnyByUserId: (carId: string, level: string) => Promise<any>;
 }
 
 const CarManagementService = (axiosinstance: AxiosInstance): ITUserServices => {
@@ -113,33 +112,12 @@ const CarManagementService = (axiosinstance: AxiosInstance): ITUserServices => {
     getCarImageByUserId: async (carId) => {
       try {
         const response = await axiosinstance.get(
-          `${bascarUrl}/upload-image/${carId}`,
-          {
-            responseType: "blob",
-          }
+          `${bascarUrl}/upload-image/${carId}`
         );
-        const text = await response.data.text();
-        return JSON.parse(text).length > 0 ? response.data : [];
-      } catch {
-        return [];
+        return response.data;
+      } catch (err) {
+        console.log(err);
       }
-    },
-    getCarImageAnyByUserId: async (carId, level) => {
-      try {
-        const response = await axiosinstance.get(
-          `${bascarUrl}/upload-image-any/${carId}/${level}`,
-          {
-            responseType: "blob",
-          }
-        );
-        const text = await response.data.text();
-        return JSON.parse(text).length > 0 ? response.data : [];
-      } catch {
-        return [];
-      }
-      // return
-      //   .then(({ data }) => data)
-      //   .catch((error) => error);
     },
   };
 };

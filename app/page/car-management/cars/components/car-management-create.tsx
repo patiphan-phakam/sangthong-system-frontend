@@ -67,8 +67,8 @@ export const CarManagementCreate: React.FC<props> = ({
               fileList={imageFiles}
               onChange={handleChangeImageFiles}
               beforeUpload={beforUploadImageFiles}
-              multiple={true}
-              maxCount={6}
+              multiple={false}
+              maxCount={1}
               listType="picture"
             >
               <Button type="primary">Upload Image</Button>
