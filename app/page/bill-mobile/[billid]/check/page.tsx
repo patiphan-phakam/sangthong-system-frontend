@@ -257,6 +257,10 @@ export default function PageDetail() {
       });
       setLoadingSave(false);
     } else {
+      const resAudio = await billServices.voiceText(`ไม่พบข้อมูล`);
+      const audioUrl = URL.createObjectURL(resAudio);
+      const audio = new Audio(audioUrl);
+      audio.play();
       setManagementData({
         ...managementData,
         dataBillDetail: [],
@@ -336,8 +340,11 @@ export default function PageDetail() {
       status: "COMPLETE",
       completeAt: new Date(),
     });
-    
-    const resAudio = await billServices.voiceText(`เช็คของสำเร็จ`);
+    const textAudio = `${managementData.dataBill?.storeName.replace(
+      /[^a-zA-Z0-9ก-ฮะ-์\s]/g,
+      ""
+    )} เช็คของสำเร็จ`; 
+    const resAudio = await billServices.voiceText(textAudio);
     const audioUrl = URL.createObjectURL(resAudio);
     const audio = new Audio(audioUrl);
     audio.play();
