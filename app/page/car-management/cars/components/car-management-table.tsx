@@ -55,8 +55,6 @@ export const CarManagementTable: React.FC<prop> = ({
       key: "id",
       width: "10%",
       render: (values: number, events: ITypeCar, index: number) => {
-        console.log(events);
-
         return (
           <Tooltip
             placement="top"

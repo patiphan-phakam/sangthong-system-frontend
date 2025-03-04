@@ -120,6 +120,22 @@ export default function Page() {
     if (form.carMileage) {
       form.carMileage = Number(form.carMileage);
     }
+    if (imageFiles && imageFiles.length > 0) {
+      const res = await carmanagementservice.getCarImageByUserId(
+        formEdit.getFieldValue("carId")
+      );
+      if (res) {
+        const reseie = await carmanagementservice.deleteImage(res?.carImageId);
+      }
+      let formData: any = new FormData();
+      imageFiles.forEach((file) => {
+        formData.append("files", file.originFileObj);
+      });
+      await carmanagementservice.uploadImageFiles(
+        formEdit.getFieldValue("carId"),
+        formData
+      );
+    }
     const result = await carmanagementservice.update(
       formEdit.getFieldValue("carId"),
       form
@@ -127,6 +143,7 @@ export default function Page() {
     if (result) {
       message.success(`Update Data Success`);
       formEdit.resetFields();
+      setImageFiles([]);
       setOpenModalEdit(false);
       setLoading(true);
     }
@@ -219,7 +236,7 @@ export default function Page() {
                   carModel: id?.carModel,
                   carRegistration: id?.carRegistration,
                   carMileage: id?.carMileage,
-
+                  pathImage: id?.pathImage,
                   status: id?.status,
                 });
                 setOpenModalEdit(status);
@@ -234,6 +251,9 @@ export default function Page() {
             formEdit={formEdit}
             setOpenModalEdit={setOpenModalEdit}
             onSubmitEdit={onSubmitEdit}
+            handleChangeImageFiles={handleChangeImageFiles}
+            beforUploadImageFiles={beforUploadImageFiles}
+            imageFiles={imageFiles}
           />
         ) : null}
       </Spin>

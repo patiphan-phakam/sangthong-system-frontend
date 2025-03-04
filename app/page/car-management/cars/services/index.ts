@@ -14,6 +14,7 @@ export interface ITUserServices {
   create: (form: InForm) => Promise<InForm>;
   update: (carId: string, form: InForm) => Promise<InForm>;
   delete: (carId: string | undefined) => Promise<string>;
+  deleteImage: (ImagecarId: string | undefined) => Promise<string>;
   uploadImageFiles: (
     carId: string | undefined,
     imageForm: IDocument
@@ -23,6 +24,7 @@ export interface ITUserServices {
 
 const CarManagementService = (axiosinstance: AxiosInstance): ITUserServices => {
   const bascarUrl = "api/car";
+  const baesUrlCarImages = "api/car-image";
 
   return {
     findAll: async (take, skip, params) => {
@@ -93,6 +95,16 @@ const CarManagementService = (axiosinstance: AxiosInstance): ITUserServices => {
     delete: async (carId) => {
       return await axiosinstance
         .delete(`${bascarUrl}/${carId}`)
+        .then(({ data }) => {
+          return data;
+        })
+        .catch((err) => {
+          return message.error(`${err}`);
+        });
+    },
+    deleteImage: async (ImagecarId) => {
+      return await axiosinstance
+        .delete(`${baesUrlCarImages}/${ImagecarId}`)
         .then(({ data }) => {
           return data;
         })
