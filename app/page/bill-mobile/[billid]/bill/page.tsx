@@ -331,6 +331,14 @@ export default function PageDetail() {
       status: "COMPLETE",
       completeAt: new Date(),
     });
+    const textAudio = `${managementData.dataBill?.storeName.replace(
+      /[^a-zA-Z0-9ก-ฮะ-์\s]/g,
+      ""
+    )} เบิกบิลสำเร็จ`;
+    const resAudio = await billServices.voiceText(textAudio);
+    const audioUrl = URL.createObjectURL(resAudio);
+    const audio = new Audio(audioUrl);
+    audio.play();
     message.success("ดำเนินการเบิลบิลสำเร็จ");
     router.push("/page/bill-mobile");
   }

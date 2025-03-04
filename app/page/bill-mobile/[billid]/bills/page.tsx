@@ -359,7 +359,11 @@ export default function PageDetail() {
       status: "COMPLETE",
       completeAt: new Date(),
     });
-    const resAudio = await billServices.voiceText(`เบิกบิลสำเร็จ`);
+    const textAudio = `${managementData.dataBill?.storeName.replace(
+      /[^a-zA-Z0-9ก-ฮะ-์\s]/g,
+      ""
+    )} เบิกบิลสำเร็จ`;
+    const resAudio = await billServices.voiceText(textAudio);
     const audioUrl = URL.createObjectURL(resAudio);
     const audio = new Audio(audioUrl);
     audio.play();
@@ -459,9 +463,9 @@ export default function PageDetail() {
         oldProPriceTotal +
         newProPriceTotal;
       const resAudio = await billServices.voiceText(
-        `${detail.proName.replace(/[^a-zA-Z0-9ก-ฮะ-์\s]/g, "")} จำนวน ${data.proNum} ${
-          data.proUnit
-        }`
+        `${detail.proName.replace(/[^a-zA-Z0-9ก-ฮะ-์\s]/g, "")} จำนวน ${
+          data.proNum
+        } ${data.proUnit}`
       );
       const audioUrl = URL.createObjectURL(resAudio);
       const audio = new Audio(audioUrl);
