@@ -28,7 +28,7 @@ import { BillDetailFilter } from "./components/bill-detail-filter";
 import BillCheckServices from "../inprogress/services/bill-check.service";
 import { formatNumberWithCommas } from "@/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
-import { playAudio } from "@/utils/play-voice";
+import { playAudio } from "../playVoice";
 // import { ExclamationCircleOutlined } from "@ant-design/icons";
 // import { formatDateTimeTh } from "@/utils";
 
@@ -337,8 +337,8 @@ export default function PageDetail() {
       ""
     );
     if (storeName) {
-      await playAudio(storeName);
-      await playAudio("เบิกบิลสำเร็จ");
+      await playAudio(storeName, useAxiosAuth);
+      await playAudio("เบิกบิลสำเร็จ", useAxiosAuth);
     }
     message.success("ดำเนินการเบิลบิลสำเร็จ");
     router.push("/page/bill-mobile");
@@ -425,8 +425,8 @@ export default function PageDetail() {
       console.timeEnd(`totalPrice`);
       // play audio
       console.time(`resAudio`);
-      await playAudio(`${data.proNum}`);
-      await playAudio(`${data.proUnit}`);
+      await playAudio(`${data.proNum}`,useAxiosAuth);
+      await playAudio(`${data.proUnit}`,useAxiosAuth);
       console.timeEnd(`resAudio`);
 
       setLoadingSave(true);

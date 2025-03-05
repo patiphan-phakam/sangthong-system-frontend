@@ -33,7 +33,7 @@ import {
 import { BillDetailImageForm } from "./components/ิิbill-detail-image-form";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { formatNumberWithCommas } from "@/utils";
-import { playAudio } from "@/utils/play-voice";
+import { playAudio } from "../playVoice";
 // import { ExclamationCircleOutlined } from "@ant-design/icons";
 // import { formatDateTimeTh } from "@/utils";
 
@@ -250,7 +250,7 @@ export default function PageDetail() {
       });
       setLoadingSave(false);
     } else {
-      await playAudio("ไม่พบข้อมูล");
+      await playAudio("ไม่พบข้อมูล",useAxiosAuth);
       setManagementData({
         ...managementData,
         dataBillDetail: [],
@@ -333,8 +333,8 @@ export default function PageDetail() {
       ""
     );
     if (storeName) {
-      await playAudio(storeName);
-      await playAudio("เช็คของสำเร็จ");
+      await playAudio(storeName,useAxiosAuth);
+      await playAudio("เช็คของสำเร็จ",useAxiosAuth);
     }
     message.success("ดำเนินการเช็คของสำเร็จ");
     setManagementData({
@@ -357,8 +357,8 @@ export default function PageDetail() {
         0
       );
       // play audio
-      await playAudio(`${data.proNum}`);
-      await playAudio(`${data.proUnit}`);
+      await playAudio(`${data.proNum}`,useAxiosAuth);
+      await playAudio(`${data.proUnit}`,useAxiosAuth);
       
       setLoadingSave(true);
       await billServices

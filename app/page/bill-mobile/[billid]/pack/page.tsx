@@ -43,7 +43,7 @@ import { TdataBillCheckImages } from "../inprogress/common/bill-check";
 import CustomerServices from "@/app/page/customers-management/customers/services/index.service";
 import { TdataBill } from "../../common";
 import { ITCustomer } from "@/app/page/frame/common";
-import { playAudio } from "@/utils/play-voice";
+import { playAudio } from "../playVoice";
 
 const { Title, Text } = Typography;
 
@@ -440,8 +440,8 @@ export default function PageDetail() {
         ""
       );
       if (storeName) {
-        await playAudio(storeName);
-        await playAudio("แพ็กของสำเร็จ");
+        await playAudio(storeName,useAxiosAuth);
+        await playAudio("แพ็กของสำเร็จ",useAxiosAuth);
       }
     } catch (error) {
       console.error("Error handling audio playback:", error);
