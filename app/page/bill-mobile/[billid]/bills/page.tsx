@@ -562,8 +562,9 @@ export default function PageDetail() {
         <div className="sticky top-0 bg-white z-10">
           <div className="w-full flex justify-center mb-3">
             <div className="text-xl font-bold text-center">
-              {managementData.dataBill?.billId} /
-              {managementData.dataBill?.storeName}
+              {managementData.dataBill?.billId || ""} /{" "}
+              {managementData.dataBill?.cusIdMembersoft || ""} :{" "}
+              {managementData.dataBill?.storeName || ""}
             </div>
           </div>
           <BillDetailFilter
