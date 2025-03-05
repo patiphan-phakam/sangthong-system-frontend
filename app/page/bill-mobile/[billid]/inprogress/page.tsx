@@ -33,6 +33,7 @@ import {
 import { BillDetailImageForm } from "./components/ิิbill-detail-image-form";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { formatNumberWithCommas } from "@/utils";
+import { playAudio } from "@/utils/play-voice";
 // import { ExclamationCircleOutlined } from "@ant-design/icons";
 // import { formatDateTimeTh } from "@/utils";
 
@@ -249,10 +250,7 @@ export default function PageDetail() {
       });
       setLoadingSave(false);
     } else {
-      const resAudio = await billServices.voiceText(`ไม่พบข้อมูล`);
-      const audioUrl = URL.createObjectURL(resAudio);
-      const audio = new Audio(audioUrl);
-      audio.play();
+      await playAudio("ไม่พบข้อมูล");
       setManagementData({
         ...managementData,
         dataBillDetail: [],
@@ -330,15 +328,15 @@ export default function PageDetail() {
       status: "COMPLETE",
       completeAt: new Date(),
     });
-    const textAudio = `${managementData.dataBill?.storeName.replace(
+    const storeName = managementData.dataBill?.storeName?.replace(
       /[^a-zA-Z0-9ก-ฮะ-์\s]/g,
       ""
-    )} แพ็กของสำเร็จ`; 
-    const resAudio = await billServices.voiceText(textAudio);
-    const audioUrl = URL.createObjectURL(resAudio);
-    const audio = new Audio(audioUrl);
-    audio.play();
-    message.success("ดำเนินการแพ็กของสำเร็จ");
+    );
+    if (storeName) {
+      await playAudio(storeName);
+      await playAudio("เช็คของสำเร็จ");
+    }
+    message.success("ดำเนินการเช็คของสำเร็จ");
     setManagementData({
       ...managementData,
       loading: true,
@@ -359,13 +357,9 @@ export default function PageDetail() {
         0
       );
       // play audio
-      const resAudio = await billServices.voiceText(
-        `${data.proNum} ${data.proUnit}`
-      );
-      const audioUrl = URL.createObjectURL(resAudio);
-      const audio = new Audio(audioUrl);
-      audio.play();
-
+      await playAudio(`${data.proNum}`);
+      await playAudio(`${data.proUnit}`);
+      
       setLoadingSave(true);
       await billServices
         .updateBill(params.billid, {

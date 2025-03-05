@@ -32,6 +32,7 @@ import { BillDetailFilter } from "./components/bill-detail-filter";
 import BillCheckServices from "../inprogress/services/bill-check.service";
 import { formatNumberWithCommas } from "@/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
+import { playAudio } from "@/utils/play-voice";
 // import { ExclamationCircleOutlined } from "@ant-design/icons";
 // import { formatDateTimeTh } from "@/utils";
 
@@ -271,10 +272,7 @@ export default function PageDetail() {
             resbBillDetiil.totalIncomplete,
         });
       } else {
-        const resAudio = await billServices.voiceText(`ไม่พบข้อมูล`);
-        const audioUrl = URL.createObjectURL(resAudio);
-        const audio = new Audio(audioUrl);
-        audio.play();
+        await playAudio(`ไม่พบข้อมูล`);
         setManagementData({
           ...managementData,
           dataBillDetail: [],
@@ -359,14 +357,14 @@ export default function PageDetail() {
       status: "COMPLETE",
       completeAt: new Date(),
     });
-    const textAudio = `${managementData.dataBill?.storeName.replace(
+    const storeName = managementData.dataBill?.storeName?.replace(
       /[^a-zA-Z0-9ก-ฮะ-์\s]/g,
       ""
-    )} เบิกบิลสำเร็จ`;
-    const resAudio = await billServices.voiceText(textAudio);
-    const audioUrl = URL.createObjectURL(resAudio);
-    const audio = new Audio(audioUrl);
-    audio.play();
+    );
+    if (storeName) {
+      await playAudio(storeName);
+      await playAudio("เบิกบิลสำเร็จ");
+    }
     message.success("ดำเนินการเบิกบิลสำเร็จ");
     router.push("/page/bill-mobile");
   }
@@ -462,14 +460,10 @@ export default function PageDetail() {
         Number(managementData.dataBill?.totalPrice || 0) -
         oldProPriceTotal +
         newProPriceTotal;
-      const resAudio = await billServices.voiceText(
-        `${detail.proName.replace(/[^a-zA-Z0-9ก-ฮะ-์\s]/g, "")} จำนวน ${
-          data.proNum
-        } ${data.proUnit}`
-      );
-      const audioUrl = URL.createObjectURL(resAudio);
-      const audio = new Audio(audioUrl);
-      audio.play();
+      await playAudio(detail.proName.replace(/[^a-zA-Z0-9ก-ฮะ-์\s]/g, ""));
+      await playAudio(`จำนวน`);
+      await playAudio(`${data.proNum}`);
+      await playAudio(`${data.proUnit}`);
 
       setLoadingSave(true);
       try {
