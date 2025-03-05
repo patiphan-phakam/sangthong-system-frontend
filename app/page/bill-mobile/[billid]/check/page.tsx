@@ -343,7 +343,7 @@ export default function PageDetail() {
     const textAudio = `${managementData.dataBill?.storeName.replace(
       /[^a-zA-Z0-9ก-ฮะ-์\s]/g,
       ""
-    )} เช็คของสำเร็จ`; 
+    )} เช็คของสำเร็จ`;
     const resAudio = await billServices.voiceText(textAudio);
     const audioUrl = URL.createObjectURL(resAudio);
     const audio = new Audio(audioUrl);
@@ -496,8 +496,9 @@ export default function PageDetail() {
         <div className="sticky top-0 bg-white z-10">
           <div className="w-full flex justify-center mb-3">
             <div className="text-xl font-bold text-center">
-              {managementData.dataBill?.billId} /
-              {managementData.dataBill?.storeName}
+              {managementData.dataBill?.billId || ""} /{" "}
+              {managementData.dataBill?.cusIdMembersoft || ""} :{" "}
+              {managementData.dataBill?.storeName || ""}
             </div>
           </div>
 

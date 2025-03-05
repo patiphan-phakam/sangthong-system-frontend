@@ -479,9 +479,10 @@ export default function PageDetail() {
     <Spin spinning={managementData.loading} size="large">
       <Card>
         <div className=" w-full flex justify-center mb-3">
-          <div className=" text-1xl   items-center font-bold">
-            {managementData.dataBill?.billId} /
-            {managementData.dataBill?.storeName}
+          <div className=" text-xl  items-center font-bold">
+            {managementData.dataBill?.billId || ""} /{" "}
+            {managementData.dataBill?.cusIdMembersoft || ""} :{" "}
+            {managementData.dataBill?.storeName || ""}
           </div>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3">
