@@ -32,8 +32,6 @@ export const CarManagementEdit: React.FC<props> = ({
   beforUploadImageFiles,
   imageFiles,
 }): React.ReactElement => {
-  console.log(imageFiles);
-
   return (
     <>
       <Modal
@@ -62,7 +60,7 @@ export const CarManagementEdit: React.FC<props> = ({
                 <Image
                   src={
                     formEdit.getFieldValue("pathImage").carImageId
-                      ? `${process.env.BACKEND_URL}/api/car/get-image/${
+                      ? `${process.env.BACKEND_URL}/api/public/car/get-image/${
                           formEdit.getFieldValue("pathImage").carImageId
                         }`
                       : "error"
