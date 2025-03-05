@@ -357,8 +357,7 @@ export default function PageDetail() {
         0
       );
       // play audio
-      await playAudio(`${data.proNum}`,useAxiosAuth);
-      await playAudio(`${data.proUnit}`,useAxiosAuth);
+      await playAudio(`${data.proUnit} ${data.proNum}`,useAxiosAuth);
       
       setLoadingSave(true);
       await billServices
