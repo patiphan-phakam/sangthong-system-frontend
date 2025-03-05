@@ -28,6 +28,7 @@ import { BillDetailFilter } from "./components/bill-detail-filter";
 import BillCheckServices from "../inprogress/services/bill-check.service";
 import { formatNumberWithCommas } from "@/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
+import { playAudio } from "../playVoice";
 // import { ExclamationCircleOutlined } from "@ant-design/icons";
 // import { formatDateTimeTh } from "@/utils";
 
@@ -315,7 +316,6 @@ export default function PageDetail() {
       setLoadingSave(false);
     }
   }
-
   async function submitBillWithdraw(): Promise<void> {
     await billServices.createBillLog({
       billId: params.billid,
@@ -331,14 +331,15 @@ export default function PageDetail() {
       status: "COMPLETE",
       completeAt: new Date(),
     });
-    const textAudio = `${managementData.dataBill?.storeName.replace(
+
+    const storeName = managementData.dataBill?.storeName?.replace(
       /[^a-zA-Z0-9ก-ฮะ-์\s]/g,
       ""
-    )} เบิกบิลสำเร็จ`;
-    const resAudio = await billServices.voiceText(textAudio);
-    const audioUrl = URL.createObjectURL(resAudio);
-    const audio = new Audio(audioUrl);
-    audio.play();
+    );
+    if (storeName) {
+      await playAudio(storeName, useAxiosAuth);
+      await playAudio("เบิกบิลสำเร็จ", useAxiosAuth);
+    }
     message.success("ดำเนินการเบิลบิลสำเร็จ");
     router.push("/page/bill-mobile");
   }
@@ -424,12 +425,8 @@ export default function PageDetail() {
       console.timeEnd(`totalPrice`);
       // play audio
       console.time(`resAudio`);
-      const resAudio = await billServices.voiceText(
-        `${data.proNum} ${data.proUnit}`
-      );
-      const audioUrl = URL.createObjectURL(resAudio);
-      const audio = new Audio(audioUrl);
-      audio.play();
+      await playAudio(`${data.proNum}`,useAxiosAuth);
+      await playAudio(`${data.proUnit}`,useAxiosAuth);
       console.timeEnd(`resAudio`);
 
       setLoadingSave(true);
