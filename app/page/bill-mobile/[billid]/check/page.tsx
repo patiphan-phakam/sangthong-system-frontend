@@ -33,6 +33,7 @@ import {
 import { BillDetailImageForm } from "./components/ิิbill-detail-image-form";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { formatNumberWithCommas } from "@/utils";
+import { playAudio } from "../playVoice";
 // import { ExclamationCircleOutlined } from "@ant-design/icons";
 // import { formatDateTimeTh } from "@/utils";
 
@@ -257,10 +258,7 @@ export default function PageDetail() {
       });
       setLoadingSave(false);
     } else {
-      const resAudio = await billServices.voiceText(`ไม่พบข้อมูล`);
-      const audioUrl = URL.createObjectURL(resAudio);
-      const audio = new Audio(audioUrl);
-      audio.play();
+      await playAudio("ไม่พบข้อมูล",useAxiosAuth);
       setManagementData({
         ...managementData,
         dataBillDetail: [],
@@ -340,14 +338,14 @@ export default function PageDetail() {
       status: "COMPLETE",
       completeAt: new Date(),
     });
-    const textAudio = `${managementData.dataBill?.storeName.replace(
+    const storeName = managementData.dataBill?.storeName?.replace(
       /[^a-zA-Z0-9ก-ฮะ-์\s]/g,
       ""
-    )} เช็คของสำเร็จ`;
-    const resAudio = await billServices.voiceText(textAudio);
-    const audioUrl = URL.createObjectURL(resAudio);
-    const audio = new Audio(audioUrl);
-    audio.play();
+    );
+    if (storeName) {
+      await playAudio(storeName,useAxiosAuth);
+      await playAudio("เช็คของสำเร็จ",useAxiosAuth);
+    }
     message.success("ดำเนินการเช็คของสำเร็จ");
     setManagementData({
       ...managementData,
@@ -385,12 +383,9 @@ export default function PageDetail() {
         oldProPriceTotal +
         newProPriceTotal;
       // play audio
-      const resAudio = await billServices.voiceText(
-        `${data.proNum} ${data.proUnit}`
-      );
-      const audioUrl = URL.createObjectURL(resAudio);
-      const audio = new Audio(audioUrl);
-      audio.play();
+      
+      await playAudio(`${data.proNum}`,useAxiosAuth);
+      await playAudio(`${data.proUnit}`,useAxiosAuth);
 
       setLoadingSave(true);
       await billServices

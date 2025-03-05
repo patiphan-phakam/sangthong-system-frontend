@@ -32,6 +32,7 @@ import { BillDetailFilter } from "./components/bill-detail-filter";
 import BillCheckServices from "../inprogress/services/bill-check.service";
 import { formatNumberWithCommas } from "@/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
+import { playAudio } from "../playVoice";
 // import { ExclamationCircleOutlined } from "@ant-design/icons";
 // import { formatDateTimeTh } from "@/utils";
 
@@ -271,10 +272,7 @@ export default function PageDetail() {
             resbBillDetiil.totalIncomplete,
         });
       } else {
-        const resAudio = await billServices.voiceText(`ไม่พบข้อมูล`);
-        const audioUrl = URL.createObjectURL(resAudio);
-        const audio = new Audio(audioUrl);
-        audio.play();
+        await playAudio(`ไม่พบข้อมูล`, useAxiosAuth);
         setManagementData({
           ...managementData,
           dataBillDetail: [],
@@ -345,30 +343,32 @@ export default function PageDetail() {
   }
 
   async function submitBillWithdraw(): Promise<void> {
-    await billServices.createBillLog({
-      billId: params.billid,
-      action: "UPDATE",
-      cusId: managementData.dataBill?.cusId,
-      storeName: managementData.dataBill?.storeName,
-      detail: "บันทึกบิล",
-    });
-    await billServices.updateBill(params.billid, {
-      billWithdrawStatus: "COMPLETE",
-    });
-    await billServices.updateBillWithdraw(params.billid, {
-      status: "COMPLETE",
-      completeAt: new Date(),
-    });
-    const textAudio = `${managementData.dataBill?.storeName.replace(
-      /[^a-zA-Z0-9ก-ฮะ-์\s]/g,
-      ""
-    )} เบิกบิลสำเร็จ`;
-    const resAudio = await billServices.voiceText(textAudio);
-    const audioUrl = URL.createObjectURL(resAudio);
-    const audio = new Audio(audioUrl);
-    audio.play();
-    message.success("ดำเนินการเบิกบิลสำเร็จ");
-    router.push("/page/bill-mobile");
+    await playAudio("storeName",useAxiosAuth);
+    await playAudio("เบิกบิลสำเร็จ",useAxiosAuth);
+    // await billServices.createBillLog({
+    //   billId: params.billid,
+    //   action: "UPDATE",
+    //   cusId: managementData.dataBill?.cusId,
+    //   storeName: managementData.dataBill?.storeName,
+    //   detail: "บันทึกบิล",
+    // });
+    // await billServices.updateBill(params.billid, {
+    //   billWithdrawStatus: "COMPLETE",
+    // });
+    // await billServices.updateBillWithdraw(params.billid, {
+    //   status: "COMPLETE",
+    //   completeAt: new Date(),
+    // });
+    // const storeName = managementData.dataBill?.storeName?.replace(
+    //   /[^a-zA-Z0-9ก-ฮะ-์\s]/g,
+    //   ""
+    // );
+    // if (storeName) {
+    //   await playAudio(storeName);
+    //   await playAudio("เบิกบิลสำเร็จ");
+    // }
+    // message.success("ดำเนินการเบิกบิลสำเร็จ");
+    // router.push("/page/bill-mobile");
   }
 
   function getProductUnit(productId: string) {
@@ -462,14 +462,10 @@ export default function PageDetail() {
         Number(managementData.dataBill?.totalPrice || 0) -
         oldProPriceTotal +
         newProPriceTotal;
-      const resAudio = await billServices.voiceText(
-        `${detail.proName.replace(/[^a-zA-Z0-9ก-ฮะ-์\s]/g, "")} จำนวน ${
-          data.proNum
-        } ${data.proUnit}`
-      );
-      const audioUrl = URL.createObjectURL(resAudio);
-      const audio = new Audio(audioUrl);
-      audio.play();
+      await playAudio(detail.proName.replace(/[^a-zA-Z0-9ก-ฮะ-์\s]/g, ""),useAxiosAuth);
+      await playAudio(`จำนวน`,useAxiosAuth);
+      await playAudio(`${data.proNum}`,useAxiosAuth);
+      await playAudio(`${data.proUnit}`,useAxiosAuth);
 
       setLoadingSave(true);
       try {

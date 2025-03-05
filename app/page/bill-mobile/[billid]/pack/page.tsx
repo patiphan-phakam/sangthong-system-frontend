@@ -43,6 +43,7 @@ import { TdataBillCheckImages } from "../inprogress/common/bill-check";
 import CustomerServices from "@/app/page/customers-management/customers/services/index.service";
 import { TdataBill } from "../../common";
 import { ITCustomer } from "@/app/page/frame/common";
+import { playAudio } from "../playVoice";
 
 const { Title, Text } = Typography;
 
@@ -431,6 +432,21 @@ export default function PageDetail() {
     }
     setModalCrates(false);
   };
+
+  async function handleAudioPlayback() {
+    try {
+      const storeName = managementData.dataBill?.storeName?.replace(
+        /[^a-zA-Z0-9ก-ฮะ-์\s]/g,
+        ""
+      );
+      if (storeName) {
+        await playAudio(storeName,useAxiosAuth);
+        await playAudio("แพ็กของสำเร็จ",useAxiosAuth);
+      }
+    } catch (error) {
+      console.error("Error handling audio playback:", error);
+    }
+  }
   const submitBillPack = async (event: { numberCrates: string }) => {
     if (event) {
       const newEvent = { numberCrates: event.numberCrates.toString() };
@@ -456,14 +472,7 @@ export default function PageDetail() {
           status: "COMPLETE",
           completeAt: new Date(),
         });
-        const textAudio = `${managementData.dataBill?.storeName.replace(
-          /[^a-zA-Z0-9ก-ฮะ-์\s]/g,
-          ""
-        )} แพ็กของสำเร็จ`;
-        const resAudio = await billServices.voiceText(textAudio);
-        const audioUrl = URL.createObjectURL(resAudio);
-        const audio = new Audio(audioUrl);
-        audio.play();
+        await handleAudioPlayback();
         message.success("ดำเนินการแพ็กของสำเร็จ");
         setManagementData({
           ...managementData,
