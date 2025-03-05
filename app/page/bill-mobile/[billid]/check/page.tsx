@@ -258,7 +258,7 @@ export default function PageDetail() {
       });
       setLoadingSave(false);
     } else {
-      await playAudio("ไม่พบข้อมูล",useAxiosAuth);
+      await playAudio("ไม่พบข้อมูล", useAxiosAuth);
       setManagementData({
         ...managementData,
         dataBillDetail: [],
@@ -343,8 +343,8 @@ export default function PageDetail() {
       ""
     );
     if (storeName) {
-      await playAudio(storeName,useAxiosAuth);
-      await playAudio("เช็คของสำเร็จ",useAxiosAuth);
+      await playAudio(storeName, useAxiosAuth);
+      await playAudio("เช็คของสำเร็จ", useAxiosAuth);
     }
     message.success("ดำเนินการเช็คของสำเร็จ");
     setManagementData({
@@ -383,9 +383,8 @@ export default function PageDetail() {
         oldProPriceTotal +
         newProPriceTotal;
       // play audio
-      
-      await playAudio(`${data.proNum}`,useAxiosAuth);
-      await playAudio(`${data.proUnit}`,useAxiosAuth);
+
+      await playAudio(`${data.proNum} ${data.proUnit}`, useAxiosAuth);
 
       setLoadingSave(true);
       await billServices
