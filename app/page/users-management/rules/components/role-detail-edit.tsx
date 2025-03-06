@@ -167,7 +167,7 @@ export const RoleDetail: React.FC<Props> = ({
                     <span role="img" aria-label={option.data.label}>
                       {option.data.emoji}
                     </span>
-                    {option.data.desc}
+                    {option.data.label}
                   </Space>
                 )}
               />
