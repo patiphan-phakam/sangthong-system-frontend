@@ -1,6 +1,5 @@
 import { AxiosInstance } from "axios";
 import { ITUsers, ITUsersForm } from "../common";
-import { error } from "console";
 import { message } from "antd";
 export interface ITUserServices {
   findUsers: (
@@ -82,7 +81,6 @@ const UserServices = (axiosInstance: AxiosInstance): ITUserServices => {
         .then((res) => res.data);
     },
     uploadImageFiles: async (userId, imageForm) => {
-      console.log(imageForm);
       return await axiosInstance
         .post(`${userUrl}/upload-image/${userId}`, imageForm, {
           headers: {
@@ -93,9 +91,7 @@ const UserServices = (axiosInstance: AxiosInstance): ITUserServices => {
     },
     getUserImageByUserId: async (userId) => {
       return await axiosInstance
-        .get(`${userUrl}/upload-image/${userId}`, {
-          responseType: "blob",
-        })
+        .get(`${userUrl}/upload-image/${userId}`)
         .then((res) => (res.data ? res.data : undefined))
         .catch((error) => undefined);
     },

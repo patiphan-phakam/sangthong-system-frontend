@@ -343,32 +343,30 @@ export default function PageDetail() {
   }
 
   async function submitBillWithdraw(): Promise<void> {
-    await playAudio("storeName",useAxiosAuth);
-    await playAudio("เบิกบิลสำเร็จ",useAxiosAuth);
-    // await billServices.createBillLog({
-    //   billId: params.billid,
-    //   action: "UPDATE",
-    //   cusId: managementData.dataBill?.cusId,
-    //   storeName: managementData.dataBill?.storeName,
-    //   detail: "บันทึกบิล",
-    // });
-    // await billServices.updateBill(params.billid, {
-    //   billWithdrawStatus: "COMPLETE",
-    // });
-    // await billServices.updateBillWithdraw(params.billid, {
-    //   status: "COMPLETE",
-    //   completeAt: new Date(),
-    // });
-    // const storeName = managementData.dataBill?.storeName?.replace(
-    //   /[^a-zA-Z0-9ก-ฮะ-์\s]/g,
-    //   ""
-    // );
-    // if (storeName) {
-    //   await playAudio(storeName);
-    //   await playAudio("เบิกบิลสำเร็จ");
-    // }
-    // message.success("ดำเนินการเบิกบิลสำเร็จ");
-    // router.push("/page/bill-mobile");
+    await billServices.createBillLog({
+      billId: params.billid,
+      action: "UPDATE",
+      cusId: managementData.dataBill?.cusId,
+      storeName: managementData.dataBill?.storeName,
+      detail: "บันทึกบิล",
+    });
+    await billServices.updateBill(params.billid, {
+      billWithdrawStatus: "COMPLETE",
+    });
+    await billServices.updateBillWithdraw(params.billid, {
+      status: "COMPLETE",
+      completeAt: new Date(),
+    });
+    const storeName = managementData.dataBill?.storeName?.replace(
+      /[^a-zA-Z0-9ก-ฮะ-์\s]/g,
+      ""
+    );
+    if (storeName) {
+      await playAudio(storeName, useAxiosAuth);
+      await playAudio("เบิกบิลสำเร็จ", useAxiosAuth);
+    }
+    message.success("ดำเนินการเบิกบิลสำเร็จ");
+    router.push("/page/bill-mobile");
   }
 
   function getProductUnit(productId: string) {
@@ -462,10 +460,6 @@ export default function PageDetail() {
         Number(managementData.dataBill?.totalPrice || 0) -
         oldProPriceTotal +
         newProPriceTotal;
-      await playAudio(detail.proName.replace(/[^a-zA-Z0-9ก-ฮะ-์\s]/g, ""),useAxiosAuth);
-      await playAudio(`จำนวน`,useAxiosAuth);
-      await playAudio(`${data.proNum}`,useAxiosAuth);
-      await playAudio(`${data.proUnit}`,useAxiosAuth);
 
       setLoadingSave(true);
       try {
@@ -507,6 +501,14 @@ export default function PageDetail() {
               ...managementData,
               loading: true,
             });
+            await playAudio(
+              detail.proName.replace(/[^a-zA-Z0-9ก-ฮะ-์\s]/g, ""),
+              useAxiosAuth
+            );
+            await playAudio(
+              `จำนวน ${data.proNum} ${data.proUnit}`,
+              useAxiosAuth
+            );
             setLoadingSave(false);
           }
         }

@@ -425,8 +425,6 @@ export default function PageDetail() {
       console.timeEnd(`totalPrice`);
       // play audio
       console.time(`resAudio`);
-      await playAudio(`${data.proNum}`,useAxiosAuth);
-      await playAudio(`${data.proUnit}`,useAxiosAuth);
       console.timeEnd(`resAudio`);
 
       setLoadingSave(true);
@@ -469,6 +467,8 @@ export default function PageDetail() {
                 ),
               }
             );
+            await playAudio(`${data.proNum}`,useAxiosAuth);
+            await playAudio(`${data.proUnit}`,useAxiosAuth);
             console.timeEnd(`updateBillCheckDetailMobile`);
             message.success("อัพเดทข้อมูลสำเร็จ");
             changeTab(tabType);
