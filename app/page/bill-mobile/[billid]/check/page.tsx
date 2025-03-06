@@ -384,8 +384,6 @@ export default function PageDetail() {
         newProPriceTotal;
       // play audio
 
-      await playAudio(`${data.proNum} ${data.proUnit}`, useAxiosAuth);
-
       setLoadingSave(true);
       await billServices
         .updateBill(params.billid, {
@@ -421,6 +419,7 @@ export default function PageDetail() {
             );
           }
 
+          await playAudio(`${data.proNum} ${data.proUnit}`, useAxiosAuth);
           message.success("อัพเดทข้อมูลสำเร็จ");
           changeTab(tabType);
         })

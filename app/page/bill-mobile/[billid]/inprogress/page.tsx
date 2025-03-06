@@ -357,7 +357,6 @@ export default function PageDetail() {
         0
       );
       // play audio
-      await playAudio(`${data.proUnit} ${data.proNum}`,useAxiosAuth);
       
       setLoadingSave(true);
       await billServices
@@ -395,6 +394,7 @@ export default function PageDetail() {
             );
           }
 
+          await playAudio(`${data.proUnit} ${data.proNum}`,useAxiosAuth);
           message.success("อัพเดทข้อมูลสำเร็จ");
           changeTab(tabType);
         })

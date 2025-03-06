@@ -362,8 +362,8 @@ export default function PageDetail() {
       ""
     );
     if (storeName) {
-      await playAudio(storeName,useAxiosAuth);
-      await playAudio("เบิกบิลสำเร็จ",useAxiosAuth);
+      await playAudio(storeName, useAxiosAuth);
+      await playAudio("เบิกบิลสำเร็จ", useAxiosAuth);
     }
     message.success("ดำเนินการเบิกบิลสำเร็จ");
     router.push("/page/bill-mobile");
@@ -460,8 +460,6 @@ export default function PageDetail() {
         Number(managementData.dataBill?.totalPrice || 0) -
         oldProPriceTotal +
         newProPriceTotal;
-      await playAudio(detail.proName.replace(/[^a-zA-Z0-9ก-ฮะ-์\s]/g, ""),useAxiosAuth);
-      await playAudio(`จำนวน ${data.proNum} ${data.proUnit}`,useAxiosAuth);
 
       setLoadingSave(true);
       try {
@@ -503,6 +501,14 @@ export default function PageDetail() {
               ...managementData,
               loading: true,
             });
+            await playAudio(
+              detail.proName.replace(/[^a-zA-Z0-9ก-ฮะ-์\s]/g, ""),
+              useAxiosAuth
+            );
+            await playAudio(
+              `จำนวน ${data.proNum} ${data.proUnit}`,
+              useAxiosAuth
+            );
             setLoadingSave(false);
           }
         }
