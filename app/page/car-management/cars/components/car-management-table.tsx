@@ -55,8 +55,6 @@ export const CarManagementTable: React.FC<prop> = ({
       key: "id",
       width: "10%",
       render: (values: number, events: ITypeCar, index: number) => {
-        console.log(events.pathImage.carImageId);
-
         return (
           // <Tooltip
           //   placement="top"
@@ -138,7 +136,7 @@ export const CarManagementTable: React.FC<prop> = ({
       dataIndex: "id",
       width: "10%",
       key: "id",
-      fixed: "right",
+      // fixed: "right",
       align: "center",
       render: (id: number, row: ITypeCar) => (
         <div className=" flex space-x-2 justify-center">

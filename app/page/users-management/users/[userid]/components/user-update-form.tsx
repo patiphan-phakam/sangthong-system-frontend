@@ -95,7 +95,7 @@ const UserUpdateForm: React.FC<prop> = ({
                   width={124}
                   src={
                     profileImage && params?.userid
-                      ? `${process.env.BACKEND_URL}/api/public/user/upload-image/${params?.userid}`
+                      ? `${process.env.BACKEND_URL}/api/user/upload-image/${params?.userid}`
                       : "error"
                   }
                   preview={false}

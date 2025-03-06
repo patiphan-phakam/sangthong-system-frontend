@@ -36,7 +36,7 @@ const UserTable: React.FC<prop> = ({
               width={124}
               src={
                 profileImage
-                  ? `${process.env.BACKEND_URL}/api/public/user/upload-image/${records.userId}`
+                  ? `${process.env.BACKEND_URL}/api/user/upload-image/${records.userId}`
                   : "error"
               }
               preview={false}
