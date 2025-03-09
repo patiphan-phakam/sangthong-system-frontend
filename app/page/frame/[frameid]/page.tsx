@@ -17,13 +17,11 @@ import { EuroOutlined, ExclamationCircleFilled } from "@ant-design/icons";
 import { useForm } from "antd/es/form/Form";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import FrameService from "../services/index.service";
-import CarServices from "../../car-management/cars/services";
-import TransportationServices from "../../transportation-line/services/index.service";
-import { FrameDetail } from "./components/frame-detail";
+import CarServices from "../../car-management/cars/services";import { FrameDetail } from "./components/frame-detail";
 import { ITypeCar } from "../../car-management/cars/common";
 import { TdataTransport } from "../../transportation-line/common";
 import { Cabin_Sketch } from "next/font/google";
-import { ITFrameForm, TFrameCarImage } from "../common";
+import { ITFrameForm, TFrameCarImage, TFrameDetail } from "../common";
 import { FrameBillTable } from "./components/frame-bill-table";
 import BillServices from "../../bill/services/bill.service";
 import { TdataBill, TmanagementData } from "../common/index";
@@ -44,6 +42,7 @@ export default function CreateUserPage() {
   const [frameData, setFrameData] = useState<ITFrameForm | undefined>(
     undefined
   );
+  const [frameDetailData, setFrameDetailData] = useState<TFrameDetail[]>([]);
   const [managementData, setManagementData] = useState<TmanagementData>({
     pagination: {
       total: 0,
@@ -83,14 +82,14 @@ export default function CreateUserPage() {
         },
         loading: false,
       });
-      const frameCarImages = await frameServices.findFrameCarImagesByFramelId(
-        String(frameid)
-      );
+      // const frameCarImages = await frameServices.findFrameCarImagesByFramelId(
+      //   String(frameid)
+      // );
       const frameDetail = await frameServices.findFrameDetail(String(frameid));
-
+      setFrameDetailData(frameDetail);
       const billSuccess = frameDetail.map((detail) => detail.billId);
       setBillSuccess(billSuccess);
-      setImageCars(frameCarImages);
+      // setImageCars(frameCarImages);
     }
   };
 
@@ -195,6 +194,7 @@ export default function CreateUserPage() {
             onClickBillModal={onClickBillModal}
             handleSaveImage={handleSaveImage}
             handdleDeleteImage={handdleDeleteImage}
+            frameDetailData={frameDetailData}
           />
         )}
       </Card>

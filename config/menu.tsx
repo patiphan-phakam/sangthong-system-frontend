@@ -197,7 +197,12 @@ export const MenuSider = [
       {
         key: `frame/list`,
         icon: <FileTextOutlined />,
-        label: "list",
+        label: "List Create",
+        roles: [groupRolesConfig.frameList, groupRolesConfig.admin],
+      },{
+        key: `frame/check`,
+        icon: <FileTextOutlined />,
+        label: "List Check",
         roles: [groupRolesConfig.frameList, groupRolesConfig.admin],
       },
     ],
