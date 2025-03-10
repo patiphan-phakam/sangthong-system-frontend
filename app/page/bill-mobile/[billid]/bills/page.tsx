@@ -474,14 +474,14 @@ export default function PageDetail() {
         })
         .then(async () => {
           const resBillCheck =
-            await billCheckServices.findBillCheckDetailMobile({
-              billId: params.billid,
-              search: data[indexRow].proId,
-              status: undefined,
-            });
-          if (resBillCheck && resBillCheck.data.length > 0) {
+            await billCheckServices.findBillCheckDetailByBillIdAndProId(
+              params.billid,
+              data[indexRow].proId,
+              data[indexRow].proUuid
+            );
+          if (resBillCheck) {
             await billCheckServices.updateBillCheckDetailMobile(
-              resBillCheck.data[0].bcdId,
+              resBillCheck.bcdId,
               {
                 proNum: "0",
                 proPriceTotal: "0",
@@ -493,7 +493,10 @@ export default function PageDetail() {
           message.success("อัพเดทข้อมูลสำเร็จ");
           changeTab(tabType);
         })
-        .catch((err) => message.error("ผิดพลาด"));
+        .catch((err) => {
+          console.log(err);
+          message.error("ผิดพลาด");
+        });
     }
   }
 
