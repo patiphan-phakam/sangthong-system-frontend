@@ -39,25 +39,6 @@ export const BillDetailList: React.FC<Props> = ({
   onConfirmBillDetail,
   onConfirmNoBillDetail,
 }) => {
-  // useEffect(() => {
-  //   const data = billDetailValues;
-  //   managementData.dataBillDetail.map((detail, indexRow) => {
-  //     let dataRow = data[indexRow];
-  //     // const selectedUnit: TUnit = detail.units.find(
-  //     //   (unit: TUnit) => unit.unitName === dataRow.proUnit
-  //     // );
-
-  //     // const price =
-  //     //   Number(detail.proPrice) /
-  //     //   (selectedUnit?.unitNumPrice ? selectedUnit.unitNumPrice : 1);
-  //     data[indexRow] = {
-  //       ...dataRow,
-  //       proId: detail.proId,
-  //       // proPrice: price,
-  //     };
-  //   });
-  //   setBillDetailValues(data);
-  // }, [managementData.dataBillDetail]);
   const increment = (index: number) => {
     const data = billDetailValues;
     data[index] = {
@@ -78,28 +59,13 @@ export const BillDetailList: React.FC<Props> = ({
     setBillDetailValues(data);
   };
 
-  function changeUnitProduct(
-    index: number,
-    option?: DefaultOptionType
-    // units: TUnit[]
-    // proPrice: number
-  ): void {
+  function changeUnitProduct(index: number, option?: DefaultOptionType): void {
     const data = billDetailValues;
-    // const unit = units.find((u) => u.id === option.value);
     data[index] = {
       ...data[index],
       proUnit: option?.label ? String(option.label) : "",
-      // proPrice: unit ? proPrice / unit.unitNumPrice : proPrice,
     };
     setBillDetailValues(data);
-  }
-
-  function openSearchUnitProduct(
-    indexRow: number,
-    proUnit: string | undefined,
-    proId: string
-  ): void {
-    throw new Error("Function not implemented.");
   }
 
   return (

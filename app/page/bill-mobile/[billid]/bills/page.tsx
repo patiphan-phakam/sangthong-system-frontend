@@ -187,6 +187,7 @@ export default function PageDetail() {
           proUnit: detail.proUnit,
           proNum: detail.proNum ? detail.proNum : "0",
           proId: detail.proId,
+          proUuid: detail.proUuid,
           proPrice: Number(detail.proPrice),
           proPriceTotal: Number(detail.proPriceTotal),
         });
@@ -253,6 +254,7 @@ export default function PageDetail() {
               proUnit: detail.proUnit,
               proNum: detail.proNum || "0",
               proId: detail.proId,
+              proUuid: detail.proUuid,
               proPrice: Number(detail.proPrice),
               proPriceTotal: Number(detail.proPriceTotal),
             });
@@ -315,10 +317,10 @@ export default function PageDetail() {
             proUnit: detail.proUnit,
             proNum: detail.proNum ? detail.proNum : "0",
             proId: detail.proId,
+            proUuid: detail.proUuid,
             proPrice: Number(detail.proPrice),
             proPriceTotal: Number(detail.proPriceTotal),
           });
-          // const units = await getProductUnit(detail.proId);
           return { ...detail };
         })
       );
@@ -373,71 +375,6 @@ export default function PageDetail() {
     return billServices.findProductUnit(productId);
   }
 
-  // async function onConfirmBillDetail(indexRow: number): Promise<void> {
-  //   const data = billDetailValues[indexRow];
-  //   if (data) {
-  //     const totalPrice = billDetailValues.reduce(
-  //       (accumulator, cerent) =>
-  //         accumulator + Number(cerent.proNum) * Number(cerent.proPrice),
-  //       0
-  //     );
-  //     // play audio
-  //     const resAudio = await billServices.voiceText(
-  //       `${data.proNum} ${data.proUnit}`
-  //     );
-  //     const audioUrl = URL.createObjectURL(resAudio);
-  //     const audio = new Audio(audioUrl);
-  //     audio.play();
-
-  //     setLoadingSave(true);
-  //     await billServices
-  //       .updateBill(params.billid, {
-  //         totalPrice: totalPrice,
-  //       })
-  //       .then(() => {
-  //         message.success("อัพเดทข้อมูลสำเร็จ");
-  //       })
-  //       .catch((err) => message.error("ผิดพลาด"));
-  //     await billServices
-  //       .updateBillWithdrawDetailMobile(data.bwddId, {
-  //         proNum: data.proNum,
-  //         proUnit: data.proUnit,
-  //         status: "COMPLETE",
-  //         proPriceTotal: String(Number(data.proPrice) * Number(data.proNum)),
-  //       })
-  //       .then(async () => {
-  //         const resBillCheck =
-  //           await billCheckServices.findBillCheckDetailMobile({
-  //             billId: params.billid,
-  //             search: data.proId,
-  //             status: undefined,
-  //           });
-  //         if (resBillCheck && resBillCheck.data.length > 0) {
-  //           await billCheckServices.updateBillCheckDetailMobile(
-  //             resBillCheck.data[0].bcdId,
-  //             {
-  //               proNum: data.proNum,
-  //               proUnit: data.proUnit,
-  //               proPriceTotal: String(
-  //                 Number(data.proPrice) * Number(data.proNum)
-  //               ),
-  //             }
-  //           );
-  //         }
-  //         message.success("อัพเดทข้อมูลสำเร็จ");
-  //         changeTab(tabType);
-  //       })
-  //       .catch((err) => message.error("ผิดพลาด"));
-  //     formSearch.setFieldValue("billDetailId", "");
-  //     inputRef.current?.focus();
-  //     setManagementData({
-  //       ...managementData,
-  //       loading: true,
-  //     });
-  //     setLoadingSave(false);
-  //   }
-  // }
-
   async function onConfirmBillDetail(
     indexRow: number,
     detail: TBillDetailMobile
@@ -446,7 +383,6 @@ export default function PageDetail() {
     let newProPriceTotal = data.proPriceTotal || 0;
     const oldProPriceTotal = data.proPriceTotal || 0;
     if (data) {
-      // console.time(`Calculate Total Price`);
       const units = await getProductUnit(data.proId);
       const unit = units.find((unit) => unit.unitName === data.proUnit);
       if (unit) {
@@ -480,7 +416,8 @@ export default function PageDetail() {
           const resBillCheck =
             await billCheckServices.findBillCheckDetailByBillIdAndProId(
               params.billid,
-              data.proId
+              data.proId,
+              data.proUuid
             );
           if (resBillCheck) {
             await billCheckServices.updateBillCheckDetailMobile(
