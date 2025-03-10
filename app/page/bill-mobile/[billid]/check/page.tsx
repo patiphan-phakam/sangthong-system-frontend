@@ -175,6 +175,7 @@ export default function PageDetail() {
           proUnit: detail.proUnit,
           proNum: detail.proNum ? detail.proNum : "0",
           proId: detail.proId,
+          proUuid: detail.proUuid,
           proPriceTotal: Number(detail.proPriceTotal),
           proPrice: Number(detail.proPrice),
         });
@@ -242,6 +243,7 @@ export default function PageDetail() {
             proUnit: detail.proUnit,
             proNum: detail.proNum ? detail.proNum : "0",
             proId: detail.proId,
+            proUuid: detail.proUuid,
             proPriceTotal: Number(detail.proPriceTotal),
             proPrice: Number(detail.proPrice),
           });
@@ -297,6 +299,7 @@ export default function PageDetail() {
             proUnit: detail.proUnit,
             proNum: detail.proNum ? detail.proNum : "0",
             proId: detail.proId,
+            proUuid: detail.proUuid,
             proPriceTotal: Number(detail.proPriceTotal),
             proPrice: Number(detail.proPrice),
           });
@@ -393,7 +396,6 @@ export default function PageDetail() {
           message.success("อัพเดทข้อมูลสำเร็จ");
         })
         .catch((err) => message.error("ผิดพลาด"));
-      console.log(data.bcdId, data.proId);
       await billCheckServices
         .updateBillCheckDetailMobile(data.bcdId, {
           proNum: data.proNum,
@@ -405,7 +407,8 @@ export default function PageDetail() {
           const resBillWithdraw =
             await billServices.findBillWithdrawDetailByBillIdAndProId(
               params.billid,
-              data.proId
+              data.proId,
+              data.proUuid
             );
           console.log(resBillWithdraw);
           if (resBillWithdraw) {

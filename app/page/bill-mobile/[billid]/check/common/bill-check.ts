@@ -99,6 +99,9 @@ export type TBillCheckDetailMobile = {
   shelfId?: string;
   stock?: number;
   status: string;
+  proNamLarge?: number;
+  proNamLargeCheck?: number;
+  proUuid?: string;
   billDetail?: { proNum: string; proUnit: string };
   proUnits: TUnit[];
 };
@@ -110,6 +113,7 @@ export type TBillDetailFormData = {
   proPrice?: number;
   countStock?: number;
   proPriceTotal: number;
+  proUuid?: string;
 };
 export type TUnit = {
   id: number;
