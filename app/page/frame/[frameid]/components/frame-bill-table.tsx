@@ -29,7 +29,7 @@ import { PlusOutlined } from "@ant-design/icons";
 import { RcFile } from "antd/es/upload";
 import { now } from "next-auth/client/_utils";
 import dayjs from "dayjs";
-import { ITFrameForm, TdataBillImages } from "../../common";
+import { ITFrameForm, TdataBillImages, TFrameDetail } from "../../common";
 import { ColumnType, TablePaginationConfig } from "antd/es/table";
 import { TdataBill, TmanagementData } from "../../common/index";
 import { BillDetailImageForm } from "./ิิframe-bill-detail-image";
@@ -47,6 +47,7 @@ type Props = {
   onClickBillModal: (billId: number, record: TdataBill) => void;
   handleSaveImage: (billId: number, fileList: UploadFile[]) => void;
   handdleDeleteImage: (bciId: string) => void;
+  frameDetailData: TFrameDetail[];
 };
 
 export const FrameBillTable: React.FC<Props> = ({
@@ -60,6 +61,7 @@ export const FrameBillTable: React.FC<Props> = ({
   onClickBillModal,
   handleSaveImage,
   handdleDeleteImage,
+  frameDetailData,
 }) => {
   const handleChangeImage: UploadProps["onChange"] = ({
     fileList: newFileList,
@@ -70,12 +72,12 @@ export const FrameBillTable: React.FC<Props> = ({
       handleSetImageCars(newFileList);
     }
   };
-  const columns: TableProps<TdataBill>["columns"] = [
+  const columns: TableProps<TFrameDetail>["columns"] = [
     {
       title: "No",
       dataIndex: "id",
       key: "id",
-      render: (id: number, row: TdataBill, index: number) => {
+      render: (id: number, row: TFrameDetail, index: number) => {
         if (
           managementData.pagination.current &&
           managementData.pagination.pageSize
@@ -221,15 +223,14 @@ export const FrameBillTable: React.FC<Props> = ({
         </Card>
       ))} */}
       <Table
-        dataSource={managementData.dataBill}
+        dataSource={frameDetailData}
         columns={columns}
         scroll={{ x: "max-content" }}
         size="small"
         rowKey={(records) => records.id}
         onChange={onChangePagination}
         pagination={{
-          ...managementData.pagination,
-          total: managementData.dataBillCount,
+          total: frameDetailData.length,
         }}
       />
     </div>

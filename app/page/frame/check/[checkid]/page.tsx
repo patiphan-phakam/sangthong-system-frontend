@@ -1,0 +1,201 @@
+"use client";
+import React, { useEffect, useState } from "react";
+import {
+  Button,
+  Card,
+  Divider,
+  message,
+  Modal,
+  Spin,
+  TablePaginationConfig,
+  UploadFile,
+} from "antd";
+import { useParams, useRouter } from "next/navigation";
+import { EuroOutlined, ExclamationCircleFilled } from "@ant-design/icons";
+import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
+import FrameService from "../../services/index.service";
+import { FrameDetail } from "./components/frame-detail";
+import { ITFrameForm, TFrameCarImage, TFrameDetail } from "../../common";
+import { FrameBillTable } from "./components/frame-bill-table";
+import BillServices from "../../../bill/services/bill.service";
+import { TdataBill, TmanagementData } from "../../common/index";
+import { useSession } from "next-auth/react";
+
+export default function PageCheckById() {
+  const { data: session } = useSession();
+  const { checkid } = useParams();
+  const useAxiosAuth = UseAxiosAuth();
+  const frameServices = FrameService(useAxiosAuth);
+  const billServices = BillServices(useAxiosAuth);
+  const [billSuccess, setBillSuccess] = useState<string[]>([]);
+  const [imageCars, setImageCars] = useState<TFrameCarImage[]>([]);
+  const [frameData, setFrameData] = useState<ITFrameForm | undefined>(
+    undefined
+  );
+  const [frameDetailData, setFrameDetailData] = useState<TFrameDetail[]>([]);
+  const [managementData, setManagementData] = useState<TmanagementData>({
+    pagination: {
+      total: 0,
+      current: 1,
+      pageSize: 10,
+    },
+    titleModal: "",
+    loading: true,
+    statusModal: false,
+    dataBill: [],
+    dataBillCount: 0,
+  });
+
+  useEffect(() => {
+    fetchData();
+  }, [checkid, managementData.loading]);
+
+  const fetchData = async () => {
+    console.log(checkid)
+    if (checkid) {
+      const skip =
+        (Number(managementData.pagination.current) - 1) *
+        Number(managementData.pagination.pageSize);
+      const take = Number(managementData.pagination.pageSize);
+      const frame = await frameServices.findFrameByFramelId(String(checkid));
+      setFrameData(frame);
+      const bills = await billServices.findBillsByFrameId(
+        String(checkid),
+        skip,
+        take
+      );
+      setManagementData({
+        ...managementData,
+        dataBill: bills.data,
+        pagination: {
+          ...managementData.pagination,
+          total: bills.total,
+        },
+        loading: false,
+      });
+      // const frameCarImages = await frameServices.findFrameCarImagesByFramelId(
+      //   String(frameid)
+      // );
+      const frameDetail = await frameServices.findFrameDetail(String(checkid));
+      setFrameDetailData(frameDetail);
+      const billSuccess = frameDetail.map((detail) => detail.billId);
+      setBillSuccess(billSuccess);
+      // setImageCars(frameCarImages);
+    }
+  };
+
+  const onChangePagination = (pagination: TablePaginationConfig) => {
+    setManagementData({
+      ...managementData,
+      pagination: { ...pagination },
+      loading: true,
+    });
+  };
+
+  async function handleActionBill(
+    billId: string,
+    status: string
+  ): Promise<void> {
+    const form = {
+      frameId: String(checkid),
+      billId,
+      status,
+      userId: session?.user.userId,
+    };
+    const res = await frameServices.createFrameDetail(form);
+    if (res) {
+      setManagementData({ ...managementData, loading: true });
+    } else {
+      message.error("");
+    }
+  }
+
+  async function handleSaveImage(billId: number, fileList: UploadFile[]) {
+    // const billCheckId = managementData.dataBillCheck?.billCheckId;
+    if (checkid) {
+      fileList.map(async (file, index) => {
+        let formData: any = new FormData();
+        formData.append("file", file.originFileObj);
+        await frameServices.uploadFrameBillImages(
+          String(checkid),
+          String(billId),
+          formData
+        );
+        setManagementData({
+          ...managementData,
+          loading: true,
+        });
+      });
+    }
+  }
+
+  function handdleDeleteImage(bciId: string): void {
+    Modal.confirm({
+      title: "แน่ใจแล้วใช่ไหม ?",
+      icon: <ExclamationCircleFilled />,
+      content: "ยืนยันการลบ",
+      okText: "ยืนยัน",
+      cancelText: "ยกเลิก",
+      async onOk() {
+        const resDel = await frameServices.deleteFrameBillImages(bciId);
+        if (resDel) {
+          message.success("สำเร็จ");
+          setManagementData({
+            ...managementData,
+            loading: true,
+          });
+        }
+      },
+      onCancel() {},
+    });
+  }
+  async function onClickBillModal(
+    billId: number,
+    record: TdataBill
+  ): Promise<void> {
+    const query = { frameId: String(checkid), billId };
+    const res = await frameServices.findFrameBillImage(query);
+  }
+
+  return (
+    <Spin spinning={managementData.loading} size="large">
+      <Divider orientation="left" orientationMargin="0">
+        <div className=" font-bold text-2xl ">จัดการการขึ้นโครง</div>
+      </Divider>
+      <Card styles={{ body: { padding: 1 } }}>
+        {frameData && (
+          <FrameDetail frameData={frameData} imageCars={imageCars} key={1} />
+        )}
+        {frameData && (
+          <FrameBillTable
+            key={2}
+            billSuccess={billSuccess}
+            frameData={frameData}
+            handdleSelectCar={function (carId: string): void {
+              throw new Error("Function not implemented.");
+            }}
+            handleSetImageCars={function (
+              newFileList: UploadFile<any>[]
+            ): void {
+              throw new Error("Function not implemented.");
+            }}
+            onChangePagination={onChangePagination}
+            managementData={managementData}
+            handleActionBill={handleActionBill}
+            onClickBillModal={onClickBillModal}
+            handleSaveImage={handleSaveImage}
+            handdleDeleteImage={handdleDeleteImage}
+            frameDetailData={frameDetailData}
+          />
+        )}
+      </Card>
+      {/* <FrameBillDetail
+        modalBillStatus={modalBillStatus}
+        setModalBillStatus={(state: boolean) => setModalBillStatus(state)}
+        handleSaveImage={handleSaveImage}
+        handdleDeleteImage={handdleDeleteImage}
+        images={[]}
+      /> */}
+    </Spin>
+  );
+}

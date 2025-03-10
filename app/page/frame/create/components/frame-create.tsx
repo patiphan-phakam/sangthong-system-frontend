@@ -35,10 +35,6 @@ type Props = {
   targetKeys: TransferProps["targetKeys"];
   selectedKeys: TransferProps["targetKeys"];
   loadingTranfer: boolean;
-  setDataBillsPrevious: (
-    value: { key: string; title: string; description: string }[]
-  ) => void;
-  onClickReset: (e: any) => void;
 };
 
 const { RangePicker } = DatePicker;
@@ -57,8 +53,6 @@ export const CreateFrameForm: React.FC<Props> = ({
   targetKeys,
   selectedKeys,
   loadingTranfer,
-  setDataBillsPrevious,
-  onClickReset,
 }) => {
   const handleChangeImage: UploadProps["onChange"] = ({
     fileList: newFileList,
@@ -76,6 +70,7 @@ export const CreateFrameForm: React.FC<Props> = ({
       <div style={{ marginTop: 8 }}>Upload</div>
     </button>
   );
+
   const beforUploadImageFiles = (file: RcFile) => {
     return false;
   };
@@ -85,9 +80,6 @@ export const CreateFrameForm: React.FC<Props> = ({
     direction,
     moveKeys
   ) => {
-    setDataBillsPrevious(
-      dataBills.filter((item) => nextTargetKeys.includes(item.key))
-    );
     setTargetKeys(nextTargetKeys);
   };
 
@@ -100,12 +92,12 @@ export const CreateFrameForm: React.FC<Props> = ({
 
   return (
     <>
-      <div className=" grid grid-cols-2 gap-4">
+      <div className=" grid grid-cols-2 gap-2">
         <Form.Item label="วันที่ :" name={"date"}>
           <DatePicker className="w-full" allowClear disabled />
         </Form.Item>
         <div></div>
-        <Form.Item
+        {/* <Form.Item
           label="เลือกรถ :"
           name={"carId"}
           rules={[{ required: true, message: "โปรดระบุ" }]}
@@ -118,8 +110,8 @@ export const CreateFrameForm: React.FC<Props> = ({
             }))}
             onChange={handdleSelectCar}
           />
-        </Form.Item>
-        <Form.Item
+        </Form.Item> */}
+        {/* <Form.Item
           label="ทะเบียนรถ :"
           name={"carRegistration"}
           rules={[{ required: true, message: "โปรดระบุ" }]}
@@ -132,7 +124,7 @@ export const CreateFrameForm: React.FC<Props> = ({
           rules={[{ required: true, message: "โปรดระบุ" }]}
         >
           <InputNumber min={0} className="w-full" />
-        </Form.Item>
+        </Form.Item> */}
         <Form.Item
           label="เลือกสายขนส่ง :"
           name={"tptlId"}
@@ -142,7 +134,7 @@ export const CreateFrameForm: React.FC<Props> = ({
             onChange={(value) => onChangSelectLise(value)}
             options={transportations.map((transpot) => ({
               value: transpot.tptlId,
-              label: transpot.name,
+              label: `[${transpot.tptlId}] ${transpot.name}`,
             }))}
           />
         </Form.Item>
@@ -162,15 +154,7 @@ export const CreateFrameForm: React.FC<Props> = ({
               <Transfer
                 // className="ant-transfer-list-content-item-remove"
                 dataSource={dataBills}
-                titles={[
-                  "รายชื่อร้าน",
-                  <>
-                    รายชื่อร้านที่ถูกเลือก{" "}
-                    <Button size="small" onClick={onClickReset} danger>
-                      รีเซ็ต
-                    </Button>
-                  </>,
-                ]}
+                titles={["รายชื่อร้าน", <>รายชื่อร้านที่ถูกเลือก </>]}
                 targetKeys={targetKeys}
                 selectedKeys={selectedKeys}
                 onChange={onChange}
@@ -180,14 +164,13 @@ export const CreateFrameForm: React.FC<Props> = ({
                   width: 300,
                   height: 300,
                 }}
-                oneWay
               />
             )}
           </div>
         </div>
       </div>
       <div></div>
-      <div>
+      {/* <div>
         <div>เลือกรูปภาพรถ :</div>
         <Upload
           accept=".jpg,.png"
@@ -202,7 +185,7 @@ export const CreateFrameForm: React.FC<Props> = ({
           {imageCars.length >= 6 ? null : uploadButton}
         </Upload>
         <div>จำนวน : {imageCars.length}</div>
-      </div>
+      </div> */}
     </>
   );
 };

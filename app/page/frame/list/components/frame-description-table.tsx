@@ -29,21 +29,21 @@ export const FrameDescriptionTable: React.FC<Props> = ({
             1
           : "",
     },
-    {
-      title: "รถยนต์",
-      dataIndex: "carName",
-      key: "carName",
-    },
-    {
-      title: "เลขไมล์",
-      dataIndex: "carMileage",
-      key: "carMileage",
-    },
-    {
-      title: "ทะเบียนรถ",
-      dataIndex: "carRegistration",
-      key: "carRegistration",
-    },
+    // {
+    //   title: "รถยนต์",
+    //   dataIndex: "carName",
+    //   key: "carName",
+    // },
+    // {
+    //   title: "เลขไมล์",
+    //   dataIndex: "carMileage",
+    //   key: "carMileage",
+    // },
+    // {
+    //   title: "ทะเบียนรถ",
+    //   dataIndex: "carRegistration",
+    //   key: "carRegistration",
+    // },
     {
       title: "ชื่อสายขนส่ง",
       dataIndex: "tptlName",

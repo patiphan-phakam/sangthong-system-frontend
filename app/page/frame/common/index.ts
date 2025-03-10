@@ -57,7 +57,7 @@ export type ITCustomer = {
 export interface ITFrameForm {
   id?: string;
   frameId?: string;
-  carId: string;
+  carId?: string;
   carName?: string;
   tptlId: string;
   tptlName?: string;
@@ -75,7 +75,7 @@ export interface TFrameCarImage {
   image: string;
 }
 export interface TFrameDetail {
-  id?: number;
+  id: number;
   fdId?: string;
   frameId: string;
   billId: string;

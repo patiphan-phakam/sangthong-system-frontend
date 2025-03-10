@@ -48,9 +48,6 @@ export default function CreateUserPage() {
     []
   );
   const [loadingTranfer, setLoadingTranfer] = useState<boolean>(false);
-  const [dataBillsPrevious, setDataBillsPrevious] = useState<
-    { key: string; title: string; description: string }[]
-  >([]);
 
   useEffect(() => {
     getConfig();
@@ -84,27 +81,23 @@ export default function CreateUserPage() {
     const tptl = transportations.find(
       (transpot) => transpot.tptlId === value.tptlId
     );
-    const car = carDetails.find((car) => car.carId === value.carId);
+    // const car = carDetails.find((car) => car.carId === value.carId);
     const form = {
-      carId: value.carId,
-      carName: car?.carName,
       tptlId: value.tptlId,
       tptlName: tptl?.name,
       frameStatus: "COMPLETE",
       userId: session?.user.userId,
-      carRegistration: value.carRegistration,
-      carMileage: value.carMileage,
     };
     const response = await frameServices.create(form);
     if (response.frameId) {
       const frameId = response.frameId;
       await frameServices.createFrameDetailAll(frameId, targetKeys);
-      imageCars.map(async (file, index) => {
-        let formData: any = new FormData();
-        formData.append("file", file.originFileObj);
-        formData.append("carId", response.carId);
-        await frameServices.uploadCarImage(frameId, formData);
-      });
+      // imageCars.map(async (file, index) => {
+      //   let formData: any = new FormData();
+      //   formData.append("file", file.originFileObj);
+      //   formData.append("carId", response.carId);
+      //   await frameServices.uploadCarImage(frameId, formData);
+      // });
       router.push(`/page/frame/${response.frameId}`);
     } else {
       message.error("ผิดพลาด");
@@ -122,7 +115,12 @@ export default function CreateUserPage() {
       title: item.store_name,
       description: item.store_name,
     }));
-    setDataBills([...dataBillsPrevious, ...formattedBills]);
+
+    const mergedBills = [...dataBills, ...formattedBills];
+    const uniqueBills = Array.from(
+      new Map(mergedBills.map((item) => [item.key, item])).values()
+    );
+    setDataBills(uniqueBills);
     setLoadingTranfer(false);
   };
 
@@ -143,8 +141,6 @@ export default function CreateUserPage() {
       title: item.store_name,
       description: item.store_name,
     }));
-    setTargetKeys([]);
-    setDataBillsPrevious([]);
     setDataBills(formattedBills);
     setLoadingTranfer(false);
   };
@@ -154,21 +150,6 @@ export default function CreateUserPage() {
       setLoadingTranfer(true);
       await fetchAndSetBills(tptlIdValue, day);
     }
-  };
-
-  const onClickReset = async () => {
-    const resBillList = await transportationServices.findListBillByTptlId(
-      tptlIdValue,
-      createForm.getFieldValue("billDate")
-    );
-    const formattedBills = resBillList.map((item: TBillsTranfer) => ({
-      key: item.bill_id,
-      title: item.store_name,
-      description: item.store_name,
-    }));
-    setTargetKeys([]);
-    setDataBillsPrevious([]);
-    setDataBills(formattedBills);
   };
 
   return (
@@ -196,13 +177,11 @@ export default function CreateUserPage() {
             targetKeys={targetKeys}
             selectedKeys={selectedKeys}
             loadingTranfer={loadingTranfer}
-            setDataBillsPrevious={setDataBillsPrevious}
-            onClickReset={onClickReset}
           />
-          <Divider orientation="left" orientationMargin="0">
+          {/* <Divider orientation="left" orientationMargin="0">
             <div className=" font-bold">กรุณาเช็คสภาพรถ</div>
-          </Divider>
-          <div className=" grid grid-cols-1">
+          </Divider> */}
+          {/* <div className=" grid grid-cols-1">
             <div>1. เช็คลมยาง</div>
             <div>2. เช็คน้ำมันเครื่อง</div>
             <div>3. เช็คน้ำหม้อน้ำ</div>
@@ -210,7 +189,7 @@ export default function CreateUserPage() {
             <div>5. เช็คน้ำมันเบรค</div>
             <div>6. เช็คไฟหน้า-ไฟท้าย</div>
             <div>7. เช็คเบรค</div>
-          </div>
+          </div> */}
           <Form.Item className=" flex justify-end">
             <Button htmlType="submit" type="primary">
               ยืนยัน

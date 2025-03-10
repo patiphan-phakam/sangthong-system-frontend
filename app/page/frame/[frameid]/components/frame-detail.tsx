@@ -58,17 +58,17 @@ export const FrameDetail: React.FC<Props> = ({ frameData, imageCars }) => {
               <span> {dayjs(frameData.createdAt).format("DD/MM/YYYY")}</span>
             </Form.Item>
           </Col>
-          <Col span={12}>
+          {/* <Col span={12}>
             <Form.Item label="รถ :">
               <span>{frameData.carName}</span>
             </Form.Item>
-          </Col>
+          </Col> */}
           <Col span={12}>
             <Form.Item label="สายขนส่ง :">
               <span>{frameData.tptlName}</span>
             </Form.Item>
           </Col>
-          <Col span={12}>
+          {/* <Col span={12}>
             <Form.Item label="ทะเบียนรถ :">
               <span>{frameData.carRegistration}</span>
             </Form.Item>
@@ -77,11 +77,11 @@ export const FrameDetail: React.FC<Props> = ({ frameData, imageCars }) => {
             <Form.Item label="เลขไมค์ :" name={"carMileage"}>
               <span>{frameData.carMileage}</span>
             </Form.Item>
-          </Col>
+          </Col> */}
         </Row>
       </Form>
 
-      <div className="pl-4">
+      {/* <div className="pl-4">
         <div className="mb-2">รูปภาพรถ :</div>
         <div className=" flex gap-2">
           {imageCars &&
@@ -99,7 +99,7 @@ export const FrameDetail: React.FC<Props> = ({ frameData, imageCars }) => {
               </div>
             ))}
         </div>
-      </div>
+      </div> */}
     </ConfigProvider>
   );
 };

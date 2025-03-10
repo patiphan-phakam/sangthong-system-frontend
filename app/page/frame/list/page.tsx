@@ -53,6 +53,10 @@ const TableDetailFrame: React.FC = (): React.ReactElement => {
   }, []);
 
   const getConfig = async () => {
+    formFilter.setFieldValue("createdAt", [
+      dayjs().startOf("day"),
+      dayjs().endOf("day"),
+    ]);
     const cars = await carServices.findCarOptions();
     const transportations =
       await transportationServices.findTransportsOptions();
@@ -70,7 +74,6 @@ const TableDetailFrame: React.FC = (): React.ReactElement => {
       skip,
       managementData.params
     );
-
     setManagementData({
       ...managementData,
       loading: false,
@@ -91,11 +94,12 @@ const TableDetailFrame: React.FC = (): React.ReactElement => {
       params = {
         ...params,
         createdAt: {
-          gte: dayjs(event.createdAt[0]).toISOString(),
-          lte: dayjs(event.createdAt[1]).toISOString(),
+          gte: dayjs(event.createdAt[0]).startOf('day').toISOString(),
+          lte: dayjs(event.createdAt[1]).endOf('day').toISOString(),
         },
       };
     }
+    console.log(params);
     setManagementData({
       ...managementData,
       params: params,
