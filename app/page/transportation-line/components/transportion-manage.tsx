@@ -1,6 +1,7 @@
 import {
   Button,
   Card,
+  ConfigProvider,
   Divider,
   Form,
   Input,
@@ -17,7 +18,10 @@ import {
 import type { DragEndEvent } from "@dnd-kit/core";
 import {
   DndContext,
+  KeyboardSensor,
+  MouseSensor,
   PointerSensor,
+  TouchSensor,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
@@ -137,9 +141,21 @@ const TransportionManage: React.FC<prop> = ({
     useSensor(PointerSensor, {
       activationConstraint: {
         // https://docs.dndkit.com/api-documentation/sensors/pointer#activation-constraints
-        distance: 1,
+        distance: 8,
       },
     })
+    // useSensor(MouseSensor, {
+    //   activationConstraint: {
+    //     // https://docs.dndkit.com/api-documentation/sensors/pointer#activation-constraints
+    //     distance: 8,
+    //   },
+    // }),
+    // useSensor(TouchSensor, {
+    //   activationConstraint: {
+    //     delay: 500,
+    //     tolerance: 500,
+    //   },
+    // })
   );
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {
@@ -181,45 +197,61 @@ const TransportionManage: React.FC<prop> = ({
       footer={[]}
       open={transpotLineManage.tptlId ? true : false}
       onCancel={handleCloseModal}
+      width={1000}
     >
       <div>
         <br />
       </div>
-      <div className="flex justify-end">
+      <div className="flex justify-end ">
         <Button size="small" onClick={onAddRoadMap} type="primary">
           เพิ่มร้านค้า
         </Button>
         {/* <Button type="primary">Save</Button> */}
       </div>
-
-      <DndContext
-        sensors={sensors}
-        modifiers={[restrictToVerticalAxis]}
-        onDragEnd={onDragEnd}
-      >
-        <SortableContext
-          // rowKey array
-          items={dataSource.map((i) => i.level)}
-          strategy={verticalListSortingStrategy}
+      <div className="  p-10 ">
+        <div
+          className=" p-5 bg-teal-500 rounded-lg"
+          style={{ touchAction: "none" }}
         >
-          <Table
-            size="small"
-            dataSource={dataSource}
-            columns={columns}
-            pagination={{
-              defaultPageSize: 2000,
-              hideOnSinglePage: true,
-            }}
-            rowKey="level"
-            scroll={{ x: 100 }}
-            components={{
-              body: {
-                row: Row,
+          <ConfigProvider
+            theme={{
+              components: {
+                // Table: { colorBgLayout: "#ddd", colorBgContainer: "#eee" },
               },
             }}
-          />
-        </SortableContext>
-      </DndContext>
+          >
+            <DndContext
+              sensors={sensors}
+              modifiers={[restrictToVerticalAxis]}
+              onDragEnd={onDragEnd}
+            >
+              <SortableContext
+                // rowKey array
+                items={dataSource.map((i) => i.level)}
+                strategy={verticalListSortingStrategy}
+              >
+                <Table
+                  // size="small"
+                  dataSource={dataSource}
+                  columns={columns}
+                  pagination={{
+                    defaultPageSize: 2000,
+                    hideOnSinglePage: true,
+                  }}
+                  rowKey="level"
+                  // scroll={{ x: 100 }}
+
+                  components={{
+                    body: {
+                      row: Row,
+                    },
+                  }}
+                />
+              </SortableContext>
+            </DndContext>
+          </ConfigProvider>
+        </div>
+      </div>
       <Card className=" h-50  overflow-auto">
         <Steps items={step} responsive={true} />
       </Card>
