@@ -435,9 +435,6 @@ export default function PageDetail() {
         loading: true,
       });
       setLoadingSave(false);
-      setTimeout(async () => {
-        await playAudio(`ยิงได้`, useAxiosAuth);
-      }, 2000);
     }
   }
 
