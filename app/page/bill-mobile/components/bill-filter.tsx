@@ -64,6 +64,13 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
             <Input placeholder="เลขที่บิล" allowClear />
           </Form.Item>
         </div>
+        <div className="w-full flex justify-start items-end sm:hidden  md:flex  lg:hidden xl:hidden">
+          <Form.Item className="m-0 pt-1">
+            <Button type="primary" htmlType="submit">
+              ค้นหา
+            </Button>
+          </Form.Item>
+        </div>
         <div>
           <Form.Item<TbillFilter>
             name={`cusIdMembersoft`}
@@ -123,7 +130,7 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
           </Form.Item>
         </div>
       </div>
-      <div className=" flex justify-end">
+      <div className="w-full flex justify-end md:hidden lg:flex xl:flex">
         <Form.Item className="m-0 pt-1">
           <Button type="primary" htmlType="submit">
             ค้นหา
