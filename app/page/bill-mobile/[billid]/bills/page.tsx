@@ -16,6 +16,7 @@ import {
   Switch,
   InputProps,
   InputRef,
+  Tag,
 } from "antd";
 import React, { ChangeEvent, useEffect, useRef, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
@@ -504,12 +505,19 @@ export default function PageDetail() {
     <Spin spinning={managementData.loading || firstLoading} size="large">
       <Card styles={{ body: { padding: 1 } }}>
         <div className="sticky top-0 bg-white z-10">
-          <div className="w-full flex justify-center mb-3">
+          <div className="w-full flex justify-center ">
             <div className="text-xl font-bold text-center">
               {managementData.dataBill?.billId || ""} /{" "}
               {managementData.dataBill?.cusIdMembersoft || ""} :{" "}
               {managementData.dataBill?.storeName || ""}
             </div>
+          </div>
+          <div className=" w-full flex justify-center mb-3 ">
+            {managementData.dataBill?.remark !== "null" ? (
+              <Tag color="#cd201f">{managementData.dataBill?.remark}</Tag>
+            ) : (
+              "-"
+            )}
           </div>
           <BillDetailFilter
             formFilter={formFilter}

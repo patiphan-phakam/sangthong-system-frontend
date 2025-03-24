@@ -271,7 +271,6 @@ export const BillTable: React.FC<Props> = ({
       dataSource={managementData.dataBill}
       columns={columns}
       pagination={{
-        defaultPageSize: 100,
         total: managementData.dataBillCount,
       }}
       onChange={onChangePagination}

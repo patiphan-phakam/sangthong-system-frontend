@@ -20,6 +20,7 @@ import {
   InputNumber,
   Tabs,
   Select,
+  Tag,
 } from "antd";
 import React, { useEffect, useRef, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
@@ -440,8 +441,8 @@ export default function PageDetail() {
         ""
       );
       if (storeName) {
-        await playAudio(storeName,useAxiosAuth);
-        await playAudio("แพ็กของสำเร็จ",useAxiosAuth);
+        await playAudio(storeName, useAxiosAuth);
+        await playAudio("แพ็กของสำเร็จ", useAxiosAuth);
       }
     } catch (error) {
       console.error("Error handling audio playback:", error);
@@ -484,15 +485,24 @@ export default function PageDetail() {
     }
     router.push("/page/bill-mobile");
   };
+  console.log(managementData);
+
   return (
     <Spin spinning={managementData.loading} size="large">
       <Card>
-        <div className=" w-full flex justify-center mb-3">
+        <div className=" w-full flex justify-center">
           <div className=" text-xl  items-center font-bold">
             {managementData.dataBill?.billId || ""} /{" "}
             {managementData.dataBill?.cusIdMembersoft || ""} :{" "}
             {managementData.dataBill?.storeName || ""}
           </div>
+        </div>
+        <div className=" w-full flex justify-center mb-3 ">
+          {managementData.dataBill?.remark !== "null" ? (
+            <Tag color="#cd201f">{managementData.dataBill?.remark}</Tag>
+          ) : (
+            "-"
+          )}
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3">
           <div>รายการทั้งหมด {managementData.dataBill?.billDetail?.length}</div>
