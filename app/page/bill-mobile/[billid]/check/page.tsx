@@ -370,10 +370,10 @@ export default function PageDetail() {
       const units = await getProductUnit(data.proId);
       const unit = units.find((unit) => unit.unitName === data.proUnit);
       if (unit) {
-        newProPriceTotal = data?.proPrice
+        const calProPriceTotal = data?.proPrice
           ? (data.proPrice / unit.unitNumPrice) * Number(data.proNum)
           : 0;
-        // console.log(data.proPriceTotal);
+        newProPriceTotal = Math.round(calProPriceTotal * 100) / 100;
       } else {
         newProPriceTotal = 0;
       }
