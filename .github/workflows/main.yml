@@ -27,6 +27,6 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          source: "sangthong-frontend_${{ github.run_number }}.tar"
-          target: "/home/nc-user/images/"
+          script: |
+            echo "SSH connection successful!"
 
