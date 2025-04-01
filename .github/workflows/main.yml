@@ -17,5 +17,16 @@ jobs:
       - name: Build Docker image
         run: |
           docker build --no-cache --platform linux/amd64 -t sangthong-frontend:${{ github.run_number }} -f Dockerfile .
+      - name: Save Docker image as tar file
+        run: |
+          docker save -o sangthong-frontend_${{ github.run_number }}.tar sangthong-frontend:${{ github.run_number }}
 
+      - name: Copy image to server
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: "sangthong-frontend_${{ github.run_number }}.tar"
+          target: "/var/script/"
 
