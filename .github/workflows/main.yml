@@ -15,19 +15,10 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
           
-      - name: Build Docker image
-        run: |
-          docker build --no-cache --platform linux/amd64 -t sangthong-frontend:${{ github.run_number }} -f Dockerfile .
-      
-      - name: Save Docker image as tar file
-        run: |
-          docker save -o sangthong-frontend_${{ github.run_number }}.tar sangthong-frontend:${{ github.run_number }}
-
-      - name: Test SSH connection
-        uses: appleboy/ssh-action@master
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v2
         with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: "echo SSH is working!"
+          context: .
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/sangthong-frontend:${{ github.sha }}
 
