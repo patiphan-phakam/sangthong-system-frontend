@@ -28,5 +28,5 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           source: "sangthong-frontend_${{ github.run_number }}.tar"
-          target: "/var/script/"
+          target: "/home/nc-user/images/"
 
