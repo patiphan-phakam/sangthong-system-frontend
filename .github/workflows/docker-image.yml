@@ -30,7 +30,7 @@ jobs:
           username: ${{ secrets.SERVER_USERNAME }}
           password: ${{ secrets.SERVER_PASSWORD }}
           port: 22
-          source: ./sangthong-frontend_v1.0.1.tar
+          source: ./output/sangthong-frontend_v1.0.1.tar
           target: /home/nc-user/images/
 
       # Step 4: Run commands on the server
