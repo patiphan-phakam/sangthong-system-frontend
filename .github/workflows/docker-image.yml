@@ -1,18 +1,44 @@
-name: Docker Image CI
+name: Docker Image CI and Deploy
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
-
-  build:
-
+  build-and-deploy:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
-    - name: Build the Docker image
-      run: docker build . --file Dockerfile --tag my-image-name:$(date +%s)
+      # Step 1: Check out the code
+      - uses: actions/checkout@v4
+
+      # Step 2: Build the Docker image
+      - name: Build the Docker image
+        run: |
+          docker build . --file Dockerfile --tag sangthong-frontend:v1.0.23
+          docker save sangthong-frontend:v1.0.1 -o sangthong-frontend_v1.0.1.tar
+
+      # Step 3: Deploy the image to the server via SFTP
+      - name: Upload Docker image to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USERNAME }}
+          password: ${{ secrets.SERVER_PASSWORD }}
+          port: 22
+          source: ./sangthong-frontend_v1.0.1.tar
+          target: /home/nc-user/images/
+
+      # Step 4: Run commands on the server
+      # - name: Run deployment commands on the server
+      #   uses: appleboy/ssh-action@v0.1.7
+      #   with:
+      #     host: ${{ secrets.SERVER_HOST }}
+      #     username: ${{ secrets.SERVER_USERNAME }}
+      #     password: ${{ secrets.SERVER_PASSWORD }}
+      #     port: 22
+      #     script: |
+      #       cd /var/script/
+      #       ./deploy_sangthongadmin sangthong-backend v1.0.1 -tar
