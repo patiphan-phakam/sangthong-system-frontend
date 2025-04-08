@@ -17,8 +17,8 @@ jobs:
       # Step 2: Build the Docker image
       - name: Build the Docker image
         run: |
-          docker build . --file Dockerfile --tag sangthong-frontend:v1.0.23
-          docker save sangthong-frontend:v1.0.1 -o sangthong-frontend_v1.0.1.tar
+          docker build --no-cache --platform linux/amd64 -t sangthong-frontend:v1.0.1 -f Dockerfile . 
+          docker save -o sangthong-frontend_v1.0.1.tar sangthong-frontend:v1.0.1
 
       # Step 3: Deploy the image to the server via SFTP
       - name: Upload Docker image to server
