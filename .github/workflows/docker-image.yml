@@ -34,13 +34,13 @@ jobs:
           target: /home/nc-user/images/
 
       # Step 4: Run commands on the server
-      # - name: Run deployment commands on the server
-      #   uses: appleboy/ssh-action@v0.1.7
-      #   with:
-      #     host: ${{ secrets.SERVER_HOST }}
-      #     username: ${{ secrets.SERVER_USERNAME }}
-      #     password: ${{ secrets.SERVER_PASSWORD }}
-      #     port: 22
-      #     script: |
-      #       cd /var/script/
-      #       ./deploy_sangthongadmin sangthong-backend v1.0.2 -tar
+      - name: Run deployment commands on the server
+        uses: appleboy/ssh-action@v0.1.7
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USERNAME }}
+          password: ${{ secrets.SERVER_PASSWORD }}
+          port: 22
+          script: |
+            cd /home/nc-user/images
+            ./deploy_sangthongadmin sangthong-frontend v1.0.2 -tar
