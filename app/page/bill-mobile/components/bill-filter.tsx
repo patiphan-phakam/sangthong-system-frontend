@@ -61,7 +61,7 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
             className="m-0"
             label="เลขที่บิล"
           >
-            <Input placeholder="เลขที่บิล" allowClear />
+            <Input placeholder="เลขที่บิล" allowClear autoFocus />
           </Form.Item>
         </div>
         <div className="w-full flex justify-start items-end sm:hidden  md:flex  lg:hidden xl:hidden">

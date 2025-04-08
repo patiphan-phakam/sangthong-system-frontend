@@ -145,6 +145,7 @@ export const BillDetailFilter: React.FC<Props> = ({
               ref={inputRef}
               placeholder={"ค้นหาสินค้า"}
               {...searchInputProps}
+              autoFocus
             />
           </Form.Item>
         </Form>

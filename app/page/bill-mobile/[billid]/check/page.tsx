@@ -31,7 +31,7 @@ import {
   TmanagementDataBillCheck,
   TUnit,
 } from "./common/bill-check";
-import { BillDetailImageForm } from "./components/ิิbill-detail-image-form";
+import { BillDetailImageForm } from "./components/bill-detail-image-form";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { formatNumberWithCommas } from "@/utils";
 import { playAudio } from "../playVoice";
