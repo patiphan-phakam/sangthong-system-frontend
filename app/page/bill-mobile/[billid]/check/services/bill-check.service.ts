@@ -34,6 +34,11 @@ export interface ITBillCheckServices {
     skip?: number,
     take?: number
   ) => Promise<{ data: TdataBillCheckDetail[]; total: number }>;
+  findBillCheckDetailByBillIdAndProId: (
+    billId: string,
+    proId: string,
+    proUuid?: string
+  ) => Promise<TBillCheckDetailMobile>;
   findBillCheckDetailMobile: (query: {
     billId: string;
     search: string | undefined;
@@ -129,6 +134,13 @@ const BillCheckServices = (
         .get(`${billCheckDetailUrl}`, {
           params: { query: query, take: take, skip: skip },
         })
+        .then((res) => res.data);
+    },
+    findBillCheckDetailByBillIdAndProId: async (billId, proId, proUuid) => {
+      return await axiosInstance
+        .get(
+          `${billCheckDetailUrl}/find-by-billid-proid/${billId}/${proId}/${proUuid}`
+        )
         .then((res) => res.data);
     },
     findBillCheckDetailMobile: async (query) => {

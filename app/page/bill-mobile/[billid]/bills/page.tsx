@@ -30,7 +30,7 @@ import {
 import { useParams, useRouter } from "next/navigation";
 import { BillDetailList } from "./components/bill-detail-list";
 import { BillDetailFilter } from "./components/bill-detail-filter";
-import BillCheckServices from "../inprogress/services/bill-check.service";
+import BillCheckServices from "../check/services/bill-check.service";
 import { formatNumberWithCommas } from "@/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { playAudio } from "../playVoice";

@@ -58,6 +58,14 @@ export const BillDetailList: React.FC<Props> = ({
     };
     setBillDetailValues(data);
   };
+  const changeProNumber = (index: number, value: number) => {
+    const data = billDetailValues;
+    data[index] = {
+      ...data[index],
+      proNum: String(value > 0 ? value : 0),
+    };
+    setBillDetailValues(data);
+  };
 
   function changeUnitProduct(index: number, option?: DefaultOptionType): void {
     const data = billDetailValues;
@@ -134,7 +142,17 @@ export const BillDetailList: React.FC<Props> = ({
                       -
                     </Button>
                     <div className="flex justify-center items-center">
-                      {billDetailValues[indexRow].proNum}
+                      <InputNumber
+                        min={0}
+                        onChange={(value) => {
+                          value && changeProNumber(indexRow, value);
+                        }}
+                        value={
+                          billDetailValues[indexRow].proNum
+                            ? Number(billDetailValues[indexRow].proNum)
+                            : 0
+                        }
+                      />
                     </div>
                     <Button
                       onClick={() => increment(indexRow)}
