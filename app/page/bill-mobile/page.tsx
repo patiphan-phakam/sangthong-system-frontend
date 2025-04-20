@@ -70,6 +70,17 @@ export default function Page() {
     if (managementData.loading) featchData();
   }, [managementData.loading]);
 
+  useEffect(() => {
+    const saved = localStorage.getItem("my-form-data");
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed.date) {
+        parsed.date = [dayjs(parsed.date[0]), dayjs(parsed.date[1])];
+      }
+      formFilter.setFieldsValue(parsed);
+    }
+  }, [formFilter]);
+
   const featchData = async () => {
     const skip =
       (Number(managementData.pagination.current) - 1) *
@@ -97,6 +108,7 @@ export default function Page() {
       params: event,
       loading: true,
     });
+    localStorage.setItem("my-form-data", JSON.stringify(event));
   };
 
   const showConfirm = async (id: number) => {
