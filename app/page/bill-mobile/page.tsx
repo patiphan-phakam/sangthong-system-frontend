@@ -60,10 +60,10 @@ export default function Page() {
 
   useEffect(() => {
     formFilter.setFieldValue("date", [
-      dayjs(new Date()).startOf("date"),
-      dayjs(new Date()).endOf("date"),
+      dayjs(new Date()).startOf("date").subtract(3, "day"),
+      dayjs(new Date()).endOf("date").add(3, "day"),
     ]);
-    formFilter.setFieldValue("rangeDate", "toDay");
+    formFilter.setFieldValue("rangeDate", "threedays");
   }, []);
 
   useEffect(() => {
