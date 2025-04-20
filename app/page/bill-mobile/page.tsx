@@ -60,15 +60,26 @@ export default function Page() {
 
   useEffect(() => {
     formFilter.setFieldValue("date", [
-      dayjs(new Date()).startOf("date"),
-      dayjs(new Date()).endOf("date"),
+      dayjs(new Date()).startOf("date").subtract(3, "day"),
+      dayjs(new Date()).endOf("date").add(3, "day"),
     ]);
-    formFilter.setFieldValue("rangeDate", "toDay");
+    formFilter.setFieldValue("rangeDate", "threedays");
   }, []);
 
   useEffect(() => {
     if (managementData.loading) featchData();
   }, [managementData.loading]);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("my-form-data");
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed.date) {
+        parsed.date = [dayjs(parsed.date[0]), dayjs(parsed.date[1])];
+      }
+      formFilter.setFieldsValue(parsed);
+    }
+  }, [formFilter]);
 
   const featchData = async () => {
     const skip =
@@ -97,6 +108,7 @@ export default function Page() {
       params: event,
       loading: true,
     });
+    localStorage.setItem("my-form-data", JSON.stringify(event));
   };
 
   const showConfirm = async (id: number) => {
