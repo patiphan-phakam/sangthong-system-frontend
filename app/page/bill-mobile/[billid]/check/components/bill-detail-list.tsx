@@ -91,6 +91,14 @@ export const BillDetailList: React.FC<Props> = ({
     };
     setBillDetailValues(data);
   };
+  const changeProNumber = (index: number, value: number) => {
+    const data = billDetailValues;
+    data[index] = {
+      ...data[index],
+      proNum: String(value > 0 ? value : 0),
+    };
+    setBillDetailValues(data);
+  };
   function changeUnitProduct(
     index: number,
     option?: DefaultOptionType
@@ -134,13 +142,13 @@ export const BillDetailList: React.FC<Props> = ({
                   {`${detail.proNo}: ${detail.proName}`}{" "}
                 </div>
                 <div className=" w-full flex ">
-                  <div className=" md:w-1/2">
+                  <div className=" md:w-1/3">
                     <Tag>{` ${detail.shelfId ? detail.shelfId : ""}`}</Tag>
                     <Tag>{`stock : ${
                       detail.stock ? formatNumberWithCommas(detail.stock) : 0
                     }`}</Tag>
                   </div>
-                  <div className="md:w-1/2">
+                  <div className="md:w-2/3">
                     <Tag color="#f10f68 ">
                       {
                         <div className="font-bold">
@@ -173,7 +181,7 @@ export const BillDetailList: React.FC<Props> = ({
                 <div className="  w-full flex ">
                   {billDetailValues &&
                     billDetailValues[indexRow]?.countStock !== undefined && (
-                      <div className=" md:w-1/2">
+                      <div className=" md:w-1/3">
                         {billDetailValues[indexRow].countStock === 0 && (
                           <Tag className="m-1 font-bold">-</Tag>
                         )}
@@ -195,7 +203,7 @@ export const BillDetailList: React.FC<Props> = ({
                         )}
                       </div>
                     )}
-                  <div className="md:w-1/2 flex">
+                  <div className="md:w-2/3 flex">
                     <div className=" grid grid-cols-3 ">
                       <Button
                         onClick={() => decrement(indexRow)}
@@ -207,7 +215,17 @@ export const BillDetailList: React.FC<Props> = ({
                         -
                       </Button>
                       <div className="flex justify-center items-center ">
-                        {billDetailValues[indexRow].proNum}
+                        <InputNumber
+                          min={0}
+                          onChange={(value) => {
+                            value && changeProNumber(indexRow, value);
+                          }}
+                          value={
+                            billDetailValues[indexRow].proNum
+                              ? Number(billDetailValues[indexRow].proNum)
+                              : 0
+                          }
+                        />
                       </div>
                       <Button
                         onClick={() => increment(indexRow)}

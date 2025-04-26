@@ -30,6 +30,11 @@ export const getRangeDate = (value: string) => {
     ];
   } else if (value === "yearToDay") {
     return [dayjs(new Date()).startOf("year"), dayjs(new Date())];
+  } else if (value === "threedays") {
+    return [
+      dayjs(new Date()).startOf("date").subtract(3, "day"),
+      dayjs(new Date()).endOf("date").add(3, "day"),
+    ];
   }
   return undefined;
 };
