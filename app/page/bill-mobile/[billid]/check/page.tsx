@@ -35,6 +35,7 @@ import { BillDetailImageForm } from "./components/bill-detail-image-form";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { formatNumberWithCommas } from "@/utils";
 import { playAudio } from "../playVoice";
+import { PageScanner } from "./components/bill-detail-scanner";
 // import { ExclamationCircleOutlined } from "@ant-design/icons";
 // import { formatDateTimeTh } from "@/utils";
 
@@ -56,13 +57,12 @@ export default function PageDetail() {
   const [billDetailValues, setBillDetailValues] = useState<
     TBillDetailFormData[]
   >([]);
-  const [tabType, setTabType] = useState<"COMPLETE" | "INCOMPLETE" | "TOTAL">(
-    "TOTAL"
-  );
+  const [tabType, setTabType] = useState<
+    "COMPLETE" | "INCOMPLETE" | "TOTAL" | "SCANNER"
+  >("TOTAL");
   const [reloadInput, setReloadInput] = useState<boolean>(false);
   const [search, setSearch] = useState<string | undefined>(undefined);
   const [firstLoading, setFirstLoading] = useState<boolean>(true);
-
   const [managementData, setManagementData] =
     useState<TmanagementDataBillCheck>({
       pagination: {
@@ -82,6 +82,7 @@ export default function PageDetail() {
       dataBillDetail: [],
       dataBillCheckImage: [],
     });
+  const [listDataScanner, setListDataScanner] = useState<any>([]);
 
   const searchInputProps = Number(
     localStorage.getItem("value_switch_inprogress")
@@ -227,103 +228,127 @@ export default function PageDetail() {
       event.target.value && event.target.value.trim() !== ""
         ? event.target.value
         : undefined;
-    setSearch(search);
-    let resbBillDetiil;
-    let billDetails;
-    resbBillDetiil = await billCheckServices.findBillCheckDetailMobile({
-      billId: params.billid,
-      search: search,
-      status: tabType !== "TOTAL" ? tabType : undefined,
-    });
-    if (resbBillDetiil.totalAll) {
-      const defaultValues: TBillDetailFormData[] = [];
-      billDetails = await Promise.all(
-        resbBillDetiil.data.map(async (detail) => {
-          defaultValues.push({
-            bcdId: detail.bcdId,
-            proUnit: detail.proUnit,
-            proNum: detail.proNum ? detail.proNum : "0",
-            proId: detail.proId,
-            proUuid: detail.proUuid,
-            proPriceTotal: Number(detail.proPriceTotal),
-            proPrice: Number(detail.proPrice),
-          });
-          return { ...detail };
-        })
-      );
-      setBillDetailValues(defaultValues);
-      setManagementData({
-        ...managementData,
-        dataBillDetail: billDetails,
-        dataBillCheckDetaillAllCount: resbBillDetiil.totalAll,
-        dataBillCheckDetaillCompleteCount: resbBillDetiil.totalComplete,
-        dataBillCheckDetaillIncompleteCount: resbBillDetiil.totalIncomplete,
+
+    if (tabType !== "SCANNER") {
+      setSearch(search);
+      let resbBillDetiil;
+      let billDetails;
+      resbBillDetiil = await billCheckServices.findBillCheckDetailMobile({
+        billId: params.billid,
+        search: search,
+        status: tabType !== "TOTAL" ? tabType : undefined,
       });
-      setLoadingSave(false);
+      if (resbBillDetiil.totalAll) {
+        const defaultValues: TBillDetailFormData[] = [];
+        billDetails = await Promise.all(
+          resbBillDetiil.data.map(async (detail) => {
+            defaultValues.push({
+              bcdId: detail.bcdId,
+              proUnit: detail.proUnit,
+              proNum: detail.proNum ? detail.proNum : "0",
+              proId: detail.proId,
+              proUuid: detail.proUuid,
+              proPriceTotal: Number(detail.proPriceTotal),
+              proPrice: Number(detail.proPrice),
+            });
+            return { ...detail };
+          })
+        );
+        setBillDetailValues(defaultValues);
+        setManagementData({
+          ...managementData,
+          dataBillDetail: billDetails,
+          dataBillCheckDetaillAllCount: resbBillDetiil.totalAll,
+          dataBillCheckDetaillCompleteCount: resbBillDetiil.totalComplete,
+          dataBillCheckDetaillIncompleteCount: resbBillDetiil.totalIncomplete,
+        });
+        setLoadingSave(false);
+      } else {
+        await playAudio("ไม่พบข้อมูล", useAxiosAuth);
+        setManagementData({
+          ...managementData,
+          dataBillDetail: [],
+          dataBillCheckDetaillAllCount: 0,
+          dataBillCheckDetaillCompleteCount: 0,
+        });
+        setLoadingSave(false);
+      }
     } else {
-      await playAudio("ไม่พบข้อมูล", useAxiosAuth);
-      setManagementData({
-        ...managementData,
-        dataBillDetail: [],
-        dataBillCheckDetaillAllCount: 0,
-        dataBillCheckDetaillCompleteCount: 0,
+      const resbBillDetiil = await billCheckServices.listScans({
+        billId: params.billid,
+        search: search,
+        status: "INCOMPLETE",
       });
-      setLoadingSave(false);
+
+      setListDataScanner(resbBillDetiil);
     }
   }
 
   async function changeTab(activeKey: string): Promise<void> {
-    setLoadingSave(true);
-    let status = undefined;
-    if (activeKey === "COMPLETE") {
-      status = "COMPLETE";
-      setTabType("COMPLETE");
-    } else if (activeKey === "INCOMPLETE") {
-      status = "INCOMPLETE";
-      setTabType("INCOMPLETE");
-    } else {
-      status = undefined;
-      setTabType("TOTAL");
-    }
+    if (activeKey !== "SCANNER") {
+      setLoadingSave(true);
+      let status = undefined;
+      if (activeKey === "COMPLETE") {
+        status = "COMPLETE";
+        setTabType("COMPLETE");
+      } else if (activeKey === "INCOMPLETE") {
+        status = "INCOMPLETE";
+        setTabType("INCOMPLETE");
+      } else if (activeKey === "SCANNER") {
+        status = "SCANNER";
+        setTabType("SCANNER");
+      } else {
+        status = undefined;
+        setTabType("TOTAL");
+      }
 
-    const resbBillDetiil = await billCheckServices.findBillCheckDetailMobile({
-      billId: params.billid,
-      search: search,
-      status: status,
-    });
-    if (resbBillDetiil) {
-      const defaultValues: TBillDetailFormData[] = [];
-      const billDetails = await Promise.all(
-        resbBillDetiil.data.map(async (detail) => {
-          defaultValues.push({
-            bcdId: detail.bcdId,
-            proUnit: detail.proUnit,
-            proNum: detail.proNum ? detail.proNum : "0",
-            proId: detail.proId,
-            proUuid: detail.proUuid,
-            proPriceTotal: Number(detail.proPriceTotal),
-            proPrice: Number(detail.proPrice),
-          });
-          return { ...detail };
-        })
-      );
-      setBillDetailValues(defaultValues);
-      setManagementData({
-        ...managementData,
-        dataBillDetail: billDetails,
-        dataBillCheckDetaillAllCount: resbBillDetiil.totalAll,
-        dataBillCheckDetaillCompleteCount: resbBillDetiil.totalComplete,
-        dataBillCheckDetaillIncompleteCount: resbBillDetiil.totalIncomplete,
+      const resbBillDetiil = await billCheckServices.findBillCheckDetailMobile({
+        billId: params.billid,
+        search: search,
+        status: status,
       });
-      setLoadingSave(false);
+      if (resbBillDetiil) {
+        const defaultValues: TBillDetailFormData[] = [];
+        const billDetails = await Promise.all(
+          resbBillDetiil.data.map(async (detail) => {
+            defaultValues.push({
+              bcdId: detail.bcdId,
+              proUnit: detail.proUnit,
+              proNum: detail.proNum ? detail.proNum : "0",
+              proId: detail.proId,
+              proUuid: detail.proUuid,
+              proPriceTotal: Number(detail.proPriceTotal),
+              proPrice: Number(detail.proPrice),
+            });
+            return { ...detail };
+          })
+        );
+        setBillDetailValues(defaultValues);
+        setManagementData({
+          ...managementData,
+          dataBillDetail: billDetails,
+          dataBillCheckDetaillAllCount: resbBillDetiil.totalAll,
+          dataBillCheckDetaillCompleteCount: resbBillDetiil.totalComplete,
+          dataBillCheckDetaillIncompleteCount: resbBillDetiil.totalIncomplete,
+        });
+        setLoadingSave(false);
+      } else {
+        setManagementData({
+          ...managementData,
+          dataBillDetail: [],
+          dataBillCheckDetaillAllCount: 0,
+          dataBillCheckDetaillCompleteCount: 0,
+        });
+        setLoadingSave(false);
+      }
     } else {
-      setManagementData({
-        ...managementData,
-        dataBillDetail: [],
-        dataBillCheckDetaillAllCount: 0,
-        dataBillCheckDetaillCompleteCount: 0,
+      const resbBillDetiil = await billCheckServices.listScans({
+        billId: params.billid,
+        search: search,
+        status: "INCOMPLETE",
       });
-      setLoadingSave(false);
+      setListDataScanner(resbBillDetiil);
+      setTabType("SCANNER");
     }
   }
 
@@ -411,7 +436,6 @@ export default function PageDetail() {
               data.proId,
               data.proUuid
             );
-          console.log(resBillWithdraw);
           if (resBillWithdraw) {
             await billServices.updateBillWithdrawDetailMobile(
               resBillWithdraw.bwddId,
@@ -515,12 +539,44 @@ export default function PageDetail() {
             inputRef={inputRef}
             formSearch={formSearch}
           />
-          <div className="grid sm:grid-cols-2 md:grid-cols-6 gap-1">
-            <div className=" sm:col-span-2 md:col-span-4">
+          <div className="grid sm:grid-cols-6 md:grid-cols-6 gap-1">
+            <div className=" sm:col-span-2 md:col-span-6">
               <Spin spinning={loadingSave} size="small">
                 <Tabs
                   tabBarStyle={{ margin: 0 }}
                   // className="flex-1 min-w-[200px]"
+                  tabBarExtraContent={
+                    <>
+                      <div className="sm:col-span-1 md:col-span-1 ">
+                        รวม{" "}
+                        {formatNumberWithCommas(
+                          managementData.dataBill?.totalPrice
+                        )}{" "}
+                        บาท
+                      </div>
+                      <div className="sm:col-span-1 md:col-span-1  flex justify-end">
+                        <Switch
+                          defaultChecked={
+                            Number(
+                              localStorage.getItem("value_switch_inprogress")
+                            )
+                              ? true
+                              : false
+                          }
+                          onChange={onChangeSwitch}
+                          checkedChildren="เปิด"
+                          unCheckedChildren="ปิด"
+                        />
+                        <Button
+                          type="primary"
+                          size="small"
+                          onClick={submitBillCheck}
+                        >
+                          บันทึก
+                        </Button>
+                      </div>
+                    </>
+                  }
                   activeKey={tabType}
                   onChange={changeTab}
                   items={[
@@ -529,11 +585,41 @@ export default function PageDetail() {
                       label: (
                         <div className="text-blue-600">{`Total ${managementData.dataBillCheckDetaillAllCount}`}</div>
                       ),
+                      children: (
+                        <div>
+                          <Spin spinning={loadingSave}>
+                            <BillDetailList
+                              managementData={managementData}
+                              onChangePagination={onChangePagination}
+                              setBillDetailValues={(value) =>
+                                setBillDetailValues([...value])
+                              }
+                              billDetailValues={billDetailValues}
+                              onConfirmBillDetail={onConfirmBillDetail}
+                            />
+                          </Spin>
+                        </div>
+                      ),
                     },
                     {
                       key: "COMPLETE",
                       label: (
                         <div className="text-green-700">{`Complete ${managementData.dataBillCheckDetaillCompleteCount}`}</div>
+                      ),
+                      children: (
+                        <div>
+                          <Spin spinning={loadingSave}>
+                            <BillDetailList
+                              managementData={managementData}
+                              onChangePagination={onChangePagination}
+                              setBillDetailValues={(value) =>
+                                setBillDetailValues([...value])
+                              }
+                              billDetailValues={billDetailValues}
+                              onConfirmBillDetail={onConfirmBillDetail}
+                            />
+                          </Spin>
+                        </div>
                       ),
                     },
                     {
@@ -541,42 +627,40 @@ export default function PageDetail() {
                       label: (
                         <div className="text-red-600">{`Not Complete ${managementData.dataBillCheckDetaillIncompleteCount}`}</div>
                       ),
+                      children: (
+                        <div>
+                          <Spin spinning={loadingSave}>
+                            <BillDetailList
+                              managementData={managementData}
+                              onChangePagination={onChangePagination}
+                              setBillDetailValues={(value) =>
+                                setBillDetailValues([...value])
+                              }
+                              billDetailValues={billDetailValues}
+                              onConfirmBillDetail={onConfirmBillDetail}
+                            />
+                          </Spin>
+                        </div>
+                      ),
+                    },
+                    {
+                      key: "SCANNER",
+                      label: <div className="text-yellow-600">{`Scanner`}</div>,
+                      children: (
+                        <PageScanner
+                          listDataScanner={listDataScanner}
+                          setListDataScanner={(value) =>
+                            setListDataScanner([...value])
+                          }
+                          billId={params.billid}
+                        />
+                      ),
                     },
                   ]}
                 />
               </Spin>
             </div>
-            <div className="sm:col-span-1 md:col-span-1 ">
-              รวม {formatNumberWithCommas(managementData.dataBill?.totalPrice)}{" "}
-              บาท
-            </div>
-            <div className="sm:col-span-1 md:col-span-1  flex justify-end">
-              <Switch
-                defaultChecked={
-                  Number(localStorage.getItem("value_switch_inprogress"))
-                    ? true
-                    : false
-                }
-                onChange={onChangeSwitch}
-                checkedChildren="เปิด"
-                unCheckedChildren="ปิด"
-              />
-              <Button type="primary" size="small" onClick={submitBillCheck}>
-                บันทึก
-              </Button>
-            </div>
           </div>
-        </div>
-        <div className="mt-4 ">
-          <Spin spinning={loadingSave}>
-            <BillDetailList
-              managementData={managementData}
-              onChangePagination={onChangePagination}
-              setBillDetailValues={(value) => setBillDetailValues([...value])}
-              billDetailValues={billDetailValues}
-              onConfirmBillDetail={onConfirmBillDetail}
-            />
-          </Spin>
         </div>
       </Card>
       <Card title="รูปภาพการเช็คของ">
