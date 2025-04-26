@@ -8,6 +8,7 @@ import {
   message,
   Select,
   Skeleton,
+  Table,
   Transfer,
   TransferProps,
   Upload,
@@ -20,6 +21,7 @@ import { ITypeCar } from "@/app/page/car-management/cars/common";
 import { TdataTransport } from "@/app/page/transportation-line/common";
 import { PlusOutlined } from "@ant-design/icons";
 import { RcFile } from "antd/es/upload";
+import { ColumnsType } from "antd/es/table";
 
 type Props = {
   carDetails: ITypeCar[];
@@ -54,6 +56,20 @@ export const CreateFrameForm: React.FC<Props> = ({
   selectedKeys,
   loadingTranfer,
 }) => {
+  const billColumns: ColumnsType = [
+    {
+      title: "รหัสบิล",
+      dataIndex: "key",
+      key: "key",
+      width: 200,
+    },
+    {
+      title: "ชื่อร้าน",
+      dataIndex: "title",
+      key: "title",
+      width: 400,
+    },
+  ];
   const handleChangeImage: UploadProps["onChange"] = ({
     fileList: newFileList,
   }) => {
@@ -75,28 +91,28 @@ export const CreateFrameForm: React.FC<Props> = ({
     return false;
   };
 
-  const onChange: TransferProps["onChange"] = (
-    nextTargetKeys,
-    direction,
-    moveKeys
-  ) => {
-    setTargetKeys(nextTargetKeys);
-  };
+  // const onChange: TransferProps["onChange"] = (
+  //   nextTargetKeys,
+  //   direction,
+  //   moveKeys
+  // ) => {
+  //   setTargetKeys(nextTargetKeys);
+  // };
 
-  const onSelectChange: TransferProps["onSelectChange"] = (
-    sourceSelectedKeys,
-    targetSelectedKeys
-  ) => {
-    setSelectedKeys([...sourceSelectedKeys, ...targetSelectedKeys]);
-  };
+  // const onSelectChange: TransferProps["onSelectChange"] = (
+  //   sourceSelectedKeys,
+  //   targetSelectedKeys
+  // ) => {
+  //   setSelectedKeys([...sourceSelectedKeys, ...targetSelectedKeys]);
+  // };
 
   return (
     <>
       <div className=" grid grid-cols-2 gap-2">
-        <Form.Item label="วันที่ :" name={"date"}>
+        {/* <Form.Item label="วันที่ :" name={"date"}>
           <DatePicker className="w-full" allowClear disabled />
-        </Form.Item>
-        <div></div>
+        </Form.Item> */}
+        {/* <div></div> */}
         {/* <Form.Item
           label="เลือกรถ :"
           name={"carId"}
@@ -134,7 +150,7 @@ export const CreateFrameForm: React.FC<Props> = ({
             onChange={(value) => onChangSelectLise(value)}
             options={transportations.map((transpot) => ({
               value: transpot.tptlId,
-              label: `[${transpot.tptlId}] ${transpot.name}`,
+              label: ` ${transpot.name}`,
             }))}
           />
         </Form.Item>
@@ -145,31 +161,31 @@ export const CreateFrameForm: React.FC<Props> = ({
             onChange={onChangeDateBill}
           />
         </Form.Item>
-        <div></div>
-        <div className=" grid col-span-2">
-          <div className=" flex justify-center">
-            {loadingTranfer ? (
-              <Skeleton style={{ width: 300, height: 300 }} />
-            ) : (
-              <Transfer
-                // className="ant-transfer-list-content-item-remove"
-                dataSource={dataBills}
-                titles={["รายชื่อร้าน", <>รายชื่อร้านที่ถูกเลือก </>]}
-                targetKeys={targetKeys}
-                selectedKeys={selectedKeys}
-                onChange={onChange}
-                onSelectChange={onSelectChange}
-                render={(item) => `[${item.key}] ${item.title}`}
-                listStyle={{
-                  width: 300,
-                  height: 300,
-                }}
-              />
-            )}
-          </div>
-        </div>
       </div>
       <div></div>
+      <div className="">
+        <div className=" flex justify-center">
+          {loadingTranfer ? (
+            <Skeleton style={{ width: 300, height: 300 }} />
+          ) : (
+            // <Transfer
+            //   // className="ant-transfer-list-content-item-remove"
+            //   dataSource={dataBills}
+            //   titles={["รายชื่อร้าน", <>รายชื่อร้านที่ถูกเลือก </>]}
+            //   targetKeys={targetKeys}
+            //   selectedKeys={selectedKeys}
+            //   onChange={onChange}
+            //   onSelectChange={onSelectChange}
+            //   render={(item) => `[${item.key}] ${item.title}`}
+            //   listStyle={{
+            //     width: 300,
+            //     height: 300,
+            //   }}
+            // />
+            <Table columns={billColumns} dataSource={dataBills} />
+          )}
+        </div>
+      </div>
       {/* <div>
         <div>เลือกรูปภาพรถ :</div>
         <Upload

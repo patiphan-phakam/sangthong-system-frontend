@@ -10,12 +10,15 @@ import {
 import React from "react";
 import { TdataTransport, TdataTransportCreateDto } from "../../common";
 import { ITypeCar } from "@/app/page/car-management/cars/common";
+import { Key } from "antd/es/table/interface";
 
 type Props = {
   formFilter: FormInstance;
   onFilter: (event: TdataTransportCreateDto) => void;
   carDetails: ITypeCar[];
   transportations: TdataTransport[];
+  selectedFrames: TdataTransport[];
+  onManageFrameList: () => void;
 };
 
 export const FrameDescriptionFilter: React.FC<Props> = ({
@@ -23,6 +26,8 @@ export const FrameDescriptionFilter: React.FC<Props> = ({
   onFilter,
   carDetails,
   transportations,
+  selectedFrames,
+  onManageFrameList,
 }) => {
   const { RangePicker } = DatePicker;
   return (
@@ -33,25 +38,6 @@ export const FrameDescriptionFilter: React.FC<Props> = ({
       name="framForm"
     >
       <div className=" grid md:grid-cols-4   gap-2">
-        {/* <div>
-          <Form.Item<TdataTransportCreateDto>
-            label={`รถยนต์`}
-            name={`carName`}
-            className="m-0"
-          >
-            <Select
-              placeholder={`Please Select`}
-              optionFilterProp="label"
-              showSearch
-              allowClear
-              options={carDetails?.map((car, index) => ({
-                key: index,
-                value: car.carName,
-                label: car.carName,
-              }))}
-            />
-          </Form.Item>
-        </div> */}
         <div>
           <Form.Item<TdataTransportCreateDto>
             label={`วันที่สร้าง`}
@@ -87,6 +73,12 @@ export const FrameDescriptionFilter: React.FC<Props> = ({
           <Space>
             <Button type="primary" htmlType="submit">
               {`ค้นหา`}
+            </Button>
+            <Button
+              disabled={selectedFrames.length <= 0 ? true : false}
+              onClick={onManageFrameList}
+            >
+              อัพเดท
             </Button>
           </Space>
         </Form.Item>

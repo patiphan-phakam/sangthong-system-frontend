@@ -1,21 +1,40 @@
-import { Button, Table, TablePaginationConfig } from "antd";
+import { Button, Checkbox, Table, TablePaginationConfig } from "antd";
 import React, { useState } from "react";
 import { TdataTransport, TmanagementDataDescription } from "../../common";
 import { formatDate } from "@/utils";
 import Link from "next/link";
+import { Key } from "antd/es/table/interface";
 type Props = {
   onClickModal: (status: "create" | "edit", record: TdataTransport) => void;
   managementData: TmanagementDataDescription;
   onChangePagination: (pagination: TablePaginationConfig) => void;
   onShowModalDetail: (tptlId: string) => void;
+  selectedFrames: TdataTransport[];
+  setSelectedFrames: (selectedFrames: TdataTransport[]) => void;
 };
 export const FrameDescriptionTable: React.FC<Props> = ({
   onClickModal,
   managementData,
   onChangePagination,
   onShowModalDetail,
+  selectedFrames,
+  setSelectedFrames,
 }) => {
   const columns: any = [
+    {
+      title: "",
+      dataIndex: "id",
+      key: "id",
+      align: "center",
+      render: (id: number, record: TdataTransport, index: number) => (
+        <Checkbox
+          checked={selectedFrames.find((data) => data.id === id) ? true : false}
+          onChange={(e) => {
+            rowSelection(id, record, e.target.checked);
+          }}
+        />
+      ),
+    },
     {
       title: "ลำดับ",
       dataIndex: "name",
@@ -76,7 +95,19 @@ export const FrameDescriptionTable: React.FC<Props> = ({
       ),
     },
   ];
-
+  const rowSelection = (id: number, record: TdataTransport, check: Boolean) => {
+    if (check) {
+      const value = selectedFrames.find((data) => data.id === id);
+      if (!value) {
+        setSelectedFrames([...selectedFrames, record]);
+      }
+    } else {
+      const newSelectedFrames = selectedFrames.filter(
+        (selectedFrame) => selectedFrame.id !== id
+      );
+      setSelectedFrames(newSelectedFrames);
+    }
+  };
   return (
     <div>
       <Table
@@ -85,8 +116,9 @@ export const FrameDescriptionTable: React.FC<Props> = ({
         columns={columns}
         pagination={managementData.pagination}
         onChange={onChangePagination}
-        rowKey={`name`}
+        rowKey={`id`}
         scroll={{ x: "max-content" }}
+        // rowSelection={rowSelection}
       />
     </div>
   );
