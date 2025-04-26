@@ -12,7 +12,6 @@ import {
   InputNumber,
 } from "antd";
 import React, { useEffect, useState } from "react";
-
 import { CheckCircleFilled, CloseCircleFilled } from "@ant-design/icons";
 import { DefaultOptionType } from "antd/es/select";
 import {

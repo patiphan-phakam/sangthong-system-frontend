@@ -9,6 +9,7 @@ import {
 import { TdataBill } from "../../../common";
 import { UploadFile } from "antd";
 import { log } from "console";
+import { ExtendedDataBillCheckDetail } from "../components/bill-detail-scanner";
 
 export interface ITBillCheckServices {
   findCheckByBillCheckId: (billCheckId: string) => Promise<any>;
@@ -67,6 +68,16 @@ export interface ITBillCheckServices {
     billId: string,
     id: string
   ) => Promise<{ count: number | null }>;
+  listScans: (query: {
+    billId: string;
+    search: string | undefined;
+    status: string | undefined;
+  }) => Promise<any>;
+  updateScanner: (
+    billId: string,
+    bcdId: string,
+    body: ExtendedDataBillCheckDetail
+  ) => Promise<any>;
 }
 
 const BillCheckServices = (
@@ -196,6 +207,20 @@ const BillCheckServices = (
     searchProductBarCodeBillCheck: async (billId, id) => {
       return await axiosInstance
         .post(`${productBarcodeUrl}/billCheck/${billId}/${id}`)
+        .then((res) => res.data);
+    },
+    listScans: async (query) => {
+      return await axiosInstance
+        .get(`${billCheckDetailUrl}/mobile-scanner`, {
+          params: { query: query },
+        })
+        .then((res) => res.data);
+    },
+    updateScanner: async (billId, bcdId, body) => {
+      return await axiosInstance
+        .patch(`${billCheckDetailUrl}/update-bill-check/${billId}/${bcdId}`, {
+          body,
+        })
         .then((res) => res.data);
     },
   };
