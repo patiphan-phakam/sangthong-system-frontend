@@ -17,7 +17,8 @@ import { EuroOutlined, ExclamationCircleFilled } from "@ant-design/icons";
 import { useForm } from "antd/es/form/Form";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import FrameService from "../services/index.service";
-import CarServices from "../../car-management/cars/services";import { FrameDetail } from "./components/frame-detail";
+import CarServices from "../../car-management/cars/services";
+import { FrameDetail } from "./components/frame-detail";
 import { ITypeCar } from "../../car-management/cars/common";
 import { TdataTransport } from "../../transportation-line/common";
 import { Cabin_Sketch } from "next/font/google";
@@ -171,7 +172,7 @@ export default function CreateUserPage() {
       <Divider orientation="left" orientationMargin="0">
         <div className=" font-bold text-2xl ">จัดการการขึ้นโครง</div>
       </Divider>
-      <Card styles={{ body: { padding: 1 } }}>
+      <Card styles={{ body: { padding: "15px" } }}>
         {frameData && (
           <FrameDetail frameData={frameData} imageCars={imageCars} key={1} />
         )}

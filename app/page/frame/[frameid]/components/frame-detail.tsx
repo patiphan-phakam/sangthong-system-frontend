@@ -51,6 +51,9 @@ export const FrameDetail: React.FC<Props> = ({ frameData, imageCars }) => {
 
   return (
     <ConfigProvider theme={{ components: { Form: { itemMarginBottom: 1 } } }}>
+      <div className=" flex justify-end ">
+        <Button type="primary">ยืนยัน</Button>
+      </div>
       <Form className="pl-4">
         <Row gutter={[8, 8]}>
           <Col span={12}>

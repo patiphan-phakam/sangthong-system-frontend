@@ -91,7 +91,8 @@ export default function CreateUserPage() {
     const response = await frameServices.create(form);
     if (response.frameId) {
       const frameId = response.frameId;
-      await frameServices.createFrameDetailAll(frameId, targetKeys);
+      const billIdList = dataBills.map((data) => data.key);
+      await frameServices.createFrameDetailAll(frameId, billIdList);
       // imageCars.map(async (file, index) => {
       //   let formData: any = new FormData();
       //   formData.append("file", file.originFileObj);
@@ -160,8 +161,9 @@ export default function CreateUserPage() {
       >
         <Form
           form={createForm}
-          labelCol={{ sm: 2, md: 10, lg: 4, xl: 4 }}
+          // labelCol={{ sm: 2, md: 10, lg: 4, xl: 4 }}
           onFinish={handdleSaveFrame}
+          layout="vertical"
         >
           <CreateFrameForm
             carDetails={carDetails}

@@ -185,7 +185,6 @@ const TransportionManage: React.FC<prop> = ({
         cusName: `${customer.titleName}${customer.firstName} ${customer.lastName}`,
         level: dataSource.length + 1,
       };
-      // setDataSource([...dataSource, data]);
       onSaveRoadMap(transpotLineManage.tptlId, [...dataSource, data]);
     } else {
       message.error("ผิดพลาด ไม่สามาถเพิ่ม ลูกค้าได้");

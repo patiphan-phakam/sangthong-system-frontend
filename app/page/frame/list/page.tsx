@@ -15,6 +15,8 @@ import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import dayjs from "dayjs";
 import { ITypeCar } from "../../car-management/cars/common";
 import { useForm } from "antd/es/form/Form";
+import { Key } from "antd/es/table/interface";
+import { FrameDescriptionManage } from "./components/frame-description-manage";
 
 const TableDetailFrame: React.FC = (): React.ReactElement => {
   const useAxiosAuth = UseAxiosAuth();
@@ -24,6 +26,9 @@ const TableDetailFrame: React.FC = (): React.ReactElement => {
   const [formFilter] = useForm();
   const [carDetails, setCarDetails] = useState<ITypeCar[]>([]);
   const [transportations, setTransportations] = useState<TdataTransport[]>([]);
+  const [selectedFrames, setSelectedFrames] = useState<TdataTransport[]>([]);
+  const [frameManagementStatus, setFrameManagementStatus] =
+    useState<boolean>(false);
   const [managementData, setManagementData] =
     useState<TmanagementDataDescription>({
       pagination: {
@@ -94,8 +99,8 @@ const TableDetailFrame: React.FC = (): React.ReactElement => {
       params = {
         ...params,
         createdAt: {
-          gte: dayjs(event.createdAt[0]).startOf('day').toISOString(),
-          lte: dayjs(event.createdAt[1]).endOf('day').toISOString(),
+          gte: dayjs(event.createdAt[0]).startOf("day").toISOString(),
+          lte: dayjs(event.createdAt[1]).endOf("day").toISOString(),
         },
       };
     }
@@ -117,6 +122,14 @@ const TableDetailFrame: React.FC = (): React.ReactElement => {
   };
   const onShowModalDetail = () => {};
 
+  function onManageFrameList(): void {
+    setFrameManagementStatus(true);
+  }
+
+  function onCloseFrameManagement(): void {
+    setFrameManagementStatus(false);
+  }
+
   return (
     <>
       <div>
@@ -133,6 +146,8 @@ const TableDetailFrame: React.FC = (): React.ReactElement => {
             onFilter={onFilter}
             carDetails={carDetails}
             transportations={transportations}
+            selectedFrames={selectedFrames}
+            onManageFrameList={onManageFrameList}
           />
         </Card>
       </div>
@@ -143,9 +158,17 @@ const TableDetailFrame: React.FC = (): React.ReactElement => {
             managementData={managementData}
             onChangePagination={onChangePagination}
             onShowModalDetail={onShowModalDetail}
+            selectedFrames={selectedFrames}
+            setSelectedFrames={setSelectedFrames}
           />
         </Card>
       </div>
+      {frameManagementStatus && (
+        <FrameDescriptionManage
+          selectedFrames={selectedFrames}
+          onCloseFrameManagement={onCloseFrameManagement}
+        />
+      )}
     </>
   );
 };

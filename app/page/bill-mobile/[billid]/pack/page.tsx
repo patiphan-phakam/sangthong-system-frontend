@@ -485,7 +485,6 @@ export default function PageDetail() {
     }
     router.push("/page/bill-mobile");
   };
-  console.log(managementData);
 
   return (
     <Spin spinning={managementData.loading} size="large">
