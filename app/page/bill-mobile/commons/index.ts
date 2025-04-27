@@ -220,6 +220,7 @@ export type TBillDetailMobile = {
   proUuid?: string;
   billDetail?: { proNum: string; proUnit: string };
   proUnits: TUnit[];
+  billUnitDetail?: TBillUnitDetail[];
 };
 export type TBillDetailFormData = {
   bwddId: string;
@@ -241,4 +242,12 @@ export type TUnit = {
   createdAt: string;
   updatedAt: null;
   proId: string;
+};
+export type TBillUnitDetail = {
+  billId: string;
+  proNo: string;
+  proUuid: string;
+  unit: string;
+  orderUnit: number;
+  num: number;
 };

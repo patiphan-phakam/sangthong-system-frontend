@@ -121,6 +121,17 @@ export const BillDetailList: React.FC<Props> = ({
                         </div>
                       }
                     </Tag>
+                    <Tag color="blue">
+                      {
+                        <div className=" font-bold">
+                          {detail?.billUnitDetail &&
+                            detail.billUnitDetail.map(
+                              (unitDetail) =>
+                                `${unitDetail.num} ${unitDetail.unit} `
+                            )}
+                        </div>
+                      }
+                    </Tag>
                   </div>
                   <div></div>
                 </div>
