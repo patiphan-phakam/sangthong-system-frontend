@@ -343,12 +343,12 @@ export default function PageDetail() {
         setLoadingSave(false);
       }
     } else {
-      // const resbBillDetiil = await billCheckServices.listScans({
-      //   billId: params.billid,
-      //   search: search,
-      //   status: "INCOMPLETE",
-      // });
-      // setListDataScanner(resbBillDetiil);
+      const resbBillDetiil = await billCheckServices.listScans({
+        billId: params.billid,
+        search: search,
+        status: "INCOMPLETE",
+      });
+      setListDataScanner(resbBillDetiil);
       setTabType("SCANNER");
     }
   }
@@ -654,6 +654,9 @@ export default function PageDetail() {
                             setListDataScanner([...value])
                           }
                           billId={params.billid}
+                          formSearch={formSearch}
+                          inputRef={inputRef}
+                          setSearch={setSearch}
                         />
                       ),
                     },

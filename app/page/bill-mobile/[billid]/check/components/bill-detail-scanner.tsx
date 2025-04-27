@@ -1,5 +1,14 @@
-import { Button, Card, message, Select, Spin, Tag } from "antd";
-import { useEffect, useState } from "react";
+import {
+  Button,
+  Card,
+  FormInstance,
+  InputRef,
+  message,
+  Select,
+  Spin,
+  Tag,
+} from "antd";
+import { RefObject, useEffect, useState } from "react";
 import BillCheckServices from "../services/bill-check.service";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { formatNumberWithCommas } from "@/utils";
@@ -24,11 +33,17 @@ type Props = {
   listDataScanner: TdataBillCheckDetail[];
   billId: string;
   setListDataScanner: (value: any) => void;
+  formSearch: FormInstance;
+  inputRef: RefObject<InputRef>;
+  setSearch: (value: string | undefined) => void;
 };
 export const PageScanner: React.FC<Props> = ({
   listDataScanner,
   billId,
   setListDataScanner,
+  formSearch,
+  inputRef,
+  setSearch,
 }) => {
   const useAxiosAuth = UseAxiosAuth();
   const billServices = BillServices(useAxiosAuth);
@@ -37,6 +52,7 @@ export const PageScanner: React.FC<Props> = ({
     { value: number; label: string }[]
   >([]);
   const [statusSelect, setStatusSelect] = useState<boolean>(false);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (statusSelect) {
@@ -83,6 +99,7 @@ export const PageScanner: React.FC<Props> = ({
 
   async function onConfirmBillDetail(indexRow: number): Promise<void> {
     const dataUpdate = listDataScanner[indexRow];
+    setLoading(true);
     try {
       if (dataUpdate.bcdId) {
         await billCheckServices.updateScanner(
@@ -96,11 +113,18 @@ export const PageScanner: React.FC<Props> = ({
               item.bcdId !== dataUpdate.bcdId
           )
         );
+        setSearch(undefined)
+        formSearch.setFieldValue("billDetailId", "");
+        inputRef.current?.focus();
         message.success("อัพเดทข้อมูลสำเร็จ");
       }
     } catch (err) {
+      setSearch(undefined)
+      formSearch.setFieldValue("billDetailId", "");
+      inputRef.current?.focus();
       console.log(err);
     }
+    setLoading(false);
   }
   return (
     <div>
@@ -213,10 +237,12 @@ export const PageScanner: React.FC<Props> = ({
                           onClick={() => getOption(detail.proId)}
                           options={optionUnit}
                         />
-                        <Button
-                          type="primary"
-                          onClick={() => onConfirmBillDetail(indexRow)}
-                        >{`ยืนยัน`}</Button>
+                        <Spin spinning={loading}>
+                          <Button
+                            type="primary"
+                            onClick={() => onConfirmBillDetail(indexRow)}
+                          >{`ยืนยัน`}</Button>
+                        </Spin>
                       </div>
                     </div>
                     <div className=" flex justify-end mr-1"></div>
