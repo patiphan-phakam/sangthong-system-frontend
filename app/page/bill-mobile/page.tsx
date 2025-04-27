@@ -45,9 +45,10 @@ export default function Page() {
     },
     params: {
       date: [
-        dayjs(new Date()).startOf("date"),
-        dayjs(new Date()).endOf("date"),
+        dayjs(new Date()).startOf("date").subtract(3, "day"),
+        dayjs(new Date()).endOf("date").add(3, "day"),
       ],
+      rangeDate: "threedays",
     },
     titleModal: "",
     loading: true,
