@@ -66,6 +66,7 @@ export interface ITBillServices {
     billId: string;
     search: string | undefined;
     status: string | undefined;
+    pagination?: { skip: number; take: number };
   }) => Promise<{
     data: TBillDetailMobile[];
     totalAll: number;
