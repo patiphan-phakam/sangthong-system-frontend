@@ -66,6 +66,7 @@ export const groupRolesConfig = {
   carActiveLog: "ca-a-l",
   driver: "dv",
   driverTranspots: "dv-t",
+  driverCalendar: "dv-c",
   transportationLine: "tsl",
   frame: "fr",
   frameCreate: "fr-c",
@@ -174,6 +175,12 @@ export const MenuSider = [
         label: "Transpots",
         roles: [groupRolesConfig.driverTranspots, groupRolesConfig.admin],
       },
+      {
+        key: `driver/calendar`,
+        icon: <CarOutlined />,
+        label: "Calendar",
+        roles: [groupRolesConfig.driverTranspots, groupRolesConfig.admin],
+      },
     ],
   },
   {
@@ -199,7 +206,8 @@ export const MenuSider = [
         icon: <FileTextOutlined />,
         label: "List Create",
         roles: [groupRolesConfig.frameList, groupRolesConfig.admin],
-      },{
+      },
+      {
         key: `frame/check`,
         icon: <FileTextOutlined />,
         label: "List Check",

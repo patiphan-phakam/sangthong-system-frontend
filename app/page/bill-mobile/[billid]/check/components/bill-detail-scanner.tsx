@@ -118,6 +118,7 @@ export const PageScanner: React.FC<Props> = ({
         setSearch(undefined);
         formSearch.setFieldValue("billDetailId", "");
         inputRef.current?.focus();
+        await playAudio(`${dataUpdate.proNum} ${dataUpdate.proUnit}`, useAxiosAuth);
         message.success("อัพเดทข้อมูลสำเร็จ");
       }
     } catch (err) {
