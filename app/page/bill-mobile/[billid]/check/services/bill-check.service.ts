@@ -72,7 +72,7 @@ export interface ITBillCheckServices {
     billId: string;
     search: string | undefined;
     status: string | undefined;
-  }) => Promise<any>;
+  }) => Promise<[]>;
   updateScanner: (
     billId: string,
     bcdId: string,

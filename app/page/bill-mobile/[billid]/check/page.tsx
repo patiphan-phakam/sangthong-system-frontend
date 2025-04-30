@@ -280,8 +280,13 @@ export default function PageDetail() {
         search: search,
         status: "INCOMPLETE",
       });
-
-      setListDataScanner(resbBillDetiil);
+      console.log(resbBillDetiil);
+      if (resbBillDetiil.length > 0) {
+        setListDataScanner(resbBillDetiil);
+      } else {
+        await playAudio("ไม่พบข้อมูล", useAxiosAuth);
+        setListDataScanner([])
+      }
     }
   }
 
