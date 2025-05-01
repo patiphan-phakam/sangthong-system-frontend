@@ -68,7 +68,7 @@ export default function PageDetail() {
       pagination: {
         total: 0,
         current: 1,
-        pageSize: 100,
+        pageSize: 25,
       },
       params: { billId: params.billid },
       loading: false,
@@ -163,11 +163,22 @@ export default function PageDetail() {
     setFirstLoading(false);
   };
   const featchDataReload = async () => {
+    const skip = managementData.pagination
+      ? (Number(managementData.pagination.current) - 1) *
+        Number(managementData.pagination.pageSize)
+      : 0;
+    const take = managementData.pagination
+      ? Number(managementData.pagination.pageSize)
+      : 0;
+
     const resBill = await billServices.findBillById(params.billid);
     const resbBillDetiil = await billCheckServices.findBillCheckDetailMobile({
       billId: params.billid,
       search: undefined,
       status: tabType !== "TOTAL" ? tabType : undefined,
+      ...(managementData.pagination && {
+        pagination: { skip: skip, take: take },
+      }),
     });
     const defaultValues: TBillDetailFormData[] = [];
     const billDetails = await Promise.all(
@@ -233,10 +244,20 @@ export default function PageDetail() {
       setSearch(search);
       let resbBillDetiil;
       let billDetails;
+      const skip = managementData.pagination
+        ? (Number(managementData.pagination.current) - 1) *
+          Number(managementData.pagination.pageSize)
+        : 0;
+      const take = managementData.pagination
+        ? Number(managementData.pagination.pageSize)
+        : 0;
       resbBillDetiil = await billCheckServices.findBillCheckDetailMobile({
         billId: params.billid,
         search: search,
         status: tabType !== "TOTAL" ? tabType : undefined,
+        ...(managementData.pagination && {
+          pagination: { skip: skip, take: take },
+        }),
       });
       if (resbBillDetiil.totalAll) {
         const defaultValues: TBillDetailFormData[] = [];
@@ -285,7 +306,7 @@ export default function PageDetail() {
         setListDataScanner(resbBillDetiil);
       } else {
         await playAudio("ไม่พบข้อมูล", useAxiosAuth);
-        setListDataScanner([])
+        setListDataScanner([]);
       }
     }
   }
@@ -307,11 +328,20 @@ export default function PageDetail() {
         status = undefined;
         setTabType("TOTAL");
       }
-
+      const skip = managementData.pagination
+        ? (Number(managementData.pagination.current) - 1) *
+          Number(managementData.pagination.pageSize)
+        : 0;
+      const take = managementData.pagination
+        ? Number(managementData.pagination.pageSize)
+        : 0;
       const resbBillDetiil = await billCheckServices.findBillCheckDetailMobile({
         billId: params.billid,
         search: search,
         status: status,
+        ...(managementData.pagination && {
+          pagination: { skip: skip, take: take },
+        }),
       });
       if (resbBillDetiil) {
         const defaultValues: TBillDetailFormData[] = [];
@@ -516,7 +546,21 @@ export default function PageDetail() {
       onCancel() {},
     });
   }
-
+  const onChangePage = (pagination?: { page: number; pageSize: number }) => {
+    if (pagination) {
+      setManagementData({
+        ...managementData,
+        pagination: { current: pagination.page, pageSize: pagination.pageSize },
+        loading: true,
+      });
+    } else {
+      setManagementData({
+        ...managementData,
+        loading: true,
+        pagination: undefined,
+      });
+    }
+  };
   return (
     <Spin spinning={managementData.loading || firstLoading} size="large">
       <Card styles={{ body: { padding: 1 } }}>
@@ -602,6 +646,8 @@ export default function PageDetail() {
                               }
                               billDetailValues={billDetailValues}
                               onConfirmBillDetail={onConfirmBillDetail}
+                              onChangePage={onChangePage}
+                              tabType={tabType}
                             />
                           </Spin>
                         </div>
@@ -623,6 +669,8 @@ export default function PageDetail() {
                               }
                               billDetailValues={billDetailValues}
                               onConfirmBillDetail={onConfirmBillDetail}
+                              onChangePage={onChangePage}
+                              tabType={tabType}
                             />
                           </Spin>
                         </div>
@@ -644,6 +692,8 @@ export default function PageDetail() {
                               }
                               billDetailValues={billDetailValues}
                               onConfirmBillDetail={onConfirmBillDetail}
+                              onChangePage={onChangePage}
+                              tabType={tabType}
                             />
                           </Spin>
                         </div>

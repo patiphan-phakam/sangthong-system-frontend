@@ -167,17 +167,22 @@ export default function PageDetail() {
   };
 
   const featchDataReload = async () => {
-    const skip =
-      (Number(managementData.pagination.current) - 1) *
-      Number(managementData.pagination.pageSize);
-    const take = Number(managementData.pagination.pageSize);
+    const skip = managementData.pagination
+      ? (Number(managementData.pagination.current) - 1) *
+        Number(managementData.pagination.pageSize)
+      : 0;
+    const take = managementData.pagination
+      ? Number(managementData.pagination.pageSize)
+      : 0;
     const resBill = await billServices.findBillById(params.billid);
     // console.time("resbBillDetiil");
     const resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
       billId: params.billid,
       search: undefined,
       status: tabType !== "TOTAL" ? tabType : undefined,
-      pagination: { skip: skip, take: take },
+      ...(managementData.pagination && {
+        pagination: { skip: skip, take: take },
+      }),
     });
     // console.timeEnd("resbBillDetiil");
     const defaultValues: TBillDetailFormData[] = [];
@@ -241,15 +246,20 @@ export default function PageDetail() {
     let billDetails;
 
     try {
-      const skip =
-        (Number(managementData.pagination.current) - 1) *
-        Number(managementData.pagination.pageSize);
-      const take = Number(managementData.pagination.pageSize);
+      const skip = managementData.pagination
+        ? (Number(managementData.pagination.current) - 1) *
+          Number(managementData.pagination.pageSize)
+        : 0;
+      const take = managementData.pagination
+        ? Number(managementData.pagination.pageSize)
+        : 0;
       resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
         billId: params.billid,
         search,
         status: tabType !== "TOTAL" ? tabType : undefined,
-        pagination: { skip: skip, take: take },
+        ...(managementData.pagination && {
+          pagination: { skip: skip, take: take },
+        }),
       });
 
       if (resbBillDetiil.totalAll) {
@@ -309,15 +319,20 @@ export default function PageDetail() {
       status = undefined;
       setTabType("TOTAL");
     }
-    const skip =
-      (Number(managementData.pagination.current) - 1) *
-      Number(managementData.pagination.pageSize);
-    const take = Number(managementData.pagination.pageSize);
+    const skip = managementData.pagination
+      ? (Number(managementData.pagination.current) - 1) *
+        Number(managementData.pagination.pageSize)
+      : 0;
+    const take = managementData.pagination
+      ? Number(managementData.pagination.pageSize)
+      : 0;
     const resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
       billId: params.billid,
       search: search,
       status: status,
-      pagination: { skip: skip, take: take },
+      ...(managementData.pagination && {
+        pagination: { skip: skip, take: take },
+      }),
     });
     if (resbBillDetiil) {
       const defaultValues: TBillDetailFormData[] = [];
@@ -510,13 +525,22 @@ export default function PageDetail() {
         });
     }
   }
-  const onChangePage = (page: number, pageSize: number) => {
-    setManagementData({
-      ...managementData,
-      pagination: { current: page, pageSize: pageSize },
-      loading: true,
-    });
+  const onChangePage = (pagination?: { page: number; pageSize: number }) => {
+    if (pagination) {
+      setManagementData({
+        ...managementData,
+        pagination: { current: pagination.page, pageSize: pagination.pageSize },
+        loading: true,
+      });
+    } else {
+      setManagementData({
+        ...managementData,
+        pagination: undefined,
+        loading: true,
+      });
+    }
   };
+
   return (
     <Spin spinning={managementData.loading || firstLoading} size="large">
       <Card styles={{ body: { padding: 1 } }}>

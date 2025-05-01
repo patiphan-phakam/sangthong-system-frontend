@@ -14,7 +14,7 @@ export type TmanagementData = {
 };
 
 export type TmanagementDataDetail = {
-  pagination: TablePaginationConfig;
+  pagination?: TablePaginationConfig;
   params: TdataBillCreateDto;
   loading: boolean;
   dataBillWithDrawDetail: TdataBillWithDrawDetail[];

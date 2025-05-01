@@ -29,7 +29,7 @@ type Props = {
   billDetailValues: TBillDetailFormData[];
   onConfirmBillDetail: (indexRow: number, detail: TBillDetailMobile) => void;
   onConfirmNoBillDetail: (indexRow: number) => void;
-  onChangePage: (page: number, pageSize: number) => void;
+  onChangePage: (pagination?: { page: number; pageSize: number }) => void;
   tabType: "COMPLETE" | "INCOMPLETE" | "TOTAL";
 };
 export const BillDetailList: React.FC<Props> = ({
@@ -79,14 +79,20 @@ export const BillDetailList: React.FC<Props> = ({
   }
 
   return (
-    <div className=" pt-5">
-      <Pagination
-        defaultCurrent={1}
-        total={managementData.dataBillWithDrawDetaillAllCount}
-        pageSize={25}
-        onChange={onChangePage}
-        showSizeChanger={false}
-      />
+    <div className="  pt-5">
+      <div className="flex">
+        <Pagination
+          defaultCurrent={1}
+          total={managementData.dataBillWithDrawDetaillAllCount}
+          pageSize={25}
+          onChange={(page, pageSize) => onChangePage({ page, pageSize })}
+          showSizeChanger={false}
+        />
+        <Button size="small" onClick={() => onChangePage()}>
+          All
+        </Button>
+      </div>
+
       {managementData.dataBillDetail
         .filter((data) =>
           tabType === "TOTAL"
