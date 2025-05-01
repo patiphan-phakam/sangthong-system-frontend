@@ -1,7 +1,7 @@
 import { Button, Table, TablePaginationConfig } from "antd";
 import React, { useState } from "react";
 import { TdataTransport, TmanagementDataDescription } from "../../common";
-import { formatDate } from "@/utils";
+import { formatDate, formatTime } from "@/utils";
 import Link from "next/link";
 type Props = {
   onClickModal: (status: "create" | "edit", record: TdataTransport) => void;
@@ -49,13 +49,19 @@ export const FrameDescriptionTable: React.FC<Props> = ({
       dataIndex: "tptlName",
       key: "tptlName",
     },
-
     {
       title: "วันที่สร้าง",
       dataIndex: "createdAt",
       key: "createdAt",
       align: "center",
       render: (date: string) => formatDate(date),
+    },
+    {
+      title: "เวลา",
+      dataIndex: "createdAt",
+      key: "createdAt",
+      align: "center",
+      render: (date: string) => formatTime(date),
     },
     {
       title: "วันที่แก้ไข",
@@ -69,6 +75,7 @@ export const FrameDescriptionTable: React.FC<Props> = ({
       dataIndex: "frameId",
       key: "frameId",
       align: "center",
+      fixed: "right",
       render: (frameId: string, record: TdataTransport, index: number) => (
         <Link href={`/page/frame/check/${frameId}`}>
           <Button type="link">แสดง</Button>
@@ -85,7 +92,7 @@ export const FrameDescriptionTable: React.FC<Props> = ({
         columns={columns}
         pagination={managementData.pagination}
         onChange={onChangePagination}
-        rowKey={`name`}
+        rowKey={`id`}
         scroll={{ x: "max-content" }}
       />
     </div>

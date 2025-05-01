@@ -55,6 +55,12 @@ export function formatDate(date: string) {
   }
   return "";
 }
+export function formatTime(date: string) {
+  if (date !== null && date !== "-" && date !== "") {
+    return dayjs(date).locale("th").format("HH:mm น.");
+  }
+  return "";
+}
 export function formatDateTime(date: string) {
   if (date !== null && date !== "-" && date !== "") {
     return dayjs(date).locale("th").format("DD-MM-YYYY HH:mm:ss น.");
