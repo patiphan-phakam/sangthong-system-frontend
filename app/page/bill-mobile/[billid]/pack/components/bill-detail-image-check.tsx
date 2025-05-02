@@ -17,7 +17,8 @@ import {
   PlusOutlined,
 } from "@ant-design/icons";
 import { RcFile } from "antd/es/upload";
-import { TdataBillCheckImages } from "../../inprogress/common/bill-check";
+// import { TdataBillCheckImages } from "../../inprogress/common/bill-check";
+import { TdataBillCheckImages } from "../../check/common/bill-check";
 const getBase64 = (file: FileType): Promise<string> =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
