@@ -65,7 +65,7 @@ export default function PageDetail() {
     pagination: {
       total: 0,
       current: 1,
-      pageSize: 100,
+      pageSize: 25,
     },
     params: { billId: params.billid },
     loading: false,
@@ -167,16 +167,22 @@ export default function PageDetail() {
   };
 
   const featchDataReload = async () => {
-    //   const skip =
-    //   (Number(managementData.pagination.current) - 1) *
-    //   Number(managementData.pagination.pageSize);
-    // const take = Number(managementData.pagination.pageSize);
+    const skip = managementData.pagination
+      ? (Number(managementData.pagination.current) - 1) *
+        Number(managementData.pagination.pageSize)
+      : 0;
+    const take = managementData.pagination
+      ? Number(managementData.pagination.pageSize)
+      : 0;
     const resBill = await billServices.findBillById(params.billid);
     // console.time("resbBillDetiil");
     const resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
       billId: params.billid,
       search: undefined,
       status: tabType !== "TOTAL" ? tabType : undefined,
+      ...(managementData.pagination && {
+        pagination: { skip: skip, take: take },
+      }),
     });
     // console.timeEnd("resbBillDetiil");
     const defaultValues: TBillDetailFormData[] = [];
@@ -216,13 +222,13 @@ export default function PageDetail() {
     });
   };
 
-  const onChangePagination = (pagination: TablePaginationConfig) => {
-    setManagementData({
-      ...managementData,
-      pagination: { ...pagination },
-      loading: true,
-    });
-  };
+  // const onChangePagination = (pagination: TablePaginationConfig) => {
+  //   setManagementData({
+  //     ...managementData,
+  //     pagination: { ...pagination },
+  //     loading: true,
+  //   });
+  // };
 
   const onChangeSwitch = async (event: boolean) => {
     setReloadInput(true);
@@ -240,10 +246,20 @@ export default function PageDetail() {
     let billDetails;
 
     try {
+      const skip = managementData.pagination
+        ? (Number(managementData.pagination.current) - 1) *
+          Number(managementData.pagination.pageSize)
+        : 0;
+      const take = managementData.pagination
+        ? Number(managementData.pagination.pageSize)
+        : 0;
       resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
         billId: params.billid,
         search,
         status: tabType !== "TOTAL" ? tabType : undefined,
+        ...(managementData.pagination && {
+          pagination: { skip: skip, take: take },
+        }),
       });
 
       if (resbBillDetiil.totalAll) {
@@ -303,11 +319,20 @@ export default function PageDetail() {
       status = undefined;
       setTabType("TOTAL");
     }
-
+    const skip = managementData.pagination
+      ? (Number(managementData.pagination.current) - 1) *
+        Number(managementData.pagination.pageSize)
+      : 0;
+    const take = managementData.pagination
+      ? Number(managementData.pagination.pageSize)
+      : 0;
     const resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
       billId: params.billid,
       search: search,
       status: status,
+      ...(managementData.pagination && {
+        pagination: { skip: skip, take: take },
+      }),
     });
     if (resbBillDetiil) {
       const defaultValues: TBillDetailFormData[] = [];
@@ -500,6 +525,21 @@ export default function PageDetail() {
         });
     }
   }
+  const onChangePage = (pagination?: { page: number; pageSize: number }) => {
+    if (pagination) {
+      setManagementData({
+        ...managementData,
+        pagination: { current: pagination.page, pageSize: pagination.pageSize },
+        loading: true,
+      });
+    } else {
+      setManagementData({
+        ...managementData,
+        pagination: undefined,
+        loading: true,
+      });
+    }
+  };
 
   return (
     <Spin spinning={managementData.loading || firstLoading} size="large">
@@ -539,7 +579,7 @@ export default function PageDetail() {
                   activeKey={tabType}
                   items={[
                     {
-                      key: "TOTA:",
+                      key: "TOTAL",
                       label: (
                         <div className="text-blue-600">{`Total ${managementData.dataBillWithDrawDetaillAllCount}`}</div>
                       ),
@@ -588,11 +628,12 @@ export default function PageDetail() {
           <Spin spinning={loadingSave}>
             <BillDetailList
               managementData={managementData}
-              onChangePagination={onChangePagination}
               setBillDetailValues={(value) => setBillDetailValues([...value])}
               billDetailValues={billDetailValues}
               onConfirmBillDetail={onConfirmBillDetail}
               onConfirmNoBillDetail={onConfirmNoBillDetail}
+              onChangePage={onChangePage}
+              tabType={tabType}
             />
           </Spin>
         </div>

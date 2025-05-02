@@ -2,7 +2,7 @@ import { TablePaginationConfig } from "antd";
 import { TdataBill, TdataBillCreateDto } from "../../../common";
 
 export type TmanagementDataBillCheck = {
-  pagination: TablePaginationConfig;
+  pagination?: TablePaginationConfig;
   params: TdataBillCreateDto;
   loading: boolean;
   dataBillCheckDetail: TdataBillCheckDetail[];

@@ -4,6 +4,7 @@ import {
   Button,
   Card,
   Divider,
+  Form,
   message,
   Modal,
   Spin,
@@ -23,6 +24,7 @@ import { useSession } from "next-auth/react";
 
 export default function PageCheckById() {
   const { data: session } = useSession();
+  const [form] = Form.useForm();
   const { checkid } = useParams();
   const useAxiosAuth = UseAxiosAuth();
   const frameServices = FrameService(useAxiosAuth);
@@ -51,7 +53,6 @@ export default function PageCheckById() {
   }, [checkid, managementData.loading]);
 
   const fetchData = async () => {
-    console.log(checkid)
     if (checkid) {
       const skip =
         (Number(managementData.pagination.current) - 1) *
@@ -111,7 +112,6 @@ export default function PageCheckById() {
   }
 
   async function handleSaveImage(billId: number, fileList: UploadFile[]) {
-    // const billCheckId = managementData.dataBillCheck?.billCheckId;
     if (checkid) {
       fileList.map(async (file, index) => {
         let formData: any = new FormData();
@@ -156,6 +156,19 @@ export default function PageCheckById() {
     const query = { frameId: String(checkid), billId };
     const res = await frameServices.findFrameBillImage(query);
   }
+  const handleSubmit = async (events: any, frameId: string) => {
+    try {
+      console.log(events);
+      console.log(frameId);
+      setManagementData({
+        ...managementData,
+        loading: true,
+      });
+      form.resetFields();
+    } catch (error) {
+      console.warn("Validation failed for row", error);
+    }
+  };
 
   return (
     <Spin spinning={managementData.loading} size="large">
@@ -167,35 +180,32 @@ export default function PageCheckById() {
           <FrameDetail frameData={frameData} imageCars={imageCars} key={1} />
         )}
         {frameData && (
-          <FrameBillTable
-            key={2}
-            billSuccess={billSuccess}
-            frameData={frameData}
-            handdleSelectCar={function (carId: string): void {
-              throw new Error("Function not implemented.");
-            }}
-            handleSetImageCars={function (
-              newFileList: UploadFile<any>[]
-            ): void {
-              throw new Error("Function not implemented.");
-            }}
-            onChangePagination={onChangePagination}
-            managementData={managementData}
-            handleActionBill={handleActionBill}
-            onClickBillModal={onClickBillModal}
-            handleSaveImage={handleSaveImage}
-            handdleDeleteImage={handdleDeleteImage}
-            frameDetailData={frameDetailData}
-          />
+          <Form form={form}>
+            <FrameBillTable
+              key={2}
+              billSuccess={billSuccess}
+              frameData={frameData}
+              handdleSelectCar={function (carId: string): void {
+                throw new Error("Function not implemented.");
+              }}
+              handleSetImageCars={function (
+                newFileList: UploadFile<any>[]
+              ): void {
+                throw new Error("Function not implemented.");
+              }}
+              onChangePagination={onChangePagination}
+              managementData={managementData}
+              handleActionBill={handleActionBill}
+              onClickBillModal={onClickBillModal}
+              handleSaveImage={handleSaveImage}
+              handdleDeleteImage={handdleDeleteImage}
+              frameDetailData={frameDetailData}
+              form={form}
+              handleSubmit={handleSubmit}
+            />
+          </Form>
         )}
       </Card>
-      {/* <FrameBillDetail
-        modalBillStatus={modalBillStatus}
-        setModalBillStatus={(state: boolean) => setModalBillStatus(state)}
-        handleSaveImage={handleSaveImage}
-        handdleDeleteImage={handdleDeleteImage}
-        images={[]}
-      /> */}
     </Spin>
   );
 }
