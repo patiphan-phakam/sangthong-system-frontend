@@ -402,13 +402,14 @@ export default function PageDetail() {
   }
 
   async function onConfirmBillDetail(
-    indexRow: number,
+    bwddId: string,
     detail: TBillDetailMobile
   ): Promise<void> {
-    const data = billDetailValues[indexRow];
-    let newProPriceTotal = data.proPriceTotal || 0;
-    const oldProPriceTotal = data.proPriceTotal || 0;
+    const data = billDetailValues.find((value) => value.bwddId === bwddId);
+
     if (data) {
+      let newProPriceTotal = data.proPriceTotal || 0;
+      const oldProPriceTotal = data.proPriceTotal || 0;
       const units = await getProductUnit(data.proId);
       const unit = units.find((unit) => unit.unitName === data.proUnit);
       if (unit) {
@@ -481,11 +482,11 @@ export default function PageDetail() {
     }
   }
 
-  async function onConfirmNoBillDetail(indexRow: number): Promise<void> {
-    const data = billDetailValues;
-    if (data[indexRow]) {
-      data[indexRow].proNum = "0";
-      const oldProPriceTotal = data[indexRow].proPriceTotal || 0;
+  async function onConfirmNoBillDetail(bwddId: string): Promise<void> {
+    const data = billDetailValues.find((value) => value.bwddId === bwddId);
+    if (data) {
+      data.proNum = "0";
+      const oldProPriceTotal = data.proPriceTotal || 0;
       const totalPrice =
         Number(managementData.dataBill?.totalPrice || 0) - oldProPriceTotal;
       // // console.time(`updateBill`);
@@ -493,7 +494,7 @@ export default function PageDetail() {
         totalPrice: totalPrice,
       });
       await billServices
-        .updateBillWithdrawDetailMobile(data[indexRow].bwddId, {
+        .updateBillWithdrawDetailMobile(data.bwddId, {
           proNum: "0",
           status: "COMPLETE",
           proPriceTotal: "0",
@@ -502,8 +503,8 @@ export default function PageDetail() {
           const resBillCheck =
             await billCheckServices.findBillCheckDetailByBillIdAndProId(
               params.billid,
-              data[indexRow].proId,
-              data[indexRow].proUuid
+              data.proId,
+              data.proUuid
             );
           if (resBillCheck) {
             await billCheckServices.updateBillCheckDetailMobile(
@@ -514,7 +515,7 @@ export default function PageDetail() {
               }
             );
           }
-          setBillDetailValues([...data]);
+          // setBillDetailValues([...data]);
 
           message.success("อัพเดทข้อมูลสำเร็จ");
           changeTab(tabType);
