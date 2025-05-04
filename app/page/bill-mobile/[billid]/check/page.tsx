@@ -59,7 +59,7 @@ export default function PageDetail() {
   >([]);
   const [tabType, setTabType] = useState<
     "COMPLETE" | "INCOMPLETE" | "TOTAL" | "SCANNER"
-  >("TOTAL");
+  >("SCANNER");
   const [reloadInput, setReloadInput] = useState<boolean>(false);
   const [search, setSearch] = useState<string | undefined>(undefined);
   const [firstLoading, setFirstLoading] = useState<boolean>(true);
@@ -107,6 +107,7 @@ export default function PageDetail() {
 
   const delay = (ms: number) =>
     new Promise((resolve) => setTimeout(resolve, ms));
+
   const featchDataDefault = async () => {
     const checkFristBillCheck = await billCheckServices.findCheckByBillId(
       params.billid
@@ -161,6 +162,12 @@ export default function PageDetail() {
     }
     await featchDataReload();
     setFirstLoading(false);
+    const valueSwitchInprogress = localStorage.getItem(
+      "value_switch_inprogress"
+    );
+    if (!valueSwitchInprogress) {
+      localStorage.setItem("value_switch_inprogress", "1");
+    }
   };
   const featchDataReload = async () => {
     const skip = managementData.pagination
