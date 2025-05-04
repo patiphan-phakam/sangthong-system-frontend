@@ -423,11 +423,12 @@ export default function PageDetail() {
     return billServices.findProductUnit(productId);
   }
 
-  async function onConfirmBillDetail(indexRow: number): Promise<void> {
-    const data = billDetailValues[indexRow];
-    let newProPriceTotal = data.proPriceTotal || 0;
-    const oldProPriceTotal = data.proPriceTotal || 0;
+  async function onConfirmBillDetail(bcdId: string): Promise<void> {
+    const data = billDetailValues.find((data) => data.bcdId === bcdId);
     if (data) {
+      let newProPriceTotal = data.proPriceTotal || 0;
+      const oldProPriceTotal = data.proPriceTotal || 0;
+
       const units = await getProductUnit(data.proId);
       const unit = units.find((unit) => unit.unitName === data.proUnit);
       if (unit) {
