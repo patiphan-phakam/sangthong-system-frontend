@@ -1,35 +1,85 @@
 "use client";
-import { Card, message, UploadFile, UploadProps } from "antd";
+import {
+  Card,
+  message,
+  TablePaginationConfig,
+  UploadFile,
+  UploadProps,
+} from "antd";
 import React, { useEffect, useState } from "react";
 import CarDetail from "./components/select-car";
 import TableReadcheck from "./components/select-driver";
 import useAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import CarManagementService from "../../car-management/cars/services";
+import TransportationServices from "../../transportation-line/services/index.service";
 import { RcFile } from "antd/es/upload";
 
 const ReadCheckPage: React.FC = (): React.ReactElement => {
   const useAuth = useAxiosAuth();
   const carmanagementservice = CarManagementService(useAuth);
+  const transportationServices = TransportationServices(useAuth);
   const [loading, setLoading] = useState<boolean>(true);
   const [carDetail, setCarDetail] = useState<any>({});
   const [imageFiles, setImageFiles] = useState<UploadFile[]>([]);
+  const [imageFilesChecklist, setImageFilesChecklist] = useState<{
+    [key: string]: UploadFile[];
+  }>({});
+
+  console.log(imageFilesChecklist);
+
+  const [transPortId, setTransPortId] = useState<string>("");
+  const [transPortData, setTransPortData] = useState<{
+    data: any[];
+    total: number;
+  }>({ data: [], total: 0 });
 
   const [optionsCars, setOptionsCars] = useState<
     { value: string; label: string }[]
   >([]);
+  const [optionsTrasportion, setOptionsTrasportion] = useState<
+    { value: string; label: string }[]
+  >([]);
+  const [pagination, setPagination] = useState<TablePaginationConfig>({
+    total: 0,
+    current: 1,
+    pageSize: 10,
+  });
 
   useEffect(() => {
     fecthMasterData();
     if (loading === true) fecthData();
   }, [loading]);
 
-  const fecthData = async () => {
-    setLoading(false);
-  };
-
   const fecthMasterData = async () => {
     const response = await carmanagementservice.findAllCar();
+    const transportations =
+      await transportationServices.findTransportsOptions();
+    const transportationsOptions = transportations.map((e) => {
+      return { value: e.tptlId, label: e.name };
+    });
+    setOptionsTrasportion(transportationsOptions);
     setOptionsCars(response);
+  };
+
+  const fecthData = async () => {
+    const findAll = await transportationServices.findTransportsLineByTptlId(
+      transPortId
+    );
+    setTransPortData(findAll);
+    setLoading(false);
+  };
+  const onFilter = (event: any) => {
+    setPagination({
+      current: 1,
+      pageSize: 10,
+    });
+    setTransPortId(event.TptlId);
+    setLoading(true);
+  };
+
+  const onChangePagination = (pagination: TablePaginationConfig) => {
+    setPagination({ ...pagination });
+    setLoading(true);
   };
 
   const onSelectCar = async (value: any) => {
@@ -75,7 +125,15 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
         />
       </Card>
       <Card>
-        <TableReadcheck />
+        <TableReadcheck
+          optionsTrasportion={optionsTrasportion}
+          onFilter={onFilter}
+          transPortData={transPortData}
+          pagination={pagination}
+          onChangePagination={onChangePagination}
+          imageFilesChecklist={imageFilesChecklist}
+          setImageFilesChecklist={setImageFilesChecklist}
+        />
       </Card>
     </div>
   );
