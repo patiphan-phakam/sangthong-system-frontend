@@ -213,6 +213,12 @@ export const MenuSider = [
         label: "List Check",
         roles: [groupRolesConfig.frameList, groupRolesConfig.admin],
       },
+      {
+        key: `frame/read-check`,
+        icon: <FileTextOutlined />,
+        label: "Read Check",
+        roles: [groupRolesConfig.frameList, groupRolesConfig.admin],
+      },
     ],
   },
   {
