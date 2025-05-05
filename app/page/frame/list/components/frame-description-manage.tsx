@@ -1,9 +1,19 @@
-import { Button, Checkbox, Modal, Table, TablePaginationConfig } from "antd";
+import {
+  Button,
+  Checkbox,
+  message,
+  Modal,
+  Table,
+  TablePaginationConfig,
+} from "antd";
 import React, { useContext, useMemo, useState } from "react";
-import { TdataTransport, TmanagementDataDescription } from "../../common";
-import { formatDate } from "@/utils";
-import Link from "next/link";
-import { Key } from "antd/es/table/interface";
+import {
+  TdataTransport,
+  TmanagementDataDescription,
+  TransportationRouteCreateInput,
+  TransportationRouteDetailCreateManyInput,
+} from "../../common";
+import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import {
   arrayMove,
   SortableContext,
@@ -15,10 +25,23 @@ import { DndContext, DragEndEvent } from "@dnd-kit/core";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { SyntheticListenerMap } from "@dnd-kit/core/dist/hooks/utilities";
 import { HolderOutlined } from "@ant-design/icons";
+import FrameServices from "../../services/index.service";
+import { useSession } from "next-auth/react";
+
+export type TdataFrameList = TdataTransport & {
+  frameId?: string;
+  carId?: null;
+  frameStatus?: string;
+  userId?: string;
+  carName?: string | null;
+  tptlName?: string;
+  carMileage?: string | null;
+  carRegistration?: string | null;
+};
 type Props = {
   onCloseFrameManagement: () => void;
-  selectedFrames: TdataTransport[];
-  setSelectedFrames: (selectedFrames: TdataTransport[]) => void;
+  selectedFrames: TdataFrameList[];
+  setSelectedFrames: (selectedFrames: TdataFrameList[]) => void;
 };
 interface RowContextProps {
   setActivatorNodeRef?: (element: HTMLElement | null) => void;
@@ -72,11 +95,18 @@ const Row: React.FC<RowProps> = (props) => {
   );
 };
 
+interface TdataTransportNew extends TdataTransport {
+  frameId: string;
+}
+
 export const FrameDescriptionManage: React.FC<Props> = ({
   onCloseFrameManagement,
   selectedFrames,
   setSelectedFrames,
 }) => {
+  const { data: session } = useSession();
+  const useAxiosAuth = UseAxiosAuth();
+  const frameServices = FrameServices(useAxiosAuth);
   const columns: any = [
     { key: "sort", align: "center", width: 80, render: () => <DragHandle /> },
     {
@@ -93,8 +123,8 @@ export const FrameDescriptionManage: React.FC<Props> = ({
       key: "tptlName",
     },
   ];
+
   const onDragEnd = ({ active, over }: DragEndEvent) => {
-    console.log({ active, over });
     if (active.id !== over?.id) {
       const activeIndex = selectedFrames.findIndex(
         (record) => record.id === active?.id
@@ -106,6 +136,41 @@ export const FrameDescriptionManage: React.FC<Props> = ({
       setSelectedFrames(newData);
     }
   };
+
+  const confirmOrder = async () => {
+    console.log(selectedFrames)
+    const data = {
+      name: "test",
+      createBy: session?.user.userId,
+      carRegistration: "string",
+      carMileage: "string",
+    } as TransportationRouteCreateInput;
+
+    const resultCreate = await frameServices.transportationRouteCreateArgs(
+      data
+    );
+    if (resultCreate) {
+      const dataDetail = selectedFrames.map(
+        (item: TdataFrameList, index: number) => ({
+          frameId: item.frameId,
+          trId: resultCreate.trId,
+          tptlId: item.tptlId,
+          name: item.tptlName,
+          level: index.toString(),
+        })
+      ) as TransportationRouteDetailCreateManyInput[];
+
+      const transportationRouteDetailCreateManyInput =
+        await frameServices.transportationRouteDetailCreateManyInput(
+          dataDetail
+        );
+      if (transportationRouteDetailCreateManyInput.count > 0) {
+        message.success("สำเร็จ");
+        onCloseFrameManagement();
+      }
+    }
+  };
+
   return (
     <Modal
       title={"จัดการข้อมูลขึ้นโครง"}
@@ -130,6 +195,11 @@ export const FrameDescriptionManage: React.FC<Props> = ({
           />
         </SortableContext>
       </DndContext>
+      <div className=" flex justify-end pt-2">
+        <Button type="primary" onClick={confirmOrder}>
+          ยืนยัน
+        </Button>
+      </div>
     </Modal>
   );
 };

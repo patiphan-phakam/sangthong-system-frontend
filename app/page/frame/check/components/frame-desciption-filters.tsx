@@ -15,14 +15,12 @@ type Props = {
   formFilter: FormInstance;
   onFilter: (event: TdataTransportCreateDto) => void;
   carDetails: ITypeCar[];
-  transportations: TdataTransport[];
 };
 
 export const FrameDescriptionFilter: React.FC<Props> = ({
   formFilter,
   onFilter,
   carDetails,
-  transportations,
 }) => {
   const { RangePicker } = DatePicker;
   return (
@@ -67,17 +65,7 @@ export const FrameDescriptionFilter: React.FC<Props> = ({
             name={`tptlName`}
             className="m-0"
           >
-            <Select
-              placeholder={`Please Select`}
-              optionFilterProp="label"
-              showSearch
-              allowClear
-              options={transportations.map((transpot, index) => ({
-                key: index,
-                value: transpot.name,
-                label: transpot.name,
-              }))}
-            />
+            <Input />
           </Form.Item>
         </div>
         <div></div>

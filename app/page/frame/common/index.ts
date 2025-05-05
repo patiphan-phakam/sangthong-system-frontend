@@ -15,7 +15,6 @@ export type TdataTransport = {
   tptlId: string;
   name: string;
   level: number;
-
   createdAt?: Date;
   updatedAt?: Date;
 };
@@ -135,5 +134,43 @@ export type TdataBill = {
 
 export type TBillsTranfer = {
   bill_id: string;
-  store_name:string;
+  store_name: string;
+  create_at: string | Date;
+};
+
+export type TransportationRouteCreateInput = {
+  trId?: string;
+  name: string;
+  createBy: string;
+  carRegistration: string;
+  carMileage: string;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
+};
+
+export type TransportationRouteDetailCreateManyInput = {
+  id?: number;
+  trdId?: string;
+  frameId: string;
+  trId: string;
+  tptlId: string;
+  name: string;
+  level: string;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
+};
+
+export type TransportationRouteListCheck = {
+  trid: string;
+  routename: string;
+  createBy: string;
+  createAt: string;
+  detailnames: string;
+};
+
+export type TransportationRouteListCheckDetail = {
+  fdFrameId: string;
+  fdBillId: string;
+  cusIdMembersoft: string;
+  storeName: string;
 };

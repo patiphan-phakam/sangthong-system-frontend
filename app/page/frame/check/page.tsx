@@ -7,42 +7,49 @@ import {
   TdataTransport,
   TdataTransportCreateDto,
   TmanagementDataDescription,
+  TransportationRouteListCheck,
 } from "../common";
 import FrameServices from "../services/index.service";
 import CarServices from "../../car-management/cars/services";
-import TransportationServices from "../../transportation-line/services/index.service";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import dayjs from "dayjs";
 import { ITypeCar } from "../../car-management/cars/common";
 import { useForm } from "antd/es/form/Form";
 
+export type TmanageCheck = {
+  pagination: TablePaginationConfig;
+  params: TdataTransportCreateDto | {};
+  loading: boolean;
+  titleModal: string;
+  statusModal: boolean;
+  dataListCheck: TransportationRouteListCheck[];
+  dataListCheckCount: number;
+};
+
 const PagesFrameCheck: React.FC = (): React.ReactElement => {
   const useAxiosAuth = UseAxiosAuth();
   const frameservices = FrameServices(useAxiosAuth);
   const carServices = CarServices(useAxiosAuth);
-  const transportationServices = TransportationServices(useAxiosAuth);
   const [formFilter] = useForm();
   const [carDetails, setCarDetails] = useState<ITypeCar[]>([]);
-  const [transportations, setTransportations] = useState<TdataTransport[]>([]);
-  const [managementData, setManagementData] =
-    useState<TmanagementDataDescription>({
-      pagination: {
-        total: 0,
-        current: 1,
-        pageSize: 10,
+  const [managementData, setManagementData] = useState<TmanageCheck>({
+    pagination: {
+      total: 0,
+      current: 1,
+      pageSize: 10,
+    },
+    params: {
+      createdAt: {
+        gte: new Date(dayjs().startOf("date").toString()),
+        lte: new Date(dayjs().endOf("date").toString()),
       },
-      params: {
-        createdAt: {
-          gte: new Date(dayjs().startOf("date").toString()),
-          lte: new Date(dayjs().endOf("date").toString()),
-        },
-      },
-      titleModal: "",
-      loading: true,
-      statusModal: false,
-      dataTransport: [],
-      dataTransportCount: 0,
-    });
+    },
+    titleModal: "",
+    loading: true,
+    statusModal: false,
+    dataListCheck: [],
+    dataListCheckCount: 0,
+  });
 
   useEffect(() => {
     if (managementData.loading) featchData();
@@ -58,10 +65,7 @@ const PagesFrameCheck: React.FC = (): React.ReactElement => {
       dayjs().endOf("day"),
     ]);
     const cars = await carServices.findCarOptions();
-    const transportations =
-      await transportationServices.findTransportsOptions();
     setCarDetails(cars);
-    setTransportations(transportations);
   };
 
   const featchData = async () => {
@@ -69,16 +73,18 @@ const PagesFrameCheck: React.FC = (): React.ReactElement => {
       (Number(managementData.pagination.current) - 1) *
       Number(managementData.pagination.pageSize);
     const take = Number(managementData.pagination.pageSize);
-    const findAll = await frameservices.findFrameAll(
+    const findAll = await frameservices.transportationRouteListCheck(
       take,
       skip,
       managementData.params
     );
+    console.log(findAll);
     setManagementData({
       ...managementData,
       loading: false,
-      dataTransport: findAll.data,
-      dataTransportCount: findAll.total,
+      // dataTransport: findAll.data,
+      dataListCheck: findAll.data,
+      dataListCheckCount: findAll.total,
       pagination: { ...managementData.pagination, total: findAll.total },
     });
   };
@@ -94,12 +100,11 @@ const PagesFrameCheck: React.FC = (): React.ReactElement => {
       params = {
         ...params,
         createdAt: {
-          gte: dayjs(event.createdAt[0]).startOf('day').toISOString(),
-          lte: dayjs(event.createdAt[1]).endOf('day').toISOString(),
+          gte: dayjs(event.createdAt[0]).startOf("day").toISOString(),
+          lte: dayjs(event.createdAt[1]).endOf("day").toISOString(),
         },
       };
     }
-    console.log(params);
     setManagementData({
       ...managementData,
       params: params,
@@ -132,7 +137,6 @@ const PagesFrameCheck: React.FC = (): React.ReactElement => {
             formFilter={formFilter}
             onFilter={onFilter}
             carDetails={carDetails}
-            transportations={transportations}
           />
         </Card>
       </div>

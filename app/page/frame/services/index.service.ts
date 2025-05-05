@@ -8,6 +8,10 @@ import {
   TdataTransportUpdateDto,
   TFrameCarImage,
   TFrameDetail,
+  TransportationRouteCreateInput,
+  TransportationRouteDetailCreateManyInput,
+  TransportationRouteListCheck,
+  TransportationRouteListCheckDetail,
 } from "../common";
 import message from "antd/es/message";
 import { TdataBill } from "../../bill/common";
@@ -20,7 +24,10 @@ export interface ITFrameServices {
   findFrameCarImagesByFramelId: (frameId: string) => Promise<TFrameCarImage[]>;
   create: (createForm: ITFrameForm) => Promise<ITFrameForm>;
   createFrameDetail: (createForm: any) => Promise<any>;
-  createFrameDetailAll: (frameId: string, bills: TransferProps["targetKeys"]) => Promise<any>;
+  createFrameDetailAll: (
+    frameId: string,
+    bills: TransferProps["targetKeys"]
+  ) => Promise<any>;
   uploadCarImage: (frameId: string, form: any) => Promise<any>;
   findFrameBillImage: (query: object) => Promise<any>;
   uploadFrameBillImages: (
@@ -29,6 +36,25 @@ export interface ITFrameServices {
     form: any
   ) => Promise<any>;
   deleteFrameBillImages: (bciId: string) => Promise<any>;
+  transportationRouteListCheck: (
+    take: number,
+    skip: number,
+    params: any
+  ) => Promise<{ data: TransportationRouteListCheck[]; total: number }>;
+  transportationRouteCreateArgs: (
+    data: TransportationRouteCreateInput
+  ) => Promise<any>;
+  transportationRouteDetailCreateManyInput: (
+    data: TransportationRouteDetailCreateManyInput[]
+  ) => Promise<{ count: number }>;
+  transportationRouteDetailListCheckDetailById: (
+    trId: string,
+    take: number,
+    skip: number
+  ) => Promise<{
+    data: TransportationRouteListCheckDetail[];
+    total: number;
+  }>;
 }
 
 const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
@@ -36,6 +62,8 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
   const frameDetail = "api/frame-detail";
   const frameCarImagesUrl = "api/frame-car-images";
   const frameBillImagesUrl = "api/frame-bill-images";
+  const transportationRouteUrl = "api/transportation-route";
+  const transportationRouteDetailUrl = "api/transportation-route-detail";
   return {
     findFrameAll: async (take, skip, params) => {
       return await axiosInstance
@@ -100,6 +128,37 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
     deleteFrameBillImages: async (bciId: string) => {
       return await axiosInstance
         .delete(`${frameBillImagesUrl}/${bciId}`)
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
+    transportationRouteListCheck: async (take, skip, params) => {
+      return await axiosInstance
+        .get(`${transportationRouteUrl}/findlistcheck`, {
+          params: { take, skip, query: params },
+        })
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
+    transportationRouteCreateArgs: async (data) => {
+      return await axiosInstance
+        .post(`${transportationRouteUrl}`, { data })
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
+    transportationRouteDetailCreateManyInput: async (data) => {
+      return await axiosInstance
+        .post(`${transportationRouteDetailUrl}/many`, { data })
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
+    transportationRouteDetailListCheckDetailById: async (trId, take, skip) => {
+      return await axiosInstance
+        .get(
+          `${transportationRouteDetailUrl}/findListCheckDetailById/${trId}`,
+          {
+            params: { take, skip },
+          }
+        )
         .then(({ data }) => data)
         .catch(({ err }) => err);
     },

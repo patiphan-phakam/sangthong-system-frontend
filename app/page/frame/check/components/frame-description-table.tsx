@@ -3,9 +3,10 @@ import React, { useState } from "react";
 import { TdataTransport, TmanagementDataDescription } from "../../common";
 import { formatDate, formatTime } from "@/utils";
 import Link from "next/link";
+import { TmanageCheck } from "../page";
 type Props = {
   onClickModal: (status: "create" | "edit", record: TdataTransport) => void;
-  managementData: TmanagementDataDescription;
+  managementData: TmanageCheck;
   onChangePagination: (pagination: TablePaginationConfig) => void;
   onShowModalDetail: (tptlId: string) => void;
 };
@@ -46,38 +47,38 @@ export const FrameDescriptionTable: React.FC<Props> = ({
     // },
     {
       title: "ชื่อสายขนส่ง",
-      dataIndex: "tptlName",
-      key: "tptlName",
+      dataIndex: "detailNames",
+      key: "detailNames",
     },
     {
       title: "วันที่สร้าง",
-      dataIndex: "createdAt",
-      key: "createdAt",
+      dataIndex: "createAt",
+      key: "createAt",
       align: "center",
       render: (date: string) => formatDate(date),
     },
     {
       title: "เวลา",
-      dataIndex: "createdAt",
-      key: "createdAt",
+      dataIndex: "createAt",
+      key: "createAt",
       align: "center",
       render: (date: string) => formatTime(date),
     },
     {
       title: "วันที่แก้ไข",
-      dataIndex: "updatedAt",
+      dataIndex: "createAt",
       key: "updatedAt",
       align: "center",
       render: (date: string) => formatDate(date),
     },
     {
       title: "เส้นทาง",
-      dataIndex: "frameId",
-      key: "frameId",
+      dataIndex: "trId",
+      key: "trId",
       align: "center",
       fixed: "right",
-      render: (frameId: string, record: TdataTransport, index: number) => (
-        <Link href={`/page/frame/check/${frameId}`}>
+      render: (trId: string, record: TdataTransport, index: number) => (
+        <Link href={`/page/frame/check/${trId}`}>
           <Button type="link">แสดง</Button>
         </Link>
       ),
@@ -88,7 +89,7 @@ export const FrameDescriptionTable: React.FC<Props> = ({
     <div>
       <Table
         size="small"
-        dataSource={managementData.dataTransport}
+        dataSource={managementData.dataListCheck}
         columns={columns}
         pagination={managementData.pagination}
         onChange={onChangePagination}

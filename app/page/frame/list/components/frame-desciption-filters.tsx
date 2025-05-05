@@ -78,7 +78,7 @@ export const FrameDescriptionFilter: React.FC<Props> = ({
               disabled={selectedFrames.length <= 0 ? true : false}
               onClick={onManageFrameList}
             >
-              อัพเดท
+              ยืนยัน
             </Button>
           </Space>
         </Form.Item>
