@@ -162,7 +162,7 @@ export default function PageDetail() {
     }
     await featchDataReload();
     setFirstLoading(false);
- 
+  };
   const featchDataReload = async () => {
     const skip = managementData.pagination
       ? (Number(managementData.pagination.current) - 1) *
