@@ -22,6 +22,7 @@ import { TdataTransport } from "@/app/page/transportation-line/common";
 import { PlusOutlined } from "@ant-design/icons";
 import { RcFile } from "antd/es/upload";
 import { ColumnsType } from "antd/es/table";
+import { formatDateTh, formatDateTime } from "@/utils";
 
 type Props = {
   carDetails: ITypeCar[];
@@ -58,6 +59,12 @@ export const CreateFrameForm: React.FC<Props> = ({
 }) => {
   const billColumns: ColumnsType = [
     {
+      title: "No.",
+      dataIndex: "no",
+      key: "no",
+      width: 50,
+    },
+    {
       title: "รหัสบิล",
       dataIndex: "key",
       key: "key",
@@ -68,6 +75,13 @@ export const CreateFrameForm: React.FC<Props> = ({
       dataIndex: "title",
       key: "title",
       width: 400,
+    },
+    {
+      title: "สร้างเมื่อ",
+      dataIndex: "create_at",
+      key: "create_at",
+      width: 160,
+      render: (value: string) => formatDateTime(value),
     },
   ];
   const handleChangeImage: UploadProps["onChange"] = ({

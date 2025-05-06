@@ -17,7 +17,9 @@ import { ITypeCar } from "../../car-management/cars/common";
 import { useForm } from "antd/es/form/Form";
 import { Key } from "antd/es/table/interface";
 import { FrameDescriptionManage } from "./components/frame-description-manage";
+
 export type TdataFrameList = TdataTransport & { level: number };
+
 const TableDetailFrame: React.FC = (): React.ReactElement => {
   const useAxiosAuth = UseAxiosAuth();
   const frameservices = FrameServices(useAxiosAuth);
@@ -104,7 +106,6 @@ const TableDetailFrame: React.FC = (): React.ReactElement => {
         },
       };
     }
-    console.log(params);
     setManagementData({
       ...managementData,
       params: params,

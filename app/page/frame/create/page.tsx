@@ -111,11 +111,15 @@ export default function CreateUserPage() {
       tptlId,
       date
     );
-    const formattedBills = resBillList.map((item: TBillsTranfer) => ({
-      key: item.bill_id,
-      title: item.store_name,
-      description: item.store_name,
-    }));
+    const formattedBills = resBillList.map(
+      (item: TBillsTranfer, index: number) => ({
+        no: index + 1,
+        key: item.bill_id,
+        title: item.store_name,
+        description: item.store_name,
+        create_at: item.create_at,
+      })
+    );
 
     const mergedBills = [...dataBills, ...formattedBills];
     const uniqueBills = Array.from(
@@ -137,11 +141,15 @@ export default function CreateUserPage() {
       value,
       [startDate, endDate]
     );
-    const formattedBills = resBillList.map((item: TBillsTranfer) => ({
-      key: item.bill_id,
-      title: item.store_name,
-      description: item.store_name,
-    }));
+    const formattedBills = resBillList.map(
+      (item: TBillsTranfer, index: number) => ({
+        no: index + 1,
+        key: item.bill_id,
+        title: item.store_name,
+        description: item.store_name,
+        create_at: item.create_at,
+      })
+    );
     setDataBills(formattedBills);
     setLoadingTranfer(false);
   };

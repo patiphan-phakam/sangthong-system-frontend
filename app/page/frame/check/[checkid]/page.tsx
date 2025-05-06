@@ -16,11 +16,24 @@ import { EuroOutlined, ExclamationCircleFilled } from "@ant-design/icons";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import FrameService from "../../services/index.service";
 import { FrameDetail } from "./components/frame-detail";
-import { ITFrameForm, TFrameCarImage, TFrameDetail } from "../../common";
+import {
+  ITFrameForm,
+  TFrameCarImage,
+  TFrameDetail,
+  TransportationRouteListCheckDetail,
+} from "../../common";
 import { FrameBillTable } from "./components/frame-bill-table";
 import BillServices from "../../../bill/services/bill.service";
-import { TdataBill, TmanagementData } from "../../common/index";
 import { useSession } from "next-auth/react";
+
+export type TmanagementDataCheckById = {
+  pagination: TablePaginationConfig;
+  loading: boolean;
+  titleModal: string;
+  statusModal: boolean;
+  data: TransportationRouteListCheckDetail[];
+  dataCount: number;
+};
 
 export default function PageCheckById() {
   const { data: session } = useSession();
@@ -35,52 +48,58 @@ export default function PageCheckById() {
     undefined
   );
   const [frameDetailData, setFrameDetailData] = useState<TFrameDetail[]>([]);
-  const [managementData, setManagementData] = useState<TmanagementData>({
-    pagination: {
-      total: 0,
-      current: 1,
-      pageSize: 10,
-    },
-    titleModal: "",
-    loading: true,
-    statusModal: false,
-    dataBill: [],
-    dataBillCount: 0,
-  });
+  const [managementData, setManagementData] =
+    useState<TmanagementDataCheckById>({
+      pagination: {
+        total: 0,
+        current: 1,
+        pageSize: 10,
+      },
+      titleModal: "",
+      loading: true,
+      statusModal: false,
+      data: [],
+      dataCount: 0,
+    });
 
   useEffect(() => {
     fetchData();
   }, [checkid, managementData.loading]);
 
   const fetchData = async () => {
+    console.log(checkid);
     if (checkid) {
       const skip =
         (Number(managementData.pagination.current) - 1) *
         Number(managementData.pagination.pageSize);
       const take = Number(managementData.pagination.pageSize);
-      const frame = await frameServices.findFrameByFramelId(String(checkid));
-      setFrameData(frame);
-      const bills = await billServices.findBillsByFrameId(
-        String(checkid),
-        skip,
-        take
-      );
+      const listCheckDetail =
+        await frameServices.transportationRouteDetailListCheckDetailById(
+          String(checkid),
+          skip,
+          take
+        );
       setManagementData({
         ...managementData,
-        dataBill: bills.data,
+        data: listCheckDetail.data.map(
+          (item: TransportationRouteListCheckDetail, index: number) => ({
+            ...item,
+            id: index,
+          })
+        ),
         pagination: {
           ...managementData.pagination,
-          total: bills.total,
+          total: listCheckDetail.total,
         },
         loading: false,
       });
       // const frameCarImages = await frameServices.findFrameCarImagesByFramelId(
       //   String(frameid)
       // );
-      const frameDetail = await frameServices.findFrameDetail(String(checkid));
-      setFrameDetailData(frameDetail);
-      const billSuccess = frameDetail.map((detail) => detail.billId);
-      setBillSuccess(billSuccess);
+      // const frameDetail = await frameServices.findFrameDetail(String(checkid));
+      // setFrameDetailData(frameDetail);
+      // const billSuccess = frameDetail.map((detail) => detail.billId);
+      // setBillSuccess(billSuccess);
       // setImageCars(frameCarImages);
     }
   };
@@ -151,7 +170,7 @@ export default function PageCheckById() {
   }
   async function onClickBillModal(
     billId: number,
-    record: TdataBill
+    record: TransportationRouteListCheckDetail
   ): Promise<void> {
     const query = { frameId: String(checkid), billId };
     const res = await frameServices.findFrameBillImage(query);
@@ -179,32 +198,29 @@ export default function PageCheckById() {
         {frameData && (
           <FrameDetail frameData={frameData} imageCars={imageCars} key={1} />
         )}
-        {frameData && (
-          <Form form={form}>
-            <FrameBillTable
-              key={2}
-              billSuccess={billSuccess}
-              frameData={frameData}
-              handdleSelectCar={function (carId: string): void {
-                throw new Error("Function not implemented.");
-              }}
-              handleSetImageCars={function (
-                newFileList: UploadFile<any>[]
-              ): void {
-                throw new Error("Function not implemented.");
-              }}
-              onChangePagination={onChangePagination}
-              managementData={managementData}
-              handleActionBill={handleActionBill}
-              onClickBillModal={onClickBillModal}
-              handleSaveImage={handleSaveImage}
-              handdleDeleteImage={handdleDeleteImage}
-              frameDetailData={frameDetailData}
-              form={form}
-              handleSubmit={handleSubmit}
-            />
-          </Form>
-        )}
+        <Form form={form}>
+          <FrameBillTable
+            key={2}
+            billSuccess={billSuccess}
+            handdleSelectCar={function (carId: string): void {
+              throw new Error("Function not implemented.");
+            }}
+            handleSetImageCars={function (
+              newFileList: UploadFile<any>[]
+            ): void {
+              throw new Error("Function not implemented.");
+            }}
+            onChangePagination={onChangePagination}
+            managementData={managementData}
+            handleActionBill={handleActionBill}
+            onClickBillModal={onClickBillModal}
+            handleSaveImage={handleSaveImage}
+            handdleDeleteImage={handdleDeleteImage}
+            frameDetailData={frameDetailData}
+            form={form}
+            handleSubmit={handleSubmit}
+          />
+        </Form>
       </Card>
     </Spin>
   );

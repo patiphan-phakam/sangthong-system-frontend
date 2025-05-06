@@ -9,20 +9,26 @@ import {
   UploadFile,
 } from "antd";
 import React from "react";
-import { ITFrameForm, TFrameDetail } from "../../../common";
+import {
+  ITFrameForm,
+  TFrameDetail,
+  TransportationRouteListCheckDetail,
+} from "../../../common";
 import { TablePaginationConfig } from "antd/es/table";
-import { TdataBill, TmanagementData } from "../../../common/index";
 import { optionNumber } from "@/app/common";
+import { TmanagementDataCheckById } from "../page";
 
 type Props = {
   billSuccess: string[];
-  frameData: ITFrameForm;
   handdleSelectCar: (carId: string) => void;
   handleSetImageCars: (newFileList: UploadFile<any>[]) => void;
-  managementData: TmanagementData;
+  managementData: TmanagementDataCheckById;
   onChangePagination: (page: TablePaginationConfig) => void;
   handleActionBill: (billId: string, status: string) => void;
-  onClickBillModal: (billId: number, record: TdataBill) => void;
+  onClickBillModal: (
+    billId: number,
+    record: TransportationRouteListCheckDetail
+  ) => void;
   handleSaveImage: (billId: number, fileList: UploadFile[]) => void;
   handdleDeleteImage: (bciId: string) => void;
   frameDetailData: TFrameDetail[];
@@ -40,12 +46,16 @@ export const FrameBillTable: React.FC<Props> = ({
   const handleClickSubmit = (value: any, frameId: string) => {
     handleSubmit(value, frameId);
   };
-  const columns: TableProps<TFrameDetail>["columns"] = [
+  const columns: TableProps<TransportationRouteListCheckDetail>["columns"] = [
     {
       title: "No",
-      dataIndex: "frameId",
-      key: "frameId",
-      render: (id: number, row: TFrameDetail, index: number) => {
+      dataIndex: "fdFrameId",
+      key: "fdFrameId",
+      render: (
+        id: number,
+        row: TransportationRouteListCheckDetail,
+        index: number
+      ) => {
         if (
           managementData.pagination.current &&
           managementData.pagination.pageSize
@@ -62,8 +72,8 @@ export const FrameBillTable: React.FC<Props> = ({
     },
     {
       title: "รหัสสินค้า",
-      dataIndex: "billId",
-      key: "billId",
+      dataIndex: "fdBillId",
+      key: "fdBillId",
       align: "center",
     },
     {
@@ -79,8 +89,8 @@ export const FrameBillTable: React.FC<Props> = ({
     },
     {
       title: "จำนวนชื้น",
-      dataIndex: "frameId",
-      key: "frameId",
+      dataIndex: "fdFrameId",
+      key: "fdFrameId",
       render: (_, row, index) => (
         <Form.Item name={["items", index, "quantity"]}>
           <InputNumber placeholder="Please Input" className="w-full" />
@@ -89,8 +99,8 @@ export const FrameBillTable: React.FC<Props> = ({
     },
     {
       title: "จำนวนคลัง",
-      dataIndex: "frameId",
-      key: "frameId",
+      dataIndex: "fdFrameId",
+      key: "fdFrameId",
       render: (_, row, index) => (
         <Form.Item name={["items", index, "stock"]}>
           <InputNumber placeholder="Please Input" className="w-full" />
@@ -99,8 +109,8 @@ export const FrameBillTable: React.FC<Props> = ({
     },
     {
       title: "กรอกแถว",
-      dataIndex: "frameId",
-      key: "frameId",
+      dataIndex: "fdFrameId",
+      key: "fdFrameId",
       render: (_, row, index) => (
         <div className="flex justify-start items-end gap-2">
           <Form.Item name={["items", index, "row-1"]} className="w-full">
@@ -122,7 +132,7 @@ export const FrameBillTable: React.FC<Props> = ({
         const handleRowSubmit = async () => {
           try {
             const values = await form.validateFields([["items", index]]);
-            handleClickSubmit(values.items[index], row.frameId);
+            handleClickSubmit(values.items[index], row.fdFrameId);
           } catch (err) {
             console.warn("❌ Validation failed:", err);
           }
@@ -139,14 +149,14 @@ export const FrameBillTable: React.FC<Props> = ({
   return (
     <div className="p-1 ">
       <Table
-        dataSource={frameDetailData}
+        dataSource={managementData.data}
         columns={columns}
         scroll={{ x: "max-content" }}
         size="small"
-        rowKey={(records) => records.frameId}
+        rowKey={"id"}
         onChange={onChangePagination}
         pagination={{
-          total: frameDetailData.length,
+          total: managementData.dataCount,
         }}
       />
       <div className="flex justify-end">
