@@ -289,6 +289,7 @@ export default function PageDetail() {
         setLoadingSave(false);
       } else {
         await playAudio("ไม่พบข้อมูล", useAxiosAuth);
+        formSearch.setFieldValue("billDetailId", "");
         setManagementData({
           ...managementData,
           dataBillDetail: [],
@@ -309,6 +310,7 @@ export default function PageDetail() {
         setListDataScanner(resbBillDetiil);
       } else {
         await playAudio("ไม่พบข้อมูล", useAxiosAuth);
+        formSearch.setFieldValue("billDetailId", "");
         setListDataScanner([]);
       }
     }
