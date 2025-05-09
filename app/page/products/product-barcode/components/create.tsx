@@ -29,7 +29,7 @@ export const ProductBarcodeCreate: React.FC<Props> = ({
         form={form}
         labelCol={{ span: 6 }}
         wrapperCol={{ span: 18 }}
-          onFinish={onFinish}
+        onFinish={onFinish}
       >
         <Form.Item
           label="บาร์โค้ด :"
@@ -40,7 +40,7 @@ export const ProductBarcodeCreate: React.FC<Props> = ({
           <Input />
         </Form.Item>
         <Form.Item
-          label="ยูนิต :"
+          label="รหัสสินค้า :"
           name={"proId"}
           className=" m-1"
           rules={[{ required: true, message: "โปรดระบุ" }]}
