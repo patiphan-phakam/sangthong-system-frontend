@@ -58,6 +58,7 @@ export const groupRolesConfig = {
   product: "pd",
   productDetail: "pd-d",
   productType: "pd-t",
+  productBarcode: "pd-bc",
   customer: "ct",
   customerDetail: "ct-d",
   car: "ca",
@@ -74,6 +75,10 @@ export const groupRolesConfig = {
   orderList: "or-l",
   bill: "b",
   billMobile: "b-m",
+  report: "rp",
+  reportBillWithdraw: "rp-wd",
+  reportBillCheck: "rp-c",
+  reportBillPack: "rp-p",
 };
 
 export const MenuSider = [
@@ -94,6 +99,12 @@ export const MenuSider = [
         icon: <ControlOutlined />,
         label: "Product Type",
         roles: [groupRolesConfig.admin, groupRolesConfig.productType],
+      },
+      {
+        key: `products/product-barcode`,
+        icon: <ControlOutlined />,
+        label: "Product Barcode",
+        roles: [groupRolesConfig.admin, groupRolesConfig.productBarcode],
       },
     ],
   },
@@ -238,6 +249,32 @@ export const MenuSider = [
     icon: <ContainerOutlined />,
     label: `Bill Mobile`,
     roles: [groupRolesConfig.billMobile, groupRolesConfig.admin],
+  },
+  {
+    key: `report`,
+    icon: <FileTextOutlined />,
+    label: "Report",
+    roles: [groupRolesConfig.report, groupRolesConfig.admin],
+    children: [
+      {
+        key: `report/withdraw`,
+        icon: <FileTextOutlined />,
+        label: "Withdraw",
+        roles: [groupRolesConfig.reportBillWithdraw, groupRolesConfig.admin],
+      },
+      {
+        key: `report/check`,
+        icon: <FileTextOutlined />,
+        label: "Check",
+        roles: [groupRolesConfig.reportBillCheck, groupRolesConfig.admin],
+      },
+      {
+        key: `report/pack`,
+        icon: <FileTextOutlined />,
+        label: "Pack",
+        roles: [groupRolesConfig.reportBillPack, groupRolesConfig.admin],
+      },
+    ],
   },
 ];
 
