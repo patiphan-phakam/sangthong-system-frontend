@@ -31,6 +31,8 @@ type Props = {
   onConfirmNoBillDetail: (bwddId: string) => void;
   onChangePage: (pagination?: { page: number; pageSize: number }) => void;
   tabType: "COMPLETE" | "INCOMPLETE" | "TOTAL";
+  pageType: "ALL" | "PAGE";
+  setPageType: (type: "ALL" | "PAGE") => void;
 };
 export const BillDetailList: React.FC<Props> = ({
   managementData,
@@ -40,6 +42,8 @@ export const BillDetailList: React.FC<Props> = ({
   onConfirmNoBillDetail,
   onChangePage,
   tabType,
+  pageType,
+  setPageType,
 }) => {
   const increment = (bwddId: string) => {
     const data = billDetailValues;
@@ -84,18 +88,40 @@ export const BillDetailList: React.FC<Props> = ({
 
   return (
     <div className="  pt-5">
-      <div className="flex">
+      <div className="flex px-2 pb-2">
+        <Button
+          color="primary"
+          variant="outlined"
+          className={pageType === "ALL" ? "hidden" : ""}
+          // size="small"
+          onClick={() => {
+            setPageType("ALL");
+            onChangePage();
+          }}
+        >
+          รายการทั้งหมด
+        </Button>
+        <Button
+          color="primary"
+          variant="outlined"
+          className={pageType === "PAGE" ? "hidden" : ""}
+          // size="small"
+          onClick={() => {
+            setPageType("PAGE");
+            onChangePage({ page: 1, pageSize: 25 });
+          }}
+        >
+          รายการแต่ละหน้า
+        </Button>
         <Pagination
+          className={pageType !== "PAGE" ? "hidden" : ""}
           defaultCurrent={1}
           total={managementData.dataBillWithDrawDetaillAllCount}
-          pageSize={25}
           onChange={(page, pageSize) => onChangePage({ page, pageSize })}
           showSizeChanger={false}
+          pageSize={managementData.pagination?.pageSize}
           current={managementData.pagination?.current}
         />
-        <Button size="small" onClick={() => onChangePage()}>
-          All
-        </Button>
       </div>
 
       {managementData.dataBillDetail
@@ -109,7 +135,11 @@ export const BillDetailList: React.FC<Props> = ({
         .sort((a, b) => {
           if (a.shelfId === null) return 1;
           if (b.shelfId === null) return -1;
-          return b?.shelfId ? a?.shelfId?.localeCompare(b?.shelfId) ?? -1 : -1;
+          const shelfCompare = b?.shelfId
+            ? a?.shelfId?.localeCompare(b?.shelfId) ?? -1
+            : -1;
+          if (shelfCompare !== 0) return shelfCompare;
+          return a.id - b.id;
         })
         .sort(
           (a, b) =>

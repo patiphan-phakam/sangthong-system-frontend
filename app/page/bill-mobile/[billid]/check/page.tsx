@@ -60,6 +60,7 @@ export default function PageDetail() {
   const [tabType, setTabType] = useState<
     "COMPLETE" | "INCOMPLETE" | "TOTAL" | "SCANNER"
   >("TOTAL");
+  const [pageType, setPageType] = useState<"ALL" | "PAGE">("PAGE");
   const [reloadInput, setReloadInput] = useState<boolean>(false);
   const [search, setSearch] = useState<string | undefined>(undefined);
   const [firstLoading, setFirstLoading] = useState<boolean>(true);
@@ -236,6 +237,7 @@ export default function PageDetail() {
   async function confrimSearch(
     event: ChangeEvent<HTMLInputElement>
   ): Promise<void> {
+    console.log(1);
     const search =
       event.target.value && event.target.value.trim() !== ""
         ? event.target.value
@@ -650,6 +652,8 @@ export default function PageDetail() {
                               onConfirmBillDetail={onConfirmBillDetail}
                               onChangePage={onChangePage}
                               tabType={tabType}
+                              pageType={pageType}
+                              setPageType={setPageType}
                             />
                           </Spin>
                         </div>
@@ -673,6 +677,8 @@ export default function PageDetail() {
                               onConfirmBillDetail={onConfirmBillDetail}
                               onChangePage={onChangePage}
                               tabType={tabType}
+                              pageType={pageType}
+                              setPageType={setPageType}
                             />
                           </Spin>
                         </div>
@@ -696,6 +702,8 @@ export default function PageDetail() {
                               onConfirmBillDetail={onConfirmBillDetail}
                               onChangePage={onChangePage}
                               tabType={tabType}
+                              pageType={pageType}
+                              setPageType={setPageType}
                             />
                           </Spin>
                         </div>
