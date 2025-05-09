@@ -58,6 +58,7 @@ export default function PageDetail() {
   const [tabType, setTabType] = useState<"COMPLETE" | "INCOMPLETE" | "TOTAL">(
     "TOTAL"
   );
+  const [pageType, setPageType] = useState<"ALL" | "PAGE">("PAGE");
   const [firstLoading, setFirstLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string | undefined>(undefined);
   const [reloadInput, setReloadInput] = useState<boolean>(false);
@@ -635,6 +636,8 @@ export default function PageDetail() {
               onConfirmNoBillDetail={onConfirmNoBillDetail}
               onChangePage={onChangePage}
               tabType={tabType}
+              pageType={pageType}
+              setPageType={setPageType}
             />
           </Spin>
         </div>
