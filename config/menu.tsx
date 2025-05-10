@@ -106,6 +106,12 @@ export const MenuSider = [
         label: "Product Barcode",
         roles: [groupRolesConfig.admin, groupRolesConfig.productBarcode],
       },
+      {
+        key: `products/product-shelf`,
+        icon: <ControlOutlined />,
+        label: "Product Shelf",
+        roles: [groupRolesConfig.admin, groupRolesConfig.productBarcode],
+      },
     ],
   },
   {

@@ -16,34 +16,27 @@ export const ProductShelfTable: React.FC<Props> = ({
 }) => {
   const columns = [
     {
-      title: "ProId",
+      title: "Shelf",
+      dataIndex: "shelfId",
+      key: "shelfId",
+      width: "20%",
+    },
+    {
+      title: "Pro",
       dataIndex: "proId",
       key: "proId",
-      width: "10%",
+      width: "20%",
     },
     {
-      title: "BarcodeId",
-      dataIndex: "barcodeId",
-      key: "barcodeId",
-      width: "25%",
-    },
-    {
-      title: "Barcode",
-      dataIndex: "barcode",
-      key: "Barcode",
-      width: "25%",
+      title: "Level",
+      dataIndex: "level",
+      key: "level",
+      width: "5%",
     },
     {
       title: "CreateAt",
       dataIndex: "createdAt",
       key: "createdAt",
-      width: "10%",
-      render: (value: string | Date) => formatDateTimeTh(value),
-    },
-    {
-      title: "UpdateAt",
-      dataIndex: "updatedAt",
-      key: "updatedAt",
       width: "10%",
       render: (value: string | Date) => formatDateTimeTh(value),
     },
@@ -56,7 +49,7 @@ export const ProductShelfTable: React.FC<Props> = ({
       columns={columns}
       pagination={managementData.pagination}
       onChange={onChangePagination}
-      rowKey={`barcodeId`}
+      rowKey={`id`}
     />
   );
 };

@@ -31,16 +31,16 @@ export const ProductShelfCreate: React.FC<Props> = ({
         wrapperCol={{ span: 18 }}
         onFinish={onFinish}
       >
-        <Form.Item
-          label="บาร์โค้ด :"
-          name={"barcode"}
+        <Form.Item<ProductShelfCreateInput>
+          label="shelf :"
+          name={"shelfId"}
           className=" m-1"
           rules={[{ required: true, message: "โปรดระบุ" }]}
         >
           <Input />
         </Form.Item>
-        <Form.Item
-          label="ยูนิต :"
+        <Form.Item<ProductShelfCreateInput>
+          label="Pro :"
           name={"proId"}
           className=" m-1"
           rules={[{ required: true, message: "โปรดระบุ" }]}

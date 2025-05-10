@@ -49,6 +49,7 @@ export default function ProductShelfPage() {
       (Number(managementData.pagination.current) - 1) *
       Number(managementData.pagination.pageSize);
     const take = Number(managementData.pagination.pageSize);
+    console.log(managementData)
     const result = await productShelfServices.findAll(
       managementData.params,
       skip,
@@ -58,6 +59,7 @@ export default function ProductShelfPage() {
       ...managementData,
       dataProductShelf: result.data,
       dataProductShelfCount: result.total,
+      pagination: { ...managementData.pagination, total: result.total },
       loading: false,
     });
   };
@@ -82,8 +84,9 @@ export default function ProductShelfPage() {
   };
 
   const onFinish = async (event: ProductShelfCreateInput) => {
-    const productCreate = await productShelfServices.create({
+    await productShelfServices.create({
       ...event,
+      level: 1,
     });
     message.success("create success");
     form.resetFields();
@@ -95,13 +98,13 @@ export default function ProductShelfPage() {
     setManagementData({ ...managementData, statusModal: false });
   };
 
-  const onSubmitFilters = async (form: { barcode: ""; proId: "" }) => {
-    const { barcode, proId } = form;
+  const onSubmitFilters = async (form: ProductShelfCreateInput) => {
+    const { shelfId, proId } = form;
     setManagementData({
       ...managementData,
       params: {
-        barcode: barcode ? barcode : undefined,
-        proId: proId ? proId : undefined,
+        shelfId: shelfId ? { contains: shelfId } : undefined,
+        proId: proId ? { contains: proId } : undefined,
       },
       loading: true,
     });
@@ -112,7 +115,7 @@ export default function ProductShelfPage() {
       styles={{ body: { padding: 5 } }}
       title={
         <div className=" flex justify-between pb-2">
-          <div className=" font-bold text-2xl ">Product Barcode</div>
+          <div className=" font-bold text-2xl ">Product Shelf</div>
         </div>
       }
     >
@@ -129,16 +132,24 @@ export default function ProductShelfPage() {
           onFinish={onSubmitFilters}
         >
           <div className=" grid grid-cols-2 gap-2">
-            <Form.Item label="บาร์โค้ด :" name={"barcode"} className=" m-1">
+            <Form.Item<ProductShelfCreateInput>
+              label="Shelf :"
+              name={"shelfId"}
+              className=" m-1"
+            >
               <Input />
             </Form.Item>
-            <Form.Item label="ยูนิต :" name={"proId"} className=" m-1">
+            <Form.Item<ProductShelfCreateInput>
+              label="Pro :"
+              name={"proId"}
+              className=" m-1"
+            >
               <Input />
             </Form.Item>
           </div>
           <div className=" flex justify-end">
             <Form.Item className=" m-1">
-              <Button htmlType="submit">ยืนยัน</Button>
+              <Button htmlType="submit">ค้นหา</Button>
             </Form.Item>
           </div>
         </Form>
