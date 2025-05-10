@@ -1,0 +1,63 @@
+import { Button, Form, FormInstance, Input, Modal, Space } from "antd";
+import React from "react";
+import {
+  ProductShelfCreateInput,
+  TmanageDataProductShelf,
+} from "../common/product-barcode.type";
+
+type Props = {
+  managementData: TmanageDataProductShelf;
+  onCancelModal: () => void;
+  form: FormInstance;
+  onFinish: (event: ProductShelfCreateInput) => void;
+};
+
+export const ProductShelfCreate: React.FC<Props> = ({
+  form,
+  onFinish,
+  managementData,
+  onCancelModal,
+}) => {
+  return (
+    <Modal
+      title={managementData.titleModal}
+      open={managementData.statusModal}
+      onCancel={onCancelModal}
+      footer={[]}
+    >
+      <Form
+        form={form}
+        labelCol={{ span: 6 }}
+        wrapperCol={{ span: 18 }}
+        onFinish={onFinish}
+      >
+        <Form.Item
+          label="บาร์โค้ด :"
+          name={"barcode"}
+          className=" m-1"
+          rules={[{ required: true, message: "โปรดระบุ" }]}
+        >
+          <Input />
+        </Form.Item>
+        <Form.Item
+          label="ยูนิต :"
+          name={"proId"}
+          className=" m-1"
+          rules={[{ required: true, message: "โปรดระบุ" }]}
+        >
+          <Input />
+        </Form.Item>
+        <div className=" flex justify-end">
+          <Form.Item className=" m-1">
+            <Space>
+              <Button type="primary" htmlType="submit">
+                ยืนยัน
+              </Button>
+              <Button onClick={onCancelModal}>ยกเลิก</Button>
+            </Space>
+          </Form.Item>
+        </div>
+      </Form>
+    </Modal>
+  );
+};

@@ -57,6 +57,7 @@ export default function ProductBarcodePage() {
       ...managementData,
       dataProductBarcode: result.data,
       dataProductBarcodeCount: result.total,
+      pagination: { total: result.total },
       loading: false,
     });
   };
@@ -100,8 +101,8 @@ export default function ProductBarcodePage() {
     setManagementData({
       ...managementData,
       params: {
-        barcode: barcode ? barcode : undefined,
-        proId: proId ? proId : undefined,
+        barcode: barcode ? { contains: barcode } : undefined,
+        proId: proId ? { contains: proId } : undefined,
       },
       loading: true,
     });
