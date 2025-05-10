@@ -132,8 +132,6 @@ export const BillDetailList: React.FC<Props> = ({
     <div className="  pt-5">
       <div className="flex px-2 pb-2">
         <Button
-          color="primary"
-          variant="outlined"
           className={pageType === "ALL" ? "hidden" : ""}
           // size="small"
           onClick={() => {
@@ -144,8 +142,6 @@ export const BillDetailList: React.FC<Props> = ({
           รายการทั้งหมด
         </Button>
         <Button
-          color="primary"
-          variant="outlined"
           className={pageType === "PAGE" ? "hidden" : ""}
           // size="small"
           onClick={() => {

@@ -133,7 +133,7 @@ export default function ProductBarcodePage() {
             <Form.Item label="บาร์โค้ด :" name={"barcode"} className=" m-1">
               <Input />
             </Form.Item>
-            <Form.Item label="ยูนิต :" name={"proId"} className=" m-1">
+            <Form.Item label="รหัสสินค้า :" name={"proId"} className=" m-1">
               <Input />
             </Form.Item>
           </div>

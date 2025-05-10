@@ -51,7 +51,7 @@ export default function Page() {
       rangeDate: "threedays",
     },
     titleModal: "",
-    loading: true,
+    loading: false,
     statusModal: false,
     dataBill: [],
     dataBillCount: 0,
@@ -60,27 +60,50 @@ export default function Page() {
   const [dataBillDetail, setDataBillDetail] = useState<any>();
 
   useEffect(() => {
-    formFilter.setFieldValue("date", [
-      dayjs(new Date()).startOf("date").subtract(3, "day"),
-      dayjs(new Date()).endOf("date").add(3, "day"),
-    ]);
-    formFilter.setFieldValue("rangeDate", "threedays");
+    const saved = localStorage.getItem("search-form");
+    if (!saved) {
+      formFilter.setFieldValue("date", [
+        dayjs(new Date()).startOf("date").subtract(3, "day"),
+        dayjs(new Date()).endOf("date").add(3, "day"),
+      ]);
+      formFilter.setFieldValue("rangeDate", "threedays");
+      setManagementData({
+        ...managementData,
+        pagination: { current: 1, pageSize: 100 },
+        loading: true,
+      });
+    } else {
+      const searchJson = JSON.parse(saved);
+      if (searchJson.date) {
+        searchJson.date = [
+          dayjs(searchJson.date[0]),
+          dayjs(searchJson.date[1]),
+        ];
+      }
+      formFilter.setFieldsValue(searchJson);
+      setManagementData({
+        ...managementData,
+        pagination: { current: 1, pageSize: 100 },
+        params: searchJson,
+        loading: true,
+      });
+    }
   }, []);
 
   useEffect(() => {
     if (managementData.loading) featchData();
   }, [managementData.loading]);
 
-  useEffect(() => {
-    const saved = localStorage.getItem("my-form-data");
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (parsed.date) {
-        parsed.date = [dayjs(parsed.date[0]), dayjs(parsed.date[1])];
-      }
-      formFilter.setFieldsValue(parsed);
-    }
-  }, [formFilter]);
+  // useEffect(() => {
+  //   const saved = localStorage.getItem("search-form");
+  //   if (saved) {
+  //     const parsed = JSON.parse(saved);
+  //     if (parsed.date) {
+  //       parsed.date = [dayjs(parsed.date[0]), dayjs(parsed.date[1])];
+  //     }
+  //     formFilter.setFieldsValue(parsed);
+  //   }
+  // }, [formFilter]);
 
   const featchData = async () => {
     const skip =
@@ -109,7 +132,7 @@ export default function Page() {
       params: event,
       loading: true,
     });
-    localStorage.setItem("my-form-data", JSON.stringify(event));
+    localStorage.setItem("search-form", JSON.stringify(event));
   };
 
   const showConfirm = async (id: number) => {
