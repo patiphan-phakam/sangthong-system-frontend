@@ -176,6 +176,7 @@ export default function PageCheckById() {
       checkStatus: "COMPLETE",
       rowpri: events.rowpri ? events.rowpri.toString() : null,
       rowsec: events.rowsec ? events.rowsec.toString() : null,
+      readStatus: null,
     });
     message.success("สำเร็จ");
     try {

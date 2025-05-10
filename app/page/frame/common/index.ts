@@ -175,4 +175,5 @@ export type TransportationRouteListCheckDetail = {
   storeName: string;
   rowpri?: string;
   rowsec?: string;
+  readStatus?: string;
 };

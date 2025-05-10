@@ -12,19 +12,27 @@ import {
   message,
 } from "antd";
 import React from "react";
-import { TdataTransport } from "../../common";
+import {
+  TdataTransport,
+  TransportationRouteListCheckDetail,
+} from "../../common";
 import { RcFile, UploadFile } from "antd/es/upload";
 
 export interface props {
   optionsTrasportion: any;
-  onFilter: (value: string) => void;
-  transPortData: { data: any[]; total: number };
+  onFilter: (value: { trid: string }) => void;
+  transPortData: { data: TransportationRouteListCheckDetail[]; total: number };
   pagination: any;
   onChangePagination: (pagination: TablePaginationConfig) => void;
   imageFilesChecklist: {
     [key: string]: UploadFile[];
   };
   setImageFilesChecklist: (value: any) => void;
+  updateStatusFrameDetail: (
+    frameId: string,
+    frameBillId: string,
+    values: TransportationRouteListCheckDetail
+  ) => void;
 }
 
 const TableReadcheck: React.FC<props> = ({
@@ -35,9 +43,8 @@ const TableReadcheck: React.FC<props> = ({
   onChangePagination,
   imageFilesChecklist,
   setImageFilesChecklist,
+  updateStatusFrameDetail,
 }): React.ReactElement => {
-  console.log(transPortData);
-
   const handleChangeImageFiles =
     (Images: string) =>
     ({ fileList }: { fileList: UploadFile[] }) => {
@@ -49,7 +56,6 @@ const TableReadcheck: React.FC<props> = ({
     };
   const beforeUploadImageFiles = (frameId: string) => (file: RcFile) => {
     const currentFiles = imageFilesChecklist[frameId] || [];
-
     const isDuplicate = currentFiles.some(
       (imageFile: UploadFile) => imageFile.name === file.name
     );
@@ -75,39 +81,50 @@ const TableReadcheck: React.FC<props> = ({
     },
     {
       title: "แถว",
-      dataIndex: "",
-      key: "",
+      dataIndex: "fdBillId",
+      key: "fdBillId",
+      render: (
+        e: string,
+        events: TransportationRouteListCheckDetail,
+        index: number
+      ) => {
+        console.log(events);
+
+        return events.rowpri && events.rowsec
+          ? `${events.rowpri} . ${events.rowsec}`
+          : "0 . 0";
+      },
     },
     {
       title: "รหัสร้าน",
-      dataIndex: "",
-      key: "",
+      dataIndex: "fdBillId",
+      key: "fdBillId",
       align: "center",
     },
     {
       title: "ชื่อร้าน",
-      dataIndex: "",
-      key: "",
-      align: "center",
+      dataIndex: "storeName",
+      key: "storeName",
     },
     {
       title: "จำนวนลัง",
-      dataIndex: "",
-      key: "",
+      dataIndex: "numberCrates",
+      key: "numberCrates",
       align: "center",
-    },
-    {
-      title: "คนสร้าง",
-      dataIndex: "cusName",
-      key: "cusName",
-      align: "center",
+      render: (e: string) => {
+        return e ? e : "0";
+      },
     },
     {
       title: "รูปภาพ",
-      dataIndex: "id",
-      key: "id",
+      dataIndex: "fdBillId",
+      key: "fdBillId",
       align: "center",
-      render: (id: string, record: TdataTransport, index: number) => (
+      render: (
+        id: string,
+        record: TransportationRouteListCheckDetail,
+        index: number
+      ) => (
         <>
           <Upload
             accept="image/png, image/jpeg"
@@ -125,26 +142,34 @@ const TableReadcheck: React.FC<props> = ({
     },
     {
       title: "",
-      dataIndex: "",
-      key: "",
+      dataIndex: "fdFrameId",
+      key: "fdFrameId",
       align: "center",
-      render: (frameId: string, record: TdataTransport, index: number) => (
+      render: (
+        frameId: string,
+        record: TransportationRouteListCheckDetail,
+        index: number
+      ) => (
         <>
-          <Button type="primary">ยืนยัน</Button>
+          <Button
+            type="primary"
+            onClick={() =>
+              updateStatusFrameDetail(record.fdFrameId, record.fdBillId, record)
+            }
+            disabled={record.readStatus === "COMPLETE" ? true : false}
+          >
+            ยืนยัน
+          </Button>
         </>
       ),
     },
   ];
   return (
     <div>
-      <Form layout="vertical" name="framForm" onFinish={onFilter}>
+      <Form layout="vertical" name="frameForm" onFinish={onFilter}>
         <div className=" grid md:grid-cols-4   gap-2">
           <div>
-            <Form.Item<any>
-              label={`สายขนส่ง :`}
-              name={`TptlId`}
-              className="m-0"
-            >
+            <Form.Item<any> label={`สายขนส่ง :`} name={`trid`} className="m-0">
               <Select
                 optionFilterProp="label"
                 allowClear
@@ -163,9 +188,12 @@ const TableReadcheck: React.FC<props> = ({
           size="small"
           dataSource={transPortData.data}
           columns={columns}
-          pagination={{ ...pagination, total: pagination.total }}
+          pagination={{ ...pagination, total: transPortData.total }}
           onChange={onChangePagination}
-          rowKey="id"
+          rowClassName={(record) =>
+            record.readStatus === "COMPLETE" ? "row-read" : "row-unread"
+          }
+          rowKey="fdBillId"
           scroll={{ x: "max-content" }}
         />
       </div>

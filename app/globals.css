@@ -41,3 +41,7 @@
 .bg-red-important {
   @apply bg-red-500 text-white !important;
 }
+
+.row-read {
+  background-color: rgb(133, 219, 133); /* light teal */
+}

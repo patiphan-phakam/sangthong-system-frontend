@@ -11,11 +11,18 @@ import CarDetail from "./components/select-car";
 import TableReadcheck from "./components/select-driver";
 import useAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import CarManagementService from "../../car-management/cars/services";
+
+import FrameServices from "../services/index.service";
 import TransportationServices from "../../transportation-line/services/index.service";
 import { RcFile } from "antd/es/upload";
+import {
+  TransportationRouteListCheck,
+  TransportationRouteListCheckDetail,
+} from "../common";
 
 const ReadCheckPage: React.FC = (): React.ReactElement => {
   const useAuth = useAxiosAuth();
+  const frameservices = FrameServices(useAuth);
   const carmanagementservice = CarManagementService(useAuth);
   const transportationServices = TransportationServices(useAuth);
   const [loading, setLoading] = useState<boolean>(true);
@@ -24,15 +31,11 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
   const [imageFilesChecklist, setImageFilesChecklist] = useState<{
     [key: string]: UploadFile[];
   }>({});
-
-  console.log(imageFilesChecklist);
-
   const [transPortId, setTransPortId] = useState<string>("");
   const [transPortData, setTransPortData] = useState<{
-    data: any[];
+    data: TransportationRouteListCheckDetail[];
     total: number;
   }>({ data: [], total: 0 });
-
   const [optionsCars, setOptionsCars] = useState<
     { value: string; label: string }[]
   >([]);
@@ -46,34 +49,64 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
   });
 
   useEffect(() => {
+    if (loading) fecthData();
+  }, [loading, transPortId]);
+  useEffect(() => {
     fecthMasterData();
-    if (loading === true) fecthData();
-  }, [loading]);
+  }, []);
+
+  const fecthData = async () => {
+    const skip = (Number(pagination.current) - 1) * Number(pagination.pageSize);
+    const take = Number(pagination.pageSize);
+    if (transPortId) {
+      const listCheckDetail =
+        await frameservices.transportationRouteDetailListCheckDetailById(
+          transPortId,
+          skip,
+          take
+        );
+      const mapdata = listCheckDetail.data.map(
+        (item: TransportationRouteListCheckDetail, index: number) => ({
+          ...item,
+          id: index,
+        })
+      );
+      setTransPortData({
+        data: mapdata,
+        total: listCheckDetail.total[0].count || 0,
+      });
+    } else {
+      setTransPortData({
+        data: [],
+        total: 0,
+      });
+    }
+    setLoading(false);
+  };
 
   const fecthMasterData = async () => {
     const response = await carmanagementservice.findAllCar();
-    const transportations =
-      await transportationServices.findTransportsOptions();
-    const transportationsOptions = transportations.map((e) => {
-      return { value: e.tptlId, label: e.name };
-    });
+    const transportations = await frameservices.transportationRouteOptions();
+    const transportationsOptions = transportations.map(
+      (e: TransportationRouteListCheck) => {
+        return { value: e.trid, label: e.detailnames };
+      }
+    );
     setOptionsTrasportion(transportationsOptions);
     setOptionsCars(response);
   };
 
-  const fecthData = async () => {
-    const findAll = await transportationServices.findTransportsLineByTptlId(
-      transPortId
-    );
-    setTransPortData(findAll);
-    setLoading(false);
-  };
-  const onFilter = (event: any) => {
-    setPagination({
-      current: 1,
-      pageSize: 10,
-    });
-    setTransPortId(event.TptlId);
+  const onFilter = (event: { trid: string }) => {
+    const { trid } = event;
+    if (trid) {
+      setTransPortId(trid);
+      setPagination({
+        current: 1,
+        pageSize: 10,
+      });
+    } else {
+      setTransPortId("");
+    }
     setLoading(true);
   };
 
@@ -105,6 +138,37 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
     return false;
   };
 
+  const updateStatusFrameDetail = async (
+    frameId: string,
+    frameBillId: string,
+    values: TransportationRouteListCheckDetail
+  ) => {
+    const fileList = imageFilesChecklist[imageFilesChecklist.idNumber as any];
+    const updateStatus = await frameservices.updateListCheck(
+      values.fdFrameId,
+      values.fdBillId,
+      {
+        checkStatus: null,
+        rowpri: null,
+        rowsec: null,
+        readStatus: "COMPLETE",
+      }
+    );
+    if (updateStatus) {
+      if (fileList.length) {
+        fileList.map(async (file, index) => {
+          let formData: any = new FormData();
+          formData.append("file", file.originFileObj);
+          await frameservices.uploadFrameBillImages(
+            String(frameId),
+            String(frameBillId),
+            formData
+          );
+        });
+      }
+    }
+  };
+
   return (
     <div>
       <Card
@@ -133,6 +197,7 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
           onChangePagination={onChangePagination}
           imageFilesChecklist={imageFilesChecklist}
           setImageFilesChecklist={setImageFilesChecklist}
+          updateStatusFrameDetail={updateStatusFrameDetail}
         />
       </Card>
     </div>

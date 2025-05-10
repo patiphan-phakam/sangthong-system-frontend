@@ -59,7 +59,12 @@ export interface ITFrameServices {
   updateListCheck: (
     frameId: string,
     billId: string,
-    data: { checkStatus: string; rowpri: string; rowsec: string }
+    data: {
+      checkStatus: string | null;
+      rowpri: string | null;
+      rowsec: string | null;
+      readStatus: string | null;
+    }
   ) => Promise<any>;
 }
 
@@ -175,8 +180,11 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
         .catch(({ err }) => err);
     },
     updateListCheck: async (frameId, billId, data) => {
+      const cleanedData = Object.fromEntries(
+        Object.entries(data).filter(([_, value]) => value !== null)
+      );
       return await axiosInstance
-        .patch(`${frameDetail}/${frameId}/${billId}`, data)
+        .patch(`${frameDetail}/${frameId}/${billId}`, cleanedData)
         .then(({ data }) => data)
         .catch(({ err }) => err);
     },

@@ -31,8 +31,6 @@ const CarDetail: React.FC<props> = ({
   beforUploadImageFiles,
   imageFiles,
 }): React.ReactElement => {
-  console.log(carDetail);
-
   return (
     <div>
       <Form layout="vertical" name="framForm">
