@@ -173,4 +173,6 @@ export type TransportationRouteListCheckDetail = {
   fdBillId: string;
   cusIdMembersoft: string;
   storeName: string;
+  rowpri?: string;
+  rowsec?: string;
 };

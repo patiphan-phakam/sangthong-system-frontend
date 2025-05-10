@@ -54,8 +54,13 @@ export interface ITFrameServices {
     skip: number
   ) => Promise<{
     data: TransportationRouteListCheckDetail[];
-    total: number;
+    total: { count: number }[];
   }>;
+  updateListCheck: (
+    frameId: string,
+    billId: string,
+    data: { checkStatus: string; rowpri: string; rowsec: string }
+  ) => Promise<any>;
 }
 
 const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
@@ -166,6 +171,12 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
             params: { take, skip },
           }
         )
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
+    updateListCheck: async (frameId, billId, data) => {
+      return await axiosInstance
+        .patch(`${frameDetail}/${frameId}/${billId}`, data)
         .then(({ data }) => data)
         .catch(({ err }) => err);
     },
