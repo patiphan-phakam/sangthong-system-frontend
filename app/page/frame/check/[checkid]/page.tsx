@@ -67,7 +67,6 @@ export default function PageCheckById() {
   }, [checkid, managementData.loading]);
 
   const fetchData = async () => {
-    console.log(checkid);
     if (checkid) {
       const skip =
         (Number(managementData.pagination.current) - 1) *
@@ -87,11 +86,8 @@ export default function PageCheckById() {
             id: index,
           })
         ),
-        pagination: {
-          ...managementData.pagination,
-          total: listCheckDetail.total,
-        },
         loading: false,
+        dataCount: listCheckDetail.total[0].count || 0,
       });
       // const frameCarImages = await frameServices.findFrameCarImagesByFramelId(
       //   String(frameid)
@@ -175,10 +171,14 @@ export default function PageCheckById() {
     const query = { frameId: String(checkid), billId };
     const res = await frameServices.findFrameBillImage(query);
   }
-  const handleSubmit = async (events: any, frameId: string) => {
+  const handleSubmit = async (events: any, record: any) => {
+    await frameServices.updateListCheck(record.fdFrameId, record.fdBillId, {
+      checkStatus: "COMPLETE",
+      rowpri: events.rowpri ? events.rowpri.toString() : null,
+      rowsec: events.rowsec ? events.rowsec.toString() : null,
+    });
+    message.success("สำเร็จ");
     try {
-      console.log(events);
-      console.log(frameId);
       setManagementData({
         ...managementData,
         loading: true,

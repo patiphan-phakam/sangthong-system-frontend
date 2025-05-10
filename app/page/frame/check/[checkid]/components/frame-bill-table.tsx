@@ -33,7 +33,7 @@ type Props = {
   handdleDeleteImage: (bciId: string) => void;
   frameDetailData: TFrameDetail[];
   form: FormInstance;
-  handleSubmit: (values: any, status: string) => void;
+  handleSubmit: (values: any, record: any) => void;
 };
 
 export const FrameBillTable: React.FC<Props> = ({
@@ -43,9 +43,6 @@ export const FrameBillTable: React.FC<Props> = ({
   form,
   handleSubmit,
 }) => {
-  const handleClickSubmit = (value: any, frameId: string) => {
-    handleSubmit(value, frameId);
-  };
   const columns: TableProps<TransportationRouteListCheckDetail>["columns"] = [
     {
       title: "No",
@@ -98,11 +95,11 @@ export const FrameBillTable: React.FC<Props> = ({
       ),
     },
     {
-      title: "จำนวนคลัง",
-      dataIndex: "fdFrameId",
-      key: "fdFrameId",
+      title: "จำนวนลัง",
+      dataIndex: "numberCrates",
+      key: "numberCrates",
       render: (_, row, index) => (
-        <Form.Item name={["items", index, "stock"]}>
+        <Form.Item name={["items", index, "numberCrates"]}>
           <InputNumber placeholder="Please Input" className="w-full" />
         </Form.Item>
       ),
@@ -111,17 +108,33 @@ export const FrameBillTable: React.FC<Props> = ({
       title: "กรอกแถว",
       dataIndex: "fdFrameId",
       key: "fdFrameId",
-      render: (_, row, index) => (
-        <div className="flex justify-start items-end gap-2">
-          <Form.Item name={["items", index, "row-1"]} className="w-full">
-            <Select placeholder="Please Select" options={optionNumber} />
-          </Form.Item>
-          {`.`}
-          <Form.Item name={["items", index, "row-2"]} className="w-full">
-            <Select placeholder="Please Select" options={optionNumber} />
-          </Form.Item>
-        </div>
-      ),
+      render: (_, row, index) => {
+        form.setFieldsValue({
+          items: {
+            [index]: {
+              rowpri: row.rowpri,
+              rowsec: row.rowsec,
+            },
+          },
+        });
+        return (
+          <>
+            <div className="flex justify-start items-end gap-2">
+              <Form.Item name={["items", index, "rowpri"]} className="w-full">
+                <Select placeholder="Please Select" options={optionNumber} />
+              </Form.Item>
+              {`.`}
+              <Form.Item name={["items", index, "rowsec"]} className="w-full">
+                <Select
+                  defaultValue={row.rowsec}
+                  placeholder="Please Select"
+                  options={optionNumber}
+                />
+              </Form.Item>
+            </div>
+          </>
+        );
+      },
     },
     {
       title: "",
@@ -132,7 +145,7 @@ export const FrameBillTable: React.FC<Props> = ({
         const handleRowSubmit = async () => {
           try {
             const values = await form.validateFields([["items", index]]);
-            handleClickSubmit(values.items[index], row.fdFrameId);
+            handleSubmit(values.items[index], row);
           } catch (err) {
             console.warn("❌ Validation failed:", err);
           }
