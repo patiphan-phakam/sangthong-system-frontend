@@ -57,6 +57,7 @@ export default function ProductBarcodePage() {
       ...managementData,
       dataProductBarcode: result.data,
       dataProductBarcodeCount: result.total,
+      pagination: { total: result.total },
       loading: false,
     });
   };
@@ -100,8 +101,8 @@ export default function ProductBarcodePage() {
     setManagementData({
       ...managementData,
       params: {
-        barcode: barcode ? barcode : undefined,
-        proId: proId ? proId : undefined,
+        barcode: barcode ? { contains: barcode } : undefined,
+        proId: proId ? { contains: proId } : undefined,
       },
       loading: true,
     });
@@ -138,7 +139,7 @@ export default function ProductBarcodePage() {
           </div>
           <div className=" flex justify-end">
             <Form.Item className=" m-1">
-              <Button htmlType="submit">ยืนยัน</Button>
+              <Button htmlType="submit">ค้นหา</Button>
             </Form.Item>
           </div>
         </Form>
