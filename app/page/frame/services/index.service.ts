@@ -35,6 +35,7 @@ export interface ITFrameServices {
     billId: string,
     form: any
   ) => Promise<any>;
+  uploadFrameTrIdImages: (trId: string, form: any) => Promise<any>;
   deleteFrameBillImages: (bciId: string) => Promise<any>;
   transportationRouteListCheck: (
     take: number,
@@ -43,6 +44,10 @@ export interface ITFrameServices {
   ) => Promise<{ data: TransportationRouteListCheck[]; total: number }>;
   transportationRouteOptions: () => Promise<TransportationRouteListCheck[]>;
   transportationRouteCreateArgs: (
+    data: TransportationRouteCreateInput
+  ) => Promise<any>;
+  transportationRouteUpdateArgs: (
+    trId: string,
     data: TransportationRouteCreateInput
   ) => Promise<any>;
   transportationRouteDetailCreateManyInput: (
@@ -73,6 +78,7 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
   const frameDetail = "api/frame-detail";
   const frameCarImagesUrl = "api/frame-car-images";
   const frameBillImagesUrl = "api/frame-bill-images";
+  const transportationImagesUrl = "api/transportation-route-car-images";
   const transportationRouteUrl = "api/transportation-route";
   const transportationRouteDetailUrl = "api/transportation-route-detail";
   return {
@@ -136,6 +142,16 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
         .then(({ data }) => data)
         .catch(({ err }) => err);
     },
+    uploadFrameTrIdImages: async (trId, data) => {
+      return await axiosInstance
+        .post(`${transportationImagesUrl}/upload/${trId}`, data, {
+          headers: {
+            "Content-Type": " multipart/form-data",
+          },
+        })
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
     deleteFrameBillImages: async (bciId: string) => {
       return await axiosInstance
         .delete(`${frameBillImagesUrl}/${bciId}`)
@@ -159,6 +175,12 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
     transportationRouteCreateArgs: async (data) => {
       return await axiosInstance
         .post(`${transportationRouteUrl}`, { data })
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
+    transportationRouteUpdateArgs: async (trId, data) => {
+      return await axiosInstance
+        .patch(`${transportationRouteUrl}/${trId}`, data)
         .then(({ data }) => data)
         .catch(({ err }) => err);
     },

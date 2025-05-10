@@ -140,10 +140,10 @@ export type TBillsTranfer = {
 
 export type TransportationRouteCreateInput = {
   trId?: string;
-  name: string;
-  createBy: string;
-  carRegistration: string;
-  carMileage: string;
+  name?: string;
+  createBy?: string;
+  carRegistration?: string;
+  carMileage?: string;
   createdAt?: Date | string;
   updatedAt?: Date | string;
 };

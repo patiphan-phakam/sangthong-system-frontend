@@ -21,6 +21,7 @@ export interface props {
   handleChangeImageFiles: (fielslist: any) => void;
   beforUploadImageFiles: (value: RcFile) => void;
   imageFiles: UploadFile[];
+  onchangeCarmile: (value: string) => void;
 }
 
 const CarDetail: React.FC<props> = ({
@@ -30,6 +31,7 @@ const CarDetail: React.FC<props> = ({
   handleChangeImageFiles,
   beforUploadImageFiles,
   imageFiles,
+  onchangeCarmile,
 }): React.ReactElement => {
   return (
     <div>
@@ -109,7 +111,7 @@ const CarDetail: React.FC<props> = ({
                   name={`carMileNew`}
                   className="m-0"
                 >
-                  <Input />
+                  <Input onChange={(e) => onchangeCarmile(e.target.value)} />
                 </Form.Item>
               </div>
               <div>

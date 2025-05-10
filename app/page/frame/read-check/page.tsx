@@ -1,5 +1,6 @@
 "use client";
 import {
+  Button,
   Card,
   message,
   TablePaginationConfig,
@@ -39,6 +40,7 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
   const [optionsCars, setOptionsCars] = useState<
     { value: string; label: string }[]
   >([]);
+  const [carMiles, setcarMiles] = useState<string>("");
   const [optionsTrasportion, setOptionsTrasportion] = useState<
     { value: string; label: string }[]
   >([]);
@@ -138,12 +140,16 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
     return false;
   };
 
+  const onchangeCarmile = (value: string) => {
+    setcarMiles(value);
+  };
+
   const updateStatusFrameDetail = async (
     frameId: string,
     frameBillId: string,
     values: TransportationRouteListCheckDetail
   ) => {
-    const fileList = imageFilesChecklist[imageFilesChecklist.idNumber as any];
+    const fileList = imageFilesChecklist[frameBillId as any];
     const updateStatus = await frameservices.updateListCheck(
       values.fdFrameId,
       values.fdBillId,
@@ -155,7 +161,7 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
       }
     );
     if (updateStatus) {
-      if (fileList.length) {
+      if (fileList.length > 0) {
         fileList.map(async (file, index) => {
           let formData: any = new FormData();
           formData.append("file", file.originFileObj);
@@ -167,6 +173,38 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
         });
       }
     }
+    setImageFilesChecklist({});
+    setLoading(true);
+  };
+
+  const updateStatusTransport = async () => {
+    if (!carMiles && imageFiles.length === 0) {
+      message.error(`กรุณากรอกเลขไมล์ หรือ อัปโหลดรูปด้วยครับ`);
+      return false;
+    }
+    const data = {
+      carMileage: carDetail.carMileage.toString(),
+      carRegistration: carMiles.toString(),
+    };
+    const updateStatus = await frameservices.transportationRouteUpdateArgs(
+      transPortId,
+      data
+    );
+    if (updateStatus) {
+      if (imageFiles.length > 0) {
+        imageFiles.map(async (file, index) => {
+          let formData: any = new FormData();
+          formData.append("file", file.originFileObj);
+          await frameservices.uploadFrameTrIdImages(
+            String(transPortId),
+            formData
+          );
+        });
+      }
+    }
+    setImageFiles([]);
+    setcarMiles("");
+    setLoading(true);
   };
 
   return (
@@ -186,6 +224,7 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
           handleChangeImageFiles={handleChangeImageFiles}
           beforUploadImageFiles={beforUploadImageFiles}
           imageFiles={imageFiles}
+          onchangeCarmile={onchangeCarmile}
         />
       </Card>
       <Card>
@@ -199,6 +238,17 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
           setImageFilesChecklist={setImageFilesChecklist}
           updateStatusFrameDetail={updateStatusFrameDetail}
         />
+        <div className="flex justify-end">
+          <Button
+            disabled={
+              transPortId && Object.keys(carDetail).length > 0 ? false : true
+            }
+            type="primary"
+            onClick={updateStatusTransport}
+          >
+            ยืนยัน
+          </Button>
+        </div>
       </Card>
     </div>
   );
