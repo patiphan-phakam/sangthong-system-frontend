@@ -104,7 +104,7 @@ export const BillDetailList: React.FC<Props> = ({
           // size="small"
           onClick={() => {
             setPageType("PAGE");
-            onChangePage({ page: 1, pageSize: 25 });
+            onChangePage({ page: 1, pageSize: 50 });
           }}
         >
           รายการแต่ละหน้า
@@ -171,7 +171,17 @@ export const BillDetailList: React.FC<Props> = ({
                       />
                     </div>
                     <div className="w-11/12 text-xs">
-                      <div className="mb-2 font-bold text-md underline">{`${detail.proNo}: ${detail.proName}`}</div>
+                      <div className="mb-2 font-bold text-md underline">
+                        {managementData.pagination &&
+                          managementData.pagination?.current &&
+                          managementData.pagination?.pageSize &&
+                          (managementData.pagination?.current - 1) *
+                            managementData.pagination?.pageSize +
+                            indexRow +
+                            1}
+                        {". "}
+                        {`${detail.proNo}: ${detail.proName}`}
+                      </div>
                       <div className="flex justify-between">
                         <div>
                           <Tag>{` ${

@@ -66,7 +66,7 @@ export default function PageDetail() {
     pagination: {
       total: 0,
       current: 1,
-      pageSize: 25,
+      pageSize: 50,
     },
     params: { billId: params.billid },
     loading: false,
