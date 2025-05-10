@@ -466,14 +466,23 @@ export default function PageDetail() {
               ...managementData,
               loading: true,
             });
+            console.log(detail.proName.replace(/[^a-zA-Z0-9ก-ฮะ-์\s]/g, ""));
             await playAudio(
               detail.proName.replace(/[^a-zA-Z0-9ก-ฮะ-์\s]/g, ""),
               useAxiosAuth
             );
-            await playAudio(
-              `จำนวน ${data.proNum} ${data.proUnit}`,
-              useAxiosAuth
-            );
+            console.log(detail.billUnitDetail);
+            const playUnit = detail.billUnitDetail
+              ? detail.billUnitDetail
+                  .map((unitDetail) =>
+                    Number(unitDetail.num) > 0
+                      ? `${unitDetail.num} ${unitDetail.unit} `
+                      : ""
+                  )
+                  .join(" ")
+              : "";
+
+            await playAudio(`จำนวน ${playUnit}`, useAxiosAuth);
             setLoadingSave(false);
           }
         }
