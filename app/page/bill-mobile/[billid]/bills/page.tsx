@@ -471,7 +471,6 @@ export default function PageDetail() {
               detail.proName.replace(/[^a-zA-Z0-9ก-ฮะ-์\s]/g, ""),
               useAxiosAuth
             );
-            console.log(detail.billUnitDetail);
             const playUnit = detail.billUnitDetail
               ? detail.billUnitDetail
                   .map((unitDetail) =>

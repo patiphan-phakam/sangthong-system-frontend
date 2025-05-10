@@ -430,6 +430,9 @@ export default function PageDetail() {
 
   async function onConfirmBillDetail(bcdId: string): Promise<void> {
     const data = billDetailValues.find((data) => data.bcdId === bcdId);
+    const detail = managementData.dataBillDetail.find(
+      (data) => data.bcdId === bcdId
+    );
     if (data) {
       let newProPriceTotal = data.proPriceTotal || 0;
       const oldProPriceTotal = data.proPriceTotal || 0;
@@ -488,8 +491,17 @@ export default function PageDetail() {
               }
             );
           }
-
-          await playAudio(`${data.proNum} ${data.proUnit}`, useAxiosAuth);
+          const playUnit =
+            detail && detail.billUnitDetail
+              ? detail.billUnitDetail
+                  .map((unitDetail) =>
+                    Number(unitDetail.num) > 0
+                      ? `${unitDetail.num} ${unitDetail.unit} `
+                      : ""
+                  )
+                  .join(" ")
+              : "";
+          await playAudio(playUnit, useAxiosAuth);
           message.success("อัพเดทข้อมูลสำเร็จ");
           changeTab(tabType);
         })
