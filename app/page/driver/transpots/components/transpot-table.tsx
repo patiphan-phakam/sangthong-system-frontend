@@ -11,12 +11,14 @@ export interface props {
   onChangePagination: (pagination: TablePaginationConfig) => void;
   pagination: TablePaginationConfig;
   dataSource: { data: TransportationRouteListCheck[]; total: number };
+  onShowBillList: (trid: string) => void;
 }
 
 const TranspotsTables: React.FC<props> = ({
   onChangePagination,
   pagination,
   dataSource,
+  onShowBillList,
 }): React.ReactElement => {
   console.log(dataSource);
 
@@ -54,19 +56,19 @@ const TranspotsTables: React.FC<props> = ({
     },
     {
       title: "เช็ครายการ",
-      dataIndex: "frameId",
-      key: "frameId",
+      dataIndex: "trid",
+      key: "trid",
       align: "center",
-      render: (transpotid: string, record: TdataTransport, index: number) => (
-        <Link href={`/page/driver/transpots/${transpotid}`}>
-          <Button type="link">แสดง</Button>
-        </Link>
+      render: (trid: string, record: TdataTransport, index: number) => (
+        <Button type="link" onClick={() => onShowBillList(trid)}>
+          แสดง
+        </Button>
       ),
     },
     {
       title: "ดำเนินการ",
-      dataIndex: "frameId",
-      key: "frameId",
+      dataIndex: "trid",
+      key: "trid",
       align: "center",
       render: (transpotid: string, record: TdataTransport, index: number) => (
         <Link href={`/page/driver/transpots/${transpotid}`}>

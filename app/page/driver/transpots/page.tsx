@@ -1,5 +1,5 @@
 "use client";
-import { Card, Form, TablePaginationConfig } from "antd";
+import { Card, Form, Modal, TablePaginationConfig } from "antd";
 import React, { useEffect, useState } from "react";
 import { TranspotsFilters } from "./components/transpot-filter";
 import TranspotsTables from "./components/transpot-table";
@@ -7,6 +7,7 @@ import {
   TdataTransport,
   TdataTransportCreateDto,
   TransportationRouteListCheck,
+  TransportationRouteListCheckDetail,
 } from "../../frame/common";
 import CarServices from "../../car-management/cars/services";
 import TransportationServices from "../../transportation-line/services/index.service";
@@ -14,6 +15,7 @@ import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { ITypeCar } from "../../car-management/cars/common";
 import dayjs from "dayjs";
 import FrameServices from "../../frame/services/index.service";
+import TranspotsBillTables from "./components/transpot-bill-table";
 
 const TranspotsPage: React.FC = ({}): React.ReactElement => {
   const useAxiosAuth = UseAxiosAuth();
@@ -32,6 +34,16 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
   });
   const [dataSource, setDataSource] = useState<{
     data: TransportationRouteListCheck[];
+    total: number;
+  }>({ data: [], total: 0 });
+
+  const [billPagination, setBillPagination] = useState<TablePaginationConfig>({
+    total: 0,
+    current: 1,
+    pageSize: 10,
+  });
+  const [billDataSource, setBillDataSource] = useState<{
+    data: TransportationRouteListCheckDetail[];
     total: number;
   }>({ data: [], total: 0 });
   const [search, setSearch] = useState<any>({});
@@ -87,6 +99,25 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
   const onChangePagination = (pagination: TablePaginationConfig) => {
     setPagination({ ...pagination });
   };
+  async function onShowBillList(trid: string) {
+    const skip =
+      (Number(billPagination.current) - 1) * Number(billPagination.pageSize);
+    const take = Number(billPagination.pageSize);
+    const dataList =
+      await frameservices.transportationRouteDetailListCheckDetailById(
+        trid,
+        take,
+        skip,
+        "readcheck"
+      );
+    if (dataList) {
+      setBillDataSource({
+        data: dataList.data,
+        total: dataList.total[0].count || 0,
+      });
+    }
+  }
+
   return (
     <div>
       <Card
@@ -110,9 +141,22 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
             onChangePagination={onChangePagination}
             pagination={pagination}
             dataSource={dataSource}
+            onShowBillList={onShowBillList}
           />
         </Card>
       </div>
+      {billDataSource.data.length > 0 && (
+        <div>
+          <Modal
+            width={"1200px"}
+            open={billDataSource.data.length > 0 ? true : false}
+            footer={false}
+            onCancel={() => setBillDataSource({ data: [], total: 0 })}
+          >
+            <TranspotsBillTables dataSource={billDataSource} />
+          </Modal>
+        </div>
+      )}
     </div>
   );
 };
