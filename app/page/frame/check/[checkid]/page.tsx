@@ -76,7 +76,8 @@ export default function PageCheckById() {
         await frameServices.transportationRouteDetailListCheckDetailById(
           String(checkid),
           skip,
-          take
+          take,
+          "checkdetail"
         );
       setManagementData({
         ...managementData,

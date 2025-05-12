@@ -2,6 +2,7 @@
 import {
   Button,
   Card,
+  Form,
   message,
   TablePaginationConfig,
   UploadFile,
@@ -22,6 +23,9 @@ import {
 } from "../common";
 
 const ReadCheckPage: React.FC = (): React.ReactElement => {
+  const [formCar] = Form.useForm();
+  const [formDetail] = Form.useForm();
+
   const useAuth = useAxiosAuth();
   const frameservices = FrameServices(useAuth);
   const carmanagementservice = CarManagementService(useAuth);
@@ -42,8 +46,9 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
   >([]);
   const [carMiles, setcarMiles] = useState<string>("");
   const [optionsTrasportion, setOptionsTrasportion] = useState<
-    { value: string; label: string }[]
+    { value: string; label: string; createAt: string }[]
   >([]);
+  const [messageApi, contextHolder] = message.useMessage();
   const [pagination, setPagination] = useState<TablePaginationConfig>({
     total: 0,
     current: 1,
@@ -65,7 +70,8 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
         await frameservices.transportationRouteDetailListCheckDetailById(
           transPortId,
           skip,
-          take
+          take,
+          "readcheck"
         );
       const mapdata = listCheckDetail.data.map(
         (item: TransportationRouteListCheckDetail, index: number) => ({
@@ -91,7 +97,7 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
     const transportations = await frameservices.transportationRouteOptions();
     const transportationsOptions = transportations.map(
       (e: TransportationRouteListCheck) => {
-        return { value: e.trid, label: e.detailnames };
+        return { value: e.trid, label: e.detailnames, createAt: e.createAt };
       }
     );
     setOptionsTrasportion(transportationsOptions);
@@ -134,7 +140,7 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
     if (
       imageFiles.find((imageFile: UploadFile) => imageFile.name === file.name)
     ) {
-      message.warning(`ชื่อไฟล์ ${file.name} ซ้ำ`);
+      messageApi.warning(`ชื่อไฟล์ ${file.name} ซ้ำ`);
       return false;
     }
     return false;
@@ -161,7 +167,7 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
       }
     );
     if (updateStatus) {
-      if (fileList.length > 0) {
+      if (fileList && fileList.length > 0) {
         fileList.map(async (file, index) => {
           let formData: any = new FormData();
           formData.append("file", file.originFileObj);
@@ -173,18 +179,20 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
         });
       }
     }
+    messageApi.success(`update Success`);
     setImageFilesChecklist({});
     setLoading(true);
   };
 
   const updateStatusTransport = async () => {
-    if (!carMiles && imageFiles.length === 0) {
-      message.error(`กรุณากรอกเลขไมล์ หรือ อัปโหลดรูปด้วยครับ`);
+    if (!carMiles || imageFiles.length === 0) {
+      messageApi.error(`กรุณากรอกเลขไมล์ หรือ อัปโหลดรูปด้วยครับ`);
       return false;
     }
     const data = {
-      carMileage: carDetail.carMileage.toString(),
-      carRegistration: carMiles.toString(),
+      carMileage: carMiles.toString(),
+      carRegistration: carDetail.carRegistration.toString(),
+      carID: carDetail.carID,
     };
     const updateStatus = await frameservices.transportationRouteUpdateArgs(
       transPortId,
@@ -202,6 +210,8 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
         });
       }
     }
+    messageApi.success(`update Success`);
+    formCar.resetFields(["carMileNew"]);
     setImageFiles([]);
     setcarMiles("");
     setLoading(true);
@@ -209,6 +219,7 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
 
   return (
     <div>
+      {contextHolder}
       <Card
         title={
           <div className="flex justify-between pb-2">
@@ -225,6 +236,7 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
           beforUploadImageFiles={beforUploadImageFiles}
           imageFiles={imageFiles}
           onchangeCarmile={onchangeCarmile}
+          formCar={formCar}
         />
       </Card>
       <Card>
@@ -237,6 +249,7 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
           imageFilesChecklist={imageFilesChecklist}
           setImageFilesChecklist={setImageFilesChecklist}
           updateStatusFrameDetail={updateStatusFrameDetail}
+          formDetail={formDetail}
         />
         <div className="flex justify-end">
           <Button

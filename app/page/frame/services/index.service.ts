@@ -42,7 +42,13 @@ export interface ITFrameServices {
     skip: number,
     params: any
   ) => Promise<{ data: TransportationRouteListCheck[]; total: number }>;
+
   transportationRouteOptions: () => Promise<TransportationRouteListCheck[]>;
+  transportationRouteListFromDriver: (
+    take: number,
+    skip: number,
+    params: any
+  ) => Promise<{ data: TransportationRouteListCheck[]; total: number }>;
   transportationRouteCreateArgs: (
     data: TransportationRouteCreateInput
   ) => Promise<any>;
@@ -56,7 +62,8 @@ export interface ITFrameServices {
   transportationRouteDetailListCheckDetailById: (
     trId: string,
     take: number,
-    skip: number
+    skip: number,
+    checkType: string
   ) => Promise<{
     data: TransportationRouteListCheckDetail[];
     total: { count: number }[];
@@ -179,6 +186,14 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
         .then(({ data }) => data)
         .catch(({ err }) => err);
     },
+    transportationRouteListFromDriver: async (take, skip, params) => {
+      return await axiosInstance
+        .get(`${transportationRouteUrl}/find-list-from-driver`, {
+          params: { take, skip, query: params },
+        })
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
     transportationRouteCreateArgs: async (data) => {
       return await axiosInstance
         .post(`${transportationRouteUrl}`, { data })
@@ -197,12 +212,17 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
         .then(({ data }) => data)
         .catch(({ err }) => err);
     },
-    transportationRouteDetailListCheckDetailById: async (trId, take, skip) => {
+    transportationRouteDetailListCheckDetailById: async (
+      trId,
+      take,
+      skip,
+      checkType
+    ) => {
       return await axiosInstance
         .get(
           `${transportationRouteDetailUrl}/findListCheckDetailById/${trId}`,
           {
-            params: { take, skip },
+            params: { take, skip, checkType },
           }
         )
         .then(({ data }) => data)
