@@ -73,6 +73,7 @@ const TableReadcheck: React.FC<props> = ({
         [Images]: fileList,
       }));
     };
+
   const beforeUploadImageFiles = (frameId: string) => (file: RcFile) => {
     const currentFiles = imageFilesChecklist[frameId] || [];
     const isDuplicate = currentFiles.some(
@@ -84,7 +85,7 @@ const TableReadcheck: React.FC<props> = ({
       return Upload.LIST_IGNORE; // ignore file, don't add to list
     }
 
-    return false; // prevent auto upload, but allow file in list
+    return false;
   };
 
   const checktrnlineDropdown = (dates: any) => {
@@ -92,14 +93,11 @@ const TableReadcheck: React.FC<props> = ({
       setFilteredOptions([]);
       return;
     }
-
     const [start, end] = dates;
-
     const filtered = optionsTrasportion.filter((item: any) => {
       const createdAt = dayjs(item.createdAt);
-      return createdAt.isBetween(start, end, "day", "[]"); // inclusive range
+      return createdAt.isBetween(start, end, "day", "[]");
     });
-
     setFilteredOptions(filtered);
   };
   const columns: any = [
@@ -254,7 +252,7 @@ const TableReadcheck: React.FC<props> = ({
           rowClassName={(record) =>
             record.readStatus === "COMPLETE" ? "row-read" : "row-unread"
           }
-          rowKey="fdBillId"
+          rowKey="id"
           scroll={{ x: "max-content" }}
         />
       </div>

@@ -192,7 +192,7 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
     const data = {
       carMileage: carMiles.toString(),
       carRegistration: carDetail.carRegistration.toString(),
-      // carID: carDetail.carID,
+      carID: carDetail.carID,
     };
     const updateStatus = await frameservices.transportationRouteUpdateArgs(
       transPortId,
