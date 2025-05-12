@@ -42,7 +42,13 @@ export interface ITFrameServices {
     skip: number,
     params: any
   ) => Promise<{ data: TransportationRouteListCheck[]; total: number }>;
+
   transportationRouteOptions: () => Promise<TransportationRouteListCheck[]>;
+  transportationRouteListFromDriver: (
+    take: number,
+    skip: number,
+    params: any
+  ) => Promise<{ data: TransportationRouteListCheck[]; total: number }>;
   transportationRouteCreateArgs: (
     data: TransportationRouteCreateInput
   ) => Promise<any>;
@@ -170,6 +176,14 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
     transportationRouteOptions: async () => {
       return await axiosInstance
         .get(`${transportationRouteUrl}/find-options`)
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
+    transportationRouteListFromDriver: async (take, skip, params) => {
+      return await axiosInstance
+        .get(`${transportationRouteUrl}/find-list-from-driver`, {
+          params: { take, skip, query: params },
+        })
         .then(({ data }) => data)
         .catch(({ err }) => err);
     },

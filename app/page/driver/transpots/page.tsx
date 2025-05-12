@@ -1,55 +1,65 @@
 "use client";
-import { Card, Form, TablePaginationConfig } from "antd";
+import { Card, Form, Modal, TablePaginationConfig } from "antd";
 import React, { useEffect, useState } from "react";
 import { TranspotsFilters } from "./components/transpot-filter";
 import TranspotsTables from "./components/transpot-table";
-import { TdataTransport, TdataTransportCreateDto } from "../../frame/common";
+import {
+  TdataTransport,
+  TdataTransportCreateDto,
+  TransportationRouteListCheck,
+  TransportationRouteListCheckDetail,
+} from "../../frame/common";
 import CarServices from "../../car-management/cars/services";
 import TransportationServices from "../../transportation-line/services/index.service";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { ITypeCar } from "../../car-management/cars/common";
 import dayjs from "dayjs";
+import FrameServices from "../../frame/services/index.service";
+import TranspotsBillTables from "./components/transpot-bill-table";
 
 const TranspotsPage: React.FC = ({}): React.ReactElement => {
-  const [formFilter] = Form.useForm();
   const useAxiosAuth = UseAxiosAuth();
+
+  const [formFilter] = Form.useForm();
   const carServices = CarServices(useAxiosAuth);
   const transportationServices = TransportationServices(useAxiosAuth);
+  const frameservices = FrameServices(useAxiosAuth);
   const [carDetails, setCarDetails] = useState<ITypeCar[]>([]);
   const [transportations, setTransportations] = useState<TdataTransport[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(false);
   const [pagination, setPagination] = useState<TablePaginationConfig>({
     total: 0,
     current: 1,
     pageSize: 10,
   });
-  const [dataSource, setDataSource] = useState<any>([]);
+  const [dataSource, setDataSource] = useState<{
+    data: TransportationRouteListCheck[];
+    total: number;
+  }>({ data: [], total: 0 });
 
+  const [billPagination, setBillPagination] = useState<TablePaginationConfig>({
+    total: 0,
+    current: 1,
+    pageSize: 10,
+  });
+  const [billDataSource, setBillDataSource] = useState<{
+    data: TransportationRouteListCheckDetail[];
+    total: number;
+  }>({ data: [], total: 0 });
+  const [search, setSearch] = useState<any>({});
   useEffect(() => {
     if (loading) fethData();
   }, [loading]);
 
   const fethData = async () => {
-    const data = {
-      data: [
-        {
-          id: 6,
-          frameId: "ecd2b5ae-77c4-423a-b927-c9ea92ae18d5",
-          carId: "00210e8b-b65a-4485-b686-323f459fb0af",
-          frameStatus: "COMPLETE",
-          userId: "87b3af29-69be-487e-bb7a-6f5d52875a4b",
-          createdAt: "2025-02-22T08:31:35.304Z",
-          updatedAt: "2025-02-22T08:31:35.304Z",
-          tptlId: "d345bba8-af43-4a9e-8fec-3afef651a24f",
-          carName: "TOYOTA-REVO",
-          tptlName: "ลำนารายณ์(3)",
-          carMileage: 1,
-          carRegistration: "ST-5534",
-        },
-      ],
-      total: 1,
-    };
-    setDataSource(data);
+    const skip = (Number(pagination.current) - 1) * Number(pagination.pageSize);
+    const take = Number(pagination.pageSize);
+    const transportations =
+      await frameservices.transportationRouteListFromDriver(take, skip, search);
+    if (transportations) {
+      setDataSource(transportations);
+      setPagination({ ...pagination, total: transportations.total });
+    }
     setLoading(false);
   };
 
@@ -82,11 +92,32 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
         },
       };
     }
+    setSearch(params);
+    setLoading(true);
   };
 
   const onChangePagination = (pagination: TablePaginationConfig) => {
     setPagination({ ...pagination });
   };
+  async function onShowBillList(trid: string) {
+    const skip =
+      (Number(billPagination.current) - 1) * Number(billPagination.pageSize);
+    const take = Number(billPagination.pageSize);
+    const dataList =
+      await frameservices.transportationRouteDetailListCheckDetailById(
+        trid,
+        take,
+        skip,
+        "readcheck"
+      );
+    if (dataList) {
+      setBillDataSource({
+        data: dataList.data,
+        total: dataList.total[0].count || 0,
+      });
+    }
+  }
+
   return (
     <div>
       <Card
@@ -110,9 +141,22 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
             onChangePagination={onChangePagination}
             pagination={pagination}
             dataSource={dataSource}
+            onShowBillList={onShowBillList}
           />
         </Card>
       </div>
+      {billDataSource.data.length > 0 && (
+        <div>
+          <Modal
+            width={"1200px"}
+            open={billDataSource.data.length > 0 ? true : false}
+            footer={false}
+            onCancel={() => setBillDataSource({ data: [], total: 0 })}
+          >
+            <TranspotsBillTables dataSource={billDataSource} />
+          </Modal>
+        </div>
+      )}
     </div>
   );
 };
