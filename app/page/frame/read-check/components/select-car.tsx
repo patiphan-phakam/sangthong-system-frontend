@@ -10,6 +10,7 @@ import {
   Input,
   Upload,
   UploadFile,
+  FormInstance,
 } from "antd";
 import { RcFile } from "antd/es/upload";
 import React, { useState } from "react";
@@ -22,6 +23,7 @@ export interface props {
   beforUploadImageFiles: (value: RcFile) => void;
   imageFiles: UploadFile[];
   onchangeCarmile: (value: string) => void;
+  formCar: FormInstance;
 }
 
 const CarDetail: React.FC<props> = ({
@@ -32,10 +34,11 @@ const CarDetail: React.FC<props> = ({
   beforUploadImageFiles,
   imageFiles,
   onchangeCarmile,
+  formCar,
 }): React.ReactElement => {
   return (
     <div>
-      <Form layout="vertical" name="framForm">
+      <Form layout="vertical" name="framForm" form={formCar}>
         <div className=" grid md:grid-cols-4   gap-2">
           <div>
             <Form.Item<any> label={`รถยนต์ :`} name={`carId`} className="m-0">
