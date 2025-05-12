@@ -1,6 +1,15 @@
-import { Button, DatePicker, Form, FormInstance, Input, Modal } from "antd";
+import {
+  Button,
+  DatePicker,
+  Form,
+  FormInstance,
+  Input,
+  Modal,
+  Select,
+} from "antd";
 import React from "react";
 import { CarOutlined } from "@ant-design/icons";
+import { TdataTransport } from "@/app/page/frame/common";
 
 const { RangePicker } = DatePicker;
 
@@ -9,6 +18,7 @@ export interface props {
   onSubmitSave: (form: any) => void;
   setOpenModalAdd: (status: boolean) => void;
   openModalAdd: boolean;
+  transportations: TdataTransport[];
 }
 
 export const DriverCalendarCreate: React.FC<props> = ({
@@ -16,6 +26,7 @@ export const DriverCalendarCreate: React.FC<props> = ({
   setOpenModalAdd,
   openModalAdd,
   formAdd,
+  transportations,
 }) => {
   return (
     <>
@@ -43,16 +54,26 @@ export const DriverCalendarCreate: React.FC<props> = ({
           layout="vertical"
           autoComplete="off"
           onFinish={onSubmitSave}>
-          <Form.Item name={`dirverName`} label={`ชื่อ :`} required>
-            <Input />
+          <Form.Item
+            name={`transportId`}
+            label={`ชื่อ :`}
+            rules={[{ required: true, message: "กรุณากรอกข้อมูล" }]}>
+            <Select
+              options={transportations.map((transpot) => ({
+                value: transpot.tptlId,
+                label: ` ${transpot.name}`,
+              }))}
+            />
           </Form.Item>
-          <Form.Item name={`driverDate`} label={`วันที่ :`} required>
+          <Form.Item name={`date`} label={`วันที่ :`} required>
             <RangePicker
               showTime={{ format: "HH:mm" }}
               style={{ width: "100%" }}
             />
           </Form.Item>
-
+          <Form.Item name={`note`} label={`หมายเหตุ :`}>
+            <Input.TextArea />
+          </Form.Item>
           <div className="flex justify-end gap-2">
             <Form.Item>
               <Button
