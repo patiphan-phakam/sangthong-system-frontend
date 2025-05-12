@@ -1,4 +1,7 @@
-import { TdataTransport } from "@/app/page/frame/common";
+import {
+  TdataTransport,
+  TransportationRouteListCheck,
+} from "@/app/page/frame/common";
 import { formatDate } from "@/utils";
 import { Button, Table, TablePaginationConfig } from "antd";
 import Link from "next/link";
@@ -7,7 +10,7 @@ import React from "react";
 export interface props {
   onChangePagination: (pagination: TablePaginationConfig) => void;
   pagination: TablePaginationConfig;
-  dataSource: any;
+  dataSource: { data: TransportationRouteListCheck[]; total: number };
 }
 
 const TranspotsTables: React.FC<props> = ({
@@ -29,38 +32,24 @@ const TranspotsTables: React.FC<props> = ({
           : "",
     },
     {
-      title: "รถยนต์",
-      dataIndex: "carName",
-      key: "carName",
+      title: "สายขนส่ง",
+      dataIndex: "detailnames",
+      key: "detailnames",
     },
     {
-      title: "เลขไมล์",
-      dataIndex: "carMileage",
-      key: "carMileage",
+      title: "จำนวนชิ้น",
+      dataIndex: "piecesNum",
+      key: "piecesNum",
     },
     {
-      title: "ทะเบียนรถ",
-      dataIndex: "carRegistration",
-      key: "carRegistration",
+      title: "จำนวนลัง",
+      dataIndex: "cratesNum",
+      key: "cratesNum",
     },
-    {
-      title: "ชื่อสายขนส่ง",
-      dataIndex: "tptlName",
-      key: "tptlName",
-    },
-
     {
       title: "วันที่สร้าง",
-      dataIndex: "createdAt",
-      key: "createdAt",
-      align: "center",
-      render: (date: string) => formatDate(date),
-    },
-    {
-      title: "วันที่แก้ไข",
-      dataIndex: "updatedAt",
-      key: "updatedAt",
-      align: "center",
+      dataIndex: "createAt",
+      key: "createAt",
       render: (date: string) => formatDate(date),
     },
     {
@@ -71,6 +60,17 @@ const TranspotsTables: React.FC<props> = ({
       render: (transpotid: string, record: TdataTransport, index: number) => (
         <Link href={`/page/driver/transpots/${transpotid}`}>
           <Button type="link">แสดง</Button>
+        </Link>
+      ),
+    },
+    {
+      title: "ดำเนินการ",
+      dataIndex: "frameId",
+      key: "frameId",
+      align: "center",
+      render: (transpotid: string, record: TdataTransport, index: number) => (
+        <Link href={`/page/driver/transpots/${transpotid}`}>
+          <Button type="link">เลือก</Button>
         </Link>
       ),
     },
