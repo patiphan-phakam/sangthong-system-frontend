@@ -62,7 +62,8 @@ export interface ITFrameServices {
   transportationRouteDetailListCheckDetailById: (
     trId: string,
     take: number,
-    skip: number
+    skip: number,
+    checkType: string
   ) => Promise<{
     data: TransportationRouteListCheckDetail[];
     total: { count: number }[];
@@ -204,12 +205,17 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
         .then(({ data }) => data)
         .catch(({ err }) => err);
     },
-    transportationRouteDetailListCheckDetailById: async (trId, take, skip) => {
+    transportationRouteDetailListCheckDetailById: async (
+      trId,
+      take,
+      skip,
+      checkType
+    ) => {
       return await axiosInstance
         .get(
           `${transportationRouteDetailUrl}/findListCheckDetailById/${trId}`,
           {
-            params: { take, skip },
+            params: { take, skip, checkType },
           }
         )
         .then(({ data }) => data)

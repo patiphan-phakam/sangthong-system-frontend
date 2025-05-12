@@ -1,8 +1,4 @@
-import { formatDate, formatTime } from "@/utils";
 import {
-  Col,
-  Row,
-  Image,
   Form,
   Select,
   Button,
@@ -10,13 +6,18 @@ import {
   TablePaginationConfig,
   Upload,
   message,
+  DatePicker,
+  FormInstance,
 } from "antd";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   TdataTransport,
   TransportationRouteListCheckDetail,
 } from "../../common";
 import { RcFile, UploadFile } from "antd/es/upload";
+import dayjs from "dayjs";
+import isBetween from "dayjs/plugin/isBetween";
+dayjs.extend(isBetween);
 
 export interface props {
   optionsTrasportion: any;
@@ -33,6 +34,7 @@ export interface props {
     frameBillId: string,
     values: TransportationRouteListCheckDetail
   ) => void;
+  formDetail: FormInstance;
 }
 
 const TableReadcheck: React.FC<props> = ({
@@ -44,7 +46,24 @@ const TableReadcheck: React.FC<props> = ({
   imageFilesChecklist,
   setImageFilesChecklist,
   updateStatusFrameDetail,
+  formDetail,
 }): React.ReactElement => {
+  const { RangePicker } = DatePicker;
+  const [filteredOptions, setFilteredOptions] = useState([]);
+
+  useEffect(() => {
+    const createdAt = formDetail.getFieldValue("createdAt");
+    if (createdAt && createdAt.length === 2) {
+      const [start, end] = createdAt;
+      const filtered = optionsTrasportion.filter((item: any) => {
+        const created = dayjs(item.createdAt);
+        return created.isBetween(dayjs(start), dayjs(end), "day", "[]");
+      });
+
+      setFilteredOptions(filtered);
+    }
+  }, [optionsTrasportion, formDetail]);
+
   const handleChangeImageFiles =
     (Images: string) =>
     ({ fileList }: { fileList: UploadFile[] }) => {
@@ -68,6 +87,21 @@ const TableReadcheck: React.FC<props> = ({
     return false; // prevent auto upload, but allow file in list
   };
 
+  const checktrnlineDropdown = (dates: any) => {
+    if (!dates) {
+      setFilteredOptions([]);
+      return;
+    }
+
+    const [start, end] = dates;
+
+    const filtered = optionsTrasportion.filter((item: any) => {
+      const createdAt = dayjs(item.createdAt);
+      return createdAt.isBetween(start, end, "day", "[]"); // inclusive range
+    });
+
+    setFilteredOptions(filtered);
+  };
   const columns: any = [
     {
       title: "ลำดับ",
@@ -88,17 +122,21 @@ const TableReadcheck: React.FC<props> = ({
         events: TransportationRouteListCheckDetail,
         index: number
       ) => {
-        console.log(events);
-
         return events.rowpri && events.rowsec
           ? `${events.rowpri} . ${events.rowsec}`
           : "0 . 0";
       },
     },
     {
-      title: "รหัสร้าน",
+      title: "รหัสบิล",
       dataIndex: "fdBillId",
       key: "fdBillId",
+      align: "center",
+    },
+    {
+      title: "รหัสร้าน",
+      dataIndex: "cusIdMembersoft",
+      key: "cusIdMembersoft",
       align: "center",
     },
     {
@@ -164,17 +202,40 @@ const TableReadcheck: React.FC<props> = ({
       ),
     },
   ];
+
   return (
     <div>
-      <Form layout="vertical" name="frameForm" onFinish={onFilter}>
+      <Form
+        form={formDetail}
+        layout="vertical"
+        name="frameForm"
+        onFinish={onFilter}
+        initialValues={{
+          createdAt: [
+            dayjs(new Date()).startOf("date"),
+            dayjs(new Date()).endOf("date"),
+          ],
+        }}
+      >
         <div className=" grid md:grid-cols-4   gap-2">
+          <Form.Item<any>
+            label={`วันที่สร้าง`}
+            name={`createdAt`}
+            className="m-0"
+          >
+            <RangePicker
+              format={"DD/MM/YYYY"}
+              className=" w-full"
+              onChange={checktrnlineDropdown}
+            />
+          </Form.Item>
           <div>
             <Form.Item<any> label={`สายขนส่ง :`} name={`trid`} className="m-0">
               <Select
                 optionFilterProp="label"
                 allowClear
                 placeholder={`Please Select`}
-                options={optionsTrasportion}
+                options={filteredOptions}
               />
             </Form.Item>
           </div>
@@ -183,12 +244,12 @@ const TableReadcheck: React.FC<props> = ({
           </div>
         </div>
       </Form>
-      <div>
+      <div className="mt-3 mb-3">
         <Table
           size="small"
           dataSource={transPortData.data}
           columns={columns}
-          pagination={{ ...pagination, total: transPortData.total }}
+          pagination={false}
           onChange={onChangePagination}
           rowClassName={(record) =>
             record.readStatus === "COMPLETE" ? "row-read" : "row-unread"
