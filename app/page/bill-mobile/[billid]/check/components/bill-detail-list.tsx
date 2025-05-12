@@ -233,14 +233,6 @@ export const BillDetailList: React.FC<Props> = ({
                     </div>
                     <div className="w-11/12 text-xs">
                       <div className="mb-2 font-bold text-md underline">
-                        {managementData.pagination &&
-                          managementData.pagination?.current &&
-                          managementData.pagination?.pageSize &&
-                          (managementData.pagination?.current - 1) *
-                            managementData.pagination?.pageSize +
-                            indexRow +
-                            1}
-                        {". "}
                         {`${detail.proNo}: ${detail.proName}`}{" "}
                       </div>
                       <div className=" w-full flex ">
