@@ -168,9 +168,7 @@ export const FrameBillTable: React.FC<Props> = ({
         size="small"
         rowKey={"id"}
         onChange={onChangePagination}
-        pagination={{
-          total: managementData.dataCount,
-        }}
+        pagination={false}
       />
       <div className="flex justify-end">
         <Button type="primary">ยืนยัน</Button>

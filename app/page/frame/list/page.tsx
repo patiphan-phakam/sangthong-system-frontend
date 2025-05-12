@@ -36,7 +36,7 @@ const TableDetailFrame: React.FC = (): React.ReactElement => {
       pagination: {
         total: 0,
         current: 1,
-        pageSize: 10,
+        pageSize: 150,
       },
       params: {
         createdAt: {

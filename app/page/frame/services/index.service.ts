@@ -71,6 +71,13 @@ export interface ITFrameServices {
       readStatus: string | null;
     }
   ) => Promise<any>;
+  updateFramDetail: (
+    frameId: string,
+    billId: string,
+    data: {
+      remark: string | null;
+    }
+  ) => Promise<any>;
 }
 
 const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
@@ -207,6 +214,12 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
       );
       return await axiosInstance
         .patch(`${frameDetail}/${frameId}/${billId}`, cleanedData)
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
+    updateFramDetail: async (frameId, billId, data) => {
+      return await axiosInstance
+        .patch(`${frameDetail}/${frameId}/${billId}`, data)
         .then(({ data }) => data)
         .catch(({ err }) => err);
     },

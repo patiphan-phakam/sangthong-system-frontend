@@ -53,7 +53,7 @@ export default function PageCheckById() {
       pagination: {
         total: 0,
         current: 1,
-        pageSize: 10,
+        pageSize: 1000,
       },
       titleModal: "",
       loading: true,

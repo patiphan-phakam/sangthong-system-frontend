@@ -50,6 +50,8 @@ type Props = {
   handleSaveImage: (billId: number, fileList: UploadFile[]) => void;
   handdleDeleteImage: (bciId: string) => void;
   frameDetailData: TFrameDetail[];
+  form: FormInstance;
+  handleSubmit: (values: any, record: any) => void;
 };
 
 export const FrameBillTable: React.FC<Props> = ({
@@ -64,6 +66,8 @@ export const FrameBillTable: React.FC<Props> = ({
   handleSaveImage,
   handdleDeleteImage,
   frameDetailData,
+  form,
+  handleSubmit,
 }) => {
   const handleChangeImage: UploadProps["onChange"] = ({
     fileList: newFileList,
@@ -112,58 +116,65 @@ export const FrameBillTable: React.FC<Props> = ({
     },
     {
       title: "จำนวนลัง",
-      dataIndex: "proNum",
-      key: "proNum",
-      render: () => <InputNumber min={0} />,
+      dataIndex: "numberCrates",
+      key: "numberCrates",
+      render: (_, record: any, index) => {
+        form.setFieldsValue({
+          items: {
+            [index]: {
+              numberCrates: record.numberCrates,
+              remark: record.remark,
+            },
+          },
+        });
+        return (
+          <Form.Item name={["items", index, "numberCrates"]}>
+            <InputNumber min={0} disabled />
+          </Form.Item>
+        );
+      },
     },
-    // {
-    //   title: "ชำระโดย",
-    //   dataIndex: "",
-    //   key: "",
-    //   render: () => (
-    //     <Select
-    //       size="middle"
-    //       className="w-full"
-    //       value={"เงินสด"}
-    //       options={[
-    //         { value: "เงินสด", label: "เงินสด" },
-    //         { value: "เช็ค", label: "เช็ค" },
-    //         { value: "เครดิต", label: "เครดิต" },
-    //         { value: "รอโอน", label: "เงินสด" },
-    //       ]}
-    //     />
-    //   ),
-    // },
-    // {
-    //   title: "ของคืน",
-    //   dataIndex: "",
-    //   key: "",
-    //   render: () => (
-    //     <TextArea
-    //       rows={1}
-    //       placeholder="ของคืน"
-    //       className="w-full "
-    //       size="small"
-    //     />
-    //   ),
-    // },
     {
       title: "หมายเหตุ",
-      dataIndex: "",
-      key: "",
-      render: () => (
-        <TextArea
-          rows={1}
-          placeholder="หมายเหตุ"
-          className="w-full "
-          size="small"
-        />
+      dataIndex: "remark",
+      key: "remark",
+      render: (_, record, index) => (
+        <Form.Item name={["items", index, "remark"]}>
+          <TextArea
+            rows={1}
+            placeholder="หมายเหตุ"
+            className="w-full "
+            size="small"
+          />
+        </Form.Item>
       ),
     },
     {
       title: "ประเภทการจัดส่ง",
       dataIndex: "deliveryStatus",
       key: "deliveryStatus",
+    },
+    {
+      title: "",
+      dataIndex: "id",
+      key: "id",
+      align: "center",
+      render: (_, row, index) => {
+        const handleRowSubmit = async () => {
+          try {
+            const values = await form.validateFields([["items", index]]);
+            handleSubmit(values.items[index], row);
+          } catch (err) {
+            console.warn("❌ Validation failed:", err);
+          }
+        };
+
+        return (
+          <Button onClick={handleRowSubmit} type="primary">
+            ยืนยัน
+          </Button>
+        );
+      },
     },
   ];
   return (
@@ -181,9 +192,7 @@ export const FrameBillTable: React.FC<Props> = ({
         scroll={{ x: "max-content" }}
         size="small"
         onChange={onChangePagination}
-        pagination={{
-          total: frameDetailData.length,
-        }}
+        pagination={false}
       />
       {/* </SortableContext></DndContext> */}
     </div>

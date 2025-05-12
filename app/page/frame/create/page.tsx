@@ -40,6 +40,7 @@ export default function CreateUserPage() {
   const [imageCars, setImageCars] = useState<UploadFile[]>([]);
   const [transportations, setTransportations] = useState<TdataTransport[]>([]);
   const [tptlIdValue, setTptlIdValue] = useState<string>("");
+  const [billDate, setBillDate] = useState<any[]>([]);
   const [dataBills, setDataBills] = useState<
     { key: string; title: string; description: string }[]
   >([]);
@@ -54,11 +55,14 @@ export default function CreateUserPage() {
   }, []);
 
   const getConfig = async () => {
+    const startDate = dayjs().startOf("day");
+    const endDate = dayjs().endOf("day");
     const cars = await carServices.findCarOptions();
     const transportations =
       await transportationServices.findTransportsOptions();
     setCarDetails(cars);
     setTransportations(transportations);
+    setBillDate([startDate, endDate]);
     createForm.setFieldValue("date", dayjs());
     setLoading(false);
   };
@@ -131,15 +135,10 @@ export default function CreateUserPage() {
 
   const onChangSelectLise = async (value: string) => {
     setTptlIdValue(value);
-    const startDate = dayjs().startOf("day");
-    const endDate = dayjs().endOf("day");
-    createForm.setFieldsValue({
-      billDate: [startDate, endDate],
-    });
     setLoadingTranfer(true);
     const resBillList = await transportationServices.findListBillByTptlId(
       value,
-      [startDate, endDate]
+      billDate
     );
     const formattedBills = resBillList.map(
       (item: TBillsTranfer, index: number) => ({
@@ -156,6 +155,7 @@ export default function CreateUserPage() {
 
   const onChangeDateBill = async (day: dayjs.Dayjs[]) => {
     if (tptlIdValue) {
+      setBillDate(day);
       setLoadingTranfer(true);
       await fetchAndSetBills(tptlIdValue, day);
     }
