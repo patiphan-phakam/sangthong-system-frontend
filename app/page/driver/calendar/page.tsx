@@ -6,14 +6,15 @@ import React, { useEffect, useState } from "react";
 import { DriverCalendarCreate } from "./components/create-modal";
 import { useForm } from "antd/es/form/Form";
 import TransportationServices from "../../transportation-line/services/index.service";
-import { Badge, Card, Descriptions, Modal, theme } from "antd";
+import { Badge, Button, Card, Descriptions, Modal, theme } from "antd";
 import { TdataTransport } from "../../frame/common";
 import DriverCalendarServices from "./services/index.service";
-import { TDriverCalendar } from "./types/driverCalendar.type";
+import { TDriverCalendar, TUser } from "./types/driverCalendar.type";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
 import { CalendarMode } from "antd/es/calendar/generateCalendar";
+import UserServices from "../../users-management/users/services/index.service";
 
 // Extend dayjs with plugins
 dayjs.extend(utc);
@@ -24,6 +25,7 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
   const { token } = theme.useToken();
   const [formAdd] = useForm();
   const useAxiosAuth = UseAxiosAuth();
+  const userServices = UserServices(useAxiosAuth);
   const transportationServices = TransportationServices(useAxiosAuth);
   const driverCalendarServices = DriverCalendarServices(useAxiosAuth);
   const [transportations, setTransportations] = useState<TdataTransport[]>([]);
@@ -33,6 +35,7 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
   const [selectedSchedule, setSelectedSchedule] =
     useState<TDriverCalendar | null>(null);
   const [scheduleData, setScheduleData] = useState<TDriverCalendar[]>([]);
+  const [userAll, setUserAll] = useState<TUser[]>([]);
   const [selectedMonth, setSelectedMonth] = useState<Dayjs>(dayjs());
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
@@ -47,6 +50,8 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
     const transportations =
       await transportationServices.findTransportsOptions();
     setTransportations(transportations);
+    const res = await userServices.findAllUser();
+    setUserAll(res);
   };
 
   useEffect(() => {
@@ -57,25 +62,30 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
     fetchData();
   }, [loading]);
 
-  const onSave = async (values: any) => {
-    const data = {
-      transportName: transportations.find(
-        (x) => x.tptlId === values["transportId"]
-      )?.name,
-      startDate: values["date"][0],
-      endDate: values["date"][1],
-      note: values["note"],
-      transportId: values["transportId"],
-    };
-    driverCalendarServices.create(data).finally(() => {
-      setLoading(true);
-      setOpenModalAdd(false);
+  const onSave = async () => {
+    formAdd.validateFields().then((values) => {
+      const data = {
+        transportName: transportations.find(
+          (x) => x.tptlId === values["transportId"]
+        )?.name,
+        startDate: values["date"][0],
+        endDate: values["date"][1],
+        note: values["note"],
+        transportId: values["transportId"],
+        userId: values["userId"],
+      };
+      driverCalendarServices.create(data).finally(() => {
+        setLoading(true);
+        setOpenModalAdd(false);
+      });
+      formAdd.resetFields();
     });
   };
 
   const onDelete = async (calendarId: string) => {
     driverCalendarServices.delete(calendarId).finally(() => {
       setLoading(true);
+      setIsModalOpen(false);
     });
   };
 
@@ -161,7 +171,9 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
                 <span
                   className="cursor-pointer text-xs hover:text-blue-500"
                   onClick={() => handleScheduleClick(schedule)}>
-                  {schedule.transportName}
+                  {`${schedule.transportName} (${
+                    schedule.user?.nickname || "No user"
+                  })`}
                 </span>
               }
             />
@@ -189,8 +201,9 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
           setOpenModalAdd={setOpenModalAdd}
           openModalAdd={openModalAdd}
           transportations={transportations}
+          userAll={userAll}
         />
-        <Calendar dateCellRender={dateCellRender} />
+        <Calendar cellRender={dateCellRender} />
       </Card>
 
       {selectedSchedule && (
@@ -209,10 +222,10 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
             </Descriptions.Item>
             {/* <Descriptions.Item label="Transport ID">
               {selectedSchedule.transportId}
-            </Descriptions.Item>
-            <Descriptions.Item label="Calendar ID">
-              {selectedSchedule.calendarId}
             </Descriptions.Item> */}
+            <Descriptions.Item label="User">
+              {selectedSchedule.user?.nickname || "No user"}
+            </Descriptions.Item>
             <Descriptions.Item label="Note">
               {selectedSchedule.note || "No notes"}
             </Descriptions.Item>
@@ -223,6 +236,14 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
               {dayjs(selectedSchedule.updatedAt).format("YYYY-MM-DD HH:mm")}
             </Descriptions.Item>
           </Descriptions>
+          <div className="flex justify-center m-2">
+            <Button
+              type="primary"
+              onClick={() => onDelete(selectedSchedule.calendarId)}
+              danger>
+              Delete
+            </Button>
+          </div>
         </Modal>
       )}
     </>

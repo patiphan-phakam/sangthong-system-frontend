@@ -10,15 +10,17 @@ import {
 import React from "react";
 import { CarOutlined } from "@ant-design/icons";
 import { TdataTransport } from "@/app/page/frame/common";
+import { TUser } from "../types/driverCalendar.type";
 
 const { RangePicker } = DatePicker;
 
 export interface props {
   formAdd: FormInstance;
-  onSubmitSave: (form: any) => void;
+  onSubmitSave: () => void;
   setOpenModalAdd: (status: boolean) => void;
   openModalAdd: boolean;
   transportations: TdataTransport[];
+  userAll: TUser[];
 }
 
 export const DriverCalendarCreate: React.FC<props> = ({
@@ -27,6 +29,7 @@ export const DriverCalendarCreate: React.FC<props> = ({
   openModalAdd,
   formAdd,
   transportations,
+  userAll,
 }) => {
   return (
     <>
@@ -55,8 +58,19 @@ export const DriverCalendarCreate: React.FC<props> = ({
           autoComplete="off"
           onFinish={onSubmitSave}>
           <Form.Item
-            name={`transportId`}
+            name={`userId`}
             label={`ชื่อ :`}
+            rules={[{ required: true, message: "กรุณากรอกข้อมูล" }]}>
+            <Select
+              options={userAll.map((user) => ({
+                value: user.userId,
+                label: user.nickname,
+              }))}
+            />
+          </Form.Item>
+          <Form.Item
+            name={`transportId`}
+            label={`สายขนส่ง :`}
             rules={[{ required: true, message: "กรุณากรอกข้อมูล" }]}>
             <Select
               options={transportations.map((transpot) => ({
