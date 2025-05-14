@@ -22,7 +22,7 @@ import {
   Row,
   Col,
 } from "antd";
-import React from "react";
+import React, { useState } from "react";
 import { checkBillStatus } from "@/utils/check-status";
 import { formatDateTime, formatNumberWithCommas } from "@/utils";
 import { ITypeCar } from "@/app/page/car-management/cars/common";
@@ -31,26 +31,128 @@ import { PlusOutlined } from "@ant-design/icons";
 import { RcFile } from "antd/es/upload";
 import { now } from "next-auth/client/_utils";
 import dayjs from "dayjs";
-import { ITFrameForm, TFrameCarImage } from "../../common";
+import {
+  ITFrameForm,
+  TFrameCarImage,
+  TFrameDetail,
+  TmanagementData,
+} from "../../common";
+import { useForm } from "antd/es/form/Form";
+import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
+import TransportServices from "@/app/page/transportation-line/services/index.service";
+import { useSession } from "next-auth/react";
+import FrameService from "../../services/index.service";
 
 type Props = {
   frameData: ITFrameForm;
   imageCars: TFrameCarImage[];
+  managementData: TmanagementData;
+  setManagementData: (managementData: TmanagementData) => void;
+  frameDetailData: TFrameDetail[];
 };
 
-export const FrameDetail: React.FC<Props> = ({ frameData, imageCars }) => {
+export const FrameDetail: React.FC<Props> = ({
+  frameData,
+  imageCars,
+  managementData,
+  setManagementData,
+  frameDetailData,
+}) => {
+  const [formAdd] = useForm();
+  const { data: session } = useSession();
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const useAxiosAuth = UseAxiosAuth();
+  const frameServices = FrameService(useAxiosAuth);
+  const transportServices = TransportServices(useAxiosAuth);
+  const [dataSource, setDataSource] = useState<
+    {
+      bill_id: string;
+      cus_id_membersoft: string;
+      store_name: string;
+      create_at: string;
+    }[]
+  >([]);
+  const [loading, setLoading] = useState<boolean>(false);
+
   const uploadButton = (
     <button style={{ border: 0, background: "none" }} type="button">
       <PlusOutlined />
       <div style={{ marginTop: 8 }}>Upload</div>
     </button>
   );
+
   const beforUploadImageFiles = (file: RcFile) => {
     return false;
   };
 
+  const showModal = () => {
+    setIsModalOpen(true);
+  };
+
+  const handleOk = async () => {
+    if (
+      frameDetailData.filter((item) => item.billId === dataSource[0].bill_id)
+        .length > 0
+    )
+      return message.warning("มีเลขที่บิลนี้อยู่แล้ว");
+
+    const dataCreate = [dataSource[0].bill_id] as string[];
+    const frameId = frameData.frameId;
+    if (frameId) {
+      await frameServices.createFrameDetailAll(frameId, dataCreate);
+    }
+    message.success("สำเร็จ");
+    formAdd.resetFields();
+    setDataSource([]);
+    setManagementData({ ...managementData, loading: true });
+    setIsModalOpen(false);
+  };
+
+  const handleCancel = () => {
+    formAdd.resetFields()
+    setDataSource([]);
+    setIsModalOpen(false);
+  };
+
+  const onSearch = async (form: { billId: string }) => {
+    setLoading(true);
+    const result = await transportServices.findListBillByBillId(form.billId);
+    setDataSource(result);
+    setLoading(false);
+  };
+
+  const columns: TableProps<{
+    bill_id: string;
+    cus_id_membersoft: string;
+    store_name: string;
+    create_at: string;
+  }>["columns"] = [
+    {
+      title: "เลขที่บิล",
+      dataIndex: "bill_id",
+      key: "bill_id",
+      align: "center",
+    },
+    {
+      title: "รหัสร้าน",
+      dataIndex: "cus_id_membersoft",
+      key: "cus_id_membersoft",
+      align: "center",
+    },
+    {
+      title: "ชื่อร้าน",
+      dataIndex: "store_name",
+      key: "store_name",
+    },
+  ];
+
   return (
     <ConfigProvider theme={{ components: { Form: { itemMarginBottom: 1 } } }}>
+      <div className=" flex justify-end ">
+        <Button type="primary" onClick={showModal}>
+          เพิ่ม
+        </Button>
+      </div>
       <Form className="pl-4">
         <Row gutter={[8, 8]}>
           <Col span={12}>
@@ -80,7 +182,6 @@ export const FrameDetail: React.FC<Props> = ({ frameData, imageCars }) => {
           </Col> */}
         </Row>
       </Form>
-
       {/* <div className="pl-4">
         <div className="mb-2">รูปภาพรถ :</div>
         <div className=" flex gap-2">
@@ -100,6 +201,39 @@ export const FrameDetail: React.FC<Props> = ({ frameData, imageCars }) => {
             ))}
         </div>
       </div> */}
+      <Modal
+        title="เพิ่มข้อมูล"
+        closable={{ "aria-label": "Custom Close Button" }}
+        open={isModalOpen}
+        onOk={handleOk}
+        onCancel={handleCancel}
+      >
+        <Form name="basic" form={formAdd} onFinish={onSearch}>
+          <Form.Item
+            label="เลขที่บิล"
+            name="billId"
+            rules={[{ required: true, message: "กรุณากรอก เลขที่บิล!" }]}
+          >
+            <Input />
+          </Form.Item>
+          <div className=" flex justify-end">
+            <Form.Item>
+              <Button type="primary" htmlType="submit" className=" m-2">
+                Search
+              </Button>
+            </Form.Item>
+          </div>
+          <Table
+            loading={loading}
+            dataSource={dataSource}
+            columns={columns}
+            rowKey="id"
+            scroll={{ x: "max-content" }}
+            size="small"
+            pagination={false}
+          />
+        </Form>
+      </Modal>
     </ConfigProvider>
   );
 };

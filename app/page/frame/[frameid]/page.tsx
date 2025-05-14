@@ -189,7 +189,14 @@ export default function CreateUserPage() {
       </Divider>
       <Card styles={{ body: { padding: "15px" } }}>
         {frameData && (
-          <FrameDetail frameData={frameData} imageCars={imageCars} key={1} />
+          <FrameDetail
+            frameData={frameData}
+            imageCars={imageCars}
+            key={1}
+            managementData={managementData}
+            setManagementData={setManagementData}
+            frameDetailData={frameDetailData}
+          />
         )}
         {frameData && (
           <Form form={form}>

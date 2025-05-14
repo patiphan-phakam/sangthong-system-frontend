@@ -35,6 +35,7 @@ export interface ITtransportServices {
   ) => Promise<any>;
   deleteTransport: (transportId: string) => Promise<any>;
   setTranspotLine: (tptlId: string, form: any[]) => Promise<any>;
+  findListBillByBillId: (billId: string) => Promise<any>;
 }
 
 const TransportServices = (
@@ -100,6 +101,11 @@ const TransportServices = (
         `${transportationLineUrl}/set/${transportId}`,
         from
       );
+    },
+    findListBillByBillId: async (billId) => {
+      return await axiosInstance
+        .get(`${transportationLineUrl}/listbillBybillId/${billId}`)
+        .then((res) => res.data);
     },
   };
 };

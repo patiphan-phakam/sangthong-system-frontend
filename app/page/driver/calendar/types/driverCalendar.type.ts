@@ -9,8 +9,16 @@ export type TDriverCalendar = {
   endTime?: Date | null;
   note?: string | null;
   userId?: string | null;
+  user?: TUser | null;
   createdAt: Date;
   updatedAt: Date;
+};
+
+export type TUser = {
+  userId: string;
+  name: string;
+  email: string;
+  nickname: string;
 };
 
 export type TDriverCalendarCreate = {
