@@ -249,14 +249,35 @@ export const BillDetailList: React.FC<Props> = ({
                         <div className="md:w-2/3">
                           <Tag color="#f10f68 ">
                             {
-                              <div className="font-bold">
-                                {`จำนวน ${detail.billDetail?.proNum ?? ""} ${
+                              <div>
+                                {`${detail.billDetail?.proNum ?? ""} ${
                                   detail.billDetail?.proUnit ?? ""
                                 }`}
                               </div>
                             }
                           </Tag>
                           <Tag color="#0f68f1">
+                            <div className="font-bold">
+                              {detail?.billUnitDetail &&
+                                detail.billUnitDetail
+                                  .filter(
+                                    (unitDetail) => Number(unitDetail.num) > 0
+                                  )
+                                  .map((unitDetail, index) => (
+                                    <Tag
+                                      key={`unit-${index}`}
+                                      color={
+                                        unitDetail.unit === "ลัง"
+                                          ? "#F10F0F"
+                                          : "#0f68f1"
+                                      }
+                                    >
+                                      <div className="font-bold">{`จำนวน ${unitDetail.num} ${unitDetail.unit}`}</div>
+                                    </Tag>
+                                  ))}
+                            </div>
+                          </Tag>
+                          {/* <Tag color="#0f68f1">
                             {
                               <div className=" font-bold">
                                 {detail?.billUnitDetail &&
@@ -267,7 +288,7 @@ export const BillDetailList: React.FC<Props> = ({
                                   )}
                               </div>
                             }
-                          </Tag>
+                          </Tag> */}
                           <Tag color="#f1870f">
                             {
                               <div className=" font-bold">
