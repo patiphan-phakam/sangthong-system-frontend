@@ -166,6 +166,7 @@ export type TransportationRouteListCheck = {
   createBy: string;
   createAt: string;
   detailnames: string;
+  carid?: string;
 };
 
 export type TransportationRouteListCheckDetail = {

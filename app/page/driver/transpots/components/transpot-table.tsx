@@ -12,6 +12,7 @@ export interface props {
   pagination: TablePaginationConfig;
   dataSource: { data: TransportationRouteListCheck[]; total: number };
   onShowBillList: (trid: string) => void;
+  onChooseTranspot: (record: TransportationRouteListCheck) => void;
 }
 
 const TranspotsTables: React.FC<props> = ({
@@ -19,6 +20,7 @@ const TranspotsTables: React.FC<props> = ({
   pagination,
   dataSource,
   onShowBillList,
+  onChooseTranspot,
 }): React.ReactElement => {
   console.log(dataSource);
 
@@ -28,7 +30,11 @@ const TranspotsTables: React.FC<props> = ({
       dataIndex: "name",
       key: "name",
       align: "center",
-      render: (id: number, record: TdataTransport, index: number) =>
+      render: (
+        id: number,
+        record: TransportationRouteListCheck,
+        index: number
+      ) =>
         pagination.current && pagination.pageSize
           ? (pagination.current - 1) * pagination.pageSize + index + 1
           : "",
@@ -59,7 +65,11 @@ const TranspotsTables: React.FC<props> = ({
       dataIndex: "trid",
       key: "trid",
       align: "center",
-      render: (trid: string, record: TdataTransport, index: number) => (
+      render: (
+        trid: string,
+        record: TransportationRouteListCheck,
+        index: number
+      ) => (
         <Button type="link" onClick={() => onShowBillList(trid)}>
           แสดง
         </Button>
@@ -70,10 +80,14 @@ const TranspotsTables: React.FC<props> = ({
       dataIndex: "trid",
       key: "trid",
       align: "center",
-      render: (transpotid: string, record: TdataTransport, index: number) => (
-        <Link href={`/page/driver/transpots/${transpotid}`}>
-          <Button type="link">เลือก</Button>
-        </Link>
+      render: (
+        transpotid: string,
+        record: TransportationRouteListCheck,
+        index: number
+      ) => (
+        <Button type="link" onClick={() => onChooseTranspot(record)}>
+          เลือก
+        </Button>
       ),
     },
   ];

@@ -15,15 +15,20 @@ import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { ITypeCar } from "../../car-management/cars/common";
 import dayjs from "dayjs";
 import FrameServices from "../../frame/services/index.service";
+import DriverServices from "../services/index.service";
 import TranspotsBillTables from "./components/transpot-bill-table";
-
+import { TDriverCreateDto, TDriverDetailCreateDto } from "../common";
+import { useRouter } from "next/navigation";
 const TranspotsPage: React.FC = ({}): React.ReactElement => {
+  const router = useRouter();
   const useAxiosAuth = UseAxiosAuth();
 
   const [formFilter] = Form.useForm();
   const carServices = CarServices(useAxiosAuth);
   const transportationServices = TransportationServices(useAxiosAuth);
   const frameservices = FrameServices(useAxiosAuth);
+  const driverServices = DriverServices(useAxiosAuth);
+
   const [carDetails, setCarDetails] = useState<ITypeCar[]>([]);
   const [transportations, setTransportations] = useState<TdataTransport[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -118,6 +123,36 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
     }
   }
 
+  async function onChooseTranspot(
+    record: TransportationRouteListCheck
+  ): Promise<void> {
+    const checkData = await driverServices.findAll(1, 0, { trId: record.trid });
+    if (checkData && checkData.data.length === 0) {
+      const form = {
+        trId: record.trid,
+        name: record.detailnames,
+        carId: record.carid,
+      } as TDriverCreateDto;
+      const driver = await driverServices.create(form);
+      if (driver) {
+        const lists =
+          await frameservices.transportationRouteDetailListCheckDetailById(
+            record.trid,
+            0,
+            10,
+            "readcheck"
+          );
+        const detailForm = lists.data.map((data) => ({
+          driverId: driver.driverId,
+          billId: data.fdBillId,
+          userId: "",
+        }));
+        await driverServices.driverDetailCreateMany(detailForm);
+      }
+    }
+    router.push(`/page/driver/transpots/${record.trid}`);
+  }
+
   return (
     <div>
       <Card
@@ -142,6 +177,7 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
             pagination={pagination}
             dataSource={dataSource}
             onShowBillList={onShowBillList}
+            onChooseTranspot={onChooseTranspot}
           />
         </Card>
       </div>
