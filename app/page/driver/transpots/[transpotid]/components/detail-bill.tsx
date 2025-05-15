@@ -1,16 +1,41 @@
 import { Card } from "antd";
 import React from "react";
 
-const DetailBill: React.FC = (): React.ReactElement => {
+export interface props {
+  data: any;
+}
+
+const DetailBill: React.FC<props> = ({ data }): React.ReactElement => {
   return (
-    <div>
-      <Card title={`รายละเอียดของสายขนส่ง`}>
-        <div>{`คนเช็คโครง`}</div>
-        <div>{`ชื่อสายขนส่ง`}</div>
-        <div>{`คนอ่านโครง`}</div>
-        <div>{`จำนวนชิ้น`}</div>
-        <div>{`คนรับของ`}</div>
-        <div>{`จำนวนลัง`}</div>
+    <div className="p-4">
+      <Card title="รายละเอียดของสายขนส่ง">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-base text-gray-700">
+          <div>
+            <span className="font-semibold">คนเช็คโครง:</span>{" "}
+            {/* Replace with actual data if available */}
+            <span className="ml-2">-</span>
+          </div>
+          <div>
+            <span className="font-semibold">ชื่อสายขนส่ง:</span>
+            <span className="ml-2">{data.name}</span>
+          </div>
+          <div>
+            <span className="font-semibold">คนอ่านโครง:</span>
+            <span className="ml-2">-</span>
+          </div>
+          <div>
+            <span className="font-semibold">จำนวนชิ้น:</span>
+            <span className="ml-2">-</span>
+          </div>
+          <div>
+            <span className="font-semibold">คนรับของ:</span>
+            <span className="ml-2">-</span>
+          </div>
+          <div>
+            <span className="font-semibold">จำนวนลัง:</span>
+            <span className="ml-2">-</span>
+          </div>
+        </div>
       </Card>
     </div>
   );

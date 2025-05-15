@@ -1,0 +1,67 @@
+import { AxiosInstance } from "axios";
+
+export interface IDriverServices {
+  findAll: () => Promise<any[]>;
+  findByTrid: (trid: string) => Promise<any[]>;
+
+  create: (data: any) => Promise<any>;
+  update: (trid: string, status: string) => Promise<any>;
+  delete: (carlendarId: string) => Promise<any>;
+  findAllLog: () => Promise<any[]>;
+  createLog: (data: any) => Promise<any>;
+  updateLog: (trid: string, status: string) => Promise<any>;
+  deleteLog: (carlendarId: string) => Promise<any>;
+  uploadDriverImages: (driverId: string, form: any) => Promise<any>;
+}
+
+const DriverServices = (axiosInstance: AxiosInstance): IDriverServices => {
+  const driverUrl = "api/driver";
+  const driverLogUrl = "api/driver-log";
+  const imageUrl = "api/driver-car-image";
+  return {
+    findAll: async () =>
+      await axiosInstance.get(`${driverUrl}`).then((res) => res.data),
+    findByTrid: async (trid) =>
+      await axiosInstance
+        .get(`${driverUrl}/trid/${trid}`)
+        .then((res) => res.data),
+    create: async (data) =>
+      await axiosInstance.post(`${driverUrl}`, data).then((res) => res.data),
+    update: async (trId, data) => {
+      return await axiosInstance
+        .patch(`${driverUrl}/${trId}`, { data })
+        .then((res) => res.data);
+    },
+    delete: async (carlendarId) =>
+      await axiosInstance
+        .delete(`${driverUrl}/${carlendarId}`)
+        .then((res) => res.data),
+    findAllLog: async () =>
+      await axiosInstance.get(`${driverLogUrl}`).then((res) => res.data),
+    createLog: async (data) => {
+      return await axiosInstance
+        .post(`${driverLogUrl}`, data)
+        .then((res) => res.data);
+    },
+    updateLog: async (trId, data) => {
+      return await axiosInstance
+        .patch(`${driverLogUrl}/${trId}`, { data })
+        .then((res) => res.data);
+    },
+    deleteLog: async (carlendarId) =>
+      await axiosInstance
+        .delete(`${driverLogUrl}/${carlendarId}`)
+        .then((res) => res.data),
+    uploadDriverImages: async (driverId, data) => {
+      return await axiosInstance
+        .post(`${imageUrl}/upload/${driverId}`, data, {
+          headers: {
+            "Content-Type": " multipart/form-data",
+          },
+        })
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
+  };
+};
+export default DriverServices;
