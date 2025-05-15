@@ -3,6 +3,7 @@ import { Card } from "antd";
 import React from "react";
 import FormTranspotBill from "./components/form-transpot-bill";
 import { useParams } from "next/navigation";
+import DetailBill from "./components/detail-bill";
 
 export default function CheckTranspot() {
   const params = useParams<{
@@ -15,11 +16,15 @@ export default function CheckTranspot() {
   return (
     <div>
       <Card styles={{ body: { padding: 1 } }} className="w-full">
-        <>{`Detail Bill`}</>
-        <FormTranspotBill
-          updateStatus={updateStatus}
-          trid={params.transpotid}
-        />
+        <div>
+          <DetailBill />
+        </div>
+        <div>
+          <FormTranspotBill
+            updateStatus={updateStatus}
+            trid={params.transpotid}
+          />
+        </div>
       </Card>
     </div>
   );
