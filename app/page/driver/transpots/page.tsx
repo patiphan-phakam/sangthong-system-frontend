@@ -126,30 +126,31 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
   async function onChooseTranspot(
     record: TransportationRouteListCheck
   ): Promise<void> {
-    // const checkData = await driverServices.findAll(1, 0, { trId: record.trid });
-    // if (checkData && checkData.data.length === 0) {
-    //   const form = {
-    //     trId: record.trid,
-    //     name: record.detailnames,
-    //     carId: record.carid,
-    //   } as TDriverCreateDto;
-    //   const driver = await driverServices.create(form);
-    //   if (driver) {
-    //     const lists =
-    //       await frameservices.transportationRouteDetailListCheckDetailById(
-    //         record.trid,
-    //         0,
-    //         10,
-    //         "readcheck"
-    //       );
-    //     const detailForm = lists.data.map((data) => ({
-    //       driverId: driver.driverId,
-    //       billId: data.fdBillId,
-    //       userId: "",
-    //     }));
-    //     await driverServices.driverDetailCreateMany(detailForm);
-    //   }
-    // }
+    const checkData = await driverServices.findAll(1, 0, { trId: record.trid });
+    if (checkData && checkData.data.length === 0) {
+      const form = {
+        trId: record.trid,
+        name: record.detailnames,
+        carId: record.carid,
+      } as TDriverCreateDto;
+      const driver = await driverServices.create(form);
+      if (driver) {
+        const lists =
+          await frameservices.transportationRouteDetailListCheckDetailById(
+            record.trid,
+            0,
+            10,
+            "readcheck"
+          );
+        const detailForm = lists.data.map((data) => ({
+          driverId: driver.driverId,
+          billId: data.fdBillId,
+          billPrice: data.totalPrice,
+          userId: "",
+        }));
+        await driverServices.driverDetailCreateMany(detailForm);
+      }
+    }
     router.push(`/page/driver/transpots/${record.trid}`);
   }
 

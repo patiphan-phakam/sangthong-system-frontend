@@ -1,5 +1,10 @@
 import { AxiosInstance } from "axios";
-import { TDriver, TDriverCreateDto, TDriverDetailCreateDto } from "../common";
+import {
+  TDriver,
+  TDriverCreateDto,
+  TDriverDetail,
+  TDriverDetailCreateDto,
+} from "../common";
 
 export interface ITDriverServices {
   create: (data: TDriverCreateDto) => Promise<TDriver>;
@@ -13,6 +18,7 @@ export interface ITDriverServices {
   }>;
   findByDriverId: (driverId: string) => Promise<TDriver>;
   //DriverDetail
+  driverDetailFindByTrid: (trid: string) => Promise<TDriverDetail[]>;
   driverDetailCreateMany: (data: TDriverDetailCreateDto[]) => Promise<TDriver>;
 }
 const FrameServices = (axiosInstance: AxiosInstance): ITDriverServices => {
@@ -36,6 +42,11 @@ const FrameServices = (axiosInstance: AxiosInstance): ITDriverServices => {
     },
 
     //DriverDetail
+    driverDetailFindByTrid: async (trid) => {
+      return await axiosInstance
+        .get(`${driverDetailUrl}/tr/${trid}`)
+        .then((res) => res.data);
+    },
     driverDetailCreateMany: async (data) => {
       return await axiosInstance
         .post(`${driverDetailUrl}/many`, data)
