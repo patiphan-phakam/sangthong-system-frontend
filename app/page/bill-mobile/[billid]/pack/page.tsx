@@ -144,7 +144,7 @@ export default function PageDetail() {
         action: "CREATE",
         cusId: resBill.cusId,
         storeName: resBill.storeName,
-        detail: "แพ็กของ",
+        detail: "แพ็คของ",
       });
     }
     // กรณีถูกสร้างแล้วแต่ยังเป็น NEW
@@ -464,7 +464,7 @@ export default function PageDetail() {
           action: "UPDATE",
           cusId: managementData.dataBill?.cusId,
           storeName: managementData.dataBill?.storeName,
-          detail: "บันทึกแพ็กของ",
+          detail: "บันทึกแพ็คของ",
         });
         await billServices.updateBill(params.billid, {
           billPackingStatus: "COMPLETE",
