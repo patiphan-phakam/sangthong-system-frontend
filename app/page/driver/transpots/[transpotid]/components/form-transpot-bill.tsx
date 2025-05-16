@@ -33,7 +33,7 @@ const FormTranspotBill: React.FC<props> = ({
           onClick={() => updateStatus("COMPLETE")}
           disabled={data.status === "COMPLETE"}
         >{`เสร็จสิ้น`}</Button>
-        <Link href={`/page/driver/transpots/${trid}`}>
+        <Link href={`/page/driver/transpots/${trid}/detail`}>
           <Button type="primary">{`ดูข้อมูล`}</Button>
         </Link>
       </div>

@@ -73,7 +73,7 @@ const TranspotsBillTables: React.FC<props> = ({
         dataSource={dataSource.data}
         columns={columns}
         pagination={false}
-        rowKey={`id`}
+        rowKey={"id"}
         scroll={{ x: "max-content" }}
       />
     </div>
