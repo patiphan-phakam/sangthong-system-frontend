@@ -10,87 +10,94 @@ import {
   TablePaginationConfig,
 } from "antd";
 import React, { useEffect, useState } from "react";
-import { TmanageData, TproductCreateDto, TproductData } from "./common";
+import {
+  TDatasourceReport,
+  TFilterReport,
+  TmanagementDataReportBill,
+} from "./common";
 import { useForm } from "antd/es/form/Form";
-import { ProductCreate } from "./components/product-create";
+import { ReportFilter } from "./components/filter";
+import { ReportTable } from "./components/table";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
-import ProductServices from "./services/product.service";
-import { ProductTable } from "./components/product-table";
+import ReportBillServices from "./services/report-pack.service";
+import dayjs from "dayjs";
+import { ReportDetail } from "./components/modal";
 
 export default function ProductPage() {
   const useAxiosAuth = UseAxiosAuth();
-  const productServices = ProductServices(useAxiosAuth);
-  const [form] = useForm();
-  const [managementData, setManagementData] = useState<TmanageData>({
-    pagination: {
-      total: 0,
-      current: 1,
-      pageSize: 10,
-    },
-    params: {},
-    titleModal: "",
-    loading: true,
-    statusModal: false,
-    dataProduct: [],
-    dataProductCount: 0,
-  });
+  const reportBillServices = ReportBillServices(useAxiosAuth);
+  const [formFilter] = useForm();
+  const [formDetail] = useForm();
+  const [managementData, setManagementData] =
+    useState<TmanagementDataReportBill>({
+      pagination: {
+        total: 0,
+        current: 1,
+        pageSize: 10,
+      },
+      params: {
+        date: [
+          dayjs(new Date()).startOf("date"),
+          dayjs(new Date()).endOf("date"),
+        ],
+      },
+      loading: true,
+      dataReportBill: [],
+      dataReportBillCount: 0,
+    });
+  const [modalDetailStatus, setModalDetailStatus] = useState<boolean>(false);
+  const [modalApi, setModalApi] = useState<boolean>(false);
+
+  useEffect(() => {
+    formFilter.setFieldValue("date", [
+      dayjs(new Date()).startOf("date"),
+      dayjs(new Date()).endOf("date"),
+    ]);
+    formFilter.setFieldValue("rangeDate", "toDay");
+  }, []);
 
   useEffect(() => {
     featchData();
   }, [managementData.loading]);
 
-  const onClickModal = async (
-    status: "create" | "edit",
-    record: TproductData | null
-  ) => {
-    if (status === "edit") {
-      form.setFieldsValue(record);
-    }
+  const onClickDetail = async (record: TDatasourceReport | null) => {
+    formDetail.setFieldsValue({});
+    setModalDetailStatus(true);
     setManagementData({
       ...managementData,
-      statusModal: true,
-      titleModal: status,
     });
   };
 
+  const onClickApi = () => {};
+
   const featchData = async () => {
-    // const resRoleAll = await roleServices.findRoles();
-    // const treeData = findProduct(resRoleAll, null);
+    const current = Number(managementData.pagination.current) - 1;
+    const pageSize = Number(managementData.pagination.pageSize);
+    const skip = current * pageSize;
+    const take = pageSize;
+    const resBillAll = await reportBillServices.findReportBill(
+      {
+        ...managementData.params,
+      },
+      skip,
+      take
+    );
     setManagementData({
       ...managementData,
       loading: false,
+      dataReportBill: resBillAll.data.map(
+        (item: TDatasourceReport, index: number) => ({ ...item, no: index + 1 })
+      ),
+      dataReportBillCount: resBillAll.total,
     });
   };
 
-  const onCancelModal = async () => {
-    form.resetFields();
-    setManagementData({ ...managementData, statusModal: false });
-  };
-
-  const onFinish = async (event: TproductCreateDto) => {
-    if (managementData.titleModal === "edit") {
-      // await moduleServices
-      //   .updateModule(String(event.id), event)
-      //   .then((response) => {
-      //     message.success("success");
-      //   })
-      //   .catch((err) => {
-      //     console.log(err);
-      //     message.error("error");
-      //   });
-    } else {
-      await productServices
-        .createProduct(event)
-        .then(({ data }) => {
-          message.success("success");
-        })
-        .catch((err) => {
-          console.log(err);
-          message.error("error");
-        });
-    }
-    form.resetFields();
-    setManagementData({ ...managementData, loading: true, statusModal: false });
+  const onFilter = async (event: TFilterReport) => {
+    setManagementData({
+      ...managementData,
+      params: event,
+      loading: true,
+    });
   };
 
   const onChangePagination = (pagination: TablePaginationConfig) => {
@@ -107,28 +114,25 @@ export default function ProductPage() {
         styles={{ body: { padding: 5 } }}
         title={
           <div className=" flex justify-between pb-2">
-            <div className=" font-bold text-2xl ">Product</div>
-            <Button type="primary" onClick={() => onClickModal("create", null)}>
-              Add
-            </Button>
+            <div className=" font-bold text-2xl ">Report Bill</div>
           </div>
         }
       >
-        Filter
+        <ReportFilter formFilter={formFilter} onFilter={onFilter} />
       </Card>
       <Card styles={{ body: { padding: 5 } }}>
-        <ProductTable
-          onClickModal={onClickModal}
+        <ReportTable
           managementData={managementData}
           onChangePagination={onChangePagination}
-        />
-        <ProductCreate
-          form={form}
-          managementData={managementData}
-          onCancelModal={onCancelModal}
-          onFinish={onFinish}
+          onClickDetail={onClickDetail}
+          onClickApi={onClickApi}
         />
       </Card>
+      <ReportDetail
+        formDetail={formDetail}
+        setModalDetailStatus={setModalDetailStatus}
+        modalDetailStatus={modalDetailStatus}
+      />
     </Spin>
   );
 }
