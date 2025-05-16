@@ -1,11 +1,17 @@
 "use client";
-import { Card, Spin } from "antd";
+import { Card, message, Modal, Spin, Tag, UploadFile } from "antd";
 import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import DriverServices from "../../../services/index.service";
-import { TDriverDetail } from "../../../common";
+import { TDriverDetail, TDriverDetailForm } from "../../../common";
 import DriverDetailTable from "./components/driver-detail-table";
+import DriverDetailForm from "./components/driver-detail-form";
+import type {
+  RcFile,
+  UploadRequestOption as RcCustomRequestOptions,
+} from "rc-upload/lib/interface";
+
 export default function CheckTranspot() {
   const params = useParams<{
     transpotid: string;
@@ -16,14 +22,16 @@ export default function CheckTranspot() {
 
   const [loading, setLoading] = useState<boolean>(true);
   const [driverDetails, setDriverDetails] = useState<TDriverDetail[]>([]);
+  const [actionDriverDetail, setActionDriverDetail] = useState<
+    TDriverDetail | undefined
+  >();
   useEffect(() => {
     if (loading) {
       fetchData();
     }
-  }, []);
+  }, [loading]);
   const fetchData = async () => {
     const dataList = await driverServices.driverDetailFindByTrid(trId);
-    console.log(dataList);
     if (dataList) {
       setDriverDetails(dataList);
     } else {
@@ -32,12 +40,151 @@ export default function CheckTranspot() {
     setLoading(false);
   };
 
+  function onActionDriverDetaill(driverDetail: TDriverDetail): void {
+    setActionDriverDetail(driverDetail);
+  }
+
+  async function onSaveDriverDetail(
+    driverDetailId: string,
+    billId: string,
+    data: TDriverDetailForm
+  ): Promise<void> {
+    const form = {
+      paymentType: data.paymentType,
+      paymentPrice: data.paymentPrice,
+      return: data.return,
+      status: "COMPLETE",
+    };
+    const res = await driverServices.driverDetailUpdate(driverDetailId, form);
+    if (res) {
+      const detail = await driverServices.driverDetailFindByDriverDetailId(
+        res.driverDetailId
+      );
+      setActionDriverDetail(detail);
+      setLoading(true);
+      message.success("สำเร็จ");
+    }
+  }
+  async function onSaveDriverDetailBillImages(options: RcCustomRequestOptions) {
+    const { file, onSuccess, onError } = options;
+    try {
+      if (actionDriverDetail) {
+        let formData: any = new FormData();
+        formData.append("file", file as RcFile);
+        formData.append("billId", actionDriverDetail.billId);
+        const res = await driverServices.uploadDriverDetailBillImage(
+          actionDriverDetail.driverDetailId,
+          formData
+        );
+        if (res) {
+          const detail = await driverServices.driverDetailFindByDriverDetailId(
+            actionDriverDetail.driverDetailId
+          );
+          setActionDriverDetail(detail);
+          setLoading(true);
+        }
+      }
+
+      onSuccess?.("ok");
+    } catch (err) {
+      onError?.(err as Error);
+    }
+  }
+  async function onSaveDriverDetailPaymentImages(
+    options: RcCustomRequestOptions
+  ) {
+    const { file, onSuccess, onError } = options;
+    try {
+      if (actionDriverDetail) {
+        let formData: any = new FormData();
+        formData.append("file", file as RcFile);
+        formData.append("billId", actionDriverDetail.billId);
+        const res = await driverServices.uploadDriverDetailPaymentImage(
+          actionDriverDetail.driverDetailId,
+          formData
+        );
+        if (res) {
+          const detail = await driverServices.driverDetailFindByDriverDetailId(
+            actionDriverDetail.driverDetailId
+          );
+          setActionDriverDetail(detail);
+          setLoading(true);
+        }
+      }
+
+      onSuccess?.("ok");
+    } catch (err) {
+      onError?.(err as Error);
+    }
+  }
+  async function onSaveDriverDetailReturnImages(
+    options: RcCustomRequestOptions
+  ) {
+    const { file, onSuccess, onError } = options;
+    try {
+      if (actionDriverDetail) {
+        let formData: any = new FormData();
+        formData.append("file", file as RcFile);
+        formData.append("billId", actionDriverDetail.billId);
+        const res = await driverServices.uploadDriverDetailReturnImage(
+          actionDriverDetail.driverDetailId,
+          formData
+        );
+        if (res) {
+          const detail = await driverServices.driverDetailFindByDriverDetailId(
+            actionDriverDetail.driverDetailId
+          );
+          setActionDriverDetail(detail);
+          setLoading(true);
+        }
+      }
+
+      onSuccess?.("ok");
+    } catch (err) {
+      onError?.(err as Error);
+    }
+  }
   return (
     <Spin spinning={loading}>
       <Card styles={{ body: { padding: 1 } }} className="w-full">
         {/* <div>{params.transpotid}</div> */}
-        <DriverDetailTable trId={trId} driverDetails={driverDetails} />
+        <DriverDetailTable
+          trId={trId}
+          driverDetails={driverDetails}
+          onActionDriverDetaill={onActionDriverDetaill}
+        />
       </Card>
+      {actionDriverDetail && (
+        <Modal
+          footer={false}
+          open={actionDriverDetail ? true : false}
+          title={
+            <div>
+              {actionDriverDetail.billId}{" "}
+              {actionDriverDetail.status === "COMPLETE" && (
+                <Tag color="green">COMPLETE</Tag>
+              )}
+            </div>
+          }
+          width={{
+            xs: "90%",
+            sm: "80%",
+            md: "70%",
+            lg: "60%",
+            xl: "50%",
+            xxl: "40%",
+          }}
+          onCancel={() => setActionDriverDetail(undefined)}
+        >
+          <DriverDetailForm
+            actionDriverDetail={actionDriverDetail}
+            onSaveDriverDetail={onSaveDriverDetail}
+            onSaveDriverDetailBillImages={onSaveDriverDetailBillImages}
+            onSaveDriverDetailPaymentImages={onSaveDriverDetailPaymentImages}
+            onSaveDriverDetailReturnImages={onSaveDriverDetailReturnImages}
+          />
+        </Modal>
+      )}
     </Spin>
   );
 }

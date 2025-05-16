@@ -17,7 +17,7 @@ export interface IDriverServices {
 const DriverServices = (axiosInstance: AxiosInstance): IDriverServices => {
   const driverUrl = "api/driver";
   const driverLogUrl = "api/driver-log";
-  const imageUrl = "api/driver-car-image";
+  const driverCarImage = "api/driver-car-image";
   return {
     findAll: async () =>
       await axiosInstance.get(`${driverUrl}`).then((res) => res.data),
@@ -54,7 +54,7 @@ const DriverServices = (axiosInstance: AxiosInstance): IDriverServices => {
         .then((res) => res.data),
     uploadDriverImages: async (driverId, data) => {
       return await axiosInstance
-        .post(`${imageUrl}/upload/${driverId}`, data, {
+        .post(`${driverCarImage}/upload/${driverId}`, data, {
           headers: {
             "Content-Type": " multipart/form-data",
           },
