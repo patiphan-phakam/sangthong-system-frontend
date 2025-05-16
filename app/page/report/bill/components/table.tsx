@@ -102,8 +102,7 @@ export const ReportTable: React.FC<Props> = ({
           <Button
             size="small"
             type="primary"
-            onClick={() => onClickDetail(value)}
-          >
+            onClick={() => onClickDetail(value)}>
             รายละเอียด
           </Button>
         </div>
@@ -111,8 +110,8 @@ export const ReportTable: React.FC<Props> = ({
     },
     {
       title: "ดู API",
-      dataIndex: "id",
-      key: "id",
+      dataIndex: "billId",
+      key: "billId",
       render: (value: string) => (
         <div className=" flex space-x-2">
           <Button size="small" type="primary" onClick={() => onClickApi(value)}>

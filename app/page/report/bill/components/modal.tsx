@@ -43,8 +43,8 @@ export const ReportDetail: React.FC<Props> = ({
     },
     {
       title: "action",
-      dataIndex: "action",
-      key: "action",
+      dataIndex: "detail",
+      key: "detail",
     },
     {
       title: "username",
@@ -67,8 +67,7 @@ export const ReportDetail: React.FC<Props> = ({
       width={900}
       title={
         <div className="font-bold text-xl underline">{`รายละเอียดบิล`}</div>
-      }
-    >
+      }>
       <Table
         columns={columns}
         pagination={false}

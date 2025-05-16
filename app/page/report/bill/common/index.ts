@@ -7,6 +7,7 @@ export type TFilterReport = {
   withdrawName: string;
   checkName: string;
   packName: string;
+  billId: string;
 };
 
 export type TDatasourceReport = {

@@ -28,12 +28,14 @@ export const ReportBillApiDetail: React.FC<Props> = ({
       title: "วันที่",
       dataIndex: "createdAt",
       key: "createdAt",
+      width: "50%",
       render: formatDateTimeTh,
     },
     {
       title: "Detail",
       dataIndex: "detail",
       key: "createdAt",
+      width: "50%",
     },
   ];
 
@@ -43,16 +45,16 @@ export const ReportBillApiDetail: React.FC<Props> = ({
       footer={[]}
       onCancel={() => setModalApiStatus(false)}
       style={{ top: 30 }}
-      width={900}
+      width={1000}
       title={
         <div className="font-bold text-xl underline">{`รายละเอียดบิล`}</div>
-      }
-    >
+      }>
       <Table
         columns={columns}
         pagination={false}
         dataSource={dataReportApi}
         rowKey={`id`}
+        scroll={{ x: 800 }}
       />
     </Modal>
   );
