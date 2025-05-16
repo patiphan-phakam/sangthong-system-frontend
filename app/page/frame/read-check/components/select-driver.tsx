@@ -122,9 +122,11 @@ const TableReadcheck: React.FC<props> = ({
       return;
     }
     const [start, end] = dates;
+    const startDate = dayjs(start).startOf("day");
+    const endDate = dayjs(end).endOf("day");
     const filtered = optionsTrasportion.filter((item: any) => {
       const createdAt = dayjs(item.createdAt);
-      return createdAt.isBetween(start, end, "day", "[]");
+      return createdAt.isBetween(startDate, endDate, null, "[]");
     });
     setFilteredOptions(filtered);
   };
@@ -189,7 +191,7 @@ const TableReadcheck: React.FC<props> = ({
         record: TransportationRouteListCheckDetail,
         index: number
       ) => (
-        <>
+        <div className="">
           <Upload
             accept="image/png, image/jpeg"
             multiple
@@ -212,9 +214,12 @@ const TableReadcheck: React.FC<props> = ({
             maxCount={1}
             capture="environment"
           >
-            {imageFilesChecklist[id].length >= 3 ? null : cameraButton}
+            {imageFilesChecklist[id] !== undefined &&
+            imageFilesChecklist[id].length >= 3
+              ? null
+              : cameraButton}
           </Upload>
-        </>
+        </div>
       ),
     },
     {
