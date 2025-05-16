@@ -60,7 +60,8 @@ const DriverDetailTable: React.FC<props> = ({
       key: "paymentPrice",
       align: "right",
       width: "200px",
-      render: (value, record, index) => formatNumberWithCommas(value),
+      render: (value, record, index) =>
+        value ? formatNumberWithCommas(value) : "",
     },
     {
       title: "การชำระ",
