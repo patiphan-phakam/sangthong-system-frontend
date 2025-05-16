@@ -2,6 +2,7 @@ import {
   Button,
   Form,
   FormInstance,
+  Input,
   InputNumber,
   Select,
   Table,
@@ -84,23 +85,23 @@ export const FrameBillTable: React.FC<Props> = ({
       dataIndex: "storeName",
       key: "storeName",
     },
-    {
-      title: "จำนวนชื้น",
-      dataIndex: "fdFrameId",
-      key: "fdFrameId",
-      render: (_, row, index) => (
-        <Form.Item name={["items", index, "quantity"]}>
-          <InputNumber placeholder="Please Input" className="w-full" />
-        </Form.Item>
-      ),
-    },
+    // {
+    //   title: "จำนวนชื้น",
+    //   dataIndex: "fdFrameId",
+    //   key: "fdFrameId",
+    //   render: (_, row, index) => (
+    //     <Form.Item name={["items", index, "quantity"]}>
+    //       <InputNumber placeholder="Please Input" className="w-full" />
+    //     </Form.Item>
+    //   ),
+    // },
     {
       title: "จำนวนลัง",
       dataIndex: "numberCrates",
       key: "numberCrates",
-      render: (_, row, index) => (
+      render: (value, row, index) => (
         <Form.Item name={["items", index, "numberCrates"]}>
-          <InputNumber placeholder="Please Input" className="w-full" />
+          <Input placeholder="Please Input" className="w-full" disabled />
         </Form.Item>
       ),
     },
@@ -114,6 +115,7 @@ export const FrameBillTable: React.FC<Props> = ({
             [index]: {
               rowpri: row.rowpri,
               rowsec: row.rowsec,
+              numberCrates: row.numberCrates,
             },
           },
         });

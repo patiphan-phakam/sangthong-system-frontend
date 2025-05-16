@@ -263,23 +263,23 @@ export const MenuSider = [
     roles: [groupRolesConfig.report, groupRolesConfig.admin],
     children: [
       {
-        key: `report/withdraw`,
+        key: `report/bill`,
         icon: <FileTextOutlined />,
-        label: "Withdraw",
+        label: "Bill",
         roles: [groupRolesConfig.reportBillWithdraw, groupRolesConfig.admin],
       },
-      {
-        key: `report/check`,
-        icon: <FileTextOutlined />,
-        label: "Check",
-        roles: [groupRolesConfig.reportBillCheck, groupRolesConfig.admin],
-      },
-      {
-        key: `report/pack`,
-        icon: <FileTextOutlined />,
-        label: "Pack",
-        roles: [groupRolesConfig.reportBillPack, groupRolesConfig.admin],
-      },
+      // {
+      //   key: `report/bill/check`,
+      //   icon: <FileTextOutlined />,
+      //   label: "Check",
+      //   roles: [groupRolesConfig.reportBillCheck, groupRolesConfig.admin],
+      // },
+      // {
+      //   key: `report/bill/pack`,
+      //   icon: <FileTextOutlined />,
+      //   label: "Pack",
+      //   roles: [groupRolesConfig.reportBillPack, groupRolesConfig.admin],
+      // },
     ],
   },
 ];

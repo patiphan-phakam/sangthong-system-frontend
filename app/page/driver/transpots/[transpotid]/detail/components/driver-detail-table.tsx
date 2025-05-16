@@ -8,15 +8,18 @@ import {
   Select,
   Table,
   TableColumnsType,
+  Tag,
 } from "antd";
 import React from "react";
 interface props {
   trId: string;
   driverDetails: TDriverDetail[];
+  onActionDriverDetaill: (driverDetail: TDriverDetail) => void;
 }
 const DriverDetailTable: React.FC<props> = ({
   trId,
   driverDetails,
+  onActionDriverDetaill,
 }): React.ReactElement => {
   const columns: TableColumnsType<TDriverDetail> = [
     {
@@ -24,11 +27,25 @@ const DriverDetailTable: React.FC<props> = ({
       dataIndex: "id",
       key: "id",
       align: "center",
+      width: "100px",
       render: (value, record, index) => index + 1,
     },
     { title: "Bill Id", dataIndex: "billId", key: "billId", width: "200px" },
     {
-      title: "จำนวนเงินที่ต้องชำระ",
+      title: "Status",
+      dataIndex: "status",
+      key: "status",
+      width: "200px",
+      align: "center",
+      render: (value, record, index) =>
+        value === "COMPLETE" ? (
+          <Tag color="green">Complete</Tag>
+        ) : (
+          <Tag>Waiting</Tag>
+        ),
+    },
+    {
+      title: "ราคารวม",
       dataIndex: "billPrice",
       key: "billPrice",
       align: "right",
@@ -41,57 +58,50 @@ const DriverDetailTable: React.FC<props> = ({
       title: "จำนวนเงินที่ชำระ",
       dataIndex: "paymentPrice",
       key: "paymentPrice",
+      align: "right",
       width: "200px",
-      render: (value, record, index) => (
-        <InputNumber defaultValue={value} style={{ width: "200px" }} />
-      ),
+      render: (value, record, index) =>
+        value ? formatNumberWithCommas(value) : "",
     },
     {
-      title: "เลือกการชำระ",
+      title: "การชำระ",
       dataIndex: "paymentType",
       key: "paymentType",
-      width: "200px",
-      render: (value) => (
-        <Select
-          style={{ width: "200px" }}
-          defaultValue={value}
-          options={[{ value: "type1" }, { value: "type2" }]}
-        />
-      ),
+      width: "300px",
     },
-    {
-      title: "ถ่ายรูปรับของ",
-      dataIndex: "driverDetailBillImage",
-      key: "driverDetailBillImage",
-      render: (value, record, index) => <></>,
-    },
-    {
-      title: "ถ่ายรูปรับเงิน",
-      dataIndex: "driverDetailPaymentImage",
-      key: "driverDetailPaymentImage",
-      render: (value, record, index) => <></>,
-    },
+    // {
+    //   title: "ถ่ายรูปรับของ",
+    //   dataIndex: "driverDetailBillImage",
+    //   key: "driverDetailBillImage",
+    //   render: (value, record, index) => <></>,
+    // },
+    // {
+    //   title: "ถ่ายรูปรับเงิน",
+    //   dataIndex: "driverDetailPaymentImage",
+    //   key: "driverDetailPaymentImage",
+    //   render: (value, record, index) => <></>,
+    // },
     {
       title: "กรอกคืนของ",
       dataIndex: "return",
       key: "return",
-      render: (value, record, index) => (
-        <Input defaultValue={value} style={{ width: "200px" }} />
-      ),
     },
-    {
-      title: "ถ่ายรูปคืนของ",
-      dataIndex: "driverDetailReturnImage",
-      key: "driverDetailReturnImage",
-      render: (value, record, index) => <></>,
-    },
+    // {
+    //   title: "ถ่ายรูปคืนของ",
+    //   dataIndex: "driverDetailReturnImage",
+    //   key: "driverDetailReturnImage",
+    //   render: (value, record, index) => <></>,
+    // },
     {
       title: "Action",
-      dataIndex: "driverDetailReturnImage",
-      key: "driverDetailReturnImage",
+      dataIndex: "id",
+      key: "id",
+      width: "100px",
       render: (value, record, index) => (
         <>
-          <Button type="primary">ยืนยัน</Button>
+          <Button type="primary" onClick={() => onActionDriverDetaill(record)}>
+            เลือก
+          </Button>
         </>
       ),
     },
@@ -102,7 +112,7 @@ const DriverDetailTable: React.FC<props> = ({
         <Table
           dataSource={driverDetails}
           columns={columns}
-          rowKey={(e: TDriverDetail) => e.id}
+          rowKey={"id"}
           scroll={{ x: "max-content" }}
           pagination={false}
         />
