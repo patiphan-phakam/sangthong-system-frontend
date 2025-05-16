@@ -128,7 +128,7 @@ export default function PageDetail() {
         action: "CREATE",
         cusId: resBill.cusId,
         storeName: resBill.storeName,
-        detail: "เบิคบิล",
+        detail: "เบิกบิล",
       });
     }
     // กรณีถูกสร้างแล้วแต่ยังเป็น NEW
@@ -377,7 +377,7 @@ export default function PageDetail() {
       action: "UPDATE",
       cusId: managementData.dataBill?.cusId,
       storeName: managementData.dataBill?.storeName,
-      detail: "บันทึกบิล",
+      detail: "บันทึกเบิกบิล",
     });
     await billServices.updateBill(params.billid, {
       billWithdrawStatus: "COMPLETE",

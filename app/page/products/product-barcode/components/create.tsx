@@ -9,7 +9,7 @@ type Props = {
   managementData: TmanageDataProductBarcode;
   onCancelModal: () => void;
   form: FormInstance;
-  onFinish: (event: ProductBarcodeCreateInput) => void;
+  onFinish: (event: ProductBarcodeCreateInput, status: string) => void;
 };
 
 export const ProductBarcodeCreate: React.FC<Props> = ({
@@ -29,19 +29,19 @@ export const ProductBarcodeCreate: React.FC<Props> = ({
         form={form}
         labelCol={{ span: 6 }}
         wrapperCol={{ span: 18 }}
-        onFinish={onFinish}
+        onFinish={(e) => onFinish(e, managementData.titleModal)}
       >
         <Form.Item
-          label="บาร์โค้ด :"
-          name={"barcode"}
+          label="รหัสสินค้า :"
+          name={"proId"}
           className=" m-1"
           rules={[{ required: true, message: "โปรดระบุ" }]}
         >
           <Input />
         </Form.Item>
         <Form.Item
-          label="รหัสสินค้า :"
-          name={"proId"}
+          label="บาร์โค้ด :"
+          name={"barcode"}
           className=" m-1"
           rules={[{ required: true, message: "โปรดระบุ" }]}
         >
