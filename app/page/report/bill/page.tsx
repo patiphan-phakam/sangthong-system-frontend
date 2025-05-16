@@ -11,9 +11,12 @@ import {
 } from "antd";
 import React, { useEffect, useState } from "react";
 import {
+  TbillPackImage,
   TDatasourceReport,
   TFilterReport,
   TmanagementDataReportBill,
+  TReportBillApiDetail,
+  TReportBillDetail,
 } from "./common";
 import { useForm } from "antd/es/form/Form";
 import { ReportFilter } from "./components/filter";
@@ -22,12 +25,12 @@ import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import ReportBillServices from "./services/report-pack.service";
 import dayjs from "dayjs";
 import { ReportDetail } from "./components/modal";
+import { ReportBillApiDetail } from "./components/modal-api";
 
 export default function ProductPage() {
   const useAxiosAuth = UseAxiosAuth();
   const reportBillServices = ReportBillServices(useAxiosAuth);
   const [formFilter] = useForm();
-  const [formDetail] = useForm();
   const [managementData, setManagementData] =
     useState<TmanagementDataReportBill>({
       pagination: {
@@ -45,8 +48,19 @@ export default function ProductPage() {
       dataReportBill: [],
       dataReportBillCount: 0,
     });
+  const [dataReportDetail, setDataReportDetail] = useState<TReportBillDetail[]>(
+    []
+  );
+  const [dataReportApi, setDataReportApi] = useState<TReportBillApiDetail[]>(
+    []
+  );
+  const [dataReportDetailImagesPack, setDataReportDetailImagesPack] = useState<
+    TbillPackImage[]
+  >([]);
+  const [dataReportDetailImagesCheck, setDataReportDetailImagesCheck] =
+    useState<TbillPackImage[]>([]);
   const [modalDetailStatus, setModalDetailStatus] = useState<boolean>(false);
-  const [modalApi, setModalApi] = useState<boolean>(false);
+  const [modalApiStatus, setModalApiStatus] = useState<boolean>(false);
 
   useEffect(() => {
     formFilter.setFieldValue("date", [
@@ -60,15 +74,23 @@ export default function ProductPage() {
     featchData();
   }, [managementData.loading]);
 
-  const onClickDetail = async (record: TDatasourceReport | null) => {
-    formDetail.setFieldsValue({});
+  const onClickDetail = async (billId: string) => {
+    const billReportDetail =
+      await reportBillServices.findReportBillDetailByBillId(billId);
+    const billReportDetailImage =
+      await reportBillServices.findImageReportBillDetailByBillId(billId);
+    setDataReportDetailImagesPack(billReportDetailImage.billPackImages);
+    setDataReportDetailImagesCheck(billReportDetailImage.billCheckImages);
+    setDataReportDetail(billReportDetail);
     setModalDetailStatus(true);
-    setManagementData({
-      ...managementData,
-    });
   };
 
-  const onClickApi = () => {};
+  const onClickApi = async (billId: string) => {
+    const billReportDetailApi =
+      await reportBillServices.findReportBillDetailApiByBillId(billId);
+    setDataReportApi(billReportDetailApi);
+    setModalApiStatus(true);
+  };
 
   const featchData = async () => {
     const current = Number(managementData.pagination.current) - 1;
@@ -129,9 +151,16 @@ export default function ProductPage() {
         />
       </Card>
       <ReportDetail
-        formDetail={formDetail}
+        dataReportDetail={dataReportDetail}
         setModalDetailStatus={setModalDetailStatus}
         modalDetailStatus={modalDetailStatus}
+        dataReportDetailImagesPack={dataReportDetailImagesPack}
+        dataReportDetailImagesCheck={dataReportDetailImagesCheck}
+      />
+      <ReportBillApiDetail
+        dataReportApi={dataReportApi}
+        setModalApiStatus={setModalApiStatus}
+        modalApiStatus={modalApiStatus}
       />
     </Spin>
   );

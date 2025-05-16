@@ -1,5 +1,5 @@
 import { AxiosInstance } from "axios";
-import { TDatasourceReport } from "../common";
+import { TbillPackImages, TDatasourceReport, TReportBillApiDetail, TReportBillDetail } from "../common";
 
 export interface ITReportBillervices {
   findReportBill: (
@@ -7,9 +7,20 @@ export interface ITReportBillervices {
     skip: number,
     take: number
   ) => Promise<{ data: TDatasourceReport[]; total: number }>;
+  findReportBillDetailByBillId: (
+    billId: string
+  ) => Promise<TReportBillDetail[]>;
+  findImageReportBillDetailByBillId: (
+    billId: string
+  ) => Promise<TbillPackImages>;
+  findReportBillDetailApiByBillId: (
+    billId: string
+  ) => Promise<TReportBillApiDetail[]>;
 }
 
-const ReportBillServices = (axiosInstance: AxiosInstance): ITReportBillervices => {
+const ReportBillServices = (
+  axiosInstance: AxiosInstance
+): ITReportBillervices => {
   const reportBillUrl = "api/report-bill";
   return {
     findReportBill: async (query, skip, take) => {
@@ -17,6 +28,21 @@ const ReportBillServices = (axiosInstance: AxiosInstance): ITReportBillervices =
         .get(`${reportBillUrl}`, {
           params: { query: query, skip: skip, take: take },
         })
+        .then((res) => res.data);
+    },
+    findReportBillDetailByBillId: async (billId) => {
+      return await axiosInstance
+        .get(`${reportBillUrl}/${billId}`)
+        .then((res) => res.data);
+    },
+    findImageReportBillDetailByBillId: async (billId) => {
+      return await axiosInstance
+        .get(`${reportBillUrl}/image/${billId}`)
+        .then((res) => res.data);
+    },
+    findReportBillDetailApiByBillId: async (billId) => {
+      return await axiosInstance
+        .get(`${reportBillUrl}/vender/${billId}`)
         .then((res) => res.data);
     },
   };

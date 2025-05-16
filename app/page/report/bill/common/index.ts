@@ -102,9 +102,46 @@ export type TmanagementDataReportBill = {
 };
 
 export type TReportBillDetail = {
-  date: string;
-  time: string;
+  id: number;
+  billLogId: string;
+  billId: string;
+  storeName: string;
+  userId: string;
+  completeAt: null | string;
+  createdAt: string;
+  updatedAt: string;
   action: string;
+  cusId: string;
+  detail: string;
+  username: string;
   nickName: string;
-  name: string;
+};
+
+export type TbillPackImages = {
+  billPackImages: TbillPackImage[];
+  billCheckImages: TbillPackImage[];
+};
+
+export type TbillPackImage = {
+  id: number;
+  bpiId: string;
+  billPackId: string;
+  image: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type TReportBillApiDetail = {
+  id: number;
+  billLogId: string;
+  billId: string;
+  storeName: string;
+  userId: string;
+  completeAt: null;
+  createdAt: string;
+  updatedAt: string;
+  action: string;
+  cusId: string;
+  detail: string;
+  username: string;
 };

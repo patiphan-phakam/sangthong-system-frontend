@@ -12,8 +12,8 @@ import { formatDateTime } from "@/utils";
 type Props = {
   managementData: TmanagementDataReportBill;
   onChangePagination: (pagination: TablePaginationConfig) => void;
-  onClickDetail: (record: TDatasourceReport) => void;
-  onClickApi: (record: TDatasourceReport) => void;
+  onClickDetail: (billId: string) => void;
+  onClickApi: (billId: string) => void;
 };
 
 export const ReportTable: React.FC<Props> = ({
@@ -95,14 +95,14 @@ export const ReportTable: React.FC<Props> = ({
     },
     {
       title: "ดูรายละเอียด",
-      dataIndex: "id",
-      key: "id",
-      render: (value: number, record: TDatasourceReport) => (
+      dataIndex: "billId",
+      key: "billId",
+      render: (value: string) => (
         <div className=" flex space-x-2">
           <Button
             size="small"
             type="primary"
-            onClick={() => onClickDetail(record)}
+            onClick={() => onClickDetail(value)}
           >
             รายละเอียด
           </Button>
@@ -113,13 +113,9 @@ export const ReportTable: React.FC<Props> = ({
       title: "ดู API",
       dataIndex: "id",
       key: "id",
-      render: (value: number, record: TDatasourceReport) => (
+      render: (value: string) => (
         <div className=" flex space-x-2">
-          <Button
-            size="small"
-            type="primary"
-            onClick={() => onClickApi(record)}
-          >
+          <Button size="small" type="primary" onClick={() => onClickApi(value)}>
             ดู API
           </Button>
         </div>
@@ -132,7 +128,10 @@ export const ReportTable: React.FC<Props> = ({
       size="small"
       dataSource={managementData.dataReportBill}
       columns={columns}
-      pagination={managementData.pagination}
+      pagination={{
+        ...managementData.pagination,
+        total: managementData.dataReportBillCount,
+      }}
       onChange={onChangePagination}
       rowKey={(data, index?: number) => data.id}
     />
