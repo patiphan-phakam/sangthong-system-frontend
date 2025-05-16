@@ -158,12 +158,13 @@ export default function PageDetail() {
         action: "CREATE",
         cusId: resBill.cusId,
         storeName: resBill.storeName,
-        detail: "เบิคบิล",
+        detail: "เช็คของ",
       });
     }
     await featchDataReload();
     setFirstLoading(false);
   };
+
   const featchDataReload = async () => {
     const skip = managementData.pagination
       ? (Number(managementData.pagination.current) - 1) *
@@ -237,7 +238,6 @@ export default function PageDetail() {
   async function confrimSearch(
     event: ChangeEvent<HTMLInputElement>
   ): Promise<void> {
-    console.log(1);
     const search =
       event.target.value && event.target.value.trim() !== ""
         ? event.target.value
@@ -305,7 +305,6 @@ export default function PageDetail() {
         search: search,
         status: "INCOMPLETE",
       });
-      console.log(resbBillDetiil);
       if (resbBillDetiil.length > 0) {
         setListDataScanner(resbBillDetiil);
       } else {
@@ -399,7 +398,7 @@ export default function PageDetail() {
       action: "UPDATE",
       cusId: managementData.dataBill?.cusId,
       storeName: managementData.dataBill?.storeName,
-      detail: "บันทึกบิล",
+      detail: "บันทึกเช็คของ",
     });
     await billServices.updateBill(params.billid, {
       billCheckStatus: "COMPLETE",
