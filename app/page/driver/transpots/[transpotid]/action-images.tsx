@@ -1,6 +1,7 @@
-import { Button, Form, FormInstance, Upload, UploadFile } from "antd";
-import { RcFile } from "antd/es/upload";
-import React from "react";
+import { PlusOutlined } from "@ant-design/icons";
+import { Button, Form, FormInstance, GetProp, Upload, UploadFile } from "antd";
+import { RcFile, UploadProps } from "antd/es/upload";
+import React, { useState } from "react";
 
 export interface porps {
   handleChangeImageFiles: (fielslist: any) => void;
@@ -17,6 +18,32 @@ const ActionImages: React.FC<porps> = ({
   imageFilesCar,
   onfinish,
 }): React.ReactElement => {
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewImage, setPreviewImage] = useState("");
+  type FileType = Parameters<GetProp<UploadProps, "beforeUpload">>[0];
+  const getBase64 = (file: FileType): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = (error) => reject(error);
+    });
+
+  const handlePreview = async (file: UploadFile) => {
+    if (!file.url && !file.preview) {
+      file.preview = await getBase64(file.originFileObj as FileType);
+    }
+
+    setPreviewImage(file.url || (file.preview as string));
+    setPreviewOpen(true);
+  };
+  const cameraButton = (
+    <button style={{ border: 0, background: "none" }} type="button">
+      <PlusOutlined />
+      <div style={{ marginTop: 8 }}>Camera</div>
+    </button>
+  );
+
   return (
     <>
       <div className="p-4">
@@ -42,6 +69,19 @@ const ActionImages: React.FC<porps> = ({
                 listType="picture"
               >
                 <Button type="primary">Upload Image</Button>
+              </Upload>
+              <Upload
+                accept="image/*"
+                listType="picture-card"
+                fileList={imageFilesCar}
+                onPreview={handlePreview}
+                onChange={handleChangeImageFiles}
+                beforeUpload={beforUploadImageFiles}
+                multiple={false}
+                maxCount={1}
+                capture="environment" // Enables camera for image capture
+              >
+                {imageFilesCar.length >= 6 ? null : cameraButton}
               </Upload>
             </Form.Item>
           </div>

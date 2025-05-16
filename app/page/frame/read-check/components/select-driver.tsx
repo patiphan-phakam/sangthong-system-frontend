@@ -8,15 +8,17 @@ import {
   message,
   DatePicker,
   FormInstance,
+  GetProp,
 } from "antd";
 import React, { useEffect, useState } from "react";
 import {
   TdataTransport,
   TransportationRouteListCheckDetail,
 } from "../../common";
-import { RcFile, UploadFile } from "antd/es/upload";
+import { RcFile, UploadFile, UploadProps } from "antd/es/upload";
 import dayjs from "dayjs";
 import isBetween from "dayjs/plugin/isBetween";
+import { PlusOutlined } from "@ant-design/icons";
 dayjs.extend(isBetween);
 
 export interface props {
@@ -50,6 +52,32 @@ const TableReadcheck: React.FC<props> = ({
 }): React.ReactElement => {
   const { RangePicker } = DatePicker;
   const [filteredOptions, setFilteredOptions] = useState([]);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewImage, setPreviewImage] = useState("");
+  type FileType = Parameters<GetProp<UploadProps, "beforeUpload">>[0];
+  const getBase64 = (file: FileType): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = (error) => reject(error);
+    });
+
+  const handlePreview = async (file: UploadFile) => {
+    if (!file.url && !file.preview) {
+      file.preview = await getBase64(file.originFileObj as FileType);
+    }
+
+    setPreviewImage(file.url || (file.preview as string));
+    setPreviewOpen(true);
+  };
+
+  const cameraButton = (
+    <button style={{ border: 0, background: "none" }} type="button">
+      <PlusOutlined />
+      <div style={{ marginTop: 8 }}>Camera</div>
+    </button>
+  );
 
   useEffect(() => {
     const createdAt = formDetail.getFieldValue("createdAt");
@@ -172,6 +200,19 @@ const TableReadcheck: React.FC<props> = ({
             beforeUpload={beforeUploadImageFiles(id)}
           >
             <Button type="primary">Upload Image</Button>
+          </Upload>
+          <Upload
+            accept="image/*"
+            listType="picture-card"
+            fileList={imageFilesChecklist[id] || []}
+            onPreview={handlePreview}
+            onChange={handleChangeImageFiles(id)}
+            beforeUpload={beforeUploadImageFiles(id)}
+            multiple={false}
+            maxCount={1}
+            capture="environment"
+          >
+            {imageFilesChecklist[id].length >= 3 ? null : cameraButton}
           </Upload>
         </>
       ),
