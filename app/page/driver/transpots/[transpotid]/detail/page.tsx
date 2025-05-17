@@ -11,6 +11,11 @@ import type {
   RcFile,
   UploadRequestOption as RcCustomRequestOptions,
 } from "rc-upload/lib/interface";
+import { TdataBillCheckImages } from "@/app/page/bill-mobile/[billid]/check/common/bill-check";
+import { TdataBillPackImages } from "@/app/page/bill/[billid]/pack/common/bill-pack";
+import BillCheckServices from "@/app/page/bill-mobile/[billid]/check/services/bill-check.service";
+import BillPackServices from "@/app/page/bill-mobile/[billid]/pack/services/bill-pack.service";
+import DriverDetailCheckackImage from "./components/driver-detail-chackpack-image";
 
 export default function CheckTranspot() {
   const params = useParams<{
@@ -19,12 +24,20 @@ export default function CheckTranspot() {
   const trId = params.transpotid;
   const useAxiosAuth = UseAxiosAuth();
   const driverServices = DriverServices(useAxiosAuth);
-
+  const billCheckServices = BillCheckServices(useAxiosAuth);
+  const bilPackServices = BillPackServices(useAxiosAuth);
   const [loading, setLoading] = useState<boolean>(true);
   const [driverDetails, setDriverDetails] = useState<TDriverDetail[]>([]);
   const [actionDriverDetail, setActionDriverDetail] = useState<
     TDriverDetail | undefined
   >();
+  const [billImageList, setBillImageList] = useState<
+    | {
+        type: "check" | "pack";
+        data: TdataBillCheckImages[] | TdataBillPackImages[];
+      }
+    | undefined
+  >(undefined);
   useEffect(() => {
     if (loading) {
       fetchData();
@@ -144,6 +157,25 @@ export default function CheckTranspot() {
       onError?.(err as Error);
     }
   }
+  async function onShowModalImage(
+    billId: string,
+    type: "pack" | "check"
+  ): Promise<void> {
+    if (type === "check") {
+      const billCheck = await billCheckServices.findCheckByBillId(billId);
+      const images = await billCheckServices.findCheckImageByBillCheckId(
+        billCheck.billCheckId
+      );
+      setBillImageList({ type: "check", data: images });
+    } else {
+      const billPack = await bilPackServices.findPackByBillId(billId);
+      const images = await bilPackServices.findPackImageByBillPackId(
+        billPack.billPackId
+      );
+      setBillImageList({ type: "pack", data: images });
+    }
+  }
+
   return (
     <Spin spinning={loading}>
       <Card styles={{ body: { padding: 1 } }} className="w-full">
@@ -152,6 +184,7 @@ export default function CheckTranspot() {
           trId={trId}
           driverDetails={driverDetails}
           onActionDriverDetaill={onActionDriverDetaill}
+          onShowModalImage={onShowModalImage}
         />
       </Card>
       {actionDriverDetail && (
@@ -182,6 +215,33 @@ export default function CheckTranspot() {
             onSaveDriverDetailBillImages={onSaveDriverDetailBillImages}
             onSaveDriverDetailPaymentImages={onSaveDriverDetailPaymentImages}
             onSaveDriverDetailReturnImages={onSaveDriverDetailReturnImages}
+          />
+        </Modal>
+      )}
+      {billImageList && (
+        <Modal
+          footer={false}
+          open={billImageList ? true : false}
+          title={
+            <div>
+              {billImageList.type === "check"
+                ? "รูปภาพแพ็คของ"
+                : "รูปภาพเช็คของ"}
+            </div>
+          }
+          width={{
+            xs: "90%",
+            sm: "80%",
+            md: "70%",
+            lg: "60%",
+            xl: "50%",
+            xxl: "40%",
+          }}
+          onCancel={() => setBillImageList(undefined)}
+        >
+          <DriverDetailCheckackImage
+            type={billImageList.type}
+            billImageList={billImageList.data}
           />
         </Modal>
       )}

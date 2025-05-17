@@ -146,6 +146,9 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
           driverId: driver.driverId,
           billId: data.fdBillId,
           billPrice: data.totalPrice,
+          cusIdMembersoft: data.cusIdMembersoft,
+          storeName: data.storeName,
+          cusName: data.cusName,
           userId: "",
         }));
         await driverServices.driverDetailCreateMany(detailForm);

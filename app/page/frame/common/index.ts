@@ -172,6 +172,7 @@ export type TransportationRouteListCheck = {
 export type TransportationRouteListCheckDetail = {
   fdFrameId: string;
   fdBillId: string;
+  cusName: string;
   cusIdMembersoft: string;
   storeName: string;
   rowpri?: string;

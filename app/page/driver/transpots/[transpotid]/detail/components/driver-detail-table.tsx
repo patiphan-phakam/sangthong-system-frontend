@@ -15,11 +15,13 @@ interface props {
   trId: string;
   driverDetails: TDriverDetail[];
   onActionDriverDetaill: (driverDetail: TDriverDetail) => void;
+  onShowModalImage: (billId: string, type: "pack" | "check") => void;
 }
 const DriverDetailTable: React.FC<props> = ({
   trId,
   driverDetails,
   onActionDriverDetaill,
+  onShowModalImage,
 }): React.ReactElement => {
   const columns: TableColumnsType<TDriverDetail> = [
     {
@@ -27,15 +29,40 @@ const DriverDetailTable: React.FC<props> = ({
       dataIndex: "id",
       key: "id",
       align: "center",
-      width: "100px",
       render: (value, record, index) => index + 1,
     },
-    { title: "Bill Id", dataIndex: "billId", key: "billId", width: "200px" },
+    { title: "รหัสบิล", dataIndex: "billId", key: "billId" },
+    { title: "ชื่อลูกค้า", dataIndex: "cusName", key: "cusName" },
+    {
+      title: "รหัสร้าน",
+      dataIndex: "cusIdMembersoft",
+      key: "cusIdMembersoft",
+    },
+    { title: "ชื่อร้านค้า", dataIndex: "storeName", key: "storeName" },
+    {
+      title: "รูปเช็คของ",
+      dataIndex: "billId",
+      key: "billId",
+      render: (value, record, index) => (
+        <Button type="link" onClick={() => onShowModalImage(value, "check")}>
+          แสดง
+        </Button>
+      ),
+    },
+    {
+      title: "รูปแพ็คของ",
+      dataIndex: "billId",
+      key: "billId",
+      render: (value, record, index) => (
+        <Button type="link" onClick={() => onShowModalImage(value, "pack")}>
+          แสดง
+        </Button>
+      ),
+    },
     {
       title: "Status",
       dataIndex: "status",
       key: "status",
-      width: "200px",
       align: "center",
       render: (value, record, index) =>
         value === "COMPLETE" ? (
@@ -49,7 +76,6 @@ const DriverDetailTable: React.FC<props> = ({
       dataIndex: "billPrice",
       key: "billPrice",
       align: "right",
-      width: "200px",
       render(value, record, index) {
         return formatNumberWithCommas(value);
       },
@@ -59,7 +85,6 @@ const DriverDetailTable: React.FC<props> = ({
       dataIndex: "paymentPrice",
       key: "paymentPrice",
       align: "right",
-      width: "200px",
       render: (value, record, index) =>
         value ? formatNumberWithCommas(value) : "",
     },
@@ -96,7 +121,6 @@ const DriverDetailTable: React.FC<props> = ({
       title: "Action",
       dataIndex: "id",
       key: "id",
-      width: "100px",
       render: (value, record, index) => (
         <>
           <Button type="primary" onClick={() => onActionDriverDetaill(record)}>
