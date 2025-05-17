@@ -1,58 +1,148 @@
 import { TablePaginationConfig } from "antd";
 
-export type TmanageData = {
-  pagination: TablePaginationConfig;
-  params: TproductFilter | {};
-  loading: boolean;
-  titleModal: string;
-  statusModal: boolean;
-  dataProduct: TproductData[];
-  dataProductCount: number;
+export type TFilterReport = {
+  date: string | Date;
+  storeId: string;
+  storeName: string;
+  withdrawName: string;
+  checkName: string;
+  packName: string;
+  billId: string;
 };
 
-export type TproductCreateDto = {
-  proId?: string;
-  nameThai: string;
-  nameEnglish?: string | null;
-  nameKeyword?: string | null;
-  barcode?: string | null;
-  typeNo: string;
-  indications?: string | null;
-  des1?: string | null;
-  des2?: string | null;
-  expired?: Date | string | null;
-  image: string;
-  proGenShow?: number | null;
-  proSearch?: string | null;
-  proSold: number;
-  coin?: number | null;
-  doubleCoin?: number | null;
-  createdAt?: Date | string;
-  updatedAt?: Date | string;
-};
-
-export type TproductUpdateDto = {} & TproductCreateDto;
-
-export type TproductData = {
+export type TDatasourceReport = {
+  no?: number;
   id: number;
-  proId: string;
-  nameThai: string;
-  nameEnglish: string;
-  nameKeyword: string;
-  barcode: string;
-  typeNo: string;
-  indications: string;
-  des1: string;
-  des2: string;
-  expired: string;
-  image: string;
-  proGenShow: number;
-  proSearch: string;
-  proSold: number;
-  coin: number;
-  doubleCoin: number;
+  billId: string;
+  cusId: string;
+  cusIdMembersoft: string;
+  cusName: string;
+  storeName: string;
+  totalPrice: 391;
+  remark: string;
+  billStatus: string;
+  billWithdrawStatus: string;
+  billCheckStatus: string;
+  billPackingStatus: string;
+  paymentType: string;
+  paymentPeriod: string;
+  shippingAddress: string;
+  numberCrates: string | null;
+  createdAt: string;
+  updatedAt: string;
+  deliveryStatus: string;
+  billDate: string;
+  billCheck: TbillCheckReport[];
+  billPack: TbillPackReport[];
+  billWithdraw: TbillWithdrawReport[];
+  billCheckUser: TbillCheckUserReport;
+  billPackUser: TbillPackUserReport;
+  billWithdrawUser: TbillWithdrawUser;
+};
+
+export type TbillCheckReport = {
+  id: number;
+  billPackId: string;
+  billId: string;
+  status: string;
+  userId: string;
+  completeAt: string | null;
   createdAt: string;
   updatedAt: string;
 };
 
-export type TproductFilter = { proId?: string; nameThai?: string };
+export type TbillPackReport = {
+  id: number;
+  billCheckId: string;
+  billId: string;
+  status: string;
+  userId: string;
+  completeAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type TbillWithdrawReport = {
+  id: number;
+  billWithdrawId: string;
+  billId: string;
+  status: string;
+  userId: string;
+  completeAt: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type TbillCheckUserReport = {
+  userId: string;
+  lastName: string;
+  firstName: string;
+  email: string | null;
+};
+
+export type TbillPackUserReport = {
+  userId: string;
+  lastName: string;
+  firstName: string;
+  email: string | null;
+};
+
+export type TbillWithdrawUser = {
+  userId: string;
+  lastName: string;
+  firstName: string;
+  email: string | null;
+};
+
+export type TmanagementDataReportBill = {
+  pagination: TablePaginationConfig;
+  params: {};
+  loading: boolean;
+  dataReportBill: TDatasourceReport[];
+  dataReportBillCount: number;
+};
+
+export type TReportBillDetail = {
+  id: number;
+  billLogId: string;
+  billId: string;
+  storeName: string;
+  userId: string;
+  completeAt: null | string;
+  createdAt: string;
+  updatedAt: string;
+  action: string;
+  cusId: string;
+  detail: string;
+  username: string;
+  nickName: string;
+};
+
+export type TbillPackImages = {
+  billPackImages: TbillPackImage[];
+  billCheckImages: TbillPackImage[];
+};
+
+export type TbillPackImage = {
+  id: number;
+  bpiId: string;
+  billPackId: string;
+  image: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type TReportBillApiDetail = {
+  id: number;
+  billLogId: string;
+  billId: string;
+  storeName: string;
+  userId: string;
+  completeAt: null;
+  createdAt: string;
+  updatedAt: string;
+  action: string;
+  cusId: string;
+  detail: string;
+  username: string;
+};

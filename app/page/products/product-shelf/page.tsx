@@ -5,6 +5,7 @@ import {
   Form,
   Input,
   message,
+  Modal,
   Spin,
   TablePaginationConfig,
 } from "antd";
@@ -18,8 +19,10 @@ import {
 import { ProductShelfCreate } from "./components/create";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import ProductShelfServices from "./services/product-barcode.service";
+import { ExclamationCircleFilled } from "@ant-design/icons";
 
 export default function ProductShelfPage() {
+  const { confirm } = Modal;
   const useAxiosAuth = UseAxiosAuth();
   const [form] = useForm();
   const [formFilter] = Form.useForm();
@@ -49,7 +52,6 @@ export default function ProductShelfPage() {
       (Number(managementData.pagination.current) - 1) *
       Number(managementData.pagination.pageSize);
     const take = Number(managementData.pagination.pageSize);
-    console.log(managementData)
     const result = await productShelfServices.findAll(
       managementData.params,
       skip,
@@ -83,12 +85,34 @@ export default function ProductShelfPage() {
     });
   };
 
-  const onFinish = async (event: ProductShelfCreateInput) => {
-    await productShelfServices.create({
-      ...event,
-      level: 1,
-    });
-    message.success("create success");
+  const onFinish = async (event: ProductShelfCreateInput, status: string) => {
+    if (!event?.proId || !event?.shelfId) return;
+    const { proId, shelfId } = event;
+    const check = await productShelfServices.checkbeforeCreate(proId, shelfId);
+    if (check.proId === 200 && check.barcode === 200) {
+      message.error("มี ProId และ shelfId นี้อยู่แล้ว");
+      return false;
+    }
+    if (check.proId === 200) {
+      message.error("มี ProId นี้อยู่แล้ว");
+      return false;
+    }
+    if (check.barcode === 200) {
+      message.error("มี shelfId นี้อยู่แล้ว");
+      return false;
+    }
+    if (status === "create") {
+      await productShelfServices.create({
+        ...event,
+        level: 1,
+      });
+      message.success("create success");
+    } else {
+      const id = form.getFieldValue("id");
+      await productShelfServices.update(id, { ...event });
+      message.success("edit success");
+    }
+
     form.resetFields();
     setManagementData({ ...managementData, loading: true, statusModal: false });
   };
@@ -96,6 +120,28 @@ export default function ProductShelfPage() {
   const onCancelModal = async () => {
     form.resetFields();
     setManagementData({ ...managementData, statusModal: false });
+  };
+
+  const showDeleteConfirm = (barcodeId: string) => {
+    confirm({
+      title: "ต้องการลบข้อมูลนี้หรือไม่?",
+      icon: <ExclamationCircleFilled />,
+      content: "ตรวจสอบข้อมูลก่อนลบ",
+      okText: "ใช่",
+      okType: "danger",
+      cancelText: "ไม่",
+      onOk: async () => {
+        const del = await productShelfServices.delete(barcodeId);
+        if (del) {
+          form.resetFields();
+          setManagementData({ ...managementData, loading: true });
+          message.success("delete success");
+        }
+      },
+      onCancel() {
+        console.log("Cancel");
+      },
+    });
   };
 
   const onSubmitFilters = async (form: ProductShelfCreateInput) => {
@@ -133,15 +179,15 @@ export default function ProductShelfPage() {
         >
           <div className=" grid grid-cols-2 gap-2">
             <Form.Item<ProductShelfCreateInput>
-              label="Shelf :"
-              name={"shelfId"}
+              label="Pro :"
+              name={"proId"}
               className=" m-1"
             >
               <Input />
             </Form.Item>
             <Form.Item<ProductShelfCreateInput>
-              label="Pro :"
-              name={"proId"}
+              label="Shelf :"
+              name={"shelfId"}
               className=" m-1"
             >
               <Input />
@@ -160,6 +206,7 @@ export default function ProductShelfPage() {
             onClickModal={onClickModal}
             managementData={managementData}
             onChangePagination={onChangePagination}
+            showDeleteConfirm={showDeleteConfirm}
           />
           <ProductShelfCreate
             form={form}

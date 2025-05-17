@@ -9,7 +9,7 @@ type Props = {
   managementData: TmanageDataProductShelf;
   onCancelModal: () => void;
   form: FormInstance;
-  onFinish: (event: ProductShelfCreateInput) => void;
+  onFinish: (event: ProductShelfCreateInput, status: string) => void;
 };
 
 export const ProductShelfCreate: React.FC<Props> = ({
@@ -29,19 +29,19 @@ export const ProductShelfCreate: React.FC<Props> = ({
         form={form}
         labelCol={{ span: 6 }}
         wrapperCol={{ span: 18 }}
-        onFinish={onFinish}
+        onFinish={(e) => onFinish(e, managementData.titleModal)}
       >
         <Form.Item<ProductShelfCreateInput>
-          label="shelf :"
-          name={"shelfId"}
+          label="Pro :"
+          name={"proId"}
           className=" m-1"
           rules={[{ required: true, message: "โปรดระบุ" }]}
         >
           <Input />
         </Form.Item>
         <Form.Item<ProductShelfCreateInput>
-          label="Pro :"
-          name={"proId"}
+          label="shelf :"
+          name={"shelfId"}
           className=" m-1"
           rules={[{ required: true, message: "โปรดระบุ" }]}
         >

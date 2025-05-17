@@ -1,0 +1,61 @@
+import {
+  Col,
+  Form,
+  FormInstance,
+  Modal,
+  Row,
+  Table,
+  TableProps,
+  Typography,
+} from "antd";
+import React from "react";
+import { formatDateTimeTh } from "@/utils";
+import { TReportBillApiDetail } from "../common";
+
+type Props = {
+  dataReportApi: TReportBillApiDetail[];
+  setModalApiStatus: (status: boolean) => void;
+  modalApiStatus: boolean;
+};
+
+export const ReportBillApiDetail: React.FC<Props> = ({
+  dataReportApi,
+  setModalApiStatus,
+  modalApiStatus,
+}) => {
+  const columns: TableProps<TReportBillApiDetail>["columns"] = [
+    {
+      title: "วันที่",
+      dataIndex: "createdAt",
+      key: "createdAt",
+      width: "50%",
+      render: formatDateTimeTh,
+    },
+    {
+      title: "Detail",
+      dataIndex: "detail",
+      key: "createdAt",
+      width: "50%",
+    },
+  ];
+
+  return (
+    <Modal
+      open={modalApiStatus}
+      footer={[]}
+      onCancel={() => setModalApiStatus(false)}
+      style={{ top: 30 }}
+      width={1000}
+      title={
+        <div className="font-bold text-xl underline">{`รายละเอียดบิล`}</div>
+      }>
+      <Table
+        columns={columns}
+        pagination={false}
+        dataSource={dataReportApi}
+        rowKey={`id`}
+        scroll={{ x: 800 }}
+      />
+    </Modal>
+  );
+};

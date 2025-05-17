@@ -179,4 +179,5 @@ export type TransportationRouteListCheckDetail = {
   rowsec?: string;
   readStatus?: string;
   totalPrice?: number;
+  numberCrates?: string;
 };
