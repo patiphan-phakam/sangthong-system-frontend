@@ -31,31 +31,22 @@ type Props = {
   handdleSelectCar: (carId: string) => void;
   handleSetImageCars: (newFileList: UploadFile<any>[]) => void;
   onChangSelectLise: (value: string) => void;
-  onChangeDateBill: (value: any) => void;
   dataBills: { key: string; title: string; description: string }[];
   setTargetKeys: (value: TransferProps["targetKeys"]) => void;
   setSelectedKeys: (value: TransferProps["targetKeys"]) => void;
   targetKeys: TransferProps["targetKeys"];
   selectedKeys: TransferProps["targetKeys"];
   loadingTranfer: boolean;
+  onSearchValue: () => void;
 };
 
 const { RangePicker } = DatePicker;
 
 export const CreateFrameForm: React.FC<Props> = ({
-  carDetails,
   transportations,
-  imageCars,
-  handdleSelectCar,
-  handleSetImageCars,
   onChangSelectLise,
-  onChangeDateBill,
   dataBills,
-  setTargetKeys,
-  setSelectedKeys,
-  targetKeys,
-  selectedKeys,
-  loadingTranfer,
+  onSearchValue,
 }) => {
   const billColumns: ColumnsType = [
     {
@@ -84,138 +75,40 @@ export const CreateFrameForm: React.FC<Props> = ({
       render: (value: string) => formatDateTime(value),
     },
   ];
-  const handleChangeImage: UploadProps["onChange"] = ({
-    fileList: newFileList,
-  }) => {
-    if (newFileList.length > 6) {
-      message.error("อัพโหลดรูปได้ไม่เกิน 6 รูป");
-    } else {
-      handleSetImageCars(newFileList);
-    }
-  };
-
-  const uploadButton = (
-    <button style={{ border: 0, background: "none" }} type="button">
-      <PlusOutlined />
-      <div style={{ marginTop: 8 }}>Upload</div>
-    </button>
-  );
-
-  const beforUploadImageFiles = (file: RcFile) => {
-    return false;
-  };
-
-  // const onChange: TransferProps["onChange"] = (
-  //   nextTargetKeys,
-  //   direction,
-  //   moveKeys
-  // ) => {
-  //   setTargetKeys(nextTargetKeys);
-  // };
-
-  // const onSelectChange: TransferProps["onSelectChange"] = (
-  //   sourceSelectedKeys,
-  //   targetSelectedKeys
-  // ) => {
-  //   setSelectedKeys([...sourceSelectedKeys, ...targetSelectedKeys]);
-  // };
 
   return (
     <>
       <div className=" grid grid-cols-2 gap-2">
-        {/* <Form.Item label="วันที่ :" name={"date"}>
-          <DatePicker className="w-full" allowClear disabled />
-        </Form.Item> */}
-        {/* <div></div> */}
-        {/* <Form.Item
-          label="เลือกรถ :"
-          name={"carId"}
-          rules={[{ required: true, message: "โปรดระบุ" }]}
-        >
-          <Select
-            allowClear
-            options={carDetails?.map((car) => ({
-              value: car.carId,
-              label: car.carName,
-            }))}
-            onChange={handdleSelectCar}
-          />
-        </Form.Item> */}
-        {/* <Form.Item
-          label="ทะเบียนรถ :"
-          name={"carRegistration"}
-          rules={[{ required: true, message: "โปรดระบุ" }]}
-        >
-          <Input readOnly />
-        </Form.Item>
-        <Form.Item
-          label="เลขไมค์ :"
-          name={"carMileage"}
-          rules={[{ required: true, message: "โปรดระบุ" }]}
-        >
-          <InputNumber min={0} className="w-full" />
-        </Form.Item> */}
         <Form.Item
           label="เลือกสายขนส่ง :"
           name={"tptlId"}
+          className=" m-0"
           rules={[{ required: true, message: "โปรดระบุ" }]}
         >
           <Select
-            onChange={(value) => onChangSelectLise(value)}
+            // onChange={(value) => onChangSelectLise(value)}
             options={transportations.map((transpot) => ({
               value: transpot.tptlId,
               label: ` ${transpot.name}`,
             }))}
           />
         </Form.Item>
-        <Form.Item label="วันที่ บิล" name={"billDate"}>
+        <Form.Item label="วันที่ บิล" name={"billDate"} className=" m-0">
           <RangePicker
             className="w-full"
             allowClear={false}
-            onChange={onChangeDateBill}
+            // onChange={onChangeDateBill}
           />
         </Form.Item>
       </div>
-      <div></div>
-      <div className="">
-        <div className=" flex justify-center">
-          {loadingTranfer ? (
-            <Skeleton style={{ width: 300, height: 300 }} />
-          ) : (
-            // <Transfer
-            //   // className="ant-transfer-list-content-item-remove"
-            //   dataSource={dataBills}
-            //   titles={["รายชื่อร้าน", <>รายชื่อร้านที่ถูกเลือก </>]}
-            //   targetKeys={targetKeys}
-            //   selectedKeys={selectedKeys}
-            //   onChange={onChange}
-            //   onSelectChange={onSelectChange}
-            //   render={(item) => `[${item.key}] ${item.title}`}
-            //   listStyle={{
-            //     width: 300,
-            //     height: 300,
-            //   }}
-            // />
-            <Table columns={billColumns} dataSource={dataBills} />
-          )}
-        </div>
+      <div className=" grid grid-cols-1">
+        <Form.Item className=" flex justify-end  m-1">
+          <Button type="primary" onClick={onSearchValue}>
+            ค้นหา
+          </Button>
+        </Form.Item>
       </div>
-      {/* <div>
-        <div>เลือกรูปภาพรถ :</div>
-        <Upload
-          accept=".jpg,.png"
-          previewFile={undefined}
-          listType="picture-card"
-          fileList={imageCars}
-          onChange={handleChangeImage}
-          beforeUpload={beforUploadImageFiles}
-          multiple={true}
-          maxCount={6}
-        >
-          {imageCars.length >= 6 ? null : uploadButton}
-        </Upload>
-        <div>จำนวน : {imageCars.length}</div>
-      </div> */}
+      <Table columns={billColumns} dataSource={dataBills} />
     </>
   );
 };

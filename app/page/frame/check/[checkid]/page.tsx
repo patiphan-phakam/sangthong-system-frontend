@@ -38,7 +38,9 @@ export type TmanagementDataCheckById = {
 export default function PageCheckById() {
   const { data: session } = useSession();
   const [form] = Form.useForm();
-  const { checkid } = useParams();
+  const params = useParams<{
+    checkid: string;
+  }>();
   const useAxiosAuth = UseAxiosAuth();
   const frameServices = FrameService(useAxiosAuth);
   const billServices = BillServices(useAxiosAuth);
@@ -63,18 +65,20 @@ export default function PageCheckById() {
     });
 
   useEffect(() => {
-    fetchData();
-  }, [checkid, managementData.loading]);
+    if (managementData.loading) {
+      fetchData();
+    }
+  }, [params.checkid, managementData.loading]);
 
   const fetchData = async () => {
-    if (checkid) {
+    if (params.checkid) {
       const skip =
         (Number(managementData.pagination.current) - 1) *
         Number(managementData.pagination.pageSize);
       const take = Number(managementData.pagination.pageSize);
       const listCheckDetail =
         await frameServices.transportationRouteDetailListCheckDetailById(
-          String(checkid),
+          String(params.checkid),
           skip,
           take,
           "checkdetail"
@@ -114,7 +118,7 @@ export default function PageCheckById() {
     status: string
   ): Promise<void> {
     const form = {
-      frameId: String(checkid),
+      frameId: String(params.checkid),
       billId,
       status,
       userId: session?.user.userId,
@@ -128,12 +132,12 @@ export default function PageCheckById() {
   }
 
   async function handleSaveImage(billId: number, fileList: UploadFile[]) {
-    if (checkid) {
+    if (params.checkid) {
       fileList.map(async (file, index) => {
         let formData: any = new FormData();
         formData.append("file", file.originFileObj);
         await frameServices.uploadFrameBillImages(
-          String(checkid),
+          String(params.checkid),
           String(billId),
           formData
         );
@@ -169,15 +173,19 @@ export default function PageCheckById() {
     billId: number,
     record: TransportationRouteListCheckDetail
   ): Promise<void> {
-    const query = { frameId: String(checkid), billId };
+    const query = { frameId: String(params.checkid), billId };
     const res = await frameServices.findFrameBillImage(query);
   }
+
   const handleSubmit = async (events: any, record: any) => {
     await frameServices.updateListCheck(record.fdFrameId, record.fdBillId, {
       checkStatus: "COMPLETE",
       rowpri: events.rowpri ? events.rowpri.toString() : null,
       rowsec: events.rowsec ? events.rowsec.toString() : null,
       readStatus: null,
+    });
+    await billServices.updateBill(record.fdBillId, {
+      numberCrates: events.numberCrates,
     });
     message.success("สำเร็จ");
     try {
@@ -188,6 +196,14 @@ export default function PageCheckById() {
       form.resetFields();
     } catch (error) {
       console.warn("Validation failed for row", error);
+    }
+  };
+
+  const onConfrimFram = async () => {
+    if (params.checkid) {
+      const data = { frameStatus: "COMPLETE", frameId: params.checkid };
+      await frameServices.update(params.checkid, data);
+      message.success("สำเร็จ");
     }
   };
 
@@ -221,6 +237,7 @@ export default function PageCheckById() {
             frameDetailData={frameDetailData}
             form={form}
             handleSubmit={handleSubmit}
+            onConfrimFram={onConfrimFram}
           />
         </Form>
       </Card>

@@ -35,6 +35,7 @@ type Props = {
   frameDetailData: TFrameDetail[];
   form: FormInstance;
   handleSubmit: (values: any, record: any) => void;
+  onConfrimFram: () => void;
 };
 
 export const FrameBillTable: React.FC<Props> = ({
@@ -43,6 +44,7 @@ export const FrameBillTable: React.FC<Props> = ({
   frameDetailData,
   form,
   handleSubmit,
+  onConfrimFram,
 }) => {
   const columns: TableProps<TransportationRouteListCheckDetail>["columns"] = [
     {
@@ -101,7 +103,7 @@ export const FrameBillTable: React.FC<Props> = ({
       key: "numberCrates",
       render: (value, row, index) => (
         <Form.Item name={["items", index, "numberCrates"]}>
-          <Input placeholder="Please Input" className="w-full" disabled />
+          <Input placeholder="Please Input" className="w-full" />
         </Form.Item>
       ),
     },
@@ -124,6 +126,30 @@ export const FrameBillTable: React.FC<Props> = ({
             <div className="flex justify-start items-end gap-2">
               <Form.Item name={["items", index, "rowpri"]} className="w-full">
                 <Select placeholder="Please Select" options={optionNumber} />
+              </Form.Item>
+              {`.`}
+              <Form.Item name={["items", index, "rowsec"]} className="w-full">
+                <Select
+                  defaultValue={row.rowsec}
+                  placeholder="Please Select"
+                  options={optionNumber}
+                />
+              </Form.Item>
+              {`.`}
+              <Form.Item name={["items", index, "rowsec"]} className="w-full">
+                <Select
+                  defaultValue={row.rowsec}
+                  placeholder="Please Select"
+                  options={optionNumber}
+                />
+              </Form.Item>
+              {`.`}
+              <Form.Item name={["items", index, "rowsec"]} className="w-full">
+                <Select
+                  defaultValue={row.rowsec}
+                  placeholder="Please Select"
+                  options={optionNumber}
+                />
               </Form.Item>
               {`.`}
               <Form.Item name={["items", index, "rowsec"]} className="w-full">
@@ -173,7 +199,9 @@ export const FrameBillTable: React.FC<Props> = ({
         pagination={false}
       />
       <div className="flex justify-end">
-        <Button type="primary">ยืนยัน</Button>
+        <Button type="primary" onClick={onConfrimFram}>
+          ยืนยัน
+        </Button>
       </div>
     </div>
   );
