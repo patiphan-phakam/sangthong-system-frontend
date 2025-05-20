@@ -16,6 +16,7 @@ import { TdataBillPackImages } from "@/app/page/bill/[billid]/pack/common/bill-p
 import BillCheckServices from "@/app/page/bill-mobile/[billid]/check/services/bill-check.service";
 import BillPackServices from "@/app/page/bill-mobile/[billid]/pack/services/bill-pack.service";
 import DriverDetailCheckackImage from "./components/driver-detail-chackpack-image";
+import { ExclamationCircleFilled } from "@ant-design/icons";
 
 export default function CheckTranspot() {
   const params = useParams<{
@@ -51,6 +52,15 @@ export default function CheckTranspot() {
       setDriverDetails([]);
     }
     setLoading(false);
+  };
+  const fetchActionDriverDetail = async () => {
+    if (actionDriverDetail) {
+      const detail = await driverServices.driverDetailFindByDriverDetailId(
+        actionDriverDetail.driverDetailId
+      );
+      setActionDriverDetail(detail);
+      setLoading(true);
+    }
   };
 
   function onActionDriverDetaill(driverDetail: TDriverDetail): void {
@@ -176,6 +186,32 @@ export default function CheckTranspot() {
     }
   }
 
+  function onDeleteDriverImage(
+    id: string,
+    type: "return" | "bill" | "payment"
+  ): void {
+    Modal.confirm({
+      title: "แน่ใจแล้วใช่ไหม ?",
+      icon: <ExclamationCircleFilled />,
+      content: "ยืนยันการลบ",
+      okText: "ยืนยัน",
+      cancelText: "ยกเลิก",
+      async onOk() {
+        if (type === "bill") {
+          const res = await driverServices.deleteDriverDetailBillImage(id);
+          if (res) fetchActionDriverDetail();
+        } else if (type === "payment") {
+          const res = await driverServices.deleteDriverDetailPaymentImage(id);
+          if (res) fetchActionDriverDetail();
+        } else if (type === "return") {
+          const res = await driverServices.deleteDriverDetailReturnImage(id);
+          if (res) fetchActionDriverDetail();
+        }
+      },
+      onCancel() {},
+    });
+  }
+
   return (
     <Spin spinning={loading}>
       <Card styles={{ body: { padding: 1 } }} className="w-full">
@@ -215,6 +251,7 @@ export default function CheckTranspot() {
             onSaveDriverDetailBillImages={onSaveDriverDetailBillImages}
             onSaveDriverDetailPaymentImages={onSaveDriverDetailPaymentImages}
             onSaveDriverDetailReturnImages={onSaveDriverDetailReturnImages}
+            onDeleteDriverImage={onDeleteDriverImage}
           />
         </Modal>
       )}

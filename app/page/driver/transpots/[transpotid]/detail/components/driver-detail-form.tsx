@@ -1,5 +1,6 @@
 import { TDriverDetail, TDriverDetailForm } from "@/app/page/driver/common";
 import { formatNumberWithCommas } from "@/utils";
+// import Signature, { SignatureRef } from "@uiw/react-signature";
 import {
   Button,
   Card,
@@ -14,7 +15,7 @@ import {
   Divider,
 } from "antd";
 import TextArea from "antd/es/input/TextArea";
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import type {
   RcFile,
   UploadRequestOption as RcCustomRequestOptions,
@@ -34,6 +35,10 @@ interface props {
   onSaveDriverDetailBillImages: (options: RcCustomRequestOptions) => void;
   onSaveDriverDetailPaymentImages: (options: RcCustomRequestOptions) => void;
   onSaveDriverDetailReturnImages: (options: RcCustomRequestOptions) => void;
+  onDeleteDriverImage: (
+    id: string,
+    type: "bill" | "payment" | "return"
+  ) => void;
 }
 const DriverDetailForm: React.FC<props> = ({
   actionDriverDetail,
@@ -41,7 +46,12 @@ const DriverDetailForm: React.FC<props> = ({
   onSaveDriverDetailBillImages,
   onSaveDriverDetailPaymentImages,
   onSaveDriverDetailReturnImages,
+  onDeleteDriverImage,
 }): React.ReactElement => {
+  // const refSignature = useRef<SignatureRef>(null);
+  // const handdleClearSignature = (e: any) => {
+  //   refSignature.current && refSignature.current?.clear();
+  // };
   const [addForm] = useForm();
 
   // const handleCustomRequest = async (options: RcCustomRequestOptions) => {
@@ -93,11 +103,22 @@ const DriverDetailForm: React.FC<props> = ({
             ]}
           />
         </Form.Item>
-
         <Form.Item label={"กรอกคืนของ"} name={"return"}>
           <TextArea style={{ width: "100%" }} />
         </Form.Item>
-
+        {/* <Form.Item
+          label={"เซ็นชื่อ"}
+          // name={"signatureImage"}
+          className=" text-right"
+        >
+          <Button className=" mb-2" onClick={handdleClearSignature}>
+            เซ็นใหม่
+          </Button>
+          <Signature
+            ref={refSignature}
+            style={{ backgroundColor: "#e4e6ef" }}
+          />
+        </Form.Item> */}
         <div className=" text-right">
           <Button htmlType="submit" type="primary">
             บันทึก
@@ -136,16 +157,25 @@ const DriverDetailForm: React.FC<props> = ({
           {actionDriverDetail.driverDetailBillImage &&
             actionDriverDetail.driverDetailBillImage.map((img: any) => (
               <div key={img.image}>
-                <div className=" h-25">
-                  <Image
-                    style={{ height: 80 }}
-                    src={
-                      img.image
-                        ? `${process.env.BACKEND_URL}/api/public/driver-detaill/bill/${img.image}`
-                        : "error"
-                    }
-                    fallback={blankImage}
-                  />
+                <div className=" h-25 text-center space-y-2">
+                  <div>
+                    <Image
+                      style={{ height: 80 }}
+                      src={
+                        img.image
+                          ? `${process.env.BACKEND_URL}/api/public/driver-detaill/bill/${img.image}`
+                          : "error"
+                      }
+                      fallback={blankImage}
+                    />
+                  </div>
+                  <Button
+                    type="primary"
+                    danger
+                    onClick={() => onDeleteDriverImage(img.ddbiId, "bill")}
+                  >
+                    ลบ
+                  </Button>
                 </div>
               </div>
             ))}
@@ -182,16 +212,25 @@ const DriverDetailForm: React.FC<props> = ({
           {actionDriverDetail.driverDetailPaymentImage &&
             actionDriverDetail.driverDetailPaymentImage.map((img: any) => (
               <div key={img.image}>
-                <div className=" h-25">
-                  <Image
-                    style={{ height: 80 }}
-                    src={
-                      img.image
-                        ? `${process.env.BACKEND_URL}/api/public/driver-detaill/payment/${img.image}`
-                        : "error"
-                    }
-                    fallback={blankImage}
-                  />
+                <div className="  h-25 text-center space-y-2">
+                  <div>
+                    <Image
+                      style={{ height: 80 }}
+                      src={
+                        img.image
+                          ? `${process.env.BACKEND_URL}/api/public/driver-detaill/payment/${img.image}`
+                          : "error"
+                      }
+                      fallback={blankImage}
+                    />
+                  </div>
+                  <Button
+                    type="primary"
+                    danger
+                    onClick={() => onDeleteDriverImage(img.ddpiId, "payment")}
+                  >
+                    ลบ
+                  </Button>
                 </div>
               </div>
             ))}
@@ -228,16 +267,25 @@ const DriverDetailForm: React.FC<props> = ({
           {actionDriverDetail.driverDetailReturnImage &&
             actionDriverDetail.driverDetailReturnImage.map((img: any) => (
               <div key={img.image}>
-                <div className=" h-25">
-                  <Image
-                    style={{ height: 80 }}
-                    src={
-                      img.image
-                        ? `${process.env.BACKEND_URL}/api/public/driver-detaill/return/${img.image}`
-                        : "error"
-                    }
-                    fallback={blankImage}
-                  />
+                <div className=" h-25 text-center space-y-2">
+                  <div>
+                    <Image
+                      style={{ height: 80 }}
+                      src={
+                        img.image
+                          ? `${process.env.BACKEND_URL}/api/public/driver-detaill/return/${img.image}`
+                          : "error"
+                      }
+                      fallback={blankImage}
+                    />
+                  </div>
+                  <Button
+                    type="primary"
+                    danger
+                    onClick={() => onDeleteDriverImage(img.ddriId, "return")}
+                  >
+                    ลบ
+                  </Button>
                 </div>
               </div>
             ))}

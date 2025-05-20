@@ -41,6 +41,9 @@ export interface ITDriverServices {
     driverDetaillId: string,
     form: any
   ) => Promise<any>;
+  deleteDriverDetailBillImage: (id: string) => Promise<any>;
+  deleteDriverDetailPaymentImage: (id: string) => Promise<any>;
+  deleteDriverDetailReturnImage: (id: string) => Promise<any>;
 }
 const FrameServices = (axiosInstance: AxiosInstance): ITDriverServices => {
   const driverUrl = "api/driver";
@@ -117,6 +120,24 @@ const FrameServices = (axiosInstance: AxiosInstance): ITDriverServices => {
             "Content-Type": " multipart/form-data",
           },
         })
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
+    deleteDriverDetailBillImage: async (id) => {
+      return await axiosInstance
+        .delete(`${driverDetailBillImageUrl}/${id}`)
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
+    deleteDriverDetailPaymentImage: async (id) => {
+      return await axiosInstance
+        .delete(`${driverDetailPaymentImageUrl}/${id}`)
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
+    deleteDriverDetailReturnImage: async (id) => {
+      return await axiosInstance
+        .delete(`${driverDetailReturnImageUrl}/${id}`)
         .then(({ data }) => data)
         .catch(({ err }) => err);
     },
