@@ -58,7 +58,7 @@ export interface ITFrameForm {
   frameId?: string;
   carId?: string;
   carName?: string;
-  tptlId: string;
+  tptlId?: string;
   tptlName?: string;
   frameStatus?: string;
   userId?: string;

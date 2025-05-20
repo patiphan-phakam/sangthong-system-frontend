@@ -23,6 +23,7 @@ export interface ITFrameServices {
   findFrameDetail: (frameId: string) => Promise<TFrameDetail[]>;
   findFrameCarImagesByFramelId: (frameId: string) => Promise<TFrameCarImage[]>;
   create: (createForm: ITFrameForm) => Promise<ITFrameForm>;
+  update: (frameId: string, updateFram: ITFrameForm) => Promise<ITFrameForm>;
   createFrameDetail: (createForm: any) => Promise<any>;
   createFrameDetailAll: (
     frameId: string,
@@ -106,6 +107,16 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
         .get(`${frameUrl}/${frameId}`)
         .then((res) => res.data);
     },
+    create: async (createForm) => {
+      return await axiosInstance
+        .post(`${frameUrl}`, createForm)
+        .then((res) => res.data);
+    },
+    update: async (frameId, updateFram) => {
+      return await axiosInstance
+        .patch(`${frameUrl}/${frameId}`, updateFram)
+        .then((res) => res.data);
+    },
     findFrameDetail: async (frameId) => {
       return await axiosInstance
         .get(`${frameDetail}/frame/${frameId}`)
@@ -114,11 +125,6 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
     findFrameCarImagesByFramelId: async (frameId) => {
       return await axiosInstance
         .get(`${frameCarImagesUrl}/frame/${frameId}`)
-        .then((res) => res.data);
-    },
-    create: async (createForm) => {
-      return await axiosInstance
-        .post(`${frameUrl}`, createForm)
         .then((res) => res.data);
     },
     createFrameDetail: async (createForm) => {

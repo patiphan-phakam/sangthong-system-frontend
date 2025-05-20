@@ -89,18 +89,11 @@ export default function ProductShelfPage() {
     if (!event?.proId || !event?.shelfId) return;
     const { proId, shelfId } = event;
     const check = await productShelfServices.checkbeforeCreate(proId, shelfId);
-    if (check.proId === 200 && check.barcode === 200) {
+    if (check.checkData === 200) {
       message.error("มี ProId และ shelfId นี้อยู่แล้ว");
       return false;
     }
-    if (check.proId === 200) {
-      message.error("มี ProId นี้อยู่แล้ว");
-      return false;
-    }
-    if (check.barcode === 200) {
-      message.error("มี shelfId นี้อยู่แล้ว");
-      return false;
-    }
+
     if (status === "create") {
       await productShelfServices.create({
         ...event,

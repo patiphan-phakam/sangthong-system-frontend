@@ -110,29 +110,6 @@ export default function CreateUserPage() {
     setLoading(false);
   }
 
-  const fetchAndSetBills = async (tptlId: string, date: dayjs.Dayjs[]) => {
-    const resBillList = await transportationServices.findListBillByTptlId(
-      tptlId,
-      date
-    );
-    const formattedBills = resBillList.map(
-      (item: TBillsTranfer, index: number) => ({
-        no: index + 1,
-        key: item.bill_id,
-        title: item.store_name,
-        description: item.store_name,
-        create_at: item.create_at,
-      })
-    );
-
-    const mergedBills = [...dataBills, ...formattedBills];
-    const uniqueBills = Array.from(
-      new Map(mergedBills.map((item) => [item.key, item])).values()
-    );
-    setDataBills(uniqueBills);
-    setLoadingTranfer(false);
-  };
-
   const onChangSelectLise = async (value: string) => {
     setTptlIdValue(value);
     setLoadingTranfer(true);
@@ -153,11 +130,26 @@ export default function CreateUserPage() {
     setLoadingTranfer(false);
   };
 
-  const onChangeDateBill = async (day: dayjs.Dayjs[]) => {
-    if (tptlIdValue) {
-      setBillDate(day);
-      setLoadingTranfer(true);
-      await fetchAndSetBills(tptlIdValue, day);
+  const onSearchValue = async () => {
+    const tptlId = createForm.getFieldValue("tptlId");
+    const billDate = createForm.getFieldValue("billDate");
+    if (tptlId && billDate) {
+      const resBillList = await transportationServices.findListBillByTptlId(
+        tptlId,
+        billDate
+      );
+      const formattedBills = resBillList.map(
+        (item: TBillsTranfer, index: number) => ({
+          no: index + 1,
+          key: item.bill_id,
+          title: item.store_name,
+          description: item.store_name,
+          create_at: item.create_at,
+        })
+      );
+      setDataBills(formattedBills);
+    } else {
+      message.warning("กรุณา เลือกสายขนส่ง และ วันที่ บิล");
     }
   };
 
@@ -167,12 +159,7 @@ export default function CreateUserPage() {
         styles={{ body: { padding: 15 } }}
         title={<div className=" font-bold text-2xl ">สร้างโครง</div>}
       >
-        <Form
-          form={createForm}
-          // labelCol={{ sm: 2, md: 10, lg: 4, xl: 4 }}
-          onFinish={handdleSaveFrame}
-          layout="vertical"
-        >
+        <Form form={createForm} onFinish={handdleSaveFrame} layout="vertical">
           <CreateFrameForm
             carDetails={carDetails}
             transportations={transportations}
@@ -180,27 +167,15 @@ export default function CreateUserPage() {
             imageCars={imageCars}
             handleSetImageCars={handleSetImageCars}
             onChangSelectLise={onChangSelectLise}
-            onChangeDateBill={onChangeDateBill}
             dataBills={dataBills}
             setTargetKeys={setTargetKeys}
             setSelectedKeys={setSelectedKeys}
             targetKeys={targetKeys}
             selectedKeys={selectedKeys}
             loadingTranfer={loadingTranfer}
+            onSearchValue={onSearchValue}
           />
-          {/* <Divider orientation="left" orientationMargin="0">
-            <div className=" font-bold">กรุณาเช็คสภาพรถ</div>
-          </Divider> */}
-          {/* <div className=" grid grid-cols-1">
-            <div>1. เช็คลมยาง</div>
-            <div>2. เช็คน้ำมันเครื่อง</div>
-            <div>3. เช็คน้ำหม้อน้ำ</div>
-            <div>4. เช็คน้ำมันเพาว์เวอร์</div>
-            <div>5. เช็คน้ำมันเบรค</div>
-            <div>6. เช็คไฟหน้า-ไฟท้าย</div>
-            <div>7. เช็คเบรค</div>
-          </div> */}
-          <Form.Item className=" flex justify-end">
+          <Form.Item className=" flex justify-end m-2">
             <Button htmlType="submit" type="primary">
               ยืนยัน
             </Button>
