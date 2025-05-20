@@ -88,16 +88,8 @@ export default function ProductBarcodePage() {
     if (!event?.proId || !event?.barcode) return;
     const { proId, barcode } = event;
     const check = await productServices.checkbeforeCreate(proId, barcode);
-    if (check.proId === 200 && check.barcode === 200) {
+    if (check.checkData === 200) {
       message.error("มี ProId และ barcode นี้อยู่แล้ว");
-      return false;
-    }
-    if (check.proId === 200) {
-      message.error("มี ProId นี้อยู่แล้ว");
-      return false;
-    }
-    if (check.barcode === 200) {
-      message.error("มี barcode นี้อยู่แล้ว");
       return false;
     }
     if (status === "create") {
@@ -177,10 +169,10 @@ export default function ProductBarcodePage() {
         >
           <div className=" grid grid-cols-2 gap-2">
             <Form.Item label="รหัสสินค้า :" name={"proId"} className=" m-1">
-              <Input />
+              <Input placeholder="Please Input" />
             </Form.Item>
             <Form.Item label="บาร์โค้ด :" name={"barcode"} className=" m-1">
-              <Input />
+              <Input placeholder="Please Input" />
             </Form.Item>
           </div>
           <div className=" flex justify-end">
