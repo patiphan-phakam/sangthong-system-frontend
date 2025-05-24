@@ -6,7 +6,16 @@ import React, { useEffect, useState } from "react";
 import { DriverCalendarCreate } from "./components/create-modal";
 import { useForm } from "antd/es/form/Form";
 import TransportationServices from "../../transportation-line/services/index.service";
-import { Badge, Button, Card, Descriptions, Modal, theme } from "antd";
+import {
+  Badge,
+  Button,
+  Card,
+  Descriptions,
+  Modal,
+  Tabs,
+  TabsProps,
+  theme,
+} from "antd";
 import { TdataTransport } from "../../frame/common";
 import DriverCalendarServices from "./services/index.service";
 import { TDriverCalendar, TUser } from "./types/driverCalendar.type";
@@ -15,6 +24,9 @@ import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
 import { CalendarMode } from "antd/es/calendar/generateCalendar";
 import UserServices from "../../users-management/users/services/index.service";
+import CalendarUserManagement, {
+  ICalendarUser,
+} from "./components/create-teams";
 
 // Extend dayjs with plugins
 dayjs.extend(utc);
@@ -38,6 +50,9 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
   const [userAll, setUserAll] = useState<TUser[]>([]);
   const [selectedMonth, setSelectedMonth] = useState<Dayjs>(dayjs());
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [calendarUser, setCalendarUser] = useState<ICalendarUser[] | undefined>(
+    []
+  );
 
   const transportColors: Record<string, string> = {};
   const fetchData = async () => {
@@ -59,7 +74,17 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
   }, []);
 
   useEffect(() => {
-    fetchData();
+    if (loading) fetchData();
+  }, [loading]);
+
+  const fecthCalendar = async () => {
+    const res = await driverCalendarServices.findAllCalendarUser();
+    setCalendarUser(res);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    if (loading) fecthCalendar();
   }, [loading]);
 
   const onSave = async () => {
@@ -192,20 +217,45 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
     setIsModalOpen(false);
   };
 
+  const items: TabsProps["items"] = [
+    {
+      key: "1",
+      label: "Calendar",
+      children: (
+        <>
+          <DriverCalendarCreate
+            formAdd={formAdd}
+            onSubmitSave={onSave}
+            setOpenModalAdd={setOpenModalAdd}
+            openModalAdd={openModalAdd}
+            transportations={transportations}
+            userAll={userAll}
+          />
+          <Calendar cellRender={dateCellRender} />
+        </>
+      ),
+    },
+    {
+      key: "2",
+      label: "Calendar Teams",
+      children: (
+        <>
+          <CalendarUserManagement
+            userAll={userAll}
+            dataSource={calendarUser}
+            loading={loading}
+            setLoading={setLoading}
+          />
+        </>
+      ),
+    },
+  ];
+
   return (
     <>
       <Card>
-        <DriverCalendarCreate
-          formAdd={formAdd}
-          onSubmitSave={onSave}
-          setOpenModalAdd={setOpenModalAdd}
-          openModalAdd={openModalAdd}
-          transportations={transportations}
-          userAll={userAll}
-        />
-        <Calendar cellRender={dateCellRender} />
+        <Tabs defaultActiveKey="1" items={items} />
       </Card>
-
       {selectedSchedule && (
         <Modal
           title={`Transport Schedule: ${selectedSchedule.transportName}`}
