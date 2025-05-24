@@ -198,6 +198,9 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
       transPortId,
       data
     );
+    await carmanagementservice.update(carDetail.carId, {
+      carMileage: Number(carMiles),
+    });
     if (updateStatus) {
       if (imageFiles.length > 0) {
         imageFiles.map(async (file, index) => {
