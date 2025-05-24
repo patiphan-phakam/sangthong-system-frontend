@@ -67,18 +67,20 @@ export const ReportDetail: React.FC<Props> = ({
       width={900}
       title={
         <div className="font-bold text-xl underline">{`รายละเอียดบิล`}</div>
-      }>
+      }
+    >
       <Table
         columns={columns}
         pagination={false}
         dataSource={dataReportDetail}
         rowKey={`id`}
+        scroll={{ x: " max-content" }}
       />
       <div className=" flex  flex-wrap gap-2 ">
+        Check Image
         {dataReportDetailImagesPack &&
           dataReportDetailImagesPack.map((image: TbillPackImage) => (
             <div className=" h-25">
-              Pack Image
               <Image
                 style={{ width: 100 }}
                 src={
@@ -93,10 +95,10 @@ export const ReportDetail: React.FC<Props> = ({
       </div>
       <br></br>
       <div className=" flex  flex-wrap gap-2 ">
+        Pack Image
         {dataReportDetailImagesCheck &&
           dataReportDetailImagesCheck.map((image: TbillPackImage) => (
             <div className=" h-25">
-              Pack Image
               <Image
                 style={{ width: 100 }}
                 src={

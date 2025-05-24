@@ -102,7 +102,8 @@ export const ReportTable: React.FC<Props> = ({
           <Button
             size="small"
             type="primary"
-            onClick={() => onClickDetail(value)}>
+            onClick={() => onClickDetail(value)}
+          >
             รายละเอียด
           </Button>
         </div>
@@ -133,6 +134,7 @@ export const ReportTable: React.FC<Props> = ({
       }}
       onChange={onChangePagination}
       rowKey={(data, index?: number) => data.id}
+      scroll={{ x: " max-content" }}
     />
   );
 };
