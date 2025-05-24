@@ -1,5 +1,6 @@
 import {
   Button,
+  DatePicker,
   Form,
   FormInstance,
   Input,
@@ -75,14 +76,14 @@ export const CarManagementCreate: React.FC<props> = ({
             </Upload>
           </Form.Item>
           <Form.Item name={`carName`} label={`ชื่อรถยนต์ :`} required>
-            <Input />
+            <Input placeholder="Please Input" />
           </Form.Item>
           <div className="grid grid-cols-2 gap-2">
             <Form.Item name={`carBrand`} label={`ยี่ห้อ :`} required>
-              <Input />
+              <Input placeholder="Please Input" />
             </Form.Item>
             <Form.Item name={`carModel`} label={`รุ่นที่ผลิต :`} required>
-              <Input />
+              <Input placeholder="Please Input" />
             </Form.Item>
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -91,19 +92,25 @@ export const CarManagementCreate: React.FC<props> = ({
               label={`ป้ายทะเบียน :`}
               required
             >
-              <Input />
+              <Input placeholder="Please Input" />
             </Form.Item>
             <Form.Item name={`carMileage`} label={`เลขไมล์ :`} required>
-              <Input type="number" />
+              <Input type="number" placeholder="Please Input" />
             </Form.Item>
           </div>
-          <Form.Item name={`status`} label={`สถานะของรถยนต์ :`}>
-            <Switch
-              checkedChildren="พร้อมใช้งาน"
-              unCheckedChildren="ไม่พร้อม"
-              defaultChecked={true}
-            />
-          </Form.Item>
+          <div className="grid grid-cols-2 gap-2">
+            <Form.Item name={`carStart`} label={`เริ่มใช้งาน :`} required>
+              <DatePicker className="w-full" />
+            </Form.Item>
+            <Form.Item name={`status`} label={`สถานะของรถยนต์ :`}>
+              <Switch
+                checkedChildren="พร้อมใช้งาน"
+                unCheckedChildren="ไม่พร้อม"
+                defaultChecked={true}
+              />
+            </Form.Item>
+          </div>
+
           <div className="flex justify-end gap-2">
             <Form.Item>
               <Button
