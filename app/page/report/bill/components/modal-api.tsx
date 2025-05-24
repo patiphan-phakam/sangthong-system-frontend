@@ -48,13 +48,14 @@ export const ReportBillApiDetail: React.FC<Props> = ({
       width={1000}
       title={
         <div className="font-bold text-xl underline">{`รายละเอียดบิล`}</div>
-      }>
+      }
+    >
       <Table
+        scroll={{ x: " max-content" }}
         columns={columns}
         pagination={false}
         dataSource={dataReportApi}
         rowKey={`id`}
-        scroll={{ x: 800 }}
       />
     </Modal>
   );
