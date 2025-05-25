@@ -31,7 +31,7 @@ const DriverDetailTable: React.FC<props> = ({
       align: "center",
       render: (value, record, index) => index + 1,
     },
-    { title: "รหัสบิล", dataIndex: "billId", key: "billId" },
+    // { title: "รหัสบิล", dataIndex: "billId", key: "billId" },
     { title: "ชื่อลูกค้า", dataIndex: "cusName", key: "cusName" },
     {
       title: "รหัสร้าน",

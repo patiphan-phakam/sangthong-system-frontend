@@ -12,7 +12,7 @@ export interface props {
   dataSource: { data: TransportationRouteListCheckDetail[]; total: number };
 }
 
-const TranspotsBillTables: React.FC<props> = ({
+const TranspotsStoreTables: React.FC<props> = ({
   dataSource,
 }): React.ReactElement => {
   console.log(dataSource);
@@ -39,12 +39,12 @@ const TranspotsBillTables: React.FC<props> = ({
     //       : "0 . 0";
     //   },
     // },
-    {
-      title: "รหัสบิล",
-      dataIndex: "fdBillId",
-      key: "fdBillId",
-      align: "center",
-    },
+    // {
+    //   title: "รหัสบิล",
+    //   dataIndex: "fdBillId",
+    //   key: "fdBillId",
+    //   align: "center",
+    // },
     {
       title: "รหัสร้าน",
       dataIndex: "cusIdMembersoft",
@@ -80,4 +80,4 @@ const TranspotsBillTables: React.FC<props> = ({
   );
 };
 
-export default TranspotsBillTables;
+export default TranspotsStoreTables;
