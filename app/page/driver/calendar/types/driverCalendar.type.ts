@@ -1,3 +1,5 @@
+import { ICalendarUser } from "../components/create-teams";
+
 export type TDriverCalendar = {
   id: number;
   calendarId: string;
@@ -9,7 +11,7 @@ export type TDriverCalendar = {
   endTime?: Date | null;
   note?: string | null;
   userId?: string | null;
-  user?: TUser | null;
+  calendarUser?: ICalendarUser | null;
   createdAt: Date;
   updatedAt: Date;
 };

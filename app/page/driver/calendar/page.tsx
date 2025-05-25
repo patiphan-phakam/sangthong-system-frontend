@@ -50,9 +50,7 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
   const [userAll, setUserAll] = useState<TUser[]>([]);
   const [selectedMonth, setSelectedMonth] = useState<Dayjs>(dayjs());
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  const [calendarUser, setCalendarUser] = useState<ICalendarUser[] | undefined>(
-    []
-  );
+  const [calendarUser, setCalendarUser] = useState<ICalendarUser[]>([]);
 
   const transportColors: Record<string, string> = {};
   const fetchData = async () => {
@@ -93,11 +91,10 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
         transportName: transportations.find(
           (x) => x.tptlId === values["transportId"]
         )?.name,
-        startDate: values["date"][0],
-        endDate: values["date"][1],
+        date: values["date"],
         note: values["note"],
         transportId: values["transportId"],
-        userId: values["userId"],
+        calendarUserId: values["calendarUserId"],
       };
       driverCalendarServices.create(data).finally(() => {
         setLoading(true);
@@ -197,7 +194,7 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
                   className="cursor-pointer text-xs hover:text-blue-500"
                   onClick={() => handleScheduleClick(schedule)}>
                   {`${schedule.transportName} (${
-                    schedule.user?.nickname || "No user"
+                    schedule.calendarUser?.name || "No name"
                   })`}
                 </span>
               }
@@ -230,6 +227,7 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
             openModalAdd={openModalAdd}
             transportations={transportations}
             userAll={userAll}
+            calendarUser={calendarUser}
           />
           <Calendar cellRender={dateCellRender} />
         </>
@@ -273,8 +271,8 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
             {/* <Descriptions.Item label="Transport ID">
               {selectedSchedule.transportId}
             </Descriptions.Item> */}
-            <Descriptions.Item label="User">
-              {selectedSchedule.user?.nickname || "No user"}
+            <Descriptions.Item label="Team">
+              {selectedSchedule.calendarUser?.name || "No name"}
             </Descriptions.Item>
             <Descriptions.Item label="Note">
               {selectedSchedule.note || "No notes"}

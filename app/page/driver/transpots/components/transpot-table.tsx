@@ -11,7 +11,7 @@ export interface props {
   onChangePagination: (pagination: TablePaginationConfig) => void;
   pagination: TablePaginationConfig;
   dataSource: { data: TransportationRouteListCheck[]; total: number };
-  onShowBillList: (trid: string) => void;
+  onShowList: (trid: string) => void;
   onChooseTranspot: (record: TransportationRouteListCheck) => void;
 }
 
@@ -19,7 +19,7 @@ const TranspotsTables: React.FC<props> = ({
   onChangePagination,
   pagination,
   dataSource,
-  onShowBillList,
+  onShowList,
   onChooseTranspot,
 }): React.ReactElement => {
   console.log(dataSource);
@@ -70,7 +70,7 @@ const TranspotsTables: React.FC<props> = ({
         record: TransportationRouteListCheck,
         index: number
       ) => (
-        <Button type="link" onClick={() => onShowBillList(trid)}>
+        <Button type="link" onClick={() => onShowList(trid)}>
           แสดง
         </Button>
       ),

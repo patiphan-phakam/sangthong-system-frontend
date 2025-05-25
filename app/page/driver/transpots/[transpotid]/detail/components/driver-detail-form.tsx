@@ -29,7 +29,6 @@ interface props {
   actionDriverDetail: TDriverDetail;
   onSaveDriverDetail: (
     driverDetailId: string,
-    billId: string,
     value: TDriverDetailForm
   ) => void;
   onSaveDriverDetailBillImages: (options: RcCustomRequestOptions) => void;
@@ -75,16 +74,12 @@ const DriverDetailForm: React.FC<props> = ({
       <Form
         form={addForm}
         onFinish={(value) =>
-          onSaveDriverDetail(
-            actionDriverDetail.driverDetailId,
-            actionDriverDetail.billId,
-            value
-          )
+          onSaveDriverDetail(actionDriverDetail.driverDetailId, value)
         }
         // wrapperCol={{ sm: 0, md: 20 }}
         labelCol={{ sm: 24, md: 5 }}
       >
-        <Form.Item label={"รหัสบิล"}>{actionDriverDetail.billId}</Form.Item>
+        {/* <Form.Item label={"รหัสบิล"}>{actionDriverDetail}</Form.Item> */}
         <Form.Item label={"ราคารวม"}>
           {actionDriverDetail.billPrice
             ? formatNumberWithCommas(actionDriverDetail.billPrice)

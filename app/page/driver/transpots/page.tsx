@@ -16,7 +16,7 @@ import { ITypeCar } from "../../car-management/cars/common";
 import dayjs from "dayjs";
 import FrameServices from "../../frame/services/index.service";
 import DriverServices from "../services/index.service";
-import TranspotsBillTables from "./components/transpot-bill-table";
+import TranspotsStoreTables from "./components/transpot-store-table";
 import { TDriverCreateDto, TDriverDetailCreateDto } from "../common";
 import { useRouter } from "next/navigation";
 const TranspotsPage: React.FC = ({}): React.ReactElement => {
@@ -104,21 +104,13 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
   const onChangePagination = (pagination: TablePaginationConfig) => {
     setPagination({ ...pagination });
   };
-  async function onShowBillList(trid: string) {
-    const skip =
-      (Number(billPagination.current) - 1) * Number(billPagination.pageSize);
-    const take = Number(billPagination.pageSize);
+  async function onShowList(trid: string) {
     const dataList =
-      await frameservices.transportationRouteDetailListCheckDetailById(
-        trid,
-        take,
-        skip,
-        "readcheck"
-      );
+      await frameservices.transportationRouteStoreListCheckDetailById(trid);
     if (dataList) {
       setBillDataSource({
-        data: dataList.data,
-        total: dataList.total[0].count || 0,
+        data: dataList,
+        total: dataList.length || 0,
       });
     }
   }
@@ -136,15 +128,12 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
       const driver = await driverServices.create(form);
       if (driver) {
         const lists =
-          await frameservices.transportationRouteDetailListCheckDetailById(
-            record.trid,
-            0,
-            10,
-            "readcheck"
+          await frameservices.transportationRouteStoreListCheckDetailById(
+            record.trid
           );
-        const detailForm = lists.data.map((data) => ({
+        const detailForm = lists.map((data) => ({
           driverId: driver.driverId,
-          billId: data.fdBillId,
+          // billId: data.fdBillId,
           billPrice: data.totalPrice,
           cusIdMembersoft: data.cusIdMembersoft,
           storeName: data.storeName,
@@ -180,7 +169,7 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
             onChangePagination={onChangePagination}
             pagination={pagination}
             dataSource={dataSource}
-            onShowBillList={onShowBillList}
+            onShowList={onShowList}
             onChooseTranspot={onChooseTranspot}
           />
         </Card>
@@ -193,7 +182,7 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
             footer={false}
             onCancel={() => setBillDataSource({ data: [], total: 0 })}
           >
-            <TranspotsBillTables dataSource={billDataSource} />
+            <TranspotsStoreTables dataSource={billDataSource} />
           </Modal>
         </div>
       )}

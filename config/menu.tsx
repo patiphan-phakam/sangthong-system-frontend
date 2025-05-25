@@ -79,6 +79,7 @@ export const groupRolesConfig = {
   reportBillWithdraw: "rp-wd",
   reportBillCheck: "rp-c",
   reportBillPack: "rp-p",
+  reportBillSummary: "rp-smr",
 };
 
 export const MenuSider = [
@@ -267,6 +268,12 @@ export const MenuSider = [
         icon: <FileTextOutlined />,
         label: "Bill",
         roles: [groupRolesConfig.reportBillWithdraw, groupRolesConfig.admin],
+      },
+      {
+        key: `report/bill-summary`,
+        icon: <FileTextOutlined />,
+        label: "Bill Summary",
+        roles: [groupRolesConfig.reportBillSummary, groupRolesConfig.admin],
       },
       // {
       //   key: `report/bill/check`,
