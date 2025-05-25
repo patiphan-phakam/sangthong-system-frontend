@@ -6,20 +6,29 @@ import { useForm } from "antd/es/form/Form";
 import TableReportBillSummary from "./components/table";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import UserServices from "../../users-management/users/services/index.service";
+import ReportBillSummaryServices from "./services/index.service";
+import { ITypeBillSummary } from "./common";
 
 const BillSummary: React.FC = (): React.ReactElement => {
   const useAxiosAuth = UseAxiosAuth();
   const userServices = UserServices(useAxiosAuth);
+  const reportbillsummaryservices = ReportBillSummaryServices(useAxiosAuth);
   const [formFilter] = useForm();
   const [loading, setLoading] = useState<boolean>(true);
   const [dropdownUser, setDropdownUser] = useState<any[]>([]);
-  const [dataSource, setDataSource] = useState<any[]>([]);
+  const [dataSource, setDataSource] = useState<{
+    data: ITypeBillSummary[];
+    total: number;
+  }>({ data: [], total: 0 });
   const [pagination, setPagination] = useState<TablePaginationConfig>({
     total: 0,
     current: 1,
     pageSize: 10,
   });
-  const [params, setParams] = useState<any>({
+  const [params, setParams] = useState<{
+    date: Date | string | undefined;
+    userId: string | undefined;
+  }>({
     date: undefined,
     userId: undefined,
   });
@@ -35,12 +44,22 @@ const BillSummary: React.FC = (): React.ReactElement => {
   }, [loading, params]);
 
   const fecthData = async () => {
-    setDataSource([]);
+    const current = Number(pagination.current) - 1;
+    const pageSize = Number(pagination.pageSize);
+    const skip = current * pageSize;
+    const take = pageSize;
+    const resBillAll = await reportbillsummaryservices.findReportBill(
+      params,
+      skip,
+      take
+    );
+    setDataSource(resBillAll);
     setLoading(false);
   };
 
-  const onFilter = async (event: any) => {
-    setParams(event);
+  const onFilter = async (event: ITypeBillSummary) => {
+    const filter = { date: event.date, userId: event.userId };
+    setParams(filter);
     setPagination({
       current: 1,
       pageSize: 10,

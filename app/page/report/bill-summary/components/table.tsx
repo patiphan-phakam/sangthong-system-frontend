@@ -1,8 +1,12 @@
 import { Table, TablePaginationConfig } from "antd";
 import React from "react";
+import { ITypeBillSummary } from "../common";
 
 export interface prop {
-  dataSource: any[];
+  dataSource: {
+    data: ITypeBillSummary[];
+    total: number;
+  };
   pagination: TablePaginationConfig;
   onChangePagination: (pagination: TablePaginationConfig) => void;
 }
@@ -13,22 +17,28 @@ const TableReportBillSummary: React.FC<prop> = ({
   onChangePagination,
 }): React.ReactElement => {
   const columns = [
-    { title: "No.", dataIndex: "", key: "" },
+    {
+      title: "No.",
+      dataIndex: "id",
+      key: "id",
+      render: (_: number, records: ITypeBillSummary, index: number) =>
+        pagination.current && pagination.pageSize
+          ? pagination.pageSize * (pagination.current - 1) + index + 1
+          : null,
+    },
     { title: "ชื่อพนักงาน", dataIndex: "", key: "" },
-    { title: "ชื่อลเล่น", dataIndex: "", key: "" },
-    { title: "จำนวนบิลทั้งหมด", dataIndex: "", key: "" },
-    { title: "บิลเบิก", dataIndex: "", key: "" },
-    { title: "บิลเช็ค", dataIndex: "", key: "" },
-    { title: "บิลแพ็ค", dataIndex: "", key: "" },
+    { title: "ชื่อเล่น", dataIndex: "", key: "" },
+    { title: "บิลเบิก", dataIndex: "withdrawItem", key: "id" },
+    { title: "บิลเช็ค", dataIndex: "checkItem", key: "id" },
+    { title: "บิลแพ็ค", dataIndex: "packItem", key: "id" },
   ];
   return (
     <div>
       <Table
         size="small"
-        dataSource={dataSource}
-        // loading={loading}
+        dataSource={dataSource.data}
         columns={columns}
-        pagination={pagination}
+        pagination={{ ...pagination, total: dataSource.total }}
         onChange={onChangePagination}
         rowKey={(e: any) => e.id}
         scroll={{ x: "max-content" }}
