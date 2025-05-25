@@ -11,6 +11,9 @@ import React from "react";
 import { CarOutlined } from "@ant-design/icons";
 import { TdataTransport } from "@/app/page/frame/common";
 import { TUser } from "../types/driverCalendar.type";
+import { ICalendarUser } from "./create-teams";
+import MultiDatePicker from "./multi-select-date";
+import { Dayjs } from "dayjs";
 
 const { RangePicker } = DatePicker;
 
@@ -21,6 +24,7 @@ export interface props {
   openModalAdd: boolean;
   transportations: TdataTransport[];
   userAll: TUser[];
+  calendarUser: ICalendarUser[];
 }
 
 export const DriverCalendarCreate: React.FC<props> = ({
@@ -30,7 +34,14 @@ export const DriverCalendarCreate: React.FC<props> = ({
   formAdd,
   transportations,
   userAll,
+  calendarUser,
 }) => {
+  const handleDatesChange = (dates: Dayjs[]): void => {
+    console.log(
+      "Selected dates:",
+      dates.map((d) => d.format("YYYY-MM-DD"))
+    );
+  };
   return (
     <>
       <div>
@@ -58,13 +69,13 @@ export const DriverCalendarCreate: React.FC<props> = ({
           autoComplete="off"
           onFinish={onSubmitSave}>
           <Form.Item
-            name={`userId`}
+            name={`calendarUserId`}
             label={`ชื่อ :`}
             rules={[{ required: true, message: "กรุณากรอกข้อมูล" }]}>
             <Select
-              options={userAll.map((user) => ({
-                value: user.userId,
-                label: user.nickname,
+              options={calendarUser.map((cUser) => ({
+                value: cUser.calendarUserId,
+                label: cUser.name,
               }))}
             />
           </Form.Item>
@@ -79,10 +90,17 @@ export const DriverCalendarCreate: React.FC<props> = ({
               }))}
             />
           </Form.Item>
+
           <Form.Item name={`date`} label={`วันที่ :`} required>
-            <RangePicker
+            {/* <RangePicker
               showTime={{ format: "HH:mm" }}
               style={{ width: "100%" }}
+            /> */}
+            <MultiDatePicker
+              onChange={handleDatesChange}
+              disablePastDates={false}
+              maxDates={10}
+              placeholder="Select your dates"
             />
           </Form.Item>
           <Form.Item name={`note`} label={`หมายเหตุ :`}>
