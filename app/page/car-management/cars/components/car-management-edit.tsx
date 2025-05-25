@@ -9,6 +9,7 @@ import {
   Switch,
   Upload,
   Space,
+  DatePicker,
 } from "antd";
 import React from "react";
 import { InForm } from "../common";
@@ -121,13 +122,19 @@ export const CarManagementEdit: React.FC<props> = ({
               <Input type="number" />
             </Form.Item>
           </div>
-          <Form.Item name={`status`} label={`สถานะของรถยนต์ :`}>
-            <Switch
-              checkedChildren="พร้อมใช้งาน"
-              unCheckedChildren="ไม่พร้อม"
-              defaultChecked={formEdit.getFieldValue("carId")}
-            />
-          </Form.Item>
+          <div className="grid grid-cols-2 gap-2">
+            <Form.Item name={`carStart`} label={`เริ่มใช้งาน :`} required>
+              <DatePicker className="w-full" />
+            </Form.Item>
+            <Form.Item name={`status`} label={`สถานะของรถยนต์ :`}>
+              <Switch
+                checkedChildren="พร้อมใช้งาน"
+                unCheckedChildren="ไม่พร้อม"
+                defaultChecked={formEdit.getFieldValue("carId")}
+              />
+            </Form.Item>
+          </div>
+
           <div className="flex justify-end gap-2">
             <Form.Item>
               <Button
