@@ -146,6 +146,8 @@ export type TransportationRouteCreateInput = {
   carMileage?: string;
   createdAt?: Date | string;
   updatedAt?: Date | string;
+  checkStatus?: string | null;
+  readStatus?: string | null;
 };
 
 export type TransportationRouteDetailCreateManyInput = {
@@ -171,13 +173,29 @@ export type TransportationRouteListCheck = {
 
 export type TransportationRouteListCheckDetail = {
   fdFrameId: string;
-  fdBillId: string;
-  cusName: string;
   cusIdMembersoft: string;
+  cusName: string;
   storeName: string;
-  rowpri?: string;
-  rowsec?: string;
-  readStatus?: string;
-  totalPrice?: number;
-  numberCrates?: string;
+  numberCrates: string;
+  totalPrice: string;
+  readStatus: string;
+  rowpri: string | null;
+  rowsec: string | null;
+  rowFive: string | null;
+  rowFour: string | null;
+  rowThree: string | null;
+};
+
+export type FrameLogCreateManyInput = {
+  id?: number;
+  frameLogId?: string;
+  frameId: string;
+  userId: string;
+  completeAt?: Date | string | null;
+  createdAt?: Date | string | null;
+  updatedAt?: Date | string | null;
+  action?: string | null;
+  cusId?: string | null;
+  detail?: string | null;
+  username: string;
 };

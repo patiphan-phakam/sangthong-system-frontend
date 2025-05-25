@@ -1,5 +1,6 @@
 import { AxiosInstance } from "axios";
 import {
+  FrameLogCreateManyInput,
   ITCustomer,
   ITFrameForm,
   ITTransport,
@@ -24,6 +25,7 @@ export interface ITFrameServices {
   findFrameCarImagesByFramelId: (frameId: string) => Promise<TFrameCarImage[]>;
   create: (createForm: ITFrameForm) => Promise<ITFrameForm>;
   update: (frameId: string, updateFram: ITFrameForm) => Promise<ITFrameForm>;
+  createFrameLog: (data: FrameLogCreateManyInput) => Promise<any>;
   createFrameDetail: (createForm: any) => Promise<any>;
   createFrameDetailAll: (
     frameId: string,
@@ -53,6 +55,10 @@ export interface ITFrameServices {
   transportationRouteCreateArgs: (
     data: TransportationRouteCreateInput
   ) => Promise<any>;
+  transportationRouteUpdate: (
+    trId: string,
+    data: TransportationRouteCreateInput
+  ) => Promise<any>;
   transportationRouteUpdateArgs: (
     trId: string,
     data: TransportationRouteCreateInput
@@ -71,11 +77,14 @@ export interface ITFrameServices {
   }>;
   updateListCheck: (
     frameId: string,
-    billId: string,
+    cusIdMembersoft: string,
     data: {
       checkStatus: string | null;
       rowpri: string | null;
       rowsec: string | null;
+      rowThree: string | null;
+      rowFour: string | null;
+      rowFive: string | null;
       readStatus: string | null;
     }
   ) => Promise<any>;
@@ -90,6 +99,7 @@ export interface ITFrameServices {
 
 const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
   const frameUrl = "api/frame";
+  const frameLogUrl = "api/frame-log";
   const frameDetail = "api/frame-detail";
   const frameCarImagesUrl = "api/frame-car-images";
   const frameBillImagesUrl = "api/frame-bill-images";
@@ -115,6 +125,11 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
     update: async (frameId, updateFram) => {
       return await axiosInstance
         .patch(`${frameUrl}/${frameId}`, updateFram)
+        .then((res) => res.data);
+    },
+    createFrameLog: async (updateFram) => {
+      return await axiosInstance
+        .post(`${frameLogUrl}`, updateFram)
         .then((res) => res.data);
     },
     findFrameDetail: async (frameId) => {
@@ -206,9 +221,15 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
         .then(({ data }) => data)
         .catch(({ err }) => err);
     },
-    transportationRouteUpdateArgs: async (trId, data) => {
+    transportationRouteUpdate: async (trId, data) => {
       return await axiosInstance
         .patch(`${transportationRouteUrl}/${trId}`, data)
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
+    transportationRouteUpdateArgs: async (trId, data) => {
+      return await axiosInstance
+        .patch(`${transportationRouteUrl}/many/${trId}`, data)
         .then(({ data }) => data)
         .catch(({ err }) => err);
     },
@@ -234,12 +255,12 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
         .then(({ data }) => data)
         .catch(({ err }) => err);
     },
-    updateListCheck: async (frameId, billId, data) => {
+    updateListCheck: async (frameId, cusIdMembersoft, data) => {
       const cleanedData = Object.fromEntries(
         Object.entries(data).filter(([_, value]) => value !== null)
       );
       return await axiosInstance
-        .patch(`${frameDetail}/${frameId}/${billId}`, cleanedData)
+        .patch(`${frameDetail}/${frameId}/${cusIdMembersoft}`, cleanedData)
         .then(({ data }) => data)
         .catch(({ err }) => err);
     },

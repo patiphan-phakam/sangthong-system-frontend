@@ -9,7 +9,7 @@ import {
   TableProps,
   UploadFile,
 } from "antd";
-import React from "react";
+import React, { useEffect } from "react";
 import {
   ITFrameForm,
   TFrameDetail,
@@ -46,153 +46,140 @@ export const FrameBillTable: React.FC<Props> = ({
   handleSubmit,
   onConfrimFram,
 }) => {
+  useEffect(() => {
+    const initialValues = managementData.data.map((row) => ({
+      rowpri: row.rowpri,
+      rowsec: row.rowsec,
+      rowThree: row.rowThree,
+      rowFour: row.rowFour,
+      rowFive: row.rowFive,
+    }));
+
+    form.setFieldsValue({
+      items: initialValues,
+    });
+  }, [managementData.data, form]);
+  
+  const renderInputNumber = (field: string) => (_, __, index: number) =>
+    (
+      <Form.Item name={["items", index, field]} className="m-0">
+        <InputNumber min={0} max={9} style={{ width: 50 }} />
+      </Form.Item>
+    );
+
+  const renderRowSubmitButton =
+    (
+      form: FormInstance,
+      handleSubmit: (
+        values: any,
+        row: TransportationRouteListCheckDetail
+      ) => void
+    ) =>
+    (_, row: TransportationRouteListCheckDetail, index: number) => {
+      const handleRowSubmit = async () => {
+        try {
+          const values = await form.validateFields([["items", index]]);
+          handleSubmit(values.items[index], row);
+        } catch (err) {
+          console.warn("❌ Validation failed:", err);
+        }
+      };
+
+      return (
+        <Button onClick={handleRowSubmit} type="primary">
+          ยืนยัน
+        </Button>
+      );
+    };
+
   const columns: TableProps<TransportationRouteListCheckDetail>["columns"] = [
     {
       title: "No",
       dataIndex: "fdFrameId",
       key: "fdFrameId",
-      render: (
-        id: number,
-        row: TransportationRouteListCheckDetail,
-        index: number
-      ) => {
-        if (
-          managementData.pagination.current &&
-          managementData.pagination.pageSize
-        ) {
-          return (
-            managementData.pagination.pageSize *
+      width: "5%",
+      render: (_, __, index) =>
+        managementData.pagination.current && managementData.pagination.pageSize
+          ? managementData.pagination.pageSize *
               (managementData.pagination.current - 1) +
-            1 +
-            index
-          );
-        }
-        return null;
-      },
-    },
-    {
-      title: "รหัสสินค้า",
-      dataIndex: "fdBillId",
-      key: "fdBillId",
-      align: "center",
+            index +
+            1
+          : null,
     },
     {
       title: "รหัสร้าน",
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
       align: "center",
+      width: "10%",
     },
     {
       title: "ชื่อร้าน",
       dataIndex: "storeName",
       key: "storeName",
+      width: "30%",
     },
-    // {
-    //   title: "จำนวนชื้น",
-    //   dataIndex: "fdFrameId",
-    //   key: "fdFrameId",
-    //   render: (_, row, index) => (
-    //     <Form.Item name={["items", index, "quantity"]}>
-    //       <InputNumber placeholder="Please Input" className="w-full" />
-    //     </Form.Item>
-    //   ),
-    // },
     {
       title: "จำนวนลัง",
       dataIndex: "numberCrates",
       key: "numberCrates",
-      render: (value, row, index) => (
-        <Form.Item name={["items", index, "numberCrates"]}>
-          <Input placeholder="Please Input" className="w-full" />
-        </Form.Item>
-      ),
+      align: "center",
+      width: "10%",
     },
     {
-      title: "กรอกแถว",
-      dataIndex: "fdFrameId",
-      key: "fdFrameId",
+      title: "แถว1",
+      dataIndex: "rowpri",
+      key: "rowpri",
+      width: "10%",
       render: (_, row, index) => {
-        form.setFieldsValue({
-          items: {
-            [index]: {
-              rowpri: row.rowpri,
-              rowsec: row.rowsec,
-              numberCrates: row.numberCrates,
-            },
-          },
-        });
-        return (
-          <>
-            <div className="flex justify-start items-end gap-2">
-              <Form.Item name={["items", index, "rowpri"]} className="w-full">
-                <Select placeholder="Please Select" options={optionNumber} />
-              </Form.Item>
-              {`.`}
-              <Form.Item name={["items", index, "rowsec"]} className="w-full">
-                <Select
-                  defaultValue={row.rowsec}
-                  placeholder="Please Select"
-                  options={optionNumber}
-                />
-              </Form.Item>
-              {`.`}
-              <Form.Item name={["items", index, "rowsec"]} className="w-full">
-                <Select
-                  defaultValue={row.rowsec}
-                  placeholder="Please Select"
-                  options={optionNumber}
-                />
-              </Form.Item>
-              {`.`}
-              <Form.Item name={["items", index, "rowsec"]} className="w-full">
-                <Select
-                  defaultValue={row.rowsec}
-                  placeholder="Please Select"
-                  options={optionNumber}
-                />
-              </Form.Item>
-              {`.`}
-              <Form.Item name={["items", index, "rowsec"]} className="w-full">
-                <Select
-                  defaultValue={row.rowsec}
-                  placeholder="Please Select"
-                  options={optionNumber}
-                />
-              </Form.Item>
-            </div>
-          </>
-        );
+        // Set values once outside this render function (e.g., in useEffect)
+        return renderInputNumber("rowpri")(_, row, index);
       },
+    },
+    {
+      title: "แถว2",
+      dataIndex: "rowsec",
+      key: "rowsec",
+      width: "10%",
+      render: renderInputNumber("rowsec"),
+    },
+    {
+      title: "แถว3",
+      dataIndex: "rowThree",
+      key: "rowThree",
+      width: "10%",
+      render: renderInputNumber("rowThree"),
+    },
+    {
+      title: "แถว4",
+      dataIndex: "rowFour",
+      key: "rowFour",
+      width: "10%",
+      render: renderInputNumber("rowFour"),
+    },
+    {
+      title: "แถว5",
+      dataIndex: "rowFive",
+      key: "rowFive",
+      width: "10%",
+      render: renderInputNumber("rowFive"),
     },
     {
       title: "",
       dataIndex: "id",
       key: "id",
       align: "center",
-      render: (_, row, index) => {
-        const handleRowSubmit = async () => {
-          try {
-            const values = await form.validateFields([["items", index]]);
-            handleSubmit(values.items[index], row);
-          } catch (err) {
-            console.warn("❌ Validation failed:", err);
-          }
-        };
-
-        return (
-          <Button onClick={handleRowSubmit} type="primary">
-            ยืนยัน
-          </Button>
-        );
-      },
+      width: "10%",
+      render: renderRowSubmitButton(form, handleSubmit),
     },
   ];
   return (
     <div className="p-1 ">
       <Table
+        virtual
         dataSource={managementData.data}
         columns={columns}
-        scroll={{ x: "max-content" }}
+        scroll={{ y: 400 }}
         size="small"
         rowKey={"id"}
         onChange={onChangePagination}

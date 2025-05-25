@@ -17,6 +17,7 @@ import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import FrameService from "../../services/index.service";
 import { FrameDetail } from "./components/frame-detail";
 import {
+  FrameLogCreateManyInput,
   ITFrameForm,
   TFrameCarImage,
   TFrameDetail,
@@ -178,14 +179,14 @@ export default function PageCheckById() {
   }
 
   const handleSubmit = async (events: any, record: any) => {
-    await frameServices.updateListCheck(record.fdFrameId, record.fdBillId, {
+    await frameServices.updateListCheck(record.fdFrameId, record.cusIdMembersoft, {
       checkStatus: "COMPLETE",
       rowpri: events.rowpri ? events.rowpri.toString() : null,
       rowsec: events.rowsec ? events.rowsec.toString() : null,
+      rowThree: events.rowThree ? events.rowThree.toString() : null,
+      rowFour: events.rowFour ? events.rowFour.toString() : null,
+      rowFive: events.rowFive ? events.rowFive.toString() : null,
       readStatus: null,
-    });
-    await billServices.updateBill(record.fdBillId, {
-      numberCrates: events.numberCrates,
     });
     message.success("สำเร็จ");
     try {
@@ -201,8 +202,16 @@ export default function PageCheckById() {
 
   const onConfrimFram = async () => {
     if (params.checkid) {
-      const data = { frameStatus: "COMPLETE", frameId: params.checkid };
-      await frameServices.update(params.checkid, data);
+      const data = { checkStatus: "COMPLETE" };
+      const dataLog = {
+        frameId: params.checkid,
+        userId: session?.user.userId,
+        username: session?.user.username,
+        action: "COMPLETE",
+        detail: "compete list check",
+      } as FrameLogCreateManyInput;
+      await frameServices.transportationRouteUpdate(params.checkid, data);
+      await frameServices.createFrameLog(dataLog);
       message.success("สำเร็จ");
     }
   };
