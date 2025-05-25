@@ -14,7 +14,6 @@ export type TDriver = {
 } & TDriverCreateDto;
 export type TDriverDetailCreateDto = {
   driverId: string;
-  billId: string;
   status?: string;
   paymentType?: string;
   paymentPrice?: number;
@@ -31,6 +30,9 @@ export type TDriverDetail = {
   driverDetailPaymentImage: any;
   driverDetailReturnImage: any;
   driverDetailId: string;
+  cusIdMembersoft: string;
+  storeName: string;
+  cusName: string;
 } & TDriverDetailCreateDto;
 export type TDriverDetailForm = {
   paymentType?: string;

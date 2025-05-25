@@ -69,7 +69,6 @@ export default function CheckTranspot() {
 
   async function onSaveDriverDetail(
     driverDetailId: string,
-    billId: string,
     data: TDriverDetailForm
   ): Promise<void> {
     const form = {
@@ -94,7 +93,7 @@ export default function CheckTranspot() {
       if (actionDriverDetail) {
         let formData: any = new FormData();
         formData.append("file", file as RcFile);
-        formData.append("billId", actionDriverDetail.billId);
+        // formData.append("billId", actionDriverDetail.billId);
         const res = await driverServices.uploadDriverDetailBillImage(
           actionDriverDetail.driverDetailId,
           formData
@@ -121,7 +120,7 @@ export default function CheckTranspot() {
       if (actionDriverDetail) {
         let formData: any = new FormData();
         formData.append("file", file as RcFile);
-        formData.append("billId", actionDriverDetail.billId);
+        // formData.append("billId", actionDriverDetail.billId);
         const res = await driverServices.uploadDriverDetailPaymentImage(
           actionDriverDetail.driverDetailId,
           formData
@@ -148,7 +147,7 @@ export default function CheckTranspot() {
       if (actionDriverDetail) {
         let formData: any = new FormData();
         formData.append("file", file as RcFile);
-        formData.append("billId", actionDriverDetail.billId);
+        // formData.append("billId", actionDriverDetail.billId);
         const res = await driverServices.uploadDriverDetailReturnImage(
           actionDriverDetail.driverDetailId,
           formData
@@ -229,7 +228,7 @@ export default function CheckTranspot() {
           open={actionDriverDetail ? true : false}
           title={
             <div>
-              {actionDriverDetail.billId}{" "}
+              {actionDriverDetail?.storeName}{" "}
               {actionDriverDetail.status === "COMPLETE" && (
                 <Tag color="green">COMPLETE</Tag>
               )}
