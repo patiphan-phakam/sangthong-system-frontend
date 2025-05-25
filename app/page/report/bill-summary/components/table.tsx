@@ -16,7 +16,7 @@ const TableReportBillSummary: React.FC<prop> = ({
   pagination,
   onChangePagination,
 }): React.ReactElement => {
-  const columns = [
+  const columns: any = [
     {
       title: "No.",
       dataIndex: "id",
@@ -26,8 +26,21 @@ const TableReportBillSummary: React.FC<prop> = ({
           ? pagination.pageSize * (pagination.current - 1) + index + 1
           : null,
     },
-    { title: "ชื่อพนักงาน", dataIndex: "", key: "" },
-    { title: "ชื่อเล่น", dataIndex: "", key: "" },
+    {
+      title: "ชื่อพนักงาน",
+      dataIndex: "id",
+      key: "id",
+      render: (_: number, records: ITypeBillSummary, index: number) => {
+        return records.user.firstName && records.user.lastName
+          ? `${records.user.firstName} ${records.user.lastName}`
+          : "";
+      },
+    },
+    {
+      title: "ชื่อเล่น",
+      dataIndex: ["user", "nickname"],
+      key: ["user", "nickname"],
+    },
     { title: "บิลเบิก", dataIndex: "withdrawItem", key: "id" },
     { title: "บิลเช็ค", dataIndex: "checkItem", key: "id" },
     { title: "บิลแพ็ค", dataIndex: "packItem", key: "id" },

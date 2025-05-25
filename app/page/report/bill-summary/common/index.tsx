@@ -11,4 +11,11 @@ export type ITypeBillSummary = {
   userId: string;
   withdraw: string;
   withdrawItem: number;
+  user: {
+    userId: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    nickname: string;
+  };
 };

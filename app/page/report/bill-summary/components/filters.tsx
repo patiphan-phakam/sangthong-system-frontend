@@ -25,7 +25,12 @@ const FiltersReportBillSummary: React.FC<props> = ({
       <Form form={formFilter} onFinish={onFilter} layout="vertical">
         <div className=" grid md:grid-cols-4 gap-2">
           <div>
-            <Form.Item name={"rangeDate"} className="m-0" label="ช่วงเวลา">
+            <Form.Item
+              name={"rangeDate"}
+              className="m-0"
+              label="ช่วงเวลา"
+              required
+            >
               <Select
                 onChange={onChangTypeDateFilter}
                 placeholder="Choose Date"
@@ -35,12 +40,17 @@ const FiltersReportBillSummary: React.FC<props> = ({
             </Form.Item>
           </div>
           <div>
-            <Form.Item name={`date`} className="m-0" label="วันที่">
+            <Form.Item name={`date`} className="m-0" label="วันที่" required>
               <RangePicker className="w-full" allowClear showTime />
             </Form.Item>
           </div>
           <div>
-            <Form.Item name={`userId`} className="m-0" label="	ชื่อพนักงาน">
+            <Form.Item
+              name={`userId`}
+              className="m-0"
+              label="	ชื่อพนักงาน"
+              required
+            >
               <Select
                 showSearch
                 optionFilterProp="label"
