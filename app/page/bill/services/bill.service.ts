@@ -22,6 +22,7 @@ export interface ITBillServices {
   findBillById: (billId: string) => Promise<any>;
   createBill: (createForm: any) => Promise<TdataBill>;
   updateBill: (billId: string, createForm: TdataBillUpdateDto) => Promise<any>;
+  updateBillMany: (createForm: TdataBillUpdateDto[]) => Promise<any>;
   findBillDetails: (
     query: TbillFilter,
     skip?: number,
@@ -114,6 +115,9 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
     },
     updateBill: async (billId, from) => {
       return await axiosInstance.patch(`${billUrl}/${billId}`, from);
+    },
+    updateBillMany: async (from) => {
+      return await axiosInstance.patch(`${billUrl}`, from);
     },
     //Detail
     findBillDetails: async (query, skip, take) => {

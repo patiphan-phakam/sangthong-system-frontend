@@ -75,6 +75,17 @@ export interface ITFrameServices {
     data: TransportationRouteListCheckDetail[];
     total: { count: number }[];
   }>;
+  transportationRouteDetailfindCusByMembersoft: (
+    cusIdMembersoft: string,
+    frameId: string
+  ) => Promise<
+    {
+      cusIdMembersoft: string;
+      billId: string;
+      cusName: string;
+      numberCrates: string;
+    }[]
+  >;
   transportationRouteStoreListCheckDetailById: (
     trId: string
   ) => Promise<TransportationRouteListCheckDetail[]>;
@@ -254,6 +265,17 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
           {
             params: { take, skip, checkType },
           }
+        )
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
+    transportationRouteDetailfindCusByMembersoft: async (
+      cusIdMembersoft,
+      frameId
+    ) => {
+      return await axiosInstance
+        .get(
+          `${transportationRouteDetailUrl}/findCusByMembersoft/${cusIdMembersoft}/${frameId}`
         )
         .then(({ data }) => data)
         .catch(({ err }) => err);

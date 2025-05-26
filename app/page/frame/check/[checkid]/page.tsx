@@ -39,6 +39,7 @@ export type TmanagementDataCheckById = {
 export default function PageCheckById() {
   const { data: session } = useSession();
   const [form] = Form.useForm();
+  const [formUpdate] = Form.useForm();
   const params = useParams<{
     checkid: string;
   }>();
@@ -50,6 +51,7 @@ export default function PageCheckById() {
   const [frameData, setFrameData] = useState<ITFrameForm | undefined>(
     undefined
   );
+  const [isModalOpenUpdateBill, setIsModalOpenUpdateBill] = useState(false);
   const [frameDetailData, setFrameDetailData] = useState<TFrameDetail[]>([]);
   const [managementData, setManagementData] =
     useState<TmanagementDataCheckById>({
@@ -179,15 +181,19 @@ export default function PageCheckById() {
   }
 
   const handleSubmit = async (events: any, record: any) => {
-    await frameServices.updateListCheck(record.fdFrameId, record.cusIdMembersoft, {
-      checkStatus: "COMPLETE",
-      rowpri: events.rowpri ? events.rowpri.toString() : null,
-      rowsec: events.rowsec ? events.rowsec.toString() : null,
-      rowThree: events.rowThree ? events.rowThree.toString() : null,
-      rowFour: events.rowFour ? events.rowFour.toString() : null,
-      rowFive: events.rowFive ? events.rowFive.toString() : null,
-      readStatus: null,
-    });
+    await frameServices.updateListCheck(
+      record.fdFrameId,
+      record.cusIdMembersoft,
+      {
+        checkStatus: "COMPLETE",
+        rowpri: events.rowpri ? events.rowpri.toString() : null,
+        rowsec: events.rowsec ? events.rowsec.toString() : null,
+        rowThree: events.rowThree ? events.rowThree.toString() : null,
+        rowFour: events.rowFour ? events.rowFour.toString() : null,
+        rowFive: events.rowFive ? events.rowFive.toString() : null,
+        readStatus: null,
+      }
+    );
     message.success("สำเร็จ");
     try {
       setManagementData({
@@ -214,6 +220,23 @@ export default function PageCheckById() {
       await frameServices.createFrameLog(dataLog);
       message.success("สำเร็จ");
     }
+  };
+
+  const handleUpdateNumberCrates = async () => {
+    const items = formUpdate.getFieldValue("items");
+    const dataUpdate = items
+      .filter((f: any) => f.numberCrates)
+      .map((item: { numberCrates: string; billId: string }) => ({
+        where: { billId: item.billId },
+        data: { numberCrates: String(item.numberCrates) },
+      }));
+    await billServices.updateBillMany(dataUpdate);
+    setManagementData({
+      ...managementData,
+      loading: true,
+    });
+    setIsModalOpenUpdateBill(false);
+    message.success("สำเร็จ");
   };
 
   return (
@@ -247,6 +270,10 @@ export default function PageCheckById() {
             form={form}
             handleSubmit={handleSubmit}
             onConfrimFram={onConfrimFram}
+            formUpdate={formUpdate}
+            handleUpdateNumberCrates={handleUpdateNumberCrates}
+            setIsModalOpenUpdateBill={setIsModalOpenUpdateBill}
+            isModalOpenUpdateBill={isModalOpenUpdateBill}
           />
         </Form>
       </Card>
