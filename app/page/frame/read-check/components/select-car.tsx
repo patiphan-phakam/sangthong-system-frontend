@@ -61,7 +61,6 @@ const CarDetail: React.FC<props> = ({
   const cameraButton = (
     <button style={{ border: 0, background: "none" }} type="button">
       <PlusOutlined />
-      <div style={{ marginTop: 8 }}>Camera</div>
     </button>
   );
   return (
@@ -82,7 +81,6 @@ const CarDetail: React.FC<props> = ({
             </Form.Item>
           </div>
         </div>
-
         {carDetail ? (
           <>
             <div className=" grid md:grid-cols-5   gap-2 mt-3">
@@ -146,31 +144,33 @@ const CarDetail: React.FC<props> = ({
                 </Form.Item>
               </div>
               <div>
-                <Form.Item label={"รูปภาพ"}>
-                  <Upload
-                    accept="image/png, image/jpeg"
-                    fileList={imageFiles}
-                    onChange={handleChangeImageFiles}
-                    beforeUpload={beforUploadImageFiles}
-                    multiple={true}
-                    maxCount={3}
-                    listType="picture"
-                  >
-                    <Button type="primary">Upload Image</Button>
-                  </Upload>
-                  <Upload
-                    accept="image/*"
-                    listType="picture-card"
-                    fileList={imageFiles}
-                    onPreview={handlePreview}
-                    onChange={handleChangeImageFiles}
-                    beforeUpload={beforUploadImageFiles}
-                    multiple={false}
-                    maxCount={1}
-                    capture="environment"
-                  >
-                    {imageFiles.length >= 3 ? null : cameraButton}
-                  </Upload>
+                <Form.Item label="รูปภาพ" className="flex flex-col items-start">
+                  <div className="flex flex-row gap-4 items-center flex-wrap">
+                    <Upload
+                      accept="image/png, image/jpeg"
+                      fileList={imageFiles}
+                      onChange={handleChangeImageFiles}
+                      beforeUpload={beforUploadImageFiles}
+                      multiple={true}
+                      maxCount={3}
+                      listType="picture"
+                    >
+                      <Button type="primary">Upload</Button>
+                    </Upload>
+                    <Upload
+                      accept="image/*"
+                      listType="picture-card"
+                      fileList={imageFiles}
+                      onPreview={handlePreview}
+                      onChange={handleChangeImageFiles}
+                      beforeUpload={beforUploadImageFiles}
+                      multiple={false}
+                      maxCount={1}
+                      capture="environment"
+                    >
+                      {imageFiles.length >= 3 ? null : cameraButton}
+                    </Upload>
+                  </div>
                 </Form.Item>
               </div>
             </div>

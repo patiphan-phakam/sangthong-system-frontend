@@ -15,7 +15,6 @@ import useAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import CarManagementService from "../../car-management/cars/services";
 
 import FrameServices from "../services/index.service";
-import TransportationServices from "../../transportation-line/services/index.service";
 import { RcFile } from "antd/es/upload";
 import {
   TransportationRouteListCheck,
@@ -29,7 +28,6 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
   const useAuth = useAxiosAuth();
   const frameservices = FrameServices(useAuth);
   const carmanagementservice = CarManagementService(useAuth);
-  const transportationServices = TransportationServices(useAuth);
   const [loading, setLoading] = useState<boolean>(true);
   const [carDetail, setCarDetail] = useState<any>({});
   const [imageFiles, setImageFiles] = useState<UploadFile[]>([]);
@@ -104,8 +102,9 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
     setOptionsCars(response);
   };
 
-  const onFilter = (event: { trid: string }) => {
-    const { trid } = event;
+  const onFilter = (event: { trid: string; createdAt: string }) => {
+    const { trid, createdAt } = event;
+
     if (trid) {
       setTransPortId(trid);
       setPagination({
@@ -152,17 +151,20 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
 
   const updateStatusFrameDetail = async (
     frameId: string,
-    frameBillId: string,
+    cusIdMembersoft: string,
     values: TransportationRouteListCheckDetail
   ) => {
-    const fileList = imageFilesChecklist[frameBillId as any];
+    const fileList = imageFilesChecklist[cusIdMembersoft as any];
     const updateStatus = await frameservices.updateListCheck(
       values.fdFrameId,
-      values.fdBillId,
+      values.cusIdMembersoft,
       {
         checkStatus: null,
         rowpri: null,
         rowsec: null,
+        rowThree: null,
+        rowFour: null,
+        rowFive: null,
         readStatus: "COMPLETE",
       }
     );
@@ -173,7 +175,7 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
           formData.append("file", file.originFileObj);
           await frameservices.uploadFrameBillImages(
             String(frameId),
-            String(frameBillId),
+            String(cusIdMembersoft),
             formData
           );
         });

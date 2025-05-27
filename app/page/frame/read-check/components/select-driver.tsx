@@ -23,7 +23,7 @@ dayjs.extend(isBetween);
 
 export interface props {
   optionsTrasportion: any;
-  onFilter: (value: { trid: string }) => void;
+  onFilter: (value: { trid: string; createdAt: string }) => void;
   transPortData: { data: TransportationRouteListCheckDetail[]; total: number };
   pagination: any;
   onChangePagination: (pagination: TablePaginationConfig) => void;
@@ -75,7 +75,6 @@ const TableReadcheck: React.FC<props> = ({
   const cameraButton = (
     <button style={{ border: 0, background: "none" }} type="button">
       <PlusOutlined />
-      <div style={{ marginTop: 8 }}>Camera</div>
     </button>
   );
 
@@ -84,10 +83,9 @@ const TableReadcheck: React.FC<props> = ({
     if (createdAt && createdAt.length === 2) {
       const [start, end] = createdAt;
       const filtered = optionsTrasportion.filter((item: any) => {
-        const created = dayjs(item.createdAt);
+        const created = dayjs(item.createAt);
         return created.isBetween(dayjs(start), dayjs(end), "day", "[]");
       });
-
       setFilteredOptions(filtered);
     }
   }, [optionsTrasportion, formDetail]);
@@ -110,7 +108,7 @@ const TableReadcheck: React.FC<props> = ({
 
     if (isDuplicate) {
       message.warning(`ชื่อไฟล์ ${file.name} ซ้ำ`);
-      return Upload.LIST_IGNORE; // ignore file, don't add to list
+      return Upload.LIST_IGNORE;
     }
 
     return false;
@@ -119,17 +117,19 @@ const TableReadcheck: React.FC<props> = ({
   const checktrnlineDropdown = (dates: any) => {
     if (!dates) {
       setFilteredOptions([]);
+      formDetail.resetFields();
       return;
     }
     const [start, end] = dates;
     const startDate = dayjs(start).startOf("day");
     const endDate = dayjs(end).endOf("day");
     const filtered = optionsTrasportion.filter((item: any) => {
-      const createdAt = dayjs(item.createdAt);
+      const createdAt = dayjs(item.createAt);
       return createdAt.isBetween(startDate, endDate, null, "[]");
     });
     setFilteredOptions(filtered);
   };
+
   const columns: any = [
     {
       title: "ลำดับ",
@@ -156,12 +156,6 @@ const TableReadcheck: React.FC<props> = ({
       },
     },
     {
-      title: "รหัสบิล",
-      dataIndex: "fdBillId",
-      key: "fdBillId",
-      align: "center",
-    },
-    {
       title: "รหัสร้าน",
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
@@ -183,15 +177,15 @@ const TableReadcheck: React.FC<props> = ({
     },
     {
       title: "รูปภาพ",
-      dataIndex: "fdBillId",
-      key: "fdBillId",
+      dataIndex: "cusIdMembersoft",
+      key: "cusIdMembersoft",
       align: "center",
       render: (
         id: string,
         record: TransportationRouteListCheckDetail,
         index: number
       ) => (
-        <div className="">
+        <div className=" flex  flex-wrap gap-2 justify-center items-center ">
           <Upload
             accept="image/png, image/jpeg"
             multiple
@@ -201,7 +195,7 @@ const TableReadcheck: React.FC<props> = ({
             onChange={handleChangeImageFiles(id)}
             beforeUpload={beforeUploadImageFiles(id)}
           >
-            <Button type="primary">Upload Image</Button>
+            <Button type="primary">Upload</Button>
           </Upload>
           <Upload
             accept="image/*"
@@ -236,7 +230,11 @@ const TableReadcheck: React.FC<props> = ({
           <Button
             type="primary"
             onClick={() =>
-              updateStatusFrameDetail(record.fdFrameId, record.fdBillId, record)
+              updateStatusFrameDetail(
+                record.fdFrameId,
+                record.cusIdMembersoft,
+                record
+              )
             }
             disabled={record.readStatus === "COMPLETE" ? true : false}
           >
@@ -266,6 +264,7 @@ const TableReadcheck: React.FC<props> = ({
             label={`วันที่สร้าง`}
             name={`createdAt`}
             className="m-0"
+            rules={[{ required: true, message: "กรุณาเลือก" }]}
           >
             <RangePicker
               format={"DD/MM/YYYY"}
@@ -274,7 +273,12 @@ const TableReadcheck: React.FC<props> = ({
             />
           </Form.Item>
           <div>
-            <Form.Item<any> label={`สายขนส่ง :`} name={`trid`} className="m-0">
+            <Form.Item<any>
+              label={`สายขนส่ง :`}
+              name={`trid`}
+              className="m-0"
+              rules={[{ required: true, message: "กรุณาเลือก" }]}
+            >
               <Select
                 optionFilterProp="label"
                 allowClear
