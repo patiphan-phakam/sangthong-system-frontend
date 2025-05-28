@@ -23,6 +23,7 @@ const UserTable: React.FC<prop> = ({
   onChangePagination,
 }) => {
   const moduleUserEdit = checkModle("um-u-e");
+
   const columns: TableColumnsType<ITUsers> = [
     {
       title: "Image",
@@ -77,6 +78,11 @@ const UserTable: React.FC<prop> = ({
       title: "Address",
       dataIndex: "address",
       key: "address",
+    },
+    {
+      title: "วันที่เริ่มงาน",
+      dataIndex: "workStartDate",
+      key: "workStartDate",
     },
     {
       title: "Create Date",
