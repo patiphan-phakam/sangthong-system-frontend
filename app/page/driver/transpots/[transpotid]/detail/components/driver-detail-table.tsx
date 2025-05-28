@@ -92,7 +92,6 @@ const DriverDetailTable: React.FC<props> = ({
       title: "การชำระ",
       dataIndex: "paymentType",
       key: "paymentType",
-      width: "300px",
     },
     // {
     //   title: "ถ่ายรูปรับของ",
