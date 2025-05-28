@@ -146,7 +146,7 @@ export const FrameBillTable: React.FC<Props> = ({
       render(value, record: TransportationRouteListCheckDetail, index) {
         return (
           <Button onClick={() => showModal(record)} size="small" type="link">
-            {value}
+            {value ? value : 0}
           </Button>
         );
       },
@@ -202,7 +202,7 @@ export const FrameBillTable: React.FC<Props> = ({
   const columnsBill: TableProps<{
     cusIdMembersoft: string;
     billId: string;
-    cusName: string;
+    storeName: string;
     numberCrates: string;
   }>["columns"] = [
     {
@@ -212,8 +212,8 @@ export const FrameBillTable: React.FC<Props> = ({
     },
     {
       title: "ชื่อร้าน",
-      dataIndex: "cusName",
-      key: "cusName",
+      dataIndex: "storeName",
+      key: "storeName",
     },
     {
       title: "รหัสบิล",
