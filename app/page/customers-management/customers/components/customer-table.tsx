@@ -9,10 +9,15 @@ import {
 import { ColumnType } from "antd/es/table";
 import React from "react";
 import { ITCustomer } from "../common";
+import { FilterValue, SorterResult } from "antd/es/table/interface";
 export interface prop {
   dataSource: ITCustomer[];
   pagination: TablePaginationConfig;
-  onChangePagination: (pagination: TablePaginationConfig) => void;
+  onChangePagination: (
+    pagination: TablePaginationConfig,
+    filters: Record<string, FilterValue | null>,
+    sorter: SorterResult<ITCustomer> | SorterResult<ITCustomer>[]
+  ) => void;
 }
 const CustomerTable: React.FC<prop> = ({
   dataSource,
@@ -35,32 +40,38 @@ const CustomerTable: React.FC<prop> = ({
       title: " Membersoft",
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
+      sorter: true,
     },
     {
       title: "ชื่อ",
       dataIndex: "firstName",
       key: "firstName",
+      sorter: true,
       render: (id: number, row) => `${row.firstName} ${row.lastName}`,
     },
     {
       title: " ร้านค้า",
       dataIndex: "storeName",
       key: "storeName",
+      sorter: true,
     },
     {
       title: "ประเภทลูกค้า",
       dataIndex: "cusTypeNo",
       key: "cusTypeNo",
+      sorter: true,
     },
     {
       title: "รหัสราคา",
       dataIndex: "cusPriceNo",
       key: "cusPriceNo",
+      sorter: true,
     },
     {
       title: "Email",
       dataIndex: "email",
       key: "email",
+      sorter: true,
     },
     // {
     //   title: "Status",
@@ -77,16 +88,19 @@ const CustomerTable: React.FC<prop> = ({
       title: "Address",
       dataIndex: "address",
       key: "address",
+      sorter: true,
     },
     {
       title: "Create Date",
       dataIndex: "createAt",
       key: "createAt",
+      sorter: true,
     },
     {
       title: "Update Date",
       dataIndex: "updateAt",
       key: "updateAt",
+      sorter: true,
     },
 
     // {
