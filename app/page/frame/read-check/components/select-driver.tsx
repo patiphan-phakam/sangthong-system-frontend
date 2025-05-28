@@ -199,7 +199,6 @@ const TableReadcheck: React.FC<props> = ({
           </Upload>
           <Upload
             accept="image/*"
-            listType="picture-card"
             fileList={imageFilesChecklist[id] || []}
             onPreview={handlePreview}
             onChange={handleChangeImageFiles(id)}
@@ -209,9 +208,9 @@ const TableReadcheck: React.FC<props> = ({
             capture="environment"
           >
             {imageFilesChecklist[id] !== undefined &&
-            imageFilesChecklist[id].length >= 3
-              ? null
-              : cameraButton}
+            imageFilesChecklist[id].length >= 3 ? null : (
+              <Button type="primary">ถ่ายรูป</Button>
+            )}
           </Upload>
         </div>
       ),

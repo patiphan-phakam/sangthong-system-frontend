@@ -159,7 +159,6 @@ const CarDetail: React.FC<props> = ({
                     </Upload>
                     <Upload
                       accept="image/*"
-                      listType="picture-card"
                       fileList={imageFiles}
                       onPreview={handlePreview}
                       onChange={handleChangeImageFiles}
@@ -168,7 +167,9 @@ const CarDetail: React.FC<props> = ({
                       maxCount={1}
                       capture="environment"
                     >
-                      {imageFiles.length >= 3 ? null : cameraButton}
+                      {imageFiles.length >= 3 ? null : (
+                        <Button type="primary">ถ่ายรูป</Button>
+                      )}
                     </Upload>
                   </div>
                 </Form.Item>
