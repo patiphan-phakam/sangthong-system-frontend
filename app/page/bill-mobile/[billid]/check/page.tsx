@@ -124,13 +124,6 @@ export default function PageDetail() {
         status: "INPROGRESS",
       });
       await billCheckServices.createManyBillCheckDetail(params.billid);
-      await billServices.createBillLog({
-        billId: params.billid,
-        action: "CREATE",
-        cusId: resBill.cusId,
-        storeName: resBill.storeName,
-        detail: "เช็คของ",
-      });
     }
     // กรณีถูกสร้างแล้วแต่ยังเป็น NEW
     if (checkFristBillCheck.status === "NEW") {
@@ -153,14 +146,21 @@ export default function PageDetail() {
         status: "NEW",
       });
       await billServices.createManyBillWithdrawDetail(params.billid);
-      await billServices.createBillLog({
-        billId: params.billid,
-        action: "CREATE",
-        cusId: resBill.cusId,
-        storeName: resBill.storeName,
-        detail: "เช็คของ",
-      });
     }
+    await billServices.createBillLog({
+      billId: params.billid,
+      action: "CREATE",
+      cusId: resBill.cusId,
+      storeName: resBill.storeName,
+      detail: "เช็คของ",
+    });
+    await billServices.createBillLog({
+      billId: params.billid,
+      action: "CREATE",
+      cusId: resBill.cusId,
+      storeName: resBill.storeName,
+      detail: "เช็คของ",
+    });
     await featchDataReload();
     setFirstLoading(false);
   };
