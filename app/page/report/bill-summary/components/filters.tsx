@@ -59,7 +59,7 @@ const FiltersReportBillSummary: React.FC<props> = ({
                 options={dropdownUser.map((values: any) => {
                   return {
                     value: values.userId,
-                    label: `${values.firstName} ${values.lastName}`,
+                    label: `${values.firstName} ${values.lastName} ( ${values.nickname} )`,
                   };
                 })}
               />
