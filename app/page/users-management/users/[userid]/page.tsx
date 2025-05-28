@@ -54,7 +54,11 @@ export default function DetailUserPage() {
         setProfileImage(image);
       }
     }
-    const form = { ...user, dateOfBirth: dayjs(user?.dateOfBirth) };
+    const form = {
+      ...user,
+      dateOfBirth: dayjs(user?.dateOfBirth),
+      workStartDate: dayjs(user?.workStartDate),
+    };
     updateUserForm.setFieldsValue(form);
     setUserName(form.username);
     setLoading(false);
