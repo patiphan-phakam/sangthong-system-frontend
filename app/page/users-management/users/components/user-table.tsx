@@ -1,17 +1,15 @@
 import {
-  Avatar,
   Button,
-  Divider,
   Table,
   TableColumnsType,
   TablePaginationConfig,
   Image,
   Tag,
 } from "antd";
-import { ColumnType } from "antd/es/table";
 import React from "react";
 import { ITUsers } from "../common";
 import { checkModle } from "@/utils/check-module";
+import { formatDateTh } from "@/utils";
 export interface prop {
   dataSource: ITUsers[];
   pagination: TablePaginationConfig;
@@ -23,6 +21,7 @@ const UserTable: React.FC<prop> = ({
   onChangePagination,
 }) => {
   const moduleUserEdit = checkModle("um-u-e");
+
   const columns: TableColumnsType<ITUsers> = [
     {
       title: "Image",
@@ -79,14 +78,22 @@ const UserTable: React.FC<prop> = ({
       key: "address",
     },
     {
+      title: "วันที่เริ่มงาน",
+      dataIndex: "workStartDate",
+      key: "workStartDate",
+      render: formatDateTh,
+    },
+    {
       title: "Create Date",
       dataIndex: "createAt",
       key: "createAt",
+      render: formatDateTh,
     },
     {
       title: "Update Date",
       dataIndex: "updateAt",
       key: "updateAt",
+      render: formatDateTh,
     },
 
     {
