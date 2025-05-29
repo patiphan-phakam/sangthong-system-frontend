@@ -82,7 +82,7 @@ const DriverDetailForm: React.FC<props> = ({
         {/* <Form.Item label={"รหัสบิล"}>{actionDriverDetail}</Form.Item> */}
         <Form.Item label={"ราคารวม"}>
           {actionDriverDetail.billPrice
-            ? formatNumberWithCommas(actionDriverDetail.billPrice)
+            ? formatNumberWithCommas(Number(actionDriverDetail.billPrice))
             : ""}
         </Form.Item>
         <Form.Item label={"จำนวนเงินที่ชำระ"} name={"paymentPrice"}>
