@@ -18,8 +18,7 @@ export type TDriverDetailCreateDto = {
   paymentType?: string;
   paymentPrice?: number;
   return?: string;
-  billPrice?: number;
-
+  billPrice?: number | string;
   userId: string;
 };
 export type TDriverDetail = {
