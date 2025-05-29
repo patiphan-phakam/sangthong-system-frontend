@@ -26,10 +26,13 @@ import ReportBillServices from "./services/report-pack.service";
 import dayjs from "dayjs";
 import { ReportDetail } from "./components/modal";
 import { ReportBillApiDetail } from "./components/modal-api";
+import UserServices from "../../users-management/users/services/index.service";
 
 export default function ProductPage() {
   const useAxiosAuth = UseAxiosAuth();
+  const userServices = UserServices(useAxiosAuth);
   const reportBillServices = ReportBillServices(useAxiosAuth);
+  const [dropdownUser, setDropdownUser] = useState<any[]>([]);
   const [formFilter] = useForm();
   const [managementData, setManagementData] =
     useState<TmanagementDataReportBill>({
@@ -71,6 +74,7 @@ export default function ProductPage() {
   }, []);
 
   useEffect(() => {
+    masterData();
     featchData();
   }, [managementData.loading]);
 
@@ -90,6 +94,11 @@ export default function ProductPage() {
       await reportBillServices.findReportBillDetailApiByBillId(billId);
     setDataReportApi(billReportDetailApi);
     setModalApiStatus(true);
+  };
+
+  const masterData = async () => {
+    const user = await userServices.findAllUser();
+    setDropdownUser(user);
   };
 
   const featchData = async () => {
@@ -136,11 +145,15 @@ export default function ProductPage() {
         styles={{ body: { padding: 5 } }}
         title={
           <div className=" flex justify-between pb-2">
-            <div className=" font-bold text-2xl ">Report Bill</div>
+            <div className=" font-bold text-2xl ">Report Bill Detail</div>
           </div>
         }
       >
-        <ReportFilter formFilter={formFilter} onFilter={onFilter} />
+        <ReportFilter
+          formFilter={formFilter}
+          onFilter={onFilter}
+          dropdownUser={dropdownUser}
+        />
       </Card>
       <Card styles={{ body: { padding: 5 } }}>
         <ReportTable

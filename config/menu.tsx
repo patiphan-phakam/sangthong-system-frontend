@@ -266,7 +266,7 @@ export const MenuSider = [
       {
         key: `report/bill`,
         icon: <FileTextOutlined />,
-        label: "Bill",
+        label: "Bill Detail",
         roles: [groupRolesConfig.reportBillWithdraw, groupRolesConfig.admin],
       },
       {
