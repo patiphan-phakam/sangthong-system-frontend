@@ -7,11 +7,16 @@ import { getRangeDate } from "@/utils";
 type Props = {
   formFilter: FormInstance;
   onFilter: (event: TFilterReport) => void;
+  dropdownUser: any[];
 };
 
 const { RangePicker } = DatePicker;
 
-export const ReportFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
+export const ReportFilter: React.FC<Props> = ({
+  formFilter,
+  onFilter,
+  dropdownUser,
+}) => {
   const onChangTypeDateFilter = async (event: TypeDateFilter) => {
     const range = getRangeDate(event);
     formFilter.setFieldValue("date", range);
@@ -34,7 +39,8 @@ export const ReportFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
             <Form.Item<TFilterReport>
               name={`date`}
               className="m-0"
-              label="วันที่">
+              label="วันที่"
+            >
               <RangePicker className="w-full" allowClear showTime />
             </Form.Item>
           </div>
@@ -42,7 +48,8 @@ export const ReportFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
             <Form.Item<TFilterReport>
               name={`storeId`}
               className="m-0"
-              label="	รหัสร้าน">
+              label="	รหัสร้าน"
+            >
               <Input placeholder="รหัสร้าน" allowClear />
             </Form.Item>
           </div>
@@ -50,7 +57,8 @@ export const ReportFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
             <Form.Item<TFilterReport>
               name={`storeName`}
               className="m-0"
-              label="ชื่อร้านค้า">
+              label="ชื่อร้านค้า"
+            >
               <Input placeholder="ชื่อร้านค้า" allowClear />
             </Form.Item>
           </div>
@@ -58,32 +66,72 @@ export const ReportFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
             <Form.Item<TFilterReport>
               name={`withdrawName`}
               className="m-0"
-              label="ชื่อผู้เบิก">
-              <Input placeholder="ชื่อผู้เบิก" allowClear />
+              label="ชื่อผู้เบิก"
+            >
+              {/* <Input placeholder="ชื่อผู้เบิก" allowClear /> */}
+              <Select
+                showSearch
+                optionFilterProp="label"
+                placeholder="Please Select"
+                allowClear
+                options={dropdownUser.map((values: any) => {
+                  return {
+                    value: `${values.nickname}`,
+                    label: `${values.firstName} ${values.lastName} ( ${values.nickname} )`,
+                  };
+                })}
+              />
             </Form.Item>
           </div>
           <div>
             <Form.Item<TFilterReport>
               name={`checkName`}
               className="m-0"
-              label="ชื่อผู้เช็ก">
-              <Input placeholder="ชื่อผู้เช็ก" allowClear />
+              label="ชื่อผู้เช็ก"
+            >
+              {/* <Input placeholder="ชื่อผู้เช็ก" allowClear /> */}
+              <Select
+                showSearch
+                optionFilterProp="label"
+                placeholder="Please Select"
+                allowClear
+                options={dropdownUser.map((values: any) => {
+                  return {
+                    value: `${values.nickname}`,
+                    label: `${values.firstName} ${values.lastName} ( ${values.nickname} )`,
+                  };
+                })}
+              />
             </Form.Item>
           </div>
           <div>
             <Form.Item<TFilterReport>
               name={`packName`}
               className="m-0"
-              label="ชื่อผู้แพ็ก">
-              <Input placeholder="ชื่อผู้แพ็ก" allowClear />
+              label="ชื่อผู้แพ็ก"
+            >
+              {/* <Input placeholder="ชื่อผู้แพ็ก" allowClear /> */}
+              <Select
+                showSearch
+                optionFilterProp="label"
+                placeholder="Please Select"
+                allowClear
+                options={dropdownUser.map((values: any) => {
+                  return {
+                    value: `${values.nickname}`,
+                    label: `${values.firstName} ${values.lastName} ( ${values.nickname} )`,
+                  };
+                })}
+              />
             </Form.Item>
           </div>
           <div>
             <Form.Item<TFilterReport>
               name={`billId`}
               className="m-0"
-              label="เลขที่บิล">
-              <Input placeholder="ชื่อผู้แพ็ก" allowClear />
+              label="เลขที่บิล"
+            >
+              <Input placeholder="เลขที่บิล" allowClear />
             </Form.Item>
           </div>
         </div>

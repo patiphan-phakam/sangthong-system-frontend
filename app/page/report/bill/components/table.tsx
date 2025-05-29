@@ -55,7 +55,7 @@ export const ReportTable: React.FC<Props> = ({
       key: "billWithdrawUser",
       render: (value: TbillWithdrawUser, record: TDatasourceReport, index) => {
         if (value) {
-          return `${value.firstName} ${value.lastName}`;
+          return `${value.nickName}`;
         } else {
           return "";
         }
@@ -71,7 +71,7 @@ export const ReportTable: React.FC<Props> = ({
         index
       ) => {
         if (value) {
-          return `${value.firstName} ${value.lastName}`;
+          return `${value.nickName}`;
         } else {
           return "";
         }
@@ -87,7 +87,7 @@ export const ReportTable: React.FC<Props> = ({
         index
       ) => {
         if (value) {
-          return `${value.firstName} ${value.lastName}`;
+          return `${value.nickName}`;
         } else {
           return "";
         }

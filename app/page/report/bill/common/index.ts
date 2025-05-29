@@ -77,6 +77,7 @@ export type TbillCheckUserReport = {
   userId: string;
   lastName: string;
   firstName: string;
+  nickName: string;
   email: string | null;
 };
 
@@ -84,6 +85,7 @@ export type TbillPackUserReport = {
   userId: string;
   lastName: string;
   firstName: string;
+  nickName: string;
   email: string | null;
 };
 
@@ -91,6 +93,7 @@ export type TbillWithdrawUser = {
   userId: string;
   lastName: string;
   firstName: string;
+  nickName: string;
   email: string | null;
 };
 
