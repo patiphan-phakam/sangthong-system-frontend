@@ -156,13 +156,6 @@ export default function PageDetail() {
       storeName: resBill.storeName,
       detail: "เบิกบิล",
     });
-    await billServices.createBillLog({
-      billId: params.billid,
-      action: "CREATE",
-      cusId: resBill.cusId,
-      storeName: resBill.storeName,
-      detail: "เช็คของ",
-    });
     await featchDataReload();
     setFirstLoading(false);
   };
