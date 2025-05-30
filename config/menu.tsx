@@ -270,6 +270,12 @@ export const MenuSider = [
         roles: [groupRolesConfig.reportBillWithdraw, groupRolesConfig.admin],
       },
       {
+        key: `report/bill-summary-by-date`,
+        icon: <FileTextOutlined />,
+        label: "Bill Summary By Date",
+        roles: [groupRolesConfig.reportBillSummary, groupRolesConfig.admin],
+      },
+      {
         key: `report/bill-summary`,
         icon: <FileTextOutlined />,
         label: "Bill Summary",
