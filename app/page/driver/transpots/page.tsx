@@ -138,6 +138,8 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
           cusIdMembersoft: data.cusIdMembersoft,
           storeName: data.storeName,
           cusName: data.cusName,
+          frameId: data,
+          frameRemark: data.fdRemark || "",
           userId: "",
         }));
         await driverServices.driverDetailCreateMany(detailForm);

@@ -185,6 +185,7 @@ export type TransportationRouteListCheckDetail = {
   rowFive: string | null;
   rowFour: string | null;
   rowThree: string | null;
+  fdRemark?: string;
 };
 
 export type FrameLogCreateManyInput = {
