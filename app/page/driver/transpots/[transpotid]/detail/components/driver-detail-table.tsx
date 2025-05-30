@@ -45,8 +45,8 @@ const DriverDetailTable: React.FC<props> = ({
     { title: "ชื่อร้านค้า", dataIndex: "storeName", key: "storeName" },
     {
       title: "รูปเช็คของ",
-      dataIndex: "billId",
-      key: "billId",
+      dataIndex: "cusIdMembersoft",
+      key: "cusIdMembersoft",
       render: (value, record, index) => (
         <Button
           type="link"
@@ -54,14 +54,14 @@ const DriverDetailTable: React.FC<props> = ({
             onShowModalImage(record?.frameId || "", value, "check")
           }
         >
-          แสดง
+          แสดง {record.frameId}
         </Button>
       ),
     },
     {
       title: "รูปแพ็คของ",
-      dataIndex: "billId",
-      key: "billId",
+      dataIndex: "cusIdMembersoft",
+      key: "cusIdMembersoft",
       render: (value, record, index) => (
         <Button
           type="link"

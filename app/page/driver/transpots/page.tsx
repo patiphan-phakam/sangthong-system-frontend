@@ -138,7 +138,7 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
           cusIdMembersoft: data.cusIdMembersoft,
           storeName: data.storeName,
           cusName: data.cusName,
-          frameId: data,
+          frameId: data.fdFrameId,
           frameRemark: data.fdRemark || "",
           userId: "",
         }));
