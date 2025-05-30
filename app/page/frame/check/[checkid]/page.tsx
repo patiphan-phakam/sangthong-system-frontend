@@ -224,12 +224,14 @@ export default function PageCheckById() {
 
   const handleUpdateNumberCrates = async () => {
     const items = formUpdate.getFieldValue("items");
-    const dataUpdate = items
-      .filter((f: any) => f.numberCrates)
-      .map((item: { numberCrates: string; billId: string }) => ({
+    const dataUpdate = items.map(
+      (item: { numberCrates: string; billId: string }) => ({
         where: { billId: item.billId },
-        data: { numberCrates: String(item.numberCrates) },
-      }));
+        data: {
+          numberCrates: item.numberCrates ? String(item.numberCrates) : "0",
+        },
+      })
+    );
     await billServices.updateBillMany(dataUpdate);
     setManagementData({
       ...managementData,
