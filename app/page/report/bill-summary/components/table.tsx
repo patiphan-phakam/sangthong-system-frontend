@@ -41,9 +41,12 @@ const TableReportBillSummary: React.FC<prop> = ({
       dataIndex: ["user", "nickname"],
       key: ["user", "nickname"],
     },
-    { title: "บิลเบิก", dataIndex: "withdrawItem", key: "id" },
-    { title: "บิลเช็ค", dataIndex: "checkItem", key: "id" },
-    { title: "บิลแพ็ค", dataIndex: "packItem", key: "id" },
+    { title: "บิลเบิก", dataIndex: "withdraw", key: "id" },
+    { title: "จำนวนรายการ", dataIndex: "withdrawItem", key: "id" },
+    { title: "บิลเช็ค", dataIndex: "check", key: "id" },
+    { title: "จำนวนรายการ", dataIndex: "checkItem", key: "id" },
+    { title: "บิลแพ็ค", dataIndex: "pack", key: "id" },
+    { title: "จำนวนลัง", dataIndex: "packItem", key: "id" },
   ];
   return (
     <div>
