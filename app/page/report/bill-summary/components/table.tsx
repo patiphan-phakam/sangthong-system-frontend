@@ -1,6 +1,7 @@
 import { Table, TablePaginationConfig } from "antd";
 import React from "react";
 import { ITypeBillSummary } from "../common";
+import { formatDateTh } from "@/utils";
 
 export interface prop {
   dataSource: {
@@ -27,6 +28,12 @@ const TableReportBillSummary: React.FC<prop> = ({
           : null,
     },
     {
+      title: "Date",
+      dataIndex: "date",
+      key: "date",
+      render: formatDateTh,
+    },
+    {
       title: "ชื่อพนักงาน",
       dataIndex: "id",
       key: "id",
@@ -41,9 +48,12 @@ const TableReportBillSummary: React.FC<prop> = ({
       dataIndex: ["user", "nickname"],
       key: ["user", "nickname"],
     },
-    { title: "บิลเบิก", dataIndex: "withdrawItem", key: "id" },
-    { title: "บิลเช็ค", dataIndex: "checkItem", key: "id" },
-    { title: "บิลแพ็ค", dataIndex: "packItem", key: "id" },
+    { title: "บิลเบิก", dataIndex: "withdraw", key: "id" },
+    { title: "จำนวนรายการ", dataIndex: "withdrawItem", key: "id" },
+    { title: "บิลเช็ค", dataIndex: "check", key: "id" },
+    { title: "จำนวนรายการ", dataIndex: "checkItem", key: "id" },
+    { title: "บิลแพ็ค", dataIndex: "pack", key: "id" },
+    { title: "จำนวนลัง", dataIndex: "packItem", key: "id" },
   ];
   return (
     <div>

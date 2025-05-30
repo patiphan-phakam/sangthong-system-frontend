@@ -236,14 +236,14 @@ export default function CheckTranspot() {
               )}
             </div>
           }
-          width={{
-            xs: "90%",
-            sm: "80%",
-            md: "70%",
-            lg: "60%",
-            xl: "50%",
-            xxl: "40%",
-          }}
+          // width={{
+          //   xs: "90%",
+          //   sm: "80%",
+          //   md: "70%",
+          //   lg: "60%",
+          //   xl: "50%",
+          //   xxl: "40%",
+          // }}
           onCancel={() => setActionDriverDetail(undefined)}
         >
           <DriverDetailForm
@@ -267,14 +267,14 @@ export default function CheckTranspot() {
                 : "รูปภาพเช็คของ"}
             </div>
           }
-          width={{
-            xs: "90%",
-            sm: "80%",
-            md: "70%",
-            lg: "60%",
-            xl: "50%",
-            xxl: "40%",
-          }}
+          // width={{
+          //   xs: "90%",
+          //   sm: "80%",
+          //   md: "70%",
+          //   lg: "60%",
+          //   xl: "50%",
+          //   xxl: "40%",
+          // }}
           onCancel={() => setBillImageList(undefined)}
         >
           <DriverDetailCheckackImage

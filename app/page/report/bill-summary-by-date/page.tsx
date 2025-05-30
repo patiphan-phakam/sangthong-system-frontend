@@ -1,0 +1,106 @@
+"use client";
+import { Card, Spin, TablePaginationConfig } from "antd";
+import React, { useEffect, useState } from "react";
+import FiltersReportBillSummary from "./components/filters";
+import { useForm } from "antd/es/form/Form";
+import TableReportBillSummary from "./components/table";
+import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
+import UserServices from "../../users-management/users/services/index.service";
+import ReportBillSummaryServices from "./services/index.service";
+import { ITypeBillSummary } from "./common";
+
+const BillSummary: React.FC = (): React.ReactElement => {
+  const useAxiosAuth = UseAxiosAuth();
+  const userServices = UserServices(useAxiosAuth);
+  const reportbillsummaryservices = ReportBillSummaryServices(useAxiosAuth);
+  const [formFilter] = useForm();
+  const [loading, setLoading] = useState<boolean>(true);
+  const [dropdownUser, setDropdownUser] = useState<any[]>([]);
+  const [dataSource, setDataSource] = useState<{
+    data: ITypeBillSummary[];
+    total: number;
+  }>({ data: [], total: 0 });
+  const [pagination, setPagination] = useState<TablePaginationConfig>({
+    total: 0,
+    current: 1,
+    pageSize: 10,
+  });
+  const [params, setParams] = useState<{
+    date: Date | string | undefined;
+    userId: string | undefined;
+  }>({
+    date: undefined,
+    userId: undefined,
+  });
+
+  const masterData = async () => {
+    const user = await userServices.findAllUser();
+    setDropdownUser(user);
+  };
+
+  useEffect(() => {
+    masterData();
+    if (loading) fecthData();
+  }, [loading, params]);
+
+  const fecthData = async () => {
+    const current = Number(pagination.current) - 1;
+    const pageSize = Number(pagination.pageSize);
+    const skip = current * pageSize;
+    const take = pageSize;
+    const resBillAll = await reportbillsummaryservices.findReportBill(
+      params,
+      skip,
+      take
+    );
+    setDataSource(resBillAll);
+    setLoading(false);
+  };
+
+  const onFilter = async (event: ITypeBillSummary) => {
+    const filter = { date: event.date, userId: event.userId };
+    setParams(filter);
+    setPagination({
+      current: 1,
+      pageSize: 10,
+    });
+    setLoading(true);
+  };
+
+  const onChangePagination = (pagination: TablePaginationConfig) => {
+    setPagination({ ...pagination });
+    setLoading(true);
+  };
+
+  return (
+    <div>
+      <Spin spinning={loading} size="large">
+        <Card
+          styles={{ body: { padding: 5 } }}
+          title={
+            <div className=" flex justify-between pb-2">
+              <div className=" font-bold text-2xl ">
+                Report Bill Summary By Date
+              </div>
+            </div>
+          }
+        >
+          <FiltersReportBillSummary
+            formFilter={formFilter}
+            dropdownUser={dropdownUser}
+            onFilter={onFilter}
+          />
+        </Card>
+        <Card styles={{ body: { padding: 5 } }}>
+          <TableReportBillSummary
+            onChangePagination={onChangePagination}
+            dataSource={dataSource}
+            pagination={pagination}
+          />
+        </Card>
+      </Spin>
+    </div>
+  );
+};
+
+export default BillSummary;

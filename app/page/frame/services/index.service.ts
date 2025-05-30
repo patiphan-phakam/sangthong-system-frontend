@@ -29,7 +29,10 @@ export interface ITFrameServices {
   createFrameDetail: (createForm: any) => Promise<any>;
   createFrameDetailAll: (
     frameId: string,
-    bills: TransferProps["targetKeys"]
+    bills: {
+      billId: string;
+      cusIdMembersoft: string;
+    }[]
   ) => Promise<any>;
   uploadCarImage: (frameId: string, form: any) => Promise<any>;
   findFrameBillImage: (query: object) => Promise<any>;

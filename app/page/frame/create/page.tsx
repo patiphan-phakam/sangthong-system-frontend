@@ -42,7 +42,14 @@ export default function CreateUserPage() {
   const [tptlIdValue, setTptlIdValue] = useState<string>("");
   const [billDate, setBillDate] = useState<any[]>([]);
   const [dataBills, setDataBills] = useState<
-    { key: string; title: string; description: string }[]
+    {
+      no: number;
+      key: string;
+      title: string;
+      description: string;
+      create_at: string;
+      cus_id_membersoft: string;
+    }[]
   >([]);
   const [targetKeys, setTargetKeys] = useState<TransferProps["targetKeys"]>();
   const [selectedKeys, setSelectedKeys] = useState<TransferProps["targetKeys"]>(
@@ -85,7 +92,6 @@ export default function CreateUserPage() {
     const tptl = transportations.find(
       (transpot) => transpot.tptlId === value.tptlId
     );
-    // const car = carDetails.find((car) => car.carId === value.carId);
     const form = {
       tptlId: value.tptlId,
       tptlName: tptl?.name,
@@ -95,14 +101,11 @@ export default function CreateUserPage() {
     const response = await frameServices.create(form);
     if (response.frameId) {
       const frameId = response.frameId;
-      const billIdList = dataBills.map((data) => data.key);
+      const billIdList = dataBills.map((data) => ({
+        billId: data.key,
+        cusIdMembersoft: data.cus_id_membersoft,
+      }));
       await frameServices.createFrameDetailAll(frameId, billIdList);
-      // imageCars.map(async (file, index) => {
-      //   let formData: any = new FormData();
-      //   formData.append("file", file.originFileObj);
-      //   formData.append("carId", response.carId);
-      //   await frameServices.uploadCarImage(frameId, formData);
-      // });
       router.push(`/page/frame/${response.frameId}`);
     } else {
       message.error("ผิดพลาด");
@@ -124,6 +127,7 @@ export default function CreateUserPage() {
         title: item.store_name,
         description: item.store_name,
         create_at: item.create_at,
+        cus_id_membersoft: item.cus_id_membersoft,
       })
     );
     setDataBills(formattedBills);
@@ -145,6 +149,7 @@ export default function CreateUserPage() {
           title: item.store_name,
           description: item.store_name,
           create_at: item.create_at,
+          cus_id_membersoft: item.cus_id_membersoft,
         })
       );
       setDataBills(formattedBills);
