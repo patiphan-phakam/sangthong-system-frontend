@@ -136,6 +136,7 @@ export type TBillsTranfer = {
   bill_id: string;
   store_name: string;
   create_at: string | Date;
+  cus_id_membersoft: string;
 };
 
 export type TransportationRouteCreateInput = {
@@ -184,6 +185,7 @@ export type TransportationRouteListCheckDetail = {
   rowFive: string | null;
   rowFour: string | null;
   rowThree: string | null;
+  fdRemark?: string;
 };
 
 export type FrameLogCreateManyInput = {

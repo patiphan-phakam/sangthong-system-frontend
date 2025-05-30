@@ -32,6 +32,7 @@ export type TDriverDetail = {
   cusIdMembersoft: string;
   storeName: string;
   cusName: string;
+  frameId?: string;
 } & TDriverDetailCreateDto;
 export type TDriverDetailForm = {
   paymentType?: string;

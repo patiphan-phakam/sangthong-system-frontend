@@ -15,7 +15,10 @@ export interface ITBillCheckServices {
   findCheckByBillCheckId: (billCheckId: string) => Promise<any>;
   findCheckByBillId: (billId: string) => Promise<any>;
   findCheckImageByBillCheckId: (billCheckId: string) => Promise<any>;
-
+  findCheckImageFormDriverDetail: (
+    cusIdMembersoft: string,
+    trId: string
+  ) => Promise<any>;
   getBillCheckImageFileByBciId: (bciId: string) => Promise<any>;
   createBillCheck: (createForm: TdataBillCheckCreate) => Promise<TdataBill>;
   updateBillCheck: (
@@ -102,6 +105,11 @@ const BillCheckServices = (
     findCheckImageByBillCheckId: async (billCheckId) => {
       return await axiosInstance
         .get(`${billCheckImagesUrl}/bill/${billCheckId}`)
+        .then(({ data }) => data);
+    },
+    findCheckImageFormDriverDetail: async (cusIdMembersoft, trId) => {
+      return await axiosInstance
+        .get(`${billCheckImagesUrl}/driver-detail/${trId}/${cusIdMembersoft}`)
         .then(({ data }) => data);
     },
     getBillCheckImageFileByBciId: async (bciId: string) => {

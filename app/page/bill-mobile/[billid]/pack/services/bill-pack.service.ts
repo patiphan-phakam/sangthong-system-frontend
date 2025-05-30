@@ -43,6 +43,10 @@ export interface ITBillPackServices {
     status: "NEW" | "INPROGRESS" | "COMPLETE"
   ) => Promise<any>;
   findPackImageByBillPackId: (billPackId: string) => Promise<any>;
+  findPackImageFormDriverDetail: (
+    cusIdMembersoft: string,
+    trId: string
+  ) => Promise<any>;
   uploadBillPackImage: (billId: string, form: any) => Promise<any>;
   deleteBillPackImageByBpiId: (bpiId: string) => Promise<any>;
   saveBillPack: (billId: string) => Promise<any>;
@@ -139,6 +143,11 @@ const BillPackServices = (axiosInstance: AxiosInstance): ITBillPackServices => {
     findPackImageByBillPackId: async (billPackId) => {
       return await axiosInstance
         .get(`${billPackImagesUrl}/bill/${billPackId}`)
+        .then(({ data }) => data);
+    },
+    findPackImageFormDriverDetail: async (cusIdMembersoft, trId) => {
+      return await axiosInstance
+        .get(`${billPackImagesUrl}/driver-detail/${trId}/${cusIdMembersoft}`)
         .then(({ data }) => data);
     },
     uploadBillPackImage: async (billId, data) => {

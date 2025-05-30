@@ -15,7 +15,11 @@ interface props {
   trId: string;
   driverDetails: TDriverDetail[];
   onActionDriverDetaill: (driverDetail: TDriverDetail) => void;
-  onShowModalImage: (billId: string, type: "pack" | "check") => void;
+  onShowModalImage: (
+    frameId: string,
+    billId: string,
+    type: "pack" | "check"
+  ) => void;
 }
 const DriverDetailTable: React.FC<props> = ({
   trId,
@@ -44,7 +48,12 @@ const DriverDetailTable: React.FC<props> = ({
       dataIndex: "billId",
       key: "billId",
       render: (value, record, index) => (
-        <Button type="link" onClick={() => onShowModalImage(value, "check")}>
+        <Button
+          type="link"
+          onClick={() =>
+            onShowModalImage(record?.frameId || "", value, "check")
+          }
+        >
           แสดง
         </Button>
       ),
@@ -54,7 +63,10 @@ const DriverDetailTable: React.FC<props> = ({
       dataIndex: "billId",
       key: "billId",
       render: (value, record, index) => (
-        <Button type="link" onClick={() => onShowModalImage(value, "pack")}>
+        <Button
+          type="link"
+          onClick={() => onShowModalImage(record?.frameId || "", value, "pack")}
+        >
           แสดง
         </Button>
       ),

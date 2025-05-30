@@ -167,7 +167,7 @@ export default function CreateUserPage() {
   }
 
   const handleSubmit = async (events: any, record: any) => {
-    await frameServices.updateFramDetail(record.frameId, record.billId, {
+    await frameServices.updateFramDetail(record.frameId, record.cusIdMembersoft, {
       remark: events.remark,
     });
     message.success("สำเร็จ");

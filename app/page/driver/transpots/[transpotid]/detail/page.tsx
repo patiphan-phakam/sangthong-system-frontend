@@ -166,24 +166,6 @@ export default function CheckTranspot() {
       onError?.(err as Error);
     }
   }
-  async function onShowModalImage(
-    billId: string,
-    type: "pack" | "check"
-  ): Promise<void> {
-    if (type === "check") {
-      const billCheck = await billCheckServices.findCheckByBillId(billId);
-      const images = await billCheckServices.findCheckImageByBillCheckId(
-        billCheck.billCheckId
-      );
-      setBillImageList({ type: "check", data: images });
-    } else {
-      const billPack = await bilPackServices.findPackByBillId(billId);
-      const images = await bilPackServices.findPackImageByBillPackId(
-        billPack.billPackId
-      );
-      setBillImageList({ type: "pack", data: images });
-    }
-  }
 
   function onDeleteDriverImage(
     id: string,
@@ -210,7 +192,27 @@ export default function CheckTranspot() {
       onCancel() {},
     });
   }
-
+  async function onShowModalImage(
+    frameId: string,
+    cusIdMemberSoft: string,
+    type: "pack" | "check"
+  ): Promise<void> {
+    if (type === "check") {
+      // const billCheck = await billCheckServices.findCheckByBillId(billId);
+      const images = await billCheckServices.findCheckImageFormDriverDetail(
+        frameId,
+        cusIdMemberSoft
+      );
+      setBillImageList({ type: "check", data: images });
+    } else {
+      const billPack = await bilPackServices.findPackByBillId(cusIdMemberSoft);
+      const images = await bilPackServices.findPackImageFormDriverDetail(
+        frameId,
+        cusIdMemberSoft
+      );
+      setBillImageList({ type: "pack", data: images });
+    }
+  }
   return (
     <Spin spinning={loading}>
       <Card styles={{ body: { padding: 1 } }} className="w-full">
