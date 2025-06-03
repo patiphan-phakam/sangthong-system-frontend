@@ -24,7 +24,7 @@ const DriverDetailCheckackImage: React.FC<props> = ({
                 style={{ height: 80 }}
                 src={
                   img.image
-                    ? `${process.env.BACKEND_URL}/api/public/driver-detaill/${type}/${img.image}`
+                    ? `${process.env.BACKEND_URL}/api/public/bill/${type}/${img.image}`
                     : "error"
                 }
                 fallback={blankImage}
