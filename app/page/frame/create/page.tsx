@@ -137,10 +137,12 @@ export default function CreateUserPage() {
   const onSearchValue = async () => {
     const tptlId = createForm.getFieldValue("tptlId");
     const billDate = createForm.getFieldValue("billDate");
+    const deliveryType = createForm.getFieldValue("deliveryType");
     if (tptlId && billDate) {
       const resBillList = await transportationServices.findListBillByTptlId(
         tptlId,
-        billDate
+        billDate,
+        deliveryType
       );
       const formattedBills = resBillList.map(
         (item: TBillsTranfer, index: number) => ({

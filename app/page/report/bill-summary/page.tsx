@@ -8,6 +8,7 @@ import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import UserServices from "../../users-management/users/services/index.service";
 import ReportBillSummaryServices from "./services/index.service";
 import { ITypeBillSummary } from "./common";
+import dayjs from "dayjs";
 
 const BillSummary: React.FC = (): React.ReactElement => {
   const useAxiosAuth = UseAxiosAuth();
@@ -26,7 +27,7 @@ const BillSummary: React.FC = (): React.ReactElement => {
     pageSize: 10,
   });
   const [params, setParams] = useState<{
-    date: Date | string | undefined;
+    date: dayjs.Dayjs[] | string | undefined;
     userId: string | undefined;
   }>({
     date: undefined,
@@ -57,7 +58,7 @@ const BillSummary: React.FC = (): React.ReactElement => {
     setLoading(false);
   };
 
-  const onFilter = async (event: ITypeBillSummary) => {
+  const onFilter = async (event: { date: dayjs.Dayjs[]; userId: string }) => {
     const filter = { date: event.date, userId: event.userId };
     setParams(filter);
     setPagination({

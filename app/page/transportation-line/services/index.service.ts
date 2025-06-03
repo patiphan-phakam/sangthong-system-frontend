@@ -22,7 +22,8 @@ export interface ITtransportServices {
   ) => Promise<{ data: ITTransport[]; total: number }>;
   findListBillByTptlId: (
     tptlId: string,
-    date: string | dayjs.Dayjs[]
+    date: string | dayjs.Dayjs[],
+    deliveryType?: string[]
   ) => Promise<any>;
   findCustomerList: () => Promise<ITCustomer[]>;
   //   findtransportBytransportId: (transportId: string) => Promise<ITtransports>;
@@ -69,8 +70,8 @@ const TransportServices = (
         })
         .then((res) => res.data);
     },
-    findListBillByTptlId: async (tptlId, date) => {
-      const params = { date: date };
+    findListBillByTptlId: async (tptlId, date, deliveryType) => {
+      const params = { date: date, deliveryType: deliveryType };
       return await axiosInstance
         .get(`${transportationLineUrl}/listbill/${tptlId}`, {
           params,
