@@ -28,12 +28,6 @@ const TableReportBillSummary: React.FC<prop> = ({
           : null,
     },
     {
-      title: "Date",
-      dataIndex: "date",
-      key: "date",
-      render: formatDateTh,
-    },
-    {
       title: "ชื่อพนักงาน",
       dataIndex: "id",
       key: "id",
