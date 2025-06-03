@@ -78,7 +78,7 @@ export const CreateFrameForm: React.FC<Props> = ({
 
   return (
     <>
-      <div className=" grid grid-cols-2 gap-2">
+      <div className=" grid grid-cols-3 gap-2">
         <Form.Item
           label="เลือกสายขนส่ง :"
           name={"tptlId"}
@@ -98,6 +98,24 @@ export const CreateFrameForm: React.FC<Props> = ({
             className="w-full"
             allowClear={false}
             // onChange={onChangeDateBill}
+          />
+        </Form.Item>
+        <Form.Item
+          name={`deliveryType`}
+          className="m-0"
+          label="ประเภทการจัดส่ง"
+        >
+          <Select
+            placeholder="ประเภทการจัดส่ง"
+            allowClear
+            mode="multiple"
+            options={[
+              { value: "ซื้อหน้าร้าน", option: "ซื้อหน้าร้าน" },
+              { value: "ขนส่งร้าน", option: "ขนส่งร้าน" },
+              { value: "ขนส่งเอกชน", option: "ขนส่งเอกชน" },
+              { value: "มารับเอง", option: "มารับเอง" },
+              { value: "ส่งรอบเมือง", option: "ส่งรอบเมือง" },
+            ]}
           />
         </Form.Item>
       </div>
