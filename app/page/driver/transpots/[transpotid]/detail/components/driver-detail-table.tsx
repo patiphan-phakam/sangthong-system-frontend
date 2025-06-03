@@ -54,7 +54,7 @@ const DriverDetailTable: React.FC<props> = ({
             onShowModalImage(record?.frameId || "", value, "check")
           }
         >
-          แสดง {record.frameId}
+          แสดง
         </Button>
       ),
     },
