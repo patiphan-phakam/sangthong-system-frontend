@@ -1,4 +1,4 @@
-import { Table, TablePaginationConfig } from "antd";
+import { Table, TableColumnsType, TablePaginationConfig } from "antd";
 import React from "react";
 import { ITypeBillSummary } from "../common";
 import { formatDateTh } from "@/utils";
@@ -17,7 +17,7 @@ const TableReportBillSummary: React.FC<prop> = ({
   pagination,
   onChangePagination,
 }): React.ReactElement => {
-  const columns: any = [
+  const columns: TableColumnsType<ITypeBillSummary> = [
     {
       title: "No.",
       dataIndex: "id",
@@ -38,15 +38,15 @@ const TableReportBillSummary: React.FC<prop> = ({
       dataIndex: "id",
       key: "id",
       render: (_: number, records: ITypeBillSummary, index: number) => {
-        return records.user.firstName && records.user.lastName
-          ? `${records.user.firstName} ${records.user.lastName}`
+        return records.firstName && records.lastName
+          ? `${records.firstName} ${records.lastName}`
           : "";
       },
     },
     {
       title: "ชื่อเล่น",
-      dataIndex: ["user", "nickname"],
-      key: ["user", "nickname"],
+      dataIndex: "nickname",
+      key: "nickname",
     },
     { title: "บิลเบิก", dataIndex: "withdraw", key: "id" },
     { title: "จำนวนรายการ", dataIndex: "withdrawItem", key: "id" },

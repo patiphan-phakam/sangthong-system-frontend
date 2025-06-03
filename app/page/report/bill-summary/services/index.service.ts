@@ -11,7 +11,7 @@ export interface ITReportBillervices {
 const ReportBillSummaryServices = (
   axiosInstance: AxiosInstance
 ): ITReportBillervices => {
-  const reportBillUrl = "api/bill-summary-daily";
+  const reportBillUrl = "api/bill-summary";
   return {
     findReportBill: async (query, skip, take) => {
       return await axiosInstance
