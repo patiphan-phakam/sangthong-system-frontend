@@ -229,7 +229,6 @@ export default function CheckTranspot() {
     image: RcFile
   ): Promise<void> {
     let formData: any = new FormData();
-    console.log(image);
     formData.append("file", image as RcFile);
     const res = await driverServices.uploadDriverDetailBillSignature(
       driverDetailId,

@@ -15,8 +15,6 @@ export interface props {
 const TranspotsStoreTables: React.FC<props> = ({
   dataSource,
 }): React.ReactElement => {
-  console.log(dataSource);
-
   const columns: any = [
     {
       title: "ลำดับ",

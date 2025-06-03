@@ -2,7 +2,7 @@ import { AxiosInstance } from "axios";
 
 export interface IDriverServices {
   findAll: () => Promise<any[]>;
-  findByTrid: (trid: string) => Promise<any[]>;
+  findByTrid: (trid: string) => Promise<any>;
 
   create: (data: any) => Promise<any>;
   update: (trid: string, status: string) => Promise<any>;
@@ -12,6 +12,8 @@ export interface IDriverServices {
   updateLog: (trid: string, status: string) => Promise<any>;
   deleteLog: (carlendarId: string) => Promise<any>;
   uploadDriverImages: (driverId: string, form: any) => Promise<any>;
+  getDriverCarImages: (driverId: string) => Promise<any>;
+  deleteDriverCarImage: (driverCarImageId: string) => Promise<any>;
 }
 
 const DriverServices = (axiosInstance: AxiosInstance): IDriverServices => {
@@ -59,6 +61,18 @@ const DriverServices = (axiosInstance: AxiosInstance): IDriverServices => {
             "Content-Type": " multipart/form-data",
           },
         })
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
+    getDriverCarImages: async (driverId) => {
+      return await axiosInstance
+        .get(`${driverCarImage}/driver/${driverId}`)
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
+    deleteDriverCarImage: async (driverCarImageId) => {
+      return await axiosInstance
+        .delete(`${driverCarImage}/${driverCarImageId}`)
         .then(({ data }) => data)
         .catch(({ err }) => err);
     },

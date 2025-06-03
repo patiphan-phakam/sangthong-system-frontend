@@ -22,8 +22,6 @@ const TranspotsTables: React.FC<props> = ({
   onShowList,
   onChooseTranspot,
 }): React.ReactElement => {
-  console.log(dataSource);
-
   const columns: any = [
     {
       title: "ลำดับ",

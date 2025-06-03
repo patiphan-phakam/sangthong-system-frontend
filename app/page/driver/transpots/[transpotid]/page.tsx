@@ -1,14 +1,15 @@
 "use client";
-import { Card, Form, message, UploadFile, UploadProps } from "antd";
+import { Card, Form, message, Modal, UploadFile, UploadProps } from "antd";
 import React, { useEffect, useState } from "react";
 import FormTranspotBill from "./components/form-transpot-bill";
 import { useParams } from "next/navigation";
 import DetailBill from "./components/detail-bill";
-import ActionImages from "./action-images";
+import ActionImages from "./components/action-images";
 import { RcFile } from "antd/es/upload";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import DriverServices from "./services/index.service";
 import { useSession } from "next-auth/react";
+import { ExclamationCircleFilled } from "@ant-design/icons";
 
 export default function CheckTranspot() {
   const { data: session } = useSession();
@@ -16,6 +17,7 @@ export default function CheckTranspot() {
   const driverServices = DriverServices(useAxiosAuth);
   const [form] = Form.useForm();
   const [imageFilesCar, setImageFilesCar] = useState<UploadFile[]>([]);
+  const [driverCarImageList, setDriverCarImageList] = useState<any[]>([]);
   const [messageApi, contextHolder] = message.useMessage();
   const params = useParams<{
     transpotid: string;
@@ -30,7 +32,11 @@ export default function CheckTranspot() {
 
   const fectData = async () => {
     const data = await driverServices.findByTrid(params.transpotid);
-    console.log(data);
+    if (data) {
+      const carImages = await driverServices.getDriverCarImages(data.driverId);
+
+      setDriverCarImageList(carImages);
+    }
     setData(data);
     setLoading(false);
   };
@@ -74,8 +80,6 @@ export default function CheckTranspot() {
     return false;
   };
 
-  console.log(data);
-
   const onfinish = async (value: any) => {
     if (data) {
       if (imageFilesCar.length > 0) {
@@ -91,6 +95,27 @@ export default function CheckTranspot() {
     setImageFilesCar([]);
     setLoading(true);
   };
+
+  function onDeleteDriverCarImage(driverCarImageId: string): void {
+    Modal.confirm({
+      title: "แน่ใจแล้วใช่ไหม ?",
+      icon: <ExclamationCircleFilled />,
+      content: "ยืนยันการลบ",
+      okText: "ยืนยัน",
+      cancelText: "ยกเลิก",
+      async onOk() {
+        const res = await driverServices.deleteDriverCarImage(driverCarImageId);
+        if (res) {
+          const carImages = await driverServices.getDriverCarImages(
+            data.driverId
+          );
+
+          setDriverCarImageList(carImages);
+        }
+      },
+      onCancel() {},
+    });
+  }
 
   return (
     <div>
@@ -109,11 +134,13 @@ export default function CheckTranspot() {
         <div className="ml-6 text-lg font-bold">
           <>{`Action`}</>
           <ActionImages
+            driverCarImageList={driverCarImageList}
             handleChangeImageFiles={handleChangeImageFiles}
             beforUploadImageFiles={beforUploadImageFiles}
             form={form}
             imageFilesCar={imageFilesCar}
             onfinish={onfinish}
+            onDeleteDriverCarImage={onDeleteDriverCarImage}
           />
         </div>
       </Card>

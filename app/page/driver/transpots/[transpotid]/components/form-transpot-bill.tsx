@@ -13,7 +13,6 @@ const FormTranspotBill: React.FC<props> = ({
   trid,
   data,
 }): React.ReactElement => {
-  console.log(data.status);
   return (
     <>
       <div className="flex justify-end gap-2 mb-2">
