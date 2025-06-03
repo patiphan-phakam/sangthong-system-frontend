@@ -17,6 +17,7 @@ import BillCheckServices from "@/app/page/bill-mobile/[billid]/check/services/bi
 import BillPackServices from "@/app/page/bill-mobile/[billid]/pack/services/bill-pack.service";
 import DriverDetailCheckackImage from "./components/driver-detail-chackpack-image";
 import { ExclamationCircleFilled } from "@ant-design/icons";
+import DriverSignature from "./components/driver-signature";
 
 export default function CheckTranspot() {
   const params = useParams<{
@@ -39,6 +40,9 @@ export default function CheckTranspot() {
       }
     | undefined
   >(undefined);
+  const [signatureShow, setSignatureShow] = useState<
+    { driverDetailId: string; image?: string } | undefined
+  >();
   useEffect(() => {
     if (loading) {
       fetchData();
@@ -213,6 +217,33 @@ export default function CheckTranspot() {
       setBillImageList({ type: "pack", data: images });
     }
   }
+  function onShowSignature(driverDetail: TDriverDetail): void {
+    setSignatureShow({
+      driverDetailId: driverDetail.driverDetailId,
+      image: driverDetail.signatureImage,
+    });
+  }
+
+  async function onUpdateSignature(
+    driverDetailId: string,
+    image: RcFile
+  ): Promise<void> {
+    let formData: any = new FormData();
+    console.log(image);
+    formData.append("file", image as RcFile);
+    const res = await driverServices.uploadDriverDetailBillSignature(
+      driverDetailId,
+      formData
+    );
+    if (res) {
+      setSignatureShow({
+        driverDetailId: res.driverDetailId,
+        image: res.signatureImage,
+      });
+      setLoading(true);
+    }
+  }
+
   return (
     <Spin spinning={loading}>
       <Card styles={{ body: { padding: 1 } }} className="w-full">
@@ -222,6 +253,7 @@ export default function CheckTranspot() {
           driverDetails={driverDetails}
           onActionDriverDetaill={onActionDriverDetaill}
           onShowModalImage={onShowModalImage}
+          onShowSignature={onShowSignature}
         />
       </Card>
       {actionDriverDetail && (
@@ -264,6 +296,19 @@ export default function CheckTranspot() {
           <DriverDetailCheckackImage
             type={billImageList.type}
             billImageList={billImageList.data}
+          />
+        </Modal>
+      )}
+      {signatureShow && (
+        <Modal
+          footer={false}
+          open={signatureShow ? true : false}
+          title={<div>{"ลายดซ็นต์"}</div>}
+          onCancel={() => setSignatureShow(undefined)}
+        >
+          <DriverSignature
+            signatureShow={signatureShow}
+            onUpdateSignature={onUpdateSignature}
           />
         </Modal>
       )}

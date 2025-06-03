@@ -101,19 +101,7 @@ const DriverDetailForm: React.FC<props> = ({
         <Form.Item label={"กรอกคืนของ"} name={"return"}>
           <TextArea style={{ width: "100%" }} />
         </Form.Item>
-        {/* <Form.Item
-          label={"เซ็นชื่อ"}
-          // name={"signatureImage"}
-          className=" text-right"
-        >
-          <Button className=" mb-2" onClick={handdleClearSignature}>
-            เซ็นใหม่
-          </Button>
-          <Signature
-            ref={refSignature}
-            style={{ backgroundColor: "#e4e6ef" }}
-          />
-        </Form.Item> */}
+
         <div className=" text-right">
           <Button htmlType="submit" type="primary">
             บันทึก
@@ -158,7 +146,7 @@ const DriverDetailForm: React.FC<props> = ({
                       style={{ height: 80 }}
                       src={
                         img.image
-                          ? `${process.env.BACKEND_URL}/api/public/driver-detaill/bill/${img.image}`
+                          ? `${process.env.BACKEND_URL}/api/public/driver-detail/bill/${img.image}`
                           : "error"
                       }
                       fallback={blankImage}
@@ -213,7 +201,7 @@ const DriverDetailForm: React.FC<props> = ({
                       style={{ height: 80 }}
                       src={
                         img.image
-                          ? `${process.env.BACKEND_URL}/api/public/driver-detaill/payment/${img.image}`
+                          ? `${process.env.BACKEND_URL}/api/public/driver-detail/payment/${img.image}`
                           : "error"
                       }
                       fallback={blankImage}
@@ -268,7 +256,7 @@ const DriverDetailForm: React.FC<props> = ({
                       style={{ height: 80 }}
                       src={
                         img.image
-                          ? `${process.env.BACKEND_URL}/api/public/driver-detaill/return/${img.image}`
+                          ? `${process.env.BACKEND_URL}/api/public/driver-detail/return/${img.image}`
                           : "error"
                       }
                       fallback={blankImage}

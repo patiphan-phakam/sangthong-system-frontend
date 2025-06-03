@@ -20,12 +20,14 @@ interface props {
     billId: string,
     type: "pack" | "check"
   ) => void;
+  onShowSignature: (driverDetail: TDriverDetail) => void;
 }
 const DriverDetailTable: React.FC<props> = ({
   trId,
   driverDetails,
   onActionDriverDetaill,
   onShowModalImage,
+  onShowSignature,
 }): React.ReactElement => {
   const columns: TableColumnsType<TDriverDetail> = [
     {
@@ -122,12 +124,18 @@ const DriverDetailTable: React.FC<props> = ({
       dataIndex: "return",
       key: "return",
     },
-    // {
-    //   title: "ถ่ายรูปคืนของ",
-    //   dataIndex: "driverDetailReturnImage",
-    //   key: "driverDetailReturnImage",
-    //   render: (value, record, index) => <></>,
-    // },
+    {
+      title: "ลายเซ็นต์",
+      dataIndex: "id",
+      key: "id",
+      render: (value, record, index) => (
+        <>
+          <Button type="primary" onClick={() => onShowSignature(record)}>
+            แสดง
+          </Button>
+        </>
+      ),
+    },
     {
       title: "Action",
       dataIndex: "id",

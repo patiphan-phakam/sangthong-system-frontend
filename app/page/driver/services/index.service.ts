@@ -33,6 +33,10 @@ export interface ITDriverServices {
     driverDetaillId: string,
     form: any
   ) => Promise<any>;
+  uploadDriverDetailBillSignature: (
+    driverDetaillId: string,
+    form: any
+  ) => Promise<any>;
   uploadDriverDetailPaymentImage: (
     driverDetaillId: string,
     form: any
@@ -92,6 +96,16 @@ const FrameServices = (axiosInstance: AxiosInstance): ITDriverServices => {
     uploadDriverDetailBillImage: async (driverDetaillId, data) => {
       return await axiosInstance
         .post(`${driverDetailBillImageUrl}/upload/${driverDetaillId}`, data, {
+          headers: {
+            "Content-Type": " multipart/form-data",
+          },
+        })
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
+    uploadDriverDetailBillSignature: async (driverDetaillId, data) => {
+      return await axiosInstance
+        .post(`${driverDetailUrl}/upload-signature/${driverDetaillId}`, data, {
           headers: {
             "Content-Type": " multipart/form-data",
           },
