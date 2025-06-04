@@ -8,6 +8,10 @@ import {
   Upload,
   UploadFile,
   Image,
+  Input,
+  InputNumber,
+  Divider,
+  Card,
 } from "antd";
 import { RcFile, UploadProps } from "antd/es/upload";
 import React, { useState } from "react";
@@ -59,69 +63,79 @@ const ActionImages: React.FC<porps> = ({
 
   return (
     <>
-      <div className="p-4">
-        <Form
-          name="upload-Images"
-          form={form}
-          onFinish={onfinish}
-          layout="vertical"
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <Form.Item
-              label="รูปภาพ"
-              name="image"
-              className="col-span-1 sm:col-span-2"
-            >
-              <div className="  mb-2">
-                <Upload
-                  accept="image/png, image/jpeg"
-                  fileList={imageFilesCar}
-                  onChange={handleChangeImageFiles}
-                  beforeUpload={beforUploadImageFiles}
-                  multiple
-                  maxCount={3}
-                  showUploadList={false}
-                  // showUploadList={false}
-                >
-                  <Button type="primary" className=" w-44">
-                    เลือกรูป
-                  </Button>
-                </Upload>
-              </div>
-              <div className=" block">
-                <Upload
-                  accept="image/png, image/jpeg"
-                  fileList={imageFilesCar}
-                  onPreview={handlePreview}
-                  onChange={handleChangeImageFiles}
-                  beforeUpload={beforUploadImageFiles}
-                  multiple={false}
-                  maxCount={1}
-                  capture="environment" // Enables camera for image capture
-                  listType="picture"
-                >
-                  {/* {imageFilesCar.length >= 6 ? null : cameraButton} */}
-                  <Button type="primary" className=" w-44">
-                    ถ่ายรูป
-                  </Button>
-                </Upload>
-              </div>
-            </Form.Item>
-            {imageFilesCar.length > 0 && imageFilesCar.map(() => <div></div>)}
-          </div>
-          <div className="flex justify-end mt-4">
-            <Button type="primary" htmlType="submit">
-              ยืนยัน
-            </Button>
-          </div>
-          <div className=" flex gap-2">
-            {driverCarImageList &&
-              driverCarImageList.map((img: any) => (
-                <div key={img.image}>
-                  <div className=" h-25 text-center space-y-2">
-                    <div>
+      <div className="p-4 ">
+        <Card>
+          <Form
+            name="upload-Images"
+            form={form}
+            onFinish={onfinish}
+            layout="vertical"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <Form.Item name={"remark"} label={"หมายเหตุ"}>
+                <Input
+                // onChange={}
+                />
+              </Form.Item>
+              <Form.Item
+                label="รูปภาพ"
+                // name="image"
+                className="col-span-1 sm:col-span-2"
+              >
+                <div className="  mb-2 space-x-2">
+                  <Upload
+                    accept="image/png, image/jpeg"
+                    fileList={imageFilesCar}
+                    onChange={handleChangeImageFiles}
+                    beforeUpload={beforUploadImageFiles}
+                    multiple
+                    maxCount={3}
+                    showUploadList={false}
+                    // showUploadList={false}
+                  >
+                    <Button type="primary" className=" w-44">
+                      เลือกรูป
+                    </Button>
+                  </Upload>
+                  <Upload
+                    accept="image/png, image/jpeg"
+                    fileList={imageFilesCar}
+                    onPreview={handlePreview}
+                    onChange={handleChangeImageFiles}
+                    beforeUpload={beforUploadImageFiles}
+                    multiple={false}
+                    maxCount={1}
+                    capture="environment" // Enables camera for image capture
+                    listType="picture"
+                  >
+                    {/* {imageFilesCar.length >= 6 ? null : cameraButton} */}
+                    <Button type="primary" className=" w-44">
+                      ถ่ายรูป
+                    </Button>
+                  </Upload>
+                </div>
+              </Form.Item>
+              {imageFilesCar.length > 0 && imageFilesCar.map(() => <div></div>)}
+            </div>
+
+            <div className="flex justify-end mt-4">
+              <Button type="primary" htmlType="submit">
+                ยืนยัน
+              </Button>
+            </div>
+          </Form>
+        </Card>
+        <div className=" mt-5">{`Action Log`}</div>
+        <div className=" w-full gap-1">
+          {/* <Divider /> */}
+          {driverCarImageList &&
+            driverCarImageList.map((img: any) => (
+              <div key={img.image} className=" w-full my-3">
+                <div className=" h-25 text-center flex justify-between">
+                  <div className=" flex space-x-4">
+                    <div className=" w-40">
                       <Image
-                        style={{ height: 80 }}
+                        style={{ height: 50 }}
                         src={
                           img.image
                             ? `${process.env.BACKEND_URL}/api/public/driver/car/${img.image}`
@@ -130,20 +144,21 @@ const ActionImages: React.FC<porps> = ({
                         fallback={blankImage}
                       />
                     </div>
-                    <Button
-                      type="primary"
-                      danger
-                      onClick={() =>
-                        onDeleteDriverCarImage(img.driverCarImageId)
-                      }
-                    >
-                      ลบ
-                    </Button>
+                    <div>{img?.remark ? img.remark : ""} </div>
                   </div>
+                  <Button
+                    className=" text-right"
+                    type="primary"
+                    danger
+                    onClick={() => onDeleteDriverCarImage(img.driverCarImageId)}
+                  >
+                    ลบ
+                  </Button>
                 </div>
-              ))}
-          </div>
-        </Form>
+                <Divider />
+              </div>
+            ))}
+        </div>
       </div>
     </>
   );

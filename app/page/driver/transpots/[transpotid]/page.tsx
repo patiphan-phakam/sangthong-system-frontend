@@ -1,5 +1,15 @@
 "use client";
-import { Card, Form, message, Modal, UploadFile, UploadProps } from "antd";
+import {
+  Button,
+  Card,
+  Divider,
+  Form,
+  InputNumber,
+  message,
+  Modal,
+  UploadFile,
+  UploadProps,
+} from "antd";
 import React, { useEffect, useState } from "react";
 import FormTranspotBill from "./components/form-transpot-bill";
 import { useParams } from "next/navigation";
@@ -16,6 +26,7 @@ export default function CheckTranspot() {
   const useAxiosAuth = UseAxiosAuth();
   const driverServices = DriverServices(useAxiosAuth);
   const [form] = Form.useForm();
+  const [driverForm] = Form.useForm();
   const [imageFilesCar, setImageFilesCar] = useState<UploadFile[]>([]);
   const [driverCarImageList, setDriverCarImageList] = useState<any[]>([]);
   const [messageApi, contextHolder] = message.useMessage();
@@ -34,7 +45,7 @@ export default function CheckTranspot() {
     const data = await driverServices.findByTrid(params.transpotid);
     if (data) {
       const carImages = await driverServices.getDriverCarImages(data.driverId);
-
+      driverForm.setFieldValue("lastMiles", data.lastMiles);
       setDriverCarImageList(carImages);
     }
     setData(data);
@@ -42,7 +53,7 @@ export default function CheckTranspot() {
   };
 
   const updateStatus = async (type: string) => {
-    const driverUpdateStatus = await driverServices.update(
+    const driverUpdateStatus = await driverServices.updateStatus(
       params.transpotid,
       type
     );
@@ -65,7 +76,12 @@ export default function CheckTranspot() {
   const handleChangeImageFiles: UploadProps["onChange"] = ({
     fileList: newFile,
   }) => {
-    return setImageFilesCar(newFile);
+    if (newFile.length > 0) {
+      return setImageFilesCar([newFile[newFile.length - 1]]);
+    }
+    {
+      return setImageFilesCar([]);
+    }
   };
 
   const beforUploadImageFiles = (file: RcFile) => {
@@ -86,6 +102,7 @@ export default function CheckTranspot() {
         imageFilesCar.map(async (file, index) => {
           let formData: any = new FormData();
           formData.append("file", file.originFileObj);
+          formData.append("remark", value.remark);
           await driverServices.uploadDriverImages(data.driverId, formData);
         });
       }
@@ -117,6 +134,19 @@ export default function CheckTranspot() {
     });
   }
 
+  async function onChangeLastMiles(value: {
+    lastMiles: number;
+  }): Promise<void> {
+    if (data) {
+      const resUpdated = await driverServices.update(data.driverId, {
+        lastMiles: value.lastMiles,
+      });
+      if (resUpdated) {
+        fectData();
+      }
+    }
+  }
+
   return (
     <div>
       {contextHolder}
@@ -132,6 +162,24 @@ export default function CheckTranspot() {
           />
         </div>
         <div className="ml-6 text-lg font-bold">
+          <Form
+            form={driverForm}
+            name="mile-limit"
+            onFinish={onChangeLastMiles}
+            layout="inline"
+          >
+            <Form.Item name={"lastMiles"} label={"เลขไมค์"}>
+              <InputNumber
+                min={0}
+                style={{ width: "200px" }}
+                // onChange={}
+              />
+            </Form.Item>
+            <Button type="primary" htmlType="submit">
+              อัพเดท
+            </Button>
+          </Form>
+          <Divider />
           <>{`Action`}</>
           <ActionImages
             driverCarImageList={driverCarImageList}
