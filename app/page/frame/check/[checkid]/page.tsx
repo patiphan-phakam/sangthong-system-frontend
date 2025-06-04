@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Button,
   Card,
@@ -12,7 +12,7 @@ import {
   UploadFile,
 } from "antd";
 import { useParams, useRouter } from "next/navigation";
-import { EuroOutlined, ExclamationCircleFilled } from "@ant-design/icons";
+import { EuroOutlined, ExclamationCircleFilled, PrinterOutlined } from "@ant-design/icons";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import FrameService from "../../services/index.service";
 import { FrameDetail } from "./components/frame-detail";
@@ -39,6 +39,7 @@ export type TmanagementDataCheckById = {
 export default function PageCheckById() {
   const { data: session } = useSession();
   const [form] = Form.useForm();
+  const printRef = useRef<HTMLDivElement>(null);
   const [formUpdate] = Form.useForm();
   const params = useParams<{
     checkid: string;
@@ -241,42 +242,117 @@ export default function PageCheckById() {
     message.success("สำเร็จ");
   };
 
+  const handlePrint = async () => {
+    if (printRef.current) {
+      const printContent = printRef.current.innerHTML;
+      const printWindow = window.open("", "_blank");
+      if (printWindow) {
+        printWindow.document.open();
+        printWindow.document.write(`
+          <html>
+            <head>
+              <title>Print</title>
+              <style>
+                @media print {
+                  @page {
+                    size: A4;
+                    margin: 0;
+                  }
+                  body, html {
+                    width: 100%;
+                    height: 100%;
+                    margin: 0;
+                    padding: 0;
+                    font-family: Arial, sans-serif;
+                    display: flex;
+                    justify-content: center;
+                    align-items: flex-start; /* จัดให้ชิดขอบบน */
+                  }
+                  .print-section {
+                    width: 50mm; /* กำหนดความกว้างเท่ากับ 1/6 ของหน้ากระดาษ A4 */
+                    padding: 10px;
+                    border: 1px solid #000;
+                    box-sizing: border-box;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+                    font-size: 12px;
+                    margin-top: 2mm; /* เพิ่มระยะห่างจากขอบบนกระดาษเล็กน้อย */
+                  }
+                  .header {
+                    font-size: 16px;
+                    font-weight: bold;
+                    text-align: center;
+                  }
+                  .info-label {
+                    font-size: 12px;
+                    text-transform: uppercase;
+                  }
+                }
+              </style>
+            </head>
+            <body>
+                ${printContent}
+            </body>
+          </html>
+        `);
+        printWindow.document.close();
+        printWindow.print();
+      }
+    }
+  };
+
   return (
     <Spin spinning={managementData.loading} size="large">
       <Divider orientation="left" orientationMargin="0">
         <div className=" font-bold text-2xl ">จัดการการขึ้นโครง</div>
       </Divider>
-      <Card styles={{ body: { padding: 1 } }}>
+      <Card
+        styles={{ body: { padding: 1 } }}
+        title={
+          <div className=" flex justify-end">
+            <Button
+              size="small"
+              icon={<PrinterOutlined />}
+              onClick={handlePrint}
+              danger
+            >
+              พิมพ์
+            </Button>
+          </div>
+        }
+      >
         {frameData && (
           <FrameDetail frameData={frameData} imageCars={imageCars} key={1} />
         )}
         <Form form={form}>
-          <FrameBillTable
-            key={2}
-            billSuccess={billSuccess}
-            handdleSelectCar={function (carId: string): void {
-              throw new Error("Function not implemented.");
-            }}
-            handleSetImageCars={function (
-              newFileList: UploadFile<any>[]
-            ): void {
-              throw new Error("Function not implemented.");
-            }}
-            onChangePagination={onChangePagination}
-            managementData={managementData}
-            handleActionBill={handleActionBill}
-            onClickBillModal={onClickBillModal}
-            handleSaveImage={handleSaveImage}
-            handdleDeleteImage={handdleDeleteImage}
-            frameDetailData={frameDetailData}
-            form={form}
-            handleSubmit={handleSubmit}
-            onConfrimFram={onConfrimFram}
-            formUpdate={formUpdate}
-            handleUpdateNumberCrates={handleUpdateNumberCrates}
-            setIsModalOpenUpdateBill={setIsModalOpenUpdateBill}
-            isModalOpenUpdateBill={isModalOpenUpdateBill}
-          />
+            <FrameBillTable
+              key={2}
+              billSuccess={billSuccess}
+              handdleSelectCar={function (carId: string): void {
+                throw new Error("Function not implemented.");
+              }}
+              handleSetImageCars={function (
+                newFileList: UploadFile<any>[]
+              ): void {
+                throw new Error("Function not implemented.");
+              }}
+              onChangePagination={onChangePagination}
+              managementData={managementData}
+              handleActionBill={handleActionBill}
+              onClickBillModal={onClickBillModal}
+              handleSaveImage={handleSaveImage}
+              handdleDeleteImage={handdleDeleteImage}
+              frameDetailData={frameDetailData}
+              form={form}
+              handleSubmit={handleSubmit}
+              onConfrimFram={onConfrimFram}
+              formUpdate={formUpdate}
+              handleUpdateNumberCrates={handleUpdateNumberCrates}
+              setIsModalOpenUpdateBill={setIsModalOpenUpdateBill}
+              isModalOpenUpdateBill={isModalOpenUpdateBill}
+              printRef={printRef}
+            />
         </Form>
       </Card>
     </Spin>
