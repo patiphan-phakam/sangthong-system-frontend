@@ -3,8 +3,7 @@ import { ICalendarUser } from "../components/create-teams";
 export type TDriverCalendar = {
   id: number;
   calendarId: string;
-  transportId: string;
-  transportName: string;
+  transport: TTransport[];
   startDate: Date;
   endDate: Date;
   startTime?: Date | null;
@@ -23,9 +22,13 @@ export type TUser = {
   nickname: string;
 };
 
+export type TTransport = {
+  tptlId: string;
+  name: string;
+};
+
 export type TDriverCalendarCreate = {
-  transportId: string;
-  transportName: string;
+  transport: string[];
   startDate: Date;
   endDate: Date;
   startTime?: Date | null;
