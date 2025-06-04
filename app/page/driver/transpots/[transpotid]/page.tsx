@@ -103,14 +103,19 @@ export default function CheckTranspot() {
           let formData: any = new FormData();
           formData.append("file", file.originFileObj);
           formData.append("remark", value.remark);
-          await driverServices.uploadDriverImages(data.driverId, formData);
+          const res = await driverServices.uploadDriverImages(
+            data.driverId,
+            formData
+          );
+          if (res) {
+            setLoading(true);
+          }
         });
       }
       messageApi.success(`update Success`);
     }
-    form.resetFields(["image"]);
+    form.resetFields(["image", "remark"]);
     setImageFilesCar([]);
-    setLoading(true);
   };
 
   function onDeleteDriverCarImage(driverCarImageId: string): void {
@@ -172,7 +177,12 @@ export default function CheckTranspot() {
               <InputNumber
                 min={0}
                 style={{ width: "200px" }}
-                // onChange={}
+                formatter={(value) =>
+                  `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                }
+                parser={(value: string | undefined) =>
+                  value?.replace(/\$\s?|(,*)/g, "") as unknown as number
+                }
               />
             </Form.Item>
             <Button type="primary" htmlType="submit">
