@@ -166,7 +166,7 @@ export default function CheckTranspot() {
             data={data}
           />
         </div>
-        <div className="ml-6 text-lg font-bold">
+        <div className="ml-6 ">
           <Form
             form={driverForm}
             name="mile-limit"
@@ -190,7 +190,7 @@ export default function CheckTranspot() {
             </Button>
           </Form>
           <Divider />
-          <>{`Action`}</>
+          <div className=" text-lg font-bold">{`Action`}</div>
           <ActionImages
             driverCarImageList={driverCarImageList}
             handleChangeImageFiles={handleChangeImageFiles}

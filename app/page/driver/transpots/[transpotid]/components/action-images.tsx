@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/utils";
 import { blankImage } from "@/utils/default";
 import { PlusOutlined } from "@ant-design/icons";
 import {
@@ -12,8 +13,12 @@ import {
   InputNumber,
   Divider,
   Card,
+  Table,
+  TableColumnsType,
+  ConfigProvider,
 } from "antd";
 import { RcFile, UploadProps } from "antd/es/upload";
+import dayjs from "dayjs";
 import React, { useState } from "react";
 
 export interface porps {
@@ -61,6 +66,63 @@ const ActionImages: React.FC<porps> = ({
     </button>
   );
 
+  const actionColumns: TableColumnsType<any> = [
+    {
+      title: "No.",
+      dataIndex: "id",
+      key: "id",
+      align: "center",
+      width: "100px",
+      render: (value, record, index) => index + 1,
+    },
+    {
+      title: "เวลา",
+      dataIndex: "createdAt",
+      key: "createdAt",
+      width: "200px",
+      sorter: (a, b) => dayjs(a.createdAt).unix() - dayjs(b.createdAt).unix(),
+      defaultSortOrder: "descend", // Set default sort
+      render: (value: string) => formatDateTime(value),
+    },
+    {
+      title: "รูปภาพ",
+      dataIndex: "image",
+      key: "image",
+      width: "200px",
+      render: (value: string) => (
+        <Image
+          style={{ height: 50 }}
+          src={
+            value
+              ? `${process.env.BACKEND_URL}/api/public/driver/car/${value}`
+              : "error"
+          }
+          fallback={blankImage}
+        />
+      ),
+    },
+    {
+      title: "หมายเหตุ",
+      dataIndex: "remark",
+      key: "remark",
+    },
+    {
+      title: "ดำเนินการ",
+      dataIndex: "driverCarImageId",
+      key: "driverCarImageId",
+      width: "150px",
+      render: (driverCarImageId) => (
+        <Button
+          className=" text-right"
+          type="primary"
+          danger
+          onClick={() => onDeleteDriverCarImage(driverCarImageId)}
+        >
+          ลบ
+        </Button>
+      ),
+    },
+  ];
   return (
     <>
       <div className="p-4 ">
@@ -125,39 +187,21 @@ const ActionImages: React.FC<porps> = ({
             </div>
           </Form>
         </Card>
-        <div className=" mt-5">{`Action Log`}</div>
+        <div className=" text-base font-bold">{`Action Logs`}</div>
         <div className=" w-full gap-1">
           {/* <Divider /> */}
-          {driverCarImageList &&
-            driverCarImageList.map((img: any) => (
-              <div key={img.image} className=" w-full my-3">
-                <div className=" h-25 text-center flex justify-between">
-                  <div className=" flex space-x-4">
-                    <div className=" w-40">
-                      <Image
-                        style={{ height: 50 }}
-                        src={
-                          img.image
-                            ? `${process.env.BACKEND_URL}/api/public/driver/car/${img.image}`
-                            : "error"
-                        }
-                        fallback={blankImage}
-                      />
-                    </div>
-                    <div>{img?.remark ? img.remark : ""} </div>
-                  </div>
-                  <Button
-                    className=" text-right"
-                    type="primary"
-                    danger
-                    onClick={() => onDeleteDriverCarImage(img.driverCarImageId)}
-                  >
-                    ลบ
-                  </Button>
-                </div>
-                <Divider />
-              </div>
-            ))}
+          {driverCarImageList && (
+            <ConfigProvider
+            // theme={{ components: { Table: { lineHeight: 5 } } }}
+            >
+              <Table
+                key={"id"}
+                dataSource={driverCarImageList}
+                size="small"
+                columns={actionColumns}
+              />
+            </ConfigProvider>
+          )}
         </div>
       </div>
     </>
