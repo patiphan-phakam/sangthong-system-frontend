@@ -88,12 +88,9 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
   const onSave = async () => {
     formAdd.validateFields().then((values) => {
       const data = {
-        transportName: transportations.find(
-          (x) => x.tptlId === values["transportId"]
-        )?.name,
         date: values["date"],
         note: values["note"],
-        transportId: values["transportId"],
+        transport: values["transport"],
         calendarUserId: values["calendarUserId"],
       };
       driverCalendarServices.create(data).finally(() => {
@@ -111,8 +108,8 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
     });
   };
 
-  const getTransportColor = (transportName: string): string => {
-    if (!transportColors[transportName]) {
+  const getTransportColor = (calendarId: string): string => {
+    if (!transportColors[calendarId]) {
       const colors: string[] = [
         token.colorPrimary,
         token.colorSuccess,
@@ -124,9 +121,9 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
         "#faad14",
       ];
       const index = Object.keys(transportColors).length % colors.length;
-      transportColors[transportName] = colors[index];
+      transportColors[calendarId] = colors[index];
     }
-    return transportColors[transportName];
+    return transportColors[calendarId];
   };
 
   const getScheduleDatesRange = (
@@ -188,12 +185,12 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
           <li key={schedule.id} className="mb-1">
             <Badge
               status="processing"
-              color={getTransportColor(schedule.transportName)}
+              color={getTransportColor(schedule.calendarId)}
               text={
                 <span
                   className="cursor-pointer text-xs hover:text-blue-500"
                   onClick={() => handleScheduleClick(schedule)}>
-                  {`${schedule.transportName} (${
+                  {`${schedule.transport.map((x) => x.name)}-(${
                     schedule.calendarUser?.name || "No name"
                   })`}
                 </span>
@@ -256,14 +253,16 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
       </Card>
       {selectedSchedule && (
         <Modal
-          title={`Transport Schedule: ${selectedSchedule.transportName}`}
+          title={`Transport Schedule: ${selectedSchedule.transport
+            .map((x) => x.name)
+            .join(", ")}`}
           open={isModalOpen}
           onCancel={handleModalClose}
           footer={null}
           width={600}>
           <Descriptions bordered column={1}>
             <Descriptions.Item label="Transport Name">
-              {selectedSchedule.transportName}
+              {selectedSchedule.transport.map((x) => x.name).join(", ")}
             </Descriptions.Item>
             <Descriptions.Item label="Duration">
               {formatDuration(selectedSchedule)}

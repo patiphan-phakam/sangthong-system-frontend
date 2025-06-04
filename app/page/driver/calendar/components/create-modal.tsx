@@ -80,7 +80,7 @@ export const DriverCalendarCreate: React.FC<props> = ({
             />
           </Form.Item>
           <Form.Item
-            name={`transportId`}
+            name={`transport`}
             label={`สายขนส่ง :`}
             rules={[{ required: true, message: "กรุณากรอกข้อมูล" }]}>
             <Select
@@ -88,6 +88,8 @@ export const DriverCalendarCreate: React.FC<props> = ({
                 value: transpot.tptlId,
                 label: ` ${transpot.name}`,
               }))}
+              mode="multiple"
+              allowClear
             />
           </Form.Item>
 
