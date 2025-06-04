@@ -1,5 +1,6 @@
 import {
   Button,
+  ConfigProvider,
   Form,
   FormInstance,
   Input,
@@ -11,7 +12,7 @@ import {
   TableProps,
   UploadFile,
 } from "antd";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ITFrameForm,
   TFrameDetail,
@@ -23,6 +24,7 @@ import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import FrameService from "../../../services/index.service";
 import { useForm } from "antd/es/form/Form";
 import BillServices from "@/app/page/bill/services/bill.service";
+import { PrinterOutlined } from "@ant-design/icons";
 
 type Props = {
   billSuccess: string[];
@@ -45,6 +47,7 @@ type Props = {
   handleUpdateNumberCrates: () => void;
   setIsModalOpenUpdateBill: (status: boolean) => void;
   isModalOpenUpdateBill: boolean;
+  printRef: any;
 };
 
 export const FrameBillTable: React.FC<Props> = ({
@@ -58,6 +61,7 @@ export const FrameBillTable: React.FC<Props> = ({
   handleUpdateNumberCrates,
   setIsModalOpenUpdateBill,
   isModalOpenUpdateBill,
+  printRef,
 }) => {
   const useAxiosAuth = UseAxiosAuth();
   const frameServices = FrameService(useAxiosAuth);
@@ -269,8 +273,81 @@ export const FrameBillTable: React.FC<Props> = ({
     setIsModalOpenUpdateBill(true);
   };
 
+  const columnsPrint = [
+    {
+      title: "ลำดับ",
+      dataIndex: "fdFrameId",
+      key: "fdFrameId",
+      align: "center",
+      render: (_: any, __: any, index: number) => {
+        return (
+          <div style={{ paddingBottom: "5px" }}>
+            {managementData.pagination.current &&
+            managementData.pagination.pageSize
+              ? managementData.pagination.pageSize *
+                  (managementData.pagination.current - 1) +
+                index +
+                1
+              : null}
+          </div>
+        );
+      },
+    },
+    {
+      title: "รหัส",
+      dataIndex: "cusIdMembersoft",
+      key: "cusIdMembersoft",
+      align: "center",
+      width: 50,
+      render: (value: string) => (
+        <div style={{ paddingBottom: "5px" }}>{value}</div>
+      ),
+    },
+    {
+      title: "ชื่อร้าน",
+      dataIndex: "storeName",
+      key: "storeName",
+      render: (value: string) => (
+        <div style={{ paddingBottom: "5px" }}>{value}</div>
+      ),
+    },
+    {
+      title: "ของคืน",
+      dataIndex: "storeName",
+      key: "storeName",
+      render: () => {
+        return <div style={{ paddingBottom: "5px" }}>__________</div>;
+      },
+    },
+    {
+      title: "เหตุผล",
+      dataIndex: "remark",
+      key: "remark",
+      render: () => {
+        return <div style={{ paddingBottom: "5px" }}>__________</div>;
+      },
+    },
+    {
+      title: "จำนวนลัง",
+      dataIndex: "numberCrates",
+      key: "numberCrates",
+      align: "center",
+      render: (value: string) => (
+        <div style={{ paddingBottom: "5px" }}>{value}</div>
+      ),
+    },
+  ];
+
   return (
     <div className="p-1 ">
+      <div ref={printRef} hidden>
+        <Table
+          dataSource={managementData.data}
+          columns={columnsPrint as any}
+          rowKey={"id"}
+          pagination={false}
+        />
+      </div>
       <Table
         virtual
         dataSource={managementData.data}
@@ -296,7 +373,6 @@ export const FrameBillTable: React.FC<Props> = ({
         <Form form={formUpdate} onFinish={handleUpdateNumberCrates}>
           <div className="m-1">
             <Table
-              virtual
               dataSource={dataUpdateBill}
               columns={columnsBill}
               scroll={{ y: 400 }}
