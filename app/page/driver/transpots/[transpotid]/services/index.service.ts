@@ -1,11 +1,12 @@
 import { AxiosInstance } from "axios";
+import { TDriver, TDriverCreateDto } from "../../../common";
 
 export interface IDriverServices {
   findAll: () => Promise<any[]>;
-  findByTrid: (trid: string) => Promise<any>;
-
+  findByTrid: (trid: string) => Promise<TDriver>;
   create: (data: any) => Promise<any>;
-  update: (trid: string, status: string) => Promise<any>;
+  updateStatus: (trid: string, status: string) => Promise<any>;
+  update: (trid: string, value: Partial<TDriverCreateDto>) => Promise<any>;
   delete: (carlendarId: string) => Promise<any>;
   findAllLog: () => Promise<any[]>;
   createLog: (data: any) => Promise<any>;
@@ -29,6 +30,11 @@ const DriverServices = (axiosInstance: AxiosInstance): IDriverServices => {
         .then((res) => res.data),
     create: async (data) =>
       await axiosInstance.post(`${driverUrl}`, data).then((res) => res.data),
+    updateStatus: async (trId, data) => {
+      return await axiosInstance
+        .patch(`${driverUrl}/${trId}`, { data })
+        .then((res) => res.data);
+    },
     update: async (trId, data) => {
       return await axiosInstance
         .patch(`${driverUrl}/${trId}`, { data })
