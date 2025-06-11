@@ -66,6 +66,7 @@ const DriverDetailForm: React.FC<props> = ({
       paymentPrice: actionDriverDetail.paymentPrice,
       return: actionDriverDetail.return,
       paymentType: actionDriverDetail.paymentType,
+      payment: actionDriverDetail.payment,
     });
   }, []);
 
