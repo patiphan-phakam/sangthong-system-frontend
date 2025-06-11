@@ -114,7 +114,6 @@ const DriverSignature: React.FC<props> = ({
 
   return (
     <div className=" w-full">
-      {signatureShow.driverDetailId}
       <canvas
         ref={canvasRef}
         height={200}

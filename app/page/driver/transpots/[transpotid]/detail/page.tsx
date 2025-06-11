@@ -303,7 +303,7 @@ export default function CheckTranspot() {
         <Modal
           footer={false}
           open={signatureShow ? true : false}
-          title={<div>{"ลายดซ็นต์"}</div>}
+          title={<div>{"ลายเซ็นต์"}</div>}
           onCancel={() => setSignatureShow(undefined)}
         >
           <DriverSignature
