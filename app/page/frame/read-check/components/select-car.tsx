@@ -58,11 +58,6 @@ const CarDetail: React.FC<props> = ({
     setPreviewOpen(true);
   };
 
-  const cameraButton = (
-    <button style={{ border: 0, background: "none" }} type="button">
-      <PlusOutlined />
-    </button>
-  );
   return (
     <div>
       <Form layout="vertical" name="framForm" form={formCar}>
@@ -83,7 +78,7 @@ const CarDetail: React.FC<props> = ({
         </div>
         {carDetail ? (
           <>
-            <div className=" grid md:grid-cols-5   gap-2 mt-3">
+            <div className=" grid md:grid-cols-2   gap-2 mt-3">
               <div>
                 <Form.Item<any>
                   label={`ยี่ห้อ :`}
@@ -103,7 +98,7 @@ const CarDetail: React.FC<props> = ({
                 </Form.Item>
               </div>
             </div>
-            <div className=" grid md:grid-cols-5   gap-2 mt-3">
+            <div className=" grid md:grid-cols-2   gap-2 mt-3">
               <div>
                 <Form.Item<any>
                   label={`รูปรถยนต์ :`}
@@ -160,16 +155,15 @@ const CarDetail: React.FC<props> = ({
                     <Upload
                       accept="image/*"
                       fileList={imageFiles}
+                      showUploadList={false} // 👈 ซ่อนไม่ให้แสดงรายการรูป
                       onPreview={handlePreview}
                       onChange={handleChangeImageFiles}
                       beforeUpload={beforUploadImageFiles}
-                      multiple={false}
-                      maxCount={1}
+                      multiple={true}
+                      maxCount={3}
                       capture="environment"
                     >
-                      {imageFiles.length >= 3 ? null : (
-                        <Button type="primary">ถ่ายรูป</Button>
-                      )}
+                      <Button type="primary">ถ่ายรูป</Button>
                     </Upload>
                   </div>
                 </Form.Item>

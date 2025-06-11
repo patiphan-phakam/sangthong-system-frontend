@@ -232,7 +232,7 @@ export const MenuSider = [
         roles: [groupRolesConfig.frameList, groupRolesConfig.admin],
       },
       {
-        key: `frame/read-check`,
+        key: `frame/read-check-new`,
         icon: <FileTextOutlined />,
         label: "Read Check",
         roles: [groupRolesConfig.frameList, groupRolesConfig.admin],
