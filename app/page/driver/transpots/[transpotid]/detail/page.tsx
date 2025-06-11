@@ -78,6 +78,7 @@ export default function CheckTranspot() {
     const form = {
       paymentType: data.paymentType,
       paymentPrice: data.paymentPrice,
+      payment: data.payment,
       return: data.return,
       status: "COMPLETE",
     };

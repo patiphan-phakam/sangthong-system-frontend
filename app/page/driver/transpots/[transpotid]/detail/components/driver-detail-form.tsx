@@ -85,10 +85,11 @@ const DriverDetailForm: React.FC<props> = ({
             ? formatNumberWithCommas(Number(actionDriverDetail.billPrice))
             : ""}
         </Form.Item>
-        <Form.Item label={"จำนวนเงินที่ชำระ"} name={"paymentPrice"}>
+        {/* <Form.Item label={"จำนวนเงินที่ชำระ"} name={"paymentPrice"}>
           <InputNumber className=" w-full" />
-        </Form.Item>
-        <Form.Item label={"เลือกการชำระ"} name={"paymentType"}>
+        </Form.Item> */}
+
+        {/* <Form.Item label={"เลือกการชำระ"} name={"paymentType"}>
           <Select
             options={[
               { value: "เงินสด" },
@@ -97,9 +98,22 @@ const DriverDetailForm: React.FC<props> = ({
               { value: "เครดิต" },
             ]}
           />
+        </Form.Item> */}
+        <div className=" font-bold">จำนวนเงินที่ชำระ</div>
+        <Form.Item label={"เงินสด"} name={["payment", "cash"]}>
+          <InputNumber className=" w-full" placeholder="จำนวยเงิน" />
+        </Form.Item>
+        <Form.Item label={"เช็ค"} name={["payment", "check"]}>
+          <InputNumber className=" w-full" placeholder="จำนวยเงิน" />
+        </Form.Item>
+        <Form.Item label={"โอน"} name={["payment", "transfer"]}>
+          <InputNumber className=" w-full" placeholder="จำนวยเงิน" />
+        </Form.Item>
+        <Form.Item label={"เครดิต"} name={["payment", "credit"]}>
+          <InputNumber className=" w-full" placeholder="จำนวยเงิน" />
         </Form.Item>
         <Form.Item label={"กรอกคืนของ"} name={"return"}>
-          <TextArea style={{ width: "100%" }} />
+          <TextArea style={{ width: "100%" }} placeholder="ข้อมูลการคืนของ" />
         </Form.Item>
 
         <div className=" text-right">

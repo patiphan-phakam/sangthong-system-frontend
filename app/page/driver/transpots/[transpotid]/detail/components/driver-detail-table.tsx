@@ -96,17 +96,43 @@ const DriverDetailTable: React.FC<props> = ({
     },
     {
       title: "จำนวนเงินที่ชำระ",
-      dataIndex: "paymentPrice",
-      key: "paymentPrice",
-      align: "right",
-      render: (value, record, index) =>
-        value ? formatNumberWithCommas(value) : "",
+      dataIndex: "payment",
+      key: "payment",
+      // align: "right",
+      render: (value, record, index) => (
+        <div>
+          {record.payment ? (
+            <div>
+              {record.payment.cash && (
+                <div>
+                  เงินสด : {formatNumberWithCommas(record.payment.cash)}
+                </div>
+              )}
+              {record.payment.check && (
+                <div>เช็ค : {formatNumberWithCommas(record.payment.check)}</div>
+              )}
+              {record.payment.transfer && (
+                <div>
+                  โอน : {formatNumberWithCommas(record.payment.transfer)}
+                </div>
+              )}
+              {record.payment.credit && (
+                <div>
+                  เครดิต : {formatNumberWithCommas(record.payment.credit)}
+                </div>
+              )}
+            </div>
+          ) : (
+            "-"
+          )}
+        </div>
+      ),
     },
-    {
-      title: "การชำระ",
-      dataIndex: "paymentType",
-      key: "paymentType",
-    },
+    // {
+    //   title: "การชำระ",
+    //   dataIndex: "paymentType",
+    //   key: "paymentType",
+    // },
     // {
     //   title: "ถ่ายรูปรับของ",
     //   dataIndex: "driverDetailBillImage",
