@@ -72,12 +72,6 @@ const TableReadcheck: React.FC<props> = ({
     setPreviewOpen(true);
   };
 
-  const cameraButton = (
-    <button style={{ border: 0, background: "none" }} type="button">
-      <PlusOutlined />
-    </button>
-  );
-
   useEffect(() => {
     const createdAt = formDetail.getFieldValue("createdAt");
     if (createdAt && createdAt.length === 2) {
@@ -142,17 +136,63 @@ const TableReadcheck: React.FC<props> = ({
           : "",
     },
     {
-      title: "แถว",
-      dataIndex: "fdBillId",
-      key: "fdBillId",
+      title: "แถว 1",
+      dataIndex: "rowpri",
+      key: "rowpri",
       render: (
         e: string,
         events: TransportationRouteListCheckDetail,
         index: number
       ) => {
-        return events.rowpri && events.rowsec
-          ? `${events.rowpri} . ${events.rowsec}`
-          : "0 . 0";
+        return e ? e : "0";
+      },
+    },
+    {
+      title: "แถว 2",
+      dataIndex: "rowsec",
+      key: "rowsec",
+      render: (
+        e: string,
+        events: TransportationRouteListCheckDetail,
+        index: number
+      ) => {
+        return e ? e : "0";
+      },
+    },
+    {
+      title: "แถว 3 ",
+      dataIndex: "rowThree",
+      key: "rowThree",
+      render: (
+        e: string,
+        events: TransportationRouteListCheckDetail,
+        index: number
+      ) => {
+        return e ? e : "0";
+      },
+    },
+    {
+      title: "แถว 4",
+      dataIndex: "rowFour",
+      key: "rowFour",
+      render: (
+        e: string,
+        events: TransportationRouteListCheckDetail,
+        index: number
+      ) => {
+        return e ? e : "0";
+      },
+    },
+    {
+      title: "แถว 5",
+      dataIndex: "rowFive",
+      key: "rowFive",
+      render: (
+        e: string,
+        events: TransportationRouteListCheckDetail,
+        index: number
+      ) => {
+        return e ? e : "0";
       },
     },
     {
@@ -195,22 +235,24 @@ const TableReadcheck: React.FC<props> = ({
             onChange={handleChangeImageFiles(id)}
             beforeUpload={beforeUploadImageFiles(id)}
           >
-            <Button type="primary">Upload</Button>
+            <Button size="small" type="primary">
+              Upload
+            </Button>
           </Upload>
           <Upload
             accept="image/*"
+            showUploadList={false} // 👈 ซ่อนไม่ให้แสดงรายการรูป
             fileList={imageFilesChecklist[id] || []}
             onPreview={handlePreview}
             onChange={handleChangeImageFiles(id)}
             beforeUpload={beforeUploadImageFiles(id)}
-            multiple={false}
-            maxCount={1}
+            multiple={true}
+            maxCount={3}
             capture="environment"
           >
-            {imageFilesChecklist[id] !== undefined &&
-            imageFilesChecklist[id].length >= 3 ? null : (
-              <Button type="primary">ถ่ายรูป</Button>
-            )}
+            <Button size="small" type="primary">
+              ถ่ายรูป
+            </Button>
           </Upload>
         </div>
       ),
@@ -227,6 +269,7 @@ const TableReadcheck: React.FC<props> = ({
       ) => (
         <>
           <Button
+            size="small"
             type="primary"
             onClick={() =>
               updateStatusFrameDetail(

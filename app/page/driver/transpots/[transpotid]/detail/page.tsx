@@ -78,6 +78,7 @@ export default function CheckTranspot() {
     const form = {
       paymentType: data.paymentType,
       paymentPrice: data.paymentPrice,
+      payment: data.payment,
       return: data.return,
       status: "COMPLETE",
     };
@@ -257,6 +258,7 @@ export default function CheckTranspot() {
       </Card>
       {actionDriverDetail && (
         <Modal
+          width={"100%"}
           footer={false}
           open={actionDriverDetail ? true : false}
           title={
@@ -281,6 +283,7 @@ export default function CheckTranspot() {
       )}
       {billImageList && (
         <Modal
+          width={"100%"}
           footer={false}
           open={billImageList ? true : false}
           title={
@@ -302,8 +305,9 @@ export default function CheckTranspot() {
         <Modal
           footer={false}
           open={signatureShow ? true : false}
-          title={<div>{"ลายดซ็นต์"}</div>}
+          title={<div>{"ลายเซ็นต์"}</div>}
           onCancel={() => setSignatureShow(undefined)}
+          width={"100%"}
         >
           <DriverSignature
             signatureShow={signatureShow}

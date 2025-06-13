@@ -20,6 +20,12 @@ export type TDriverDetailCreateDto = {
   return?: string;
   billPrice?: number | string;
   userId: string;
+  payment?: {
+    cash?: number;
+    check?: number;
+    transfer?: number;
+    credit?: number;
+  };
 };
 export type TDriverDetail = {
   id: number;
@@ -35,8 +41,15 @@ export type TDriverDetail = {
   frameId?: string;
   signatureImage?: string;
 } & TDriverDetailCreateDto;
+
 export type TDriverDetailForm = {
   paymentType?: string;
   paymentPrice?: number;
   return?: string;
+  payment?: {
+    cash?: number;
+    check?: number;
+    transfer?: number;
+    credit?: number;
+  };
 };

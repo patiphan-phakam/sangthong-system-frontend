@@ -114,10 +114,10 @@ const DriverSignature: React.FC<props> = ({
 
   return (
     <div className=" w-full">
-      {signatureShow.driverDetailId}
       <canvas
         ref={canvasRef}
-        height={200}
+        height={300}
+        width={400}
         style={{ border: "1px solid #ccc", touchAction: "none" }}
         onMouseDown={startDrawing}
         onMouseMove={draw}
