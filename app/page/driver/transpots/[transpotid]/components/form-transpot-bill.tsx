@@ -1,4 +1,4 @@
-import { Button } from "antd";
+import { Button, Tag } from "antd";
 import Link from "next/link";
 import React from "react";
 
@@ -15,26 +15,37 @@ const FormTranspotBill: React.FC<props> = ({
 }): React.ReactElement => {
   return (
     <>
-      <div className="flex justify-end gap-2 mb-2">
-        <Button
-          type="default"
-          onClick={() => updateStatus("START")}
-          disabled={data.status === "START" || data.status === "COMPLETE"}
-        >{`เริ่ม`}</Button>
-        <Button
-          type="primary"
-          onClick={() => updateStatus("STOP")}
-          danger
-          disabled={data.status === "COMPLETE"}
-        >{`หยุด`}</Button>
-        <Button
-          type="primary"
-          onClick={() => updateStatus("COMPLETE")}
-          disabled={data.status === "COMPLETE"}
-        >{`เสร็จสิ้น`}</Button>
-        <Link href={`/page/driver/transpots/${trid}/detail`}>
-          <Button type="primary">{`ดูข้อมูล`}</Button>
-        </Link>
+      <div className="flex justify-between mx-5 mb-2">
+        <div></div>
+        <div className="flex gap-2 ">
+          <Button
+            type="default"
+            onClick={() => updateStatus("START")}
+            disabled={data.status === "START" || data.status === "COMPLETE"}
+          >{`เริ่ม`}</Button>
+          <Button
+            type="primary"
+            onClick={() => updateStatus("STOP")}
+            danger
+            disabled={
+              !data.status ||
+              data.status === "COMPLETE" ||
+              data.status === "STOP"
+            }
+          >{`หยุด`}</Button>
+          <Button
+            type="primary"
+            onClick={() => updateStatus("COMPLETE")}
+            disabled={
+              !data.status ||
+              data.status === "COMPLETE" ||
+              data.status === "STOP"
+            }
+          >{`เสร็จสิ้น`}</Button>
+          <Link href={`/page/driver/transpots/${trid}/detail`}>
+            <Button type="primary">{`ดูข้อมูล`}</Button>
+          </Link>
+        </div>
       </div>
     </>
   );

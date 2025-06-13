@@ -53,23 +53,25 @@ export default function CheckTranspot() {
   };
 
   const updateStatus = async (type: string) => {
-    const driverUpdateStatus = await driverServices.updateStatus(
-      params.transpotid,
-      type
-    );
-    const data = {
-      driId: driverUpdateStatus?.data.driverId,
-      action: driverUpdateStatus?.data.status,
-      storeName: driverUpdateStatus?.data.name,
-      userId: session?.user.userId,
-      username: session?.user.username,
-    };
-    if (driverUpdateStatus.status === 200) {
-      const driverUpdateStatus = await driverServices.createLog(data);
+    if (data) {
+      const driverUpdateStatus = await driverServices.update(data.driverId, {
+        status: type,
+      });
       if (driverUpdateStatus) {
-        messageApi.success(`Update Status Success`);
+        const log = {
+          driId: driverUpdateStatus?.driverId,
+          action: driverUpdateStatus?.status,
+          storeName: driverUpdateStatus?.name,
+          userId: session?.user.userId,
+          username: session?.user.username,
+        };
+        const resLogs = await driverServices.createLog(log);
+        if (resLogs) {
+          messageApi.success(`Update Status Success`);
+        }
       }
     }
+
     setLoading(true);
   };
 

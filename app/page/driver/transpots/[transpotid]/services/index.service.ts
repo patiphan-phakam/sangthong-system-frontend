@@ -6,7 +6,7 @@ export interface IDriverServices {
   findByTrid: (trid: string) => Promise<TDriver>;
   create: (data: any) => Promise<any>;
   updateStatus: (trid: string, status: string) => Promise<any>;
-  update: (trid: string, value: Partial<TDriverCreateDto>) => Promise<any>;
+  update: (driverId: string, value: Partial<TDriverCreateDto>) => Promise<any>;
   delete: (carlendarId: string) => Promise<any>;
   findAllLog: () => Promise<any[]>;
   createLog: (data: any) => Promise<any>;
@@ -30,14 +30,14 @@ const DriverServices = (axiosInstance: AxiosInstance): IDriverServices => {
         .then((res) => res.data),
     create: async (data) =>
       await axiosInstance.post(`${driverUrl}`, data).then((res) => res.data),
-    updateStatus: async (trId, data) => {
+    updateStatus: async (trId, status) => {
       return await axiosInstance
-        .patch(`${driverUrl}/${trId}`, { data })
+        .patch(`${driverUrl}/${trId}`, { data: { status } })
         .then((res) => res.data);
     },
-    update: async (trId, data) => {
+    update: async (driverId, data) => {
       return await axiosInstance
-        .patch(`${driverUrl}/${trId}`, { data })
+        .patch(`${driverUrl}/${driverId}`, { data })
         .then((res) => res.data);
     },
     delete: async (carlendarId) =>
