@@ -19,7 +19,9 @@ export type TDriverDetailCreateDto = {
   paymentPrice?: number;
   return?: string;
   billPrice?: number | string;
-  userId: string;
+  numberCrates?: string;
+  userId?: string;
+  username?: string;
   payment?: {
     cash?: number;
     check?: number;

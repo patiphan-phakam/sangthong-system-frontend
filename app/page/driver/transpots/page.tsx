@@ -19,7 +19,9 @@ import DriverServices from "../services/index.service";
 import TranspotsStoreTables from "./components/transpot-store-table";
 import { TDriverCreateDto, TDriverDetailCreateDto } from "../common";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 const TranspotsPage: React.FC = ({}): React.ReactElement => {
+  const { data: session } = useSession();
   const router = useRouter();
   const useAxiosAuth = UseAxiosAuth();
 
@@ -124,6 +126,7 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
         trId: record.trid,
         name: record.detailnames,
         carId: record.carid,
+        createBy: session?.user.userId || "",
       } as TDriverCreateDto;
       const driver = await driverServices.create(form);
       if (driver) {
@@ -140,7 +143,12 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
           cusName: data.cusName,
           frameId: data.fdFrameId,
           frameRemark: data.fdRemark || "",
+          numberCrates:
+            data.numberCrates && data.numberCrates !== "null"
+              ? String(data.numberCrates)
+              : undefined,
           userId: "",
+          userName: "",
         }));
         await driverServices.driverDetailCreateMany(detailForm);
       }

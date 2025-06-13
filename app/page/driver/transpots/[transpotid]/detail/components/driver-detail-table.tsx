@@ -46,6 +46,12 @@ const DriverDetailTable: React.FC<props> = ({
     },
     { title: "ชื่อร้านค้า", dataIndex: "storeName", key: "storeName" },
     {
+      title: "จำนวนลัง",
+      dataIndex: "numberCrates",
+      key: "numberCrates",
+      render: (value, record, index) => formatNumberWithCommas(Number(value)),
+    },
+    {
       title: "รูปเช็คของ",
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
@@ -145,6 +151,11 @@ const DriverDetailTable: React.FC<props> = ({
     //   key: "driverDetailPaymentImage",
     //   render: (value, record, index) => <></>,
     // },
+    {
+      title: "Update By",
+      dataIndex: "userName",
+      key: "userName",
+    },
     {
       title: "กรอกคืนของ",
       dataIndex: "return",
