@@ -1,7 +1,7 @@
 import { Button, Checkbox, Table, TablePaginationConfig } from "antd";
 import React, { useState } from "react";
 import { TdataTransport, TmanagementDataDescription } from "../../common";
-import { formatDate } from "@/utils";
+import { formatDate, formatTime } from "@/utils";
 import Link from "next/link";
 import { Key } from "antd/es/table/interface";
 type Props = {
@@ -75,6 +75,13 @@ export const FrameDescriptionTable: React.FC<Props> = ({
       key: "createdAt",
       align: "center",
       render: (date: string) => formatDate(date),
+    },
+    {
+      title: "เวลา",
+      dataIndex: "createdAt",
+      key: "createdAt",
+      align: "center",
+      render: (date: string) => formatTime(date),
     },
     {
       title: "วันที่แก้ไข",
