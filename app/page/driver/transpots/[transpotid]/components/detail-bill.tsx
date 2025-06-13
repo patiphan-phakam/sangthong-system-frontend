@@ -23,16 +23,12 @@ const DetailBill: React.FC<props> = ({ data }): React.ReactElement => {
             <span className="font-semibold">คนอ่านโครง:</span>
             <span className="ml-2">-</span>
           </div>
-          <div>
+          {/* <div>
             <span className="font-semibold">จำนวนชิ้น:</span>
             <span className="ml-2">-</span>
-          </div>
+          </div> */}
           <div>
             <span className="font-semibold">คนรับของ:</span>
-            <span className="ml-2">-</span>
-          </div>
-          <div>
-            <span className="font-semibold">จำนวนลัง:</span>
             <span className="ml-2">-</span>
           </div>
         </div>

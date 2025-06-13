@@ -18,8 +18,10 @@ import BillPackServices from "@/app/page/bill-mobile/[billid]/pack/services/bill
 import DriverDetailCheckackImage from "./components/driver-detail-chackpack-image";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import DriverSignature from "./components/driver-signature";
+import { useSession } from "next-auth/react";
 
 export default function CheckTranspot() {
+  const { data: session } = useSession();
   const params = useParams<{
     transpotid: string;
   }>();
@@ -81,6 +83,8 @@ export default function CheckTranspot() {
       payment: data.payment,
       return: data.return,
       status: "COMPLETE",
+      userId: session?.user.userId || "",
+      userName: session?.user.username || "",
     };
     const res = await driverServices.driverDetailUpdate(driverDetailId, form);
     if (res) {
