@@ -8,6 +8,7 @@ import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import UserServices from "../../users-management/users/services/index.service";
 import ReportBillSummaryServices from "./services/index.service";
 import { ITypeBillSummary } from "./common";
+import { SorterResult } from "antd/es/table/interface";
 
 const BillSummary: React.FC = (): React.ReactElement => {
   const useAxiosAuth = UseAxiosAuth();
@@ -20,6 +21,10 @@ const BillSummary: React.FC = (): React.ReactElement => {
     data: ITypeBillSummary[];
     total: number;
   }>({ data: [], total: 0 });
+  const [sorter, setSorter] = useState<{
+    field: string;
+    order: "asc" | "desc";
+  }>({ field: "id", order: "asc" });
   const [pagination, setPagination] = useState<TablePaginationConfig>({
     total: 0,
     current: 1,
@@ -51,7 +56,8 @@ const BillSummary: React.FC = (): React.ReactElement => {
     const resBillAll = await reportbillsummaryservices.findReportBill(
       params,
       skip,
-      take
+      take,
+      sorter
     );
     setDataSource(resBillAll);
     setLoading(false);
@@ -67,7 +73,26 @@ const BillSummary: React.FC = (): React.ReactElement => {
     setLoading(true);
   };
 
-  const onChangePagination = (pagination: TablePaginationConfig) => {
+  const onChangePagination = (
+    pagination: TablePaginationConfig,
+    filters: Record<string, any | null>,
+    sorter: SorterResult<any> | SorterResult<any>[]
+  ) => {
+    const convertSort = sorter as SorterResult<any>;
+
+    if (convertSort?.field && convertSort.order) {
+      const sortKey = convertSort.field as string;
+      const sort: {
+        field: string;
+        order: "asc" | "desc";
+      } = {
+        field: sortKey,
+        order: convertSort.order === "ascend" ? "asc" : "desc",
+      };
+      setSorter(sort);
+    } else {
+      setSorter({ field: "id", order: "asc" });
+    }
     setPagination({ ...pagination });
     setLoading(true);
   };
