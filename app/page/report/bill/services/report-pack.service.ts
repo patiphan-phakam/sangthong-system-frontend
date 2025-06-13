@@ -1,11 +1,17 @@
 import { AxiosInstance } from "axios";
-import { TbillPackImages, TDatasourceReport, TReportBillApiDetail, TReportBillDetail } from "../common";
+import {
+  TbillPackImages,
+  TDatasourceReport,
+  TReportBillApiDetail,
+  TReportBillDetail,
+} from "../common";
 
 export interface ITReportBillervices {
   findReportBill: (
     query: any,
     skip: number,
-    take: number
+    take: number,
+    sorter: { field: string; order: "asc" | "desc" }
   ) => Promise<{ data: TDatasourceReport[]; total: number }>;
   findReportBillDetailByBillId: (
     billId: string
@@ -23,10 +29,10 @@ const ReportBillServices = (
 ): ITReportBillervices => {
   const reportBillUrl = "api/report-bill";
   return {
-    findReportBill: async (query, skip, take) => {
+    findReportBill: async (query, skip, take, sorter) => {
       return await axiosInstance
         .get(`${reportBillUrl}`, {
-          params: { query: query, skip: skip, take: take },
+          params: { query: query, skip: skip, take: take, sorter },
         })
         .then((res) => res.data);
     },

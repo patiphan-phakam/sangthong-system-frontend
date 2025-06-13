@@ -134,6 +134,25 @@ export const ReportFilter: React.FC<Props> = ({
               <Input placeholder="เลขที่บิล" allowClear />
             </Form.Item>
           </div>
+          <div>
+            <Form.Item<any>
+              name={`deliveryStatus`}
+              className="m-0"
+              label="ประเภทการจัดส่ง"
+            >
+              <Select
+                placeholder="ประเภทการจัดส่ง"
+                allowClear
+                options={[
+                  { value: "ซื้อหน้าร้าน", option: "ซื้อหน้าร้าน" },
+                  { value: "ขนส่งร้าน", option: "ขนส่งร้าน" },
+                  { value: "ขนส่งเอกชน", option: "ขนส่งเอกชน" },
+                  { value: "มารับเอง", option: "มารับเอง" },
+                  { value: "ส่งรอบเมือง", option: "ส่งรอบเมือง" },
+                ]}
+              />
+            </Form.Item>
+          </div>
         </div>
         <div className=" flex justify-end">
           <Form.Item className="m-0 pt-1">

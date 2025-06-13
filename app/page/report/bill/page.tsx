@@ -27,6 +27,7 @@ import dayjs from "dayjs";
 import { ReportDetail } from "./components/modal";
 import { ReportBillApiDetail } from "./components/modal-api";
 import UserServices from "../../users-management/users/services/index.service";
+import { SorterResult } from "antd/es/table/interface";
 
 export default function ProductPage() {
   const useAxiosAuth = UseAxiosAuth();
@@ -34,6 +35,10 @@ export default function ProductPage() {
   const reportBillServices = ReportBillServices(useAxiosAuth);
   const [dropdownUser, setDropdownUser] = useState<any[]>([]);
   const [formFilter] = useForm();
+  const [sorter, setSorter] = useState<{
+    field: string;
+    order: "asc" | "desc";
+  }>({ field: "id", order: "asc" });
   const [managementData, setManagementData] =
     useState<TmanagementDataReportBill>({
       pagination: {
@@ -111,7 +116,8 @@ export default function ProductPage() {
         ...managementData.params,
       },
       skip,
-      take
+      take,
+      sorter
     );
     setManagementData({
       ...managementData,
@@ -131,7 +137,25 @@ export default function ProductPage() {
     });
   };
 
-  const onChangePagination = (pagination: TablePaginationConfig) => {
+  const onChangePagination = (
+    pagination: TablePaginationConfig,
+    filters: Record<string, any | null>,
+    sorter: SorterResult<any> | SorterResult<any>[]
+  ) => {
+    const convertSort = sorter as SorterResult<any>;
+    if (convertSort?.field && convertSort.order) {
+      const sortKey = convertSort.field as string;
+      const sort: {
+        field: string;
+        order: "asc" | "desc";
+      } = {
+        field: sortKey,
+        order: convertSort.order === "ascend" ? "asc" : "desc",
+      };
+      setSorter(sort);
+    } else {
+      setSorter({ field: "id", order: "asc" });
+    }
     setManagementData({
       ...managementData,
       pagination: { ...pagination },

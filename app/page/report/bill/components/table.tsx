@@ -8,10 +8,15 @@ import {
   TmanagementDataReportBill,
 } from "../common";
 import { formatDateTime } from "@/utils";
+import { SorterResult } from "antd/es/table/interface";
 
 type Props = {
   managementData: TmanagementDataReportBill;
-  onChangePagination: (pagination: TablePaginationConfig) => void;
+  onChangePagination: (
+    pagination: TablePaginationConfig,
+    filters: Record<string, any | null>,
+    sorter: SorterResult<any> | SorterResult<any>[]
+  ) => void;
   onClickDetail: (billId: string) => void;
   onClickApi: (billId: string) => void;
 };
@@ -32,17 +37,20 @@ export const ReportTable: React.FC<Props> = ({
       title: "Date",
       dataIndex: "billDate",
       key: "billDate",
+      sorter: true,
       render: formatDateTime,
     },
     {
       title: "BillId",
       dataIndex: "billId",
       key: "billId",
+      sorter: true,
     },
     {
       title: "รหัสร้าน",
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
+      sorter: true,
     },
     {
       title: "ชื่อร้านค้า",
