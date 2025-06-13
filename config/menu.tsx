@@ -80,6 +80,8 @@ export const groupRolesConfig = {
   reportBillCheck: "rp-c",
   reportBillPack: "rp-p",
   reportBillSummary: "rp-smr",
+  reportBillSummaryBydate: "rp-smr-db",
+  reportBillDetail: "rp-bd",
 };
 
 export const MenuSider = [
@@ -267,13 +269,16 @@ export const MenuSider = [
         key: `report/bill`,
         icon: <FileTextOutlined />,
         label: "Bill Detail",
-        roles: [groupRolesConfig.reportBillWithdraw, groupRolesConfig.admin],
+        roles: [groupRolesConfig.reportBillDetail, groupRolesConfig.admin],
       },
       {
         key: `report/bill-summary-by-date`,
         icon: <FileTextOutlined />,
         label: "Bill Summary By Date",
-        roles: [groupRolesConfig.reportBillSummary, groupRolesConfig.admin],
+        roles: [
+          groupRolesConfig.reportBillSummaryBydate,
+          groupRolesConfig.admin,
+        ],
       },
       {
         key: `report/bill-summary`,

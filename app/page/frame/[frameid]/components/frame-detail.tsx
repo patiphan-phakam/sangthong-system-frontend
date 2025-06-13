@@ -96,7 +96,12 @@ export const FrameDetail: React.FC<Props> = ({
     )
       return message.warning("มีเลขที่บิลนี้อยู่แล้ว");
 
-    const dataCreate = [dataSource[0].bill_id] as string[];
+    const dataCreate = [
+      {
+        billId: dataSource[0].bill_id,
+        cusIdMembersoft: dataSource[0].cus_id_membersoft,
+      },
+    ];
     const frameId = frameData.frameId;
     if (frameId) {
       await frameServices.createFrameDetailAll(frameId, dataCreate);
@@ -109,7 +114,7 @@ export const FrameDetail: React.FC<Props> = ({
   };
 
   const handleCancel = () => {
-    formAdd.resetFields()
+    formAdd.resetFields();
     setDataSource([]);
     setIsModalOpen(false);
   };
