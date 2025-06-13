@@ -2,6 +2,7 @@ import { Table, TablePaginationConfig } from "antd";
 import React from "react";
 import { ITypeBillSummary } from "../common";
 import { formatDateTh } from "@/utils";
+import { SorterResult } from "antd/es/table/interface";
 
 export interface prop {
   dataSource: {
@@ -9,7 +10,11 @@ export interface prop {
     total: number;
   };
   pagination: TablePaginationConfig;
-  onChangePagination: (pagination: TablePaginationConfig) => void;
+  onChangePagination: (
+    pagination: TablePaginationConfig,
+    filters: Record<string, any | null>,
+    sorter: SorterResult<any> | SorterResult<any>[]
+  ) => void;
 }
 
 const TableReportBillSummary: React.FC<prop> = ({
@@ -31,6 +36,7 @@ const TableReportBillSummary: React.FC<prop> = ({
       title: "Date",
       dataIndex: "date",
       key: "date",
+      sorter: true,
       render: formatDateTh,
     },
     {
@@ -48,12 +54,22 @@ const TableReportBillSummary: React.FC<prop> = ({
       dataIndex: ["user", "nickname"],
       key: ["user", "nickname"],
     },
-    { title: "บิลเบิก", dataIndex: "withdraw", key: "id" },
-    { title: "จำนวนรายการ", dataIndex: "withdrawItem", key: "id" },
-    { title: "บิลเช็ค", dataIndex: "check", key: "id" },
-    { title: "จำนวนรายการ", dataIndex: "checkItem", key: "id" },
-    { title: "บิลแพ็ค", dataIndex: "pack", key: "id" },
-    { title: "จำนวนลัง", dataIndex: "packItem", key: "id" },
+    { title: "บิลเบิก", dataIndex: "withdraw", sorter: true, key: "withdraw" },
+    {
+      title: "จำนวนรายการ",
+      dataIndex: "withdrawItem",
+      sorter: true,
+      key: "withdrawItem",
+    },
+    { title: "บิลเช็ค", dataIndex: "check", sorter: true, key: "check" },
+    {
+      title: "จำนวนรายการ",
+      dataIndex: "checkItem",
+      sorter: true,
+      key: "checkItem",
+    },
+    { title: "บิลแพ็ค", dataIndex: "pack", sorter: true, key: "pack" },
+    { title: "จำนวนลัง", dataIndex: "packItem", sorter: true, key: "packItem" },
   ];
   return (
     <div>
@@ -61,7 +77,11 @@ const TableReportBillSummary: React.FC<prop> = ({
         size="small"
         dataSource={dataSource.data}
         columns={columns}
-        pagination={{ ...pagination, total: dataSource.total }}
+        pagination={{
+          ...pagination,
+          total: dataSource.total,
+          showSizeChanger: true,
+        }}
         onChange={onChangePagination}
         rowKey={(e: any) => e.id}
         scroll={{ x: "max-content" }}

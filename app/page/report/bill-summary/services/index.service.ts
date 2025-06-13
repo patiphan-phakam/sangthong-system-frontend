@@ -4,7 +4,8 @@ export interface ITReportBillervices {
   findReportBill: (
     query: any,
     skip: number,
-    take: number
+    take: number,
+    sorter: { field: string; order: "asc" | "desc" }
   ) => Promise<{ data: any[]; total: number }>;
 }
 
@@ -13,10 +14,10 @@ const ReportBillSummaryServices = (
 ): ITReportBillervices => {
   const reportBillUrl = "api/bill-summary";
   return {
-    findReportBill: async (query, skip, take) => {
+    findReportBill: async (query, skip, take, sorter) => {
       return await axiosInstance
         .get(`${reportBillUrl}`, {
-          params: { query: query, skip: skip, take: take },
+          params: { query: query, skip: skip, take: take, sorter },
         })
         .then((res) => res.data);
     },
