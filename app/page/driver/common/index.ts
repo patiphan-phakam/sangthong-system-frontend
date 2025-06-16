@@ -5,6 +5,10 @@ export type TDriverCreateDto = {
   status?: string;
   lastMiles?: number;
   carId?: String;
+  checkUserId?: string;
+  checkUserName?: string;
+  readUserId?: string;
+  readUserName?: string;
 };
 export type TDriver = {
   id: number;

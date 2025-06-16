@@ -213,15 +213,17 @@ export default function PageCheckById() {
 
   const onConfrimFram = async () => {
     if (params.checkid) {
-      const data = { checkStatus: "COMPLETE" };
+      const data = {
+        checkStatus: "COMPLETE",
+        checkUserId: session?.user.userId,
+        checkUserName: session?.user.fullName,
+      };
       const dataLog = {
         frameId: params.checkid,
         userId: session?.user.userId,
         username: session?.user.username,
         action: "COMPLETE",
         detail: "compete list check",
-        checkUserId: session?.user.userId,
-        checkUserName: session?.user.fullName,
       } as FrameLogCreateManyInput;
       await frameServices.transportationRouteUpdate(params.checkid, data);
       await frameServices.createFrameLog(dataLog);
