@@ -123,6 +123,12 @@ const ActionImages: React.FC<porps> = ({
       ),
     },
   ];
+  const validationImage = (rule: any, value: any, callback: any) => {
+    console.log(1);
+    if (!imageFilesCar) {
+      throw new Error("กรุณาเลือกรูป");
+    }
+  };
   return (
     <>
       <div className="p-4 ">
@@ -134,7 +140,11 @@ const ActionImages: React.FC<porps> = ({
             layout="vertical"
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <Form.Item name={"remark"} label={"หมายเหตุ"}>
+              <Form.Item
+                name={"remark"}
+                label={"หมายเหตุ"}
+                rules={[{ required: true, message: "กรุณากรอก" }]}
+              >
                 <Input
                 // onChange={}
                 />
@@ -143,6 +153,16 @@ const ActionImages: React.FC<porps> = ({
                 label="รูปภาพ"
                 // name="image"
                 className="col-span-1 sm:col-span-2"
+                // rules={[
+                //   {
+                //     validator: async (_, value) => {
+                //       console.log(imageFilesCar);
+                //       if (!imageFilesCar.length) {
+                //         throw new Error("กรุณาเลือก");
+                //       }
+                //     },
+                //   },
+                // ]}
               >
                 <div className="  mb-2 space-x-2">
                   <Upload

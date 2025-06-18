@@ -134,6 +134,7 @@ export default function ProductPage() {
       ...managementData,
       params: event,
       loading: true,
+      pagination: { ...managementData.pagination, current: 1 },
     });
   };
 
