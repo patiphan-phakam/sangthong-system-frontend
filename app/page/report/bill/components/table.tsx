@@ -30,8 +30,15 @@ export const ReportTable: React.FC<Props> = ({
   const columns: TableProps<TDatasourceReport>["columns"] = [
     {
       title: "No",
-      dataIndex: "no",
-      key: "no",
+      dataIndex: "id",
+      key: "id",
+      render: (data: string, records: TDatasourceReport, index: number) =>
+        managementData.pagination.current && managementData.pagination.pageSize
+          ? managementData.pagination.pageSize *
+              (managementData.pagination.current - 1) +
+            index +
+            1
+          : null,
     },
     {
       title: "Date",
@@ -59,47 +66,21 @@ export const ReportTable: React.FC<Props> = ({
     },
     {
       title: "เบิก",
-      dataIndex: "billWithdrawUser",
+      dataIndex: ["billWithdrawUser", "nickName"],
       key: "billWithdrawUser",
-      render: (value: TbillWithdrawUser, record: TDatasourceReport, index) => {
-        if (value) {
-          return `${value.nickName}`;
-        } else {
-          return "";
-        }
-      },
+      render: (value: string) => value || "",
     },
     {
       title: "เช็ก",
-      dataIndex: "billCheckUser",
+      dataIndex: ["billCheckUser", "nickName"],
       key: "billCheckUser",
-      render: (
-        value: TbillCheckUserReport,
-        record: TDatasourceReport,
-        index
-      ) => {
-        if (value) {
-          return `${value.nickName}`;
-        } else {
-          return "";
-        }
-      },
+      render: (value: string, record: TDatasourceReport, index) => value || "",
     },
     {
       title: "แพ็ก",
-      dataIndex: "billPackUser",
+      dataIndex: ["billPackUser", "nickName"],
       key: "billPackUser",
-      render: (
-        value: TbillPackUserReport,
-        record: TDatasourceReport,
-        index
-      ) => {
-        if (value) {
-          return `${value.nickName}`;
-        } else {
-          return "";
-        }
-      },
+      render: (value: string, record: TDatasourceReport, index) => value || "",
     },
     {
       title: "ดูรายละเอียด",

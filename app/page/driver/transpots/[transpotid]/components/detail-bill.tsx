@@ -11,11 +11,11 @@ const DetailBill: React.FC<props> = ({ data }): React.ReactElement => {
       <Card title="รายละเอียดของสายขนส่ง">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-base text-gray-700">
           <div>
-            <span className="font-semibold">ชื่อสายขนส่ง:</span>
+            <span className="font-semibold">ชื่อสายขนส่ง :</span>
             <span className="ml-2">{data.name}</span>
           </div>
           <div>
-            <span className="font-semibold">ชื่อสายขนส่ง:</span>
+            <span className="font-semibold">สถานะ :</span>
             <span className="ml-2">
               {!data.status ? (
                 <Tag>รอ</Tag>
@@ -31,12 +31,12 @@ const DetailBill: React.FC<props> = ({ data }): React.ReactElement => {
             </span>
           </div>
           <div>
-            <span className="font-semibold">คนเช็คโครง:</span>{" "}
+            <span className="font-semibold">คนเช็คโครง :</span>{" "}
             {/* Replace with actual data if available */}
             <span className="ml-2">{data?.checkUserName || "-"} </span>
           </div>
           <div>
-            <span className="font-semibold">คนอ่านโครง:</span>
+            <span className="font-semibold">คนอ่านโครง :</span>
             <span className="ml-2">{data?.readUserName || "-"} </span>
           </div>
           {/* <div>
