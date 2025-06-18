@@ -127,6 +127,10 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
         name: record.detailnames,
         carId: record.carid,
         createBy: session?.user.userId || "",
+        checkUserId: record?.checkUserId,
+        checkUserName: record?.checkUserName,
+        readUserId: record?.readUserId,
+        readUserName: record?.readUserName,
       } as TDriverCreateDto;
       const driver = await driverServices.create(form);
       if (driver) {

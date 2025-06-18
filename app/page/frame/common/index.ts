@@ -170,6 +170,10 @@ export type TransportationRouteListCheck = {
   createAt: string;
   detailnames: string;
   carid?: string;
+  checkUserId?: string;
+  checkUserName?: string;
+  readUserId?: string;
+  readUserName?: string;
 };
 
 export type TransportationRouteListCheckDetail = {

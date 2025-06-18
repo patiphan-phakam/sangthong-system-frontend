@@ -12,7 +12,11 @@ import {
   UploadFile,
 } from "antd";
 import { useParams, useRouter } from "next/navigation";
-import { EuroOutlined, ExclamationCircleFilled, PrinterOutlined } from "@ant-design/icons";
+import {
+  EuroOutlined,
+  ExclamationCircleFilled,
+  PrinterOutlined,
+} from "@ant-design/icons";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import FrameService from "../../services/index.service";
 import { FrameDetail } from "./components/frame-detail";
@@ -209,7 +213,11 @@ export default function PageCheckById() {
 
   const onConfrimFram = async () => {
     if (params.checkid) {
-      const data = { checkStatus: "COMPLETE" };
+      const data = {
+        checkStatus: "COMPLETE",
+        checkUserId: session?.user.userId,
+        checkUserName: session?.user.fullName,
+      };
       const dataLog = {
         frameId: params.checkid,
         userId: session?.user.userId,
@@ -326,33 +334,33 @@ export default function PageCheckById() {
           <FrameDetail frameData={frameData} imageCars={imageCars} key={1} />
         )}
         <Form form={form}>
-            <FrameBillTable
-              key={2}
-              billSuccess={billSuccess}
-              handdleSelectCar={function (carId: string): void {
-                throw new Error("Function not implemented.");
-              }}
-              handleSetImageCars={function (
-                newFileList: UploadFile<any>[]
-              ): void {
-                throw new Error("Function not implemented.");
-              }}
-              onChangePagination={onChangePagination}
-              managementData={managementData}
-              handleActionBill={handleActionBill}
-              onClickBillModal={onClickBillModal}
-              handleSaveImage={handleSaveImage}
-              handdleDeleteImage={handdleDeleteImage}
-              frameDetailData={frameDetailData}
-              form={form}
-              handleSubmit={handleSubmit}
-              onConfrimFram={onConfrimFram}
-              formUpdate={formUpdate}
-              handleUpdateNumberCrates={handleUpdateNumberCrates}
-              setIsModalOpenUpdateBill={setIsModalOpenUpdateBill}
-              isModalOpenUpdateBill={isModalOpenUpdateBill}
-              printRef={printRef}
-            />
+          <FrameBillTable
+            key={2}
+            billSuccess={billSuccess}
+            handdleSelectCar={function (carId: string): void {
+              throw new Error("Function not implemented.");
+            }}
+            handleSetImageCars={function (
+              newFileList: UploadFile<any>[]
+            ): void {
+              throw new Error("Function not implemented.");
+            }}
+            onChangePagination={onChangePagination}
+            managementData={managementData}
+            handleActionBill={handleActionBill}
+            onClickBillModal={onClickBillModal}
+            handleSaveImage={handleSaveImage}
+            handdleDeleteImage={handdleDeleteImage}
+            frameDetailData={frameDetailData}
+            form={form}
+            handleSubmit={handleSubmit}
+            onConfrimFram={onConfrimFram}
+            formUpdate={formUpdate}
+            handleUpdateNumberCrates={handleUpdateNumberCrates}
+            setIsModalOpenUpdateBill={setIsModalOpenUpdateBill}
+            isModalOpenUpdateBill={isModalOpenUpdateBill}
+            printRef={printRef}
+          />
         </Form>
       </Card>
     </Spin>

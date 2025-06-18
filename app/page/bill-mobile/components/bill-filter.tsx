@@ -41,18 +41,32 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
     <Form form={formFilter} onFinish={onFilter} layout="vertical">
       <div className=" grid md:grid-cols-4 gap-2">
         <div>
-          <Form.Item name={"rangeDate"} className="m-0" label="ช่วงเวลา">
+          <Form.Item
+            name={"rangeDate"}
+            className="m-0"
+            label="ช่วงเวลา"
+            rules={[{ required: true, message: "Please Select" }]}
+          >
             <Select
               onChange={onChangTypeDateFilter}
               placeholder="Choose Date"
-              allowClear
+              // allowClear
               options={optionsDateFilter}
             />
           </Form.Item>
         </div>
         <div>
-          <Form.Item<TbillFilter> name={`date`} className="m-0" label="วันที่">
-            <RangePicker className="w-full" allowClear showTime />
+          <Form.Item<TbillFilter>
+            name={`date`}
+            className="m-0"
+            label="วันที่"
+            rules={[{ required: true, message: "Please Select" }]}
+          >
+            <RangePicker
+              className="w-full"
+              //  allowClear
+              showTime
+            />
           </Form.Item>
         </div>
         <div>

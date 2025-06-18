@@ -33,11 +33,11 @@ const DetailBill: React.FC<props> = ({ data }): React.ReactElement => {
           <div>
             <span className="font-semibold">คนเช็คโครง:</span>{" "}
             {/* Replace with actual data if available */}
-            <span className="ml-2">-</span>
+            <span className="ml-2">{data?.checkUserName || "-"} </span>
           </div>
           <div>
             <span className="font-semibold">คนอ่านโครง:</span>
-            <span className="ml-2">-</span>
+            <span className="ml-2">{data?.readUserName || "-"} </span>
           </div>
           {/* <div>
             <span className="font-semibold">จำนวนชิ้น:</span>

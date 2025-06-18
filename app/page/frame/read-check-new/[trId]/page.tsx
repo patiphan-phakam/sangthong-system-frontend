@@ -18,8 +18,10 @@ import {
 import TableTransportRouteDetail from "./components/table";
 import CreateTask from "./components/create-task";
 import CarManagementService from "@/app/page/car-management/cars/services";
+import { useSession } from "next-auth/react";
 
 const FrameDetailPage = () => {
+  const { data: session } = useSession();
   const [formDetail] = Form.useForm();
   const [formCar] = Form.useForm();
   const [messageApi, contextHolder] = message.useMessage();
@@ -119,6 +121,8 @@ const FrameDetailPage = () => {
       carMileage: carMiles.toString(),
       carRegistration: carDetail.carRegistration.toString(),
       carId: carDetail.carId,
+      readUserId: session?.user.userId,
+      readUserName: session?.user.fullName,
     };
     const updateStatus = await frameservices.transportationRouteUpdateArgs(
       params.trId,
