@@ -16,10 +16,9 @@ export interface props {
   onSelectCar: (value: string) => void;
   carDetail: any;
   imageFiles: UploadFile[];
-  onchangeCarmile: (value: string) => void;
   formCar: FormInstance;
   setImageFiles: (value: any) => void;
-  updateStatusTransport: () => void;
+  updateStatusTransport: (values: any) => void;
 }
 
 const CreateTask: React.FC<props> = ({
@@ -27,7 +26,6 @@ const CreateTask: React.FC<props> = ({
   onSelectCar,
   carDetail,
   imageFiles,
-  onchangeCarmile,
   formCar,
   setImageFiles,
   updateStatusTransport,
@@ -71,10 +69,29 @@ const CreateTask: React.FC<props> = ({
   return (
     <div>
       {contextHolder}
-      <Form layout="vertical" name="framForm" form={formCar}>
+      <Form
+        layout="vertical"
+        name="framForm"
+        form={formCar}
+        onFinish={updateStatusTransport}
+      >
+        <div className="flex justify-end">
+          <Button
+            htmlType="submit"
+            disabled={Object.keys(carDetail).length > 0 ? false : true}
+            type="primary"
+          >
+            ยืนยัน
+          </Button>
+        </div>
         <div className=" grid md:grid-cols-4   gap-2">
           <div>
-            <Form.Item<any> label={`รถยนต์ :`} name={`carId`} className="m-0">
+            <Form.Item<any>
+              label={`รถยนต์ :`}
+              name={`carId`}
+              className="m-0"
+              rules={[{ required: true, message: "กรุณาเลือกรถยนต์" }]}
+            >
               <Select
                 optionFilterProp="label"
                 allowClear
@@ -93,27 +110,36 @@ const CreateTask: React.FC<props> = ({
               <div>
                 <Form.Item<any>
                   label={`ยี่ห้อ :`}
-                  //   name={`carBrand`}
+                  name={`carBrand`}
                   className="m-0"
                 >
-                  {carDetail.carBrand}
+                  <Input disabled />
                 </Form.Item>
               </div>
               <div>
                 <Form.Item<any>
                   label={`เลขไมล์ :`}
-                  //   name={`carMileage`}
+                  name={`carMileage`}
                   className="m-0"
                 >
-                  {carDetail.carMileage}
+                  <Input disabled />
                 </Form.Item>
               </div>
             </div>
             <div className=" grid md:grid-cols-2   gap-2 mt-3">
               <div>
                 <Form.Item<any>
+                  label={`ทะเบียนรถ :`}
+                  name={`carRegistration`}
+                  className="m-0"
+                >
+                  <Input disabled />
+                </Form.Item>
+              </div>
+              <div>
+                <Form.Item<any>
                   label={`รูปรถยนต์ :`}
-                  //   name={`carId`}
+                  name={`carImage`}
                   className="m-0"
                 >
                   <Image
@@ -129,24 +155,16 @@ const CreateTask: React.FC<props> = ({
                   />
                 </Form.Item>
               </div>
-              <div>
-                <Form.Item<any>
-                  label={`ทะเบียนรถ :`}
-                  //   name={`carRegistration`}
-                  className="m-0"
-                >
-                  {carDetail.carRegistration}
-                </Form.Item>
-              </div>
             </div>
             <div className=" grid md:grid-cols-5   gap-2 mt-3">
               <div>
                 <Form.Item<any>
                   label={`เลขไมล์ :`}
-                  //   name={`carMileNew`}
+                  name={`carMileNew`}
                   className="m-0"
+                  rules={[{ required: true, message: "กรุณากรอกเลขไมล์" }]}
                 >
-                  <Input onChange={(e) => onchangeCarmile(e.target.value)} />
+                  <Input />
                 </Form.Item>
               </div>
               <div>
@@ -183,15 +201,6 @@ const CreateTask: React.FC<props> = ({
           </>
         ) : null}
       </Form>
-      <div className="flex justify-end">
-        <Button
-          disabled={Object.keys(carDetail).length > 0 ? false : true}
-          type="primary"
-          onClick={updateStatusTransport}
-        >
-          ยืนยัน
-        </Button>
-      </div>
     </div>
   );
 };

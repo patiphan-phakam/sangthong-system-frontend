@@ -49,14 +49,33 @@ const FrameDetailPage = () => {
     { value: string; label: string }[]
   >([]);
   const [carDetail, setCarDetail] = useState<any>({});
-  const [carMiles, setcarMiles] = useState<string>("");
+
+  const [loadingCar, setLoadingCar] = useState<boolean>(true);
+  useEffect(() => {
+    if (loadingCar) fectDataCar();
+  }, [loadingCar]);
+
+  const fectDataCar = async () => {
+    const findData = await frameservices.transportationRouteFindFirst(
+      params.trId
+    );
+    if (findData.data.carId) {
+      const resDataCar = await carmanagementservice.getCarImageByUserId(
+        findData.data.carId
+      );
+      setCarDetail({ Image: resDataCar });
+      const detailcar = findData.data;
+      formCar.setFieldsValue({
+        ...detailcar,
+        carBrand: findData.data.carDetail.carBrand,
+      });
+    }
+    setLoadingCar(false);
+  };
 
   useEffect(() => {
     if (loading) fecthData();
   }, [loading]);
-  useEffect(() => {
-    fecthMasterData();
-  }, []);
 
   const fecthData = async () => {
     const skip = (Number(pagination.current) - 1) * Number(pagination.pageSize);
@@ -70,10 +89,12 @@ const FrameDetailPage = () => {
           "readcheck"
         );
       const mapdata = listCheckDetail.data.map(
-        (item: TransportationRouteListCheckDetail, index: number) => ({
-          ...item,
-          id: index,
-        })
+        (item: TransportationRouteListCheckDetail, index: number) => {
+          return {
+            ...item,
+            id: index,
+          };
+        }
       );
       setTransPortData({
         data: mapdata,
@@ -82,45 +103,27 @@ const FrameDetailPage = () => {
     }
     setLoading(false);
   };
+  useEffect(() => {
+    fecthMasterData();
+  }, []);
 
   const fecthMasterData = async () => {
-    let resImage = {};
-    const findData = await frameservices.transportationRouteFindFirst(
-      params.trId
-    );
-    if (findData.data.carId) {
-      resImage = await carmanagementservice.getCarImageByUserId(
-        findData.data.carId
-      );
-    }
     const response = await carmanagementservice.findAllCar();
     setOptionsCars(response);
   };
 
   const onSelectCar = async (value: any) => {
-    if (!value) {
-      setCarDetail([]);
-      return true;
-    }
     const car = optionsCars.find((event: any) => event.carId === value);
     const resImage = await carmanagementservice.getCarImageByUserId(value);
-    setCarDetail({ ...car, Image: resImage });
-    setLoading(true);
+    formCar.setFieldsValue({ ...car });
+    setCarDetail({ Image: resImage });
   };
 
-  const onchangeCarmile = (value: string) => {
-    setcarMiles(value);
-  };
-
-  const updateStatusTransport = async () => {
-    if (!carMiles || imageFiles.length === 0) {
-      messageApi.error(`กรุณากรอกเลขไมล์ หรือ อัปโหลดรูปด้วยครับ`);
-      return false;
-    }
+  const updateStatusTransport = async (values: any) => {
     const data = {
-      carMileage: carMiles.toString(),
-      carRegistration: carDetail.carRegistration.toString(),
-      carId: carDetail.carId,
+      carMileage: values.carMileNew.toString(),
+      carRegistration: values.carRegistration.toString(),
+      carId: values.carId,
       readUserId: session?.user.userId,
       readUserName: session?.user.fullName,
     };
@@ -128,8 +131,8 @@ const FrameDetailPage = () => {
       params.trId,
       data
     );
-    await carmanagementservice.update(carDetail.carId, {
-      carMileage: Number(carMiles),
+    await carmanagementservice.update(values.carId, {
+      carMileage: Number(values.carMileNew),
     });
     if (updateStatus) {
       if (imageFiles.length > 0) {
@@ -144,10 +147,9 @@ const FrameDetailPage = () => {
       }
     }
     messageApi.success(`update Success`);
-    formCar.resetFields(["carMileNew"]);
+    formCar.resetFields();
     setImageFiles([]);
-    setcarMiles("");
-    setLoading(true);
+    setLoadingCar(true);
   };
 
   const updateStatusFrameDetail = async (
@@ -202,7 +204,6 @@ const FrameDetailPage = () => {
           carDetail={carDetail}
           setImageFiles={setImageFiles}
           imageFiles={imageFiles}
-          onchangeCarmile={onchangeCarmile}
           formCar={formCar}
           updateStatusTransport={updateStatusTransport}
         />
