@@ -99,22 +99,26 @@ export default function CheckTranspot() {
   };
 
   const onfinish = async (value: any) => {
+    if (imageFilesCar.length === 0) {
+      messageApi.error(`กรุณาเลือกรูป`);
+    }
     if (data) {
-      if (imageFilesCar.length > 0) {
-        imageFilesCar.map(async (file, index) => {
-          let formData: any = new FormData();
-          formData.append("file", file.originFileObj);
-          formData.append("remark", value.remark);
-          const res = await driverServices.uploadDriverImages(
-            data.driverId,
-            formData
-          );
-          if (res) {
-            setLoading(true);
-          }
-        });
+      let formData: any = new FormData();
+      imageFilesCar.map(async (file, index) => {
+        formData.append("file", file.originFileObj);
+      });
+
+      formData.append("remark", value.remark);
+      const res = await driverServices.uploadDriverImages(
+        data.driverId,
+        formData
+      );
+      if (res.data) {
+        setLoading(true);
+        messageApi.success(`อัพเดทแล้ว`);
+      } else {
+        messageApi.error(`ผิดพลาด`);
       }
-      messageApi.success(`update Success`);
     }
     form.resetFields(["image", "remark"]);
     setImageFilesCar([]);

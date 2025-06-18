@@ -2,7 +2,7 @@ import {
   TdataTransport,
   TransportationRouteListCheck,
 } from "@/app/page/frame/common";
-import { formatDate } from "@/utils";
+import { formatDate, formatDateTimeTh } from "@/utils";
 import { Button, Table, TablePaginationConfig } from "antd";
 import Link from "next/link";
 import React from "react";
@@ -47,16 +47,16 @@ const TranspotsTables: React.FC<props> = ({
     //   dataIndex: "piecesNum",
     //   key: "piecesNum",
     // },
-    {
-      title: "จำนวนลัง",
-      dataIndex: "cratesNum",
-      key: "cratesNum",
-    },
+    // {
+    //   title: "จำนวนลัง",
+    //   dataIndex: "cratesNum",
+    //   key: "cratesNum",
+    // },
     {
       title: "วันที่สร้าง",
       dataIndex: "createAt",
       key: "createAt",
-      render: (date: string) => formatDate(date),
+      render: (date: string) => formatDateTimeTh(date),
     },
     {
       title: "เช็ครายการ",

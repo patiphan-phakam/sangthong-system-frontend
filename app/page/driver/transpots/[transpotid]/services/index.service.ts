@@ -61,14 +61,15 @@ const DriverServices = (axiosInstance: AxiosInstance): IDriverServices => {
         .delete(`${driverLogUrl}/${carlendarId}`)
         .then((res) => res.data),
     uploadDriverImages: async (driverId, data) => {
-      return await axiosInstance
-        .post(`${driverCarImage}/upload/${driverId}`, data, {
+      return await axiosInstance.post(
+        `${driverCarImage}/action/${driverId}`,
+        data,
+        {
           headers: {
             "Content-Type": " multipart/form-data",
           },
-        })
-        .then(({ data }) => data)
-        .catch(({ err }) => err);
+        }
+      );
     },
     getDriverCarImages: async (driverId) => {
       return await axiosInstance

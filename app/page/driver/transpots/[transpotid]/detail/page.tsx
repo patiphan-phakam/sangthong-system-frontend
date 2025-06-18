@@ -1,7 +1,7 @@
 "use client";
-import { Card, message, Modal, Spin, Tag, UploadFile } from "antd";
+import { Button, Card, message, Modal, Spin, Tag, UploadFile } from "antd";
 import React, { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import DriverServices from "../../../services/index.service";
 import { TDriverDetail, TDriverDetailForm } from "../../../common";
@@ -16,7 +16,7 @@ import { TdataBillPackImages } from "@/app/page/bill/[billid]/pack/common/bill-p
 import BillCheckServices from "@/app/page/bill-mobile/[billid]/check/services/bill-check.service";
 import BillPackServices from "@/app/page/bill-mobile/[billid]/pack/services/bill-pack.service";
 import DriverDetailCheckackImage from "./components/driver-detail-chackpack-image";
-import { ExclamationCircleFilled } from "@ant-design/icons";
+import { ExclamationCircleFilled, LeftCircleOutlined } from "@ant-design/icons";
 import DriverSignature from "./components/driver-signature";
 import { useSession } from "next-auth/react";
 
@@ -25,6 +25,7 @@ export default function CheckTranspot() {
   const params = useParams<{
     transpotid: string;
   }>();
+  const router = useRouter();
   const trId = params.transpotid;
   const useAxiosAuth = UseAxiosAuth();
   const driverServices = DriverServices(useAxiosAuth);
@@ -252,6 +253,14 @@ export default function CheckTranspot() {
     <Spin spinning={loading}>
       <Card styles={{ body: { padding: 1 } }} className="w-full">
         {/* <div>{params.transpotid}</div> */}
+        <Button
+          type="link"
+          className=" text-xl m-2"
+          onClick={() => router.push(`/page/driver/transpots/${trId}/`)}
+        >
+          <LeftCircleOutlined />
+          ย้อนกลับ
+        </Button>
         <DriverDetailTable
           trId={trId}
           driverDetails={driverDetails}
