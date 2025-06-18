@@ -190,6 +190,7 @@ export type TransportationRouteListCheckDetail = {
   rowFour: string | null;
   rowThree: string | null;
   fdRemark?: string;
+  image: any[];
 };
 
 export type FrameLogCreateManyInput = {

@@ -88,13 +88,15 @@ const FrameDetailPage = () => {
           take,
           "readcheck"
         );
-      const mapdata = listCheckDetail.data.map(
-        (item: TransportationRouteListCheckDetail, index: number) => {
+      const mapdata = await Promise.all(
+        listCheckDetail.data.map(async (item, index) => {
+          const Images = await findFrameImages(item);
           return {
             ...item,
             id: index,
+            image: Images,
           };
-        }
+        })
       );
       setTransPortData({
         data: mapdata,
@@ -102,6 +104,13 @@ const FrameDetailPage = () => {
       });
     }
     setLoading(false);
+  };
+  const findFrameImages = async (item: TransportationRouteListCheckDetail) => {
+    const data = await frameservices.findFrameBillImageByBillFrameId(
+      item.fdFrameId,
+      item.cusIdMembersoft
+    );
+    return data;
   };
   useEffect(() => {
     fecthMasterData();

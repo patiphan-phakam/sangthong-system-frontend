@@ -36,6 +36,10 @@ export interface ITFrameServices {
   ) => Promise<any>;
   uploadCarImage: (frameId: string, form: any) => Promise<any>;
   findFrameBillImage: (query: object) => Promise<any>;
+  findFrameBillImageByBillFrameId: (
+    FrameId: string,
+    BillId: string
+  ) => Promise<any>;
   uploadFrameBillImages: (
     frameId: string,
     billId: string,
@@ -181,6 +185,12 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
     findFrameBillImage: async (query) => {
       return await axiosInstance
         .get(`${frameBillImagesUrl}/`, { params: { query } })
+        .then((res) => res.data)
+        .catch(({ err }) => err);
+    },
+    findFrameBillImageByBillFrameId: async (frameId, billId) => {
+      return await axiosInstance
+        .get(`${frameBillImagesUrl}/${frameId}/${billId}`)
         .then((res) => res.data)
         .catch(({ err }) => err);
     },
