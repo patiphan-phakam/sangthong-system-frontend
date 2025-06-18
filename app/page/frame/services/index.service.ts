@@ -48,7 +48,7 @@ export interface ITFrameServices {
     skip: number,
     params: any
   ) => Promise<{ data: TransportationRouteListCheck[]; total: number }>;
-
+  transportationRouteFindFirst: (trId: string) => Promise<any>;
   transportationRouteOptions: () => Promise<TransportationRouteListCheck[]>;
   transportationRouteListFromDriver: (
     take: number,
@@ -207,6 +207,12 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
     deleteFrameBillImages: async (bciId: string) => {
       return await axiosInstance
         .delete(`${frameBillImagesUrl}/${bciId}`)
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
+    transportationRouteFindFirst: async (trId) => {
+      return await axiosInstance
+        .get(`${transportationRouteUrl}/${trId}`)
         .then(({ data }) => data)
         .catch(({ err }) => err);
     },
