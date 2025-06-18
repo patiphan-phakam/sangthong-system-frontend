@@ -85,7 +85,7 @@ export const FrameBillTable: React.FC<Props> = ({
     (field: string) => (_: any, __: any, index: number) =>
       (
         <Form.Item name={["items", index, field]} className="m-0">
-          <InputNumber min={0} max={9} style={{ width: 50 }} />
+          <InputNumber min={0} style={{ width: 50 }} />
         </Form.Item>
       );
 
@@ -234,7 +234,6 @@ export const FrameBillTable: React.FC<Props> = ({
             <Form.Item name={["items", index, "numberCrates"]} className="m-0">
               <InputNumber
                 min={0}
-                max={9}
                 style={{ width: 50 }}
                 onChange={(value) => {
                   const items = formUpdate.getFieldValue("items") || [];

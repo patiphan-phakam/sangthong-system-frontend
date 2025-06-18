@@ -25,18 +25,13 @@ export const FiltersReadCheck: React.FC<props> = ({
             label={`วันที่สร้าง`}
             name={`createdAt`}
             className="m-0"
-            required
+            rules={[{ required: true, message: "โปรดเลือกวันที่สร้าง!" }]}
           >
             <RangePicker format={"DD/MM/YYYY"} className=" w-full" />
           </Form.Item>
         </div>
         <div>
-          <Form.Item
-            label={`ชื่อสายขนส่ง`}
-            name={`tptlName`}
-            className="m-0"
-            required
-          >
+          <Form.Item label={`ชื่อสายขนส่ง`} name={`tptlName`} className="m-0">
             <Select
               placeholder={`Please Select`}
               optionFilterProp="label"

@@ -84,9 +84,19 @@ const FrameDetailPage = () => {
   };
 
   const fecthMasterData = async () => {
+    let resImage = {};
+    const findData = await frameservices.transportationRouteFindFirst(
+      params.trId
+    );
+    if (findData.data.carId) {
+      resImage = await carmanagementservice.getCarImageByUserId(
+        findData.data.carId
+      );
+    }
     const response = await carmanagementservice.findAllCar();
     setOptionsCars(response);
   };
+
   const onSelectCar = async (value: any) => {
     if (!value) {
       setCarDetail([]);
