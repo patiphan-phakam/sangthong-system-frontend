@@ -46,6 +46,15 @@ const DriverDetailTable: React.FC<props> = ({
     },
     { title: "ชื่อร้านค้า", dataIndex: "storeName", key: "storeName" },
     {
+      title: "Map",
+      dataIndex: "latitude",
+      key: "storeName",
+      render: (value, record, index) =>
+        record.latitude && record.longitude
+          ? `${record.latitude},${record.longitude}`
+          : "",
+    },
+    {
       title: "จำนวนลัง",
       dataIndex: "numberCrates",
       key: "numberCrates",

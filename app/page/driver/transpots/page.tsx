@@ -6,7 +6,6 @@ import TranspotsTables from "./components/transpot-table";
 import {
   TdataTransport,
   TdataTransportCreateDto,
-  TransportationRouteListCheck,
   TransportationRouteListCheckDetail,
 } from "../../frame/common";
 import CarServices from "../../car-management/cars/services";
@@ -17,7 +16,12 @@ import dayjs from "dayjs";
 import FrameServices from "../../frame/services/index.service";
 import DriverServices from "../services/index.service";
 import TranspotsStoreTables from "./components/transpot-store-table";
-import { TDriverCreateDto, TDriverDetailCreateDto } from "../common";
+import {
+  TDriverCreateDto,
+  TDriverDetailCreateDto,
+  TransportationRouteDetail,
+  TransportationRouteFormDriver,
+} from "../common";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 const TranspotsPage: React.FC = ({}): React.ReactElement => {
@@ -40,7 +44,7 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
     pageSize: 10,
   });
   const [dataSource, setDataSource] = useState<{
-    data: TransportationRouteListCheck[];
+    data: TransportationRouteFormDriver[];
     total: number;
   }>({ data: [], total: 0 });
 
@@ -118,7 +122,7 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
   }
 
   async function onChooseTranspot(
-    record: TransportationRouteListCheck
+    record: TransportationRouteFormDriver
   ): Promise<void> {
     const checkData = await driverServices.findAll(1, 0, { trId: record.trid });
     if (checkData && checkData.data.length === 0) {
@@ -131,13 +135,20 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
         checkUserName: record?.checkUserName,
         readUserId: record?.readUserId,
         readUserName: record?.readUserName,
+        carDetail: {
+          carBrand: record?.carBrand,
+          carMileage: record?.carMileage,
+          carModel: record?.carModel,
+          carName: record?.carName,
+          carRegistration: record?.carRegistration,
+        },
       } as TDriverCreateDto;
       const driver = await driverServices.create(form);
       if (driver) {
         const lists =
-          await frameservices.transportationRouteStoreListCheckDetailById(
+          (await frameservices.transportationRouteStoreListCheckDetailById(
             record.trid
-          );
+          )) as TransportationRouteDetail[];
         const detailForm = lists.map((data) => ({
           driverId: driver.driverId,
           // billId: data.fdBillId,
@@ -153,6 +164,8 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
               : undefined,
           userId: "",
           userName: "",
+          latitude: data?.latitude,
+          longitude: data?.longitude,
         }));
         await driverServices.driverDetailCreateMany(detailForm);
       }

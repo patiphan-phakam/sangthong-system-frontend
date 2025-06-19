@@ -20,6 +20,7 @@ import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import DriverServices from "./services/index.service";
 import { useSession } from "next-auth/react";
 import { ExclamationCircleFilled } from "@ant-design/icons";
+import DetailCar from "./components/detail-car";
 
 export default function CheckTranspot() {
   const { data: session } = useSession();
@@ -164,6 +165,9 @@ export default function CheckTranspot() {
       <Card styles={{ body: { padding: 2 } }} className="w-full">
         <div className="mb-2">
           <DetailBill data={data} />
+        </div>
+        <div className="mb-2">
+          <DetailCar data={data} />
         </div>
         <div>
           <FormTranspotBill
