@@ -103,31 +103,22 @@ const CustomerTable: React.FC<prop> = ({
       sorter: true,
     },
 
-    // {
-    //   title: "Action",
-    //   dataIndex: "customerId",
-    //   width: "200",
-    //   key: "customerId",
-    //   render: (customerId: string) => (
-    //     <div className=" flex space-x-2">
-    //       <Button
-    //         href={`/page/customers-management/customers/${customerId}`}
-    //         size="small"
-    //         type="primary"
-    //       >
-    //         Edit
-    //       </Button>
-    //       {/* <Button
-    //         onClick={() => onShowEditModal(id)}
-    //         size="small"
-    //         danger
-    //         type="primary"
-    //       >
-    //         Delete
-    //       </Button> */}
-    //     </div>
-    //   ),
-    // },
+    {
+      title: "Action",
+      dataIndex: "cusId",
+      width: "200",
+      key: "cusId",
+      render: (cusId: string) => (
+        <div className=" flex space-x-2">
+          <Button
+            href={`/page/customers-management/customers/${cusId}`}
+            size="small"
+            type="primary">
+            Edit
+          </Button>
+        </div>
+      ),
+    },
   ];
 
   return (
