@@ -3,6 +3,7 @@ import {
   Checkbox,
   message,
   Modal,
+  Spin,
   Table,
   TablePaginationConfig,
 } from "antd";
@@ -107,6 +108,7 @@ export const FrameDescriptionManage: React.FC<Props> = ({
   const { data: session } = useSession();
   const useAxiosAuth = UseAxiosAuth();
   const frameServices = FrameServices(useAxiosAuth);
+  const [loadingConfrime, setLoadingConfrime] = useState<boolean>(false);
   const columns: any = [
     { key: "sort", align: "center", width: 80, render: () => <DragHandle /> },
     {
@@ -138,14 +140,13 @@ export const FrameDescriptionManage: React.FC<Props> = ({
   };
 
   const confirmOrder = async () => {
-    console.log(selectedFrames)
+    setLoadingConfrime(true);
     const data = {
-      name: "test",
+      name: "name",
       createBy: session?.user.userId,
-      carRegistration: "string",
-      carMileage: "string",
+      carRegistration: "carRegistration",
+      carMileage: "carMileage",
     } as TransportationRouteCreateInput;
-
     const resultCreate = await frameServices.transportationRouteCreateArgs(
       data
     );
@@ -159,7 +160,6 @@ export const FrameDescriptionManage: React.FC<Props> = ({
           level: index.toString(),
         })
       ) as TransportationRouteDetailCreateManyInput[];
-
       const transportationRouteDetailCreateManyInput =
         await frameServices.transportationRouteDetailCreateManyInput(
           dataDetail
@@ -178,28 +178,33 @@ export const FrameDescriptionManage: React.FC<Props> = ({
       onCancel={onCloseFrameManagement}
       footer={false}
     >
-      <DndContext modifiers={[restrictToVerticalAxis]} onDragEnd={onDragEnd}>
-        <SortableContext
-          items={selectedFrames.map((i) => i.id)}
-          strategy={verticalListSortingStrategy}
-        >
-          <Table
-            size="small"
-            components={{ body: { row: Row } }}
-            dataSource={selectedFrames}
-            columns={columns}
-            pagination={false}
-            rowKey={`id`}
-            scroll={{ x: "max-content" }}
-            // rowSelection={rowSelection}
-          />
-        </SortableContext>
-      </DndContext>
-      <div className=" flex justify-end pt-2">
-        <Button type="primary" onClick={confirmOrder}>
-          ยืนยัน
-        </Button>
-      </div>
+      <Spin
+        spinning={loadingConfrime}
+        tip="กำลังดำเนินการสร้างโปรดรอสักครู่...."
+      >
+        <DndContext modifiers={[restrictToVerticalAxis]} onDragEnd={onDragEnd}>
+          <SortableContext
+            items={selectedFrames.map((i) => i.id)}
+            strategy={verticalListSortingStrategy}
+          >
+            <Table
+              size="small"
+              components={{ body: { row: Row } }}
+              dataSource={selectedFrames}
+              columns={columns}
+              pagination={false}
+              rowKey={`id`}
+              scroll={{ x: "max-content" }}
+              // rowSelection={rowSelection}
+            />
+          </SortableContext>
+        </DndContext>
+        <div className=" flex justify-end pt-2">
+          <Button type="primary" onClick={confirmOrder}>
+            ยืนยัน
+          </Button>
+        </div>
+      </Spin>
     </Modal>
   );
 };

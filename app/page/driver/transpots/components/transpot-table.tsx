@@ -42,6 +42,11 @@ const TranspotsTables: React.FC<props> = ({
       dataIndex: "detailnames",
       key: "detailnames",
     },
+    {
+      title: "รถ",
+      dataIndex: "carName",
+      key: "carName",
+    },
     // {
     //   title: "จำนวนชิ้น",
     //   dataIndex: "piecesNum",

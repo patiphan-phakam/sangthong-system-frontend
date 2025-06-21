@@ -9,6 +9,13 @@ export type TDriverCreateDto = {
   checkUserName?: string;
   readUserId?: string;
   readUserName?: string;
+  carDetail?: {
+    carBrand?: string;
+    carMileage?: string;
+    carModel?: string;
+    carName?: string;
+    carRegistration?: string;
+  };
 };
 export type TDriver = {
   id: number;
@@ -32,6 +39,8 @@ export type TDriverDetailCreateDto = {
     transfer?: number;
     credit?: number;
   };
+  latitude?: number;
+  longitude?: number;
 };
 export type TDriverDetail = {
   id: number;
@@ -58,4 +67,39 @@ export type TDriverDetailForm = {
     transfer?: number;
     credit?: number;
   };
+};
+export type TransportationRouteFormDriver = {
+  trid: string;
+  routename: string;
+  createBy: string;
+  createAt: string;
+  detailnames: string;
+  carid?: string;
+  checkUserId?: string;
+  checkUserName?: string;
+  readUserId?: string;
+  readUserName?: string;
+  carBrand?: string;
+  carMileage?: string;
+  carModel?: string;
+  carName?: string;
+  carRegistration?: string;
+};
+export type TransportationRouteDetail = {
+  fdFrameId: string;
+  cusIdMembersoft: string;
+  cusName: string;
+  storeName: string;
+  numberCrates: string;
+  totalPrice: string;
+  readStatus: string;
+  rowpri: string | null;
+  rowsec: string | null;
+  rowFive: string | null;
+  rowFour: string | null;
+  rowThree: string | null;
+  fdRemark?: string;
+  image: any[];
+  latitude?: number;
+  longitude?: number;
 };
