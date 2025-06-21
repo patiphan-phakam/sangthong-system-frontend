@@ -146,6 +146,7 @@ export default function PageDetail() {
       await billCheckServices.createBillCheck({
         billId: params.billid,
         status: "NEW",
+        userId: "",
       });
       await billCheckServices.createManyBillCheckDetail(params.billid);
     }

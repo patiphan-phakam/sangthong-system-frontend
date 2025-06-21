@@ -129,6 +129,7 @@ export type TdataBillDetail = {
 export type TdataBillWithdrawCreate = {
   billId: string;
   status: string;
+  userId?: string;
 };
 
 export type TdataBillWithdraw = {

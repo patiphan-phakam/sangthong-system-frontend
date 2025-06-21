@@ -144,6 +144,7 @@ export default function PageDetail() {
       await billServices.createBillWithdraw({
         billId: params.billid,
         status: "NEW",
+        userId: "",
       });
       await billServices.createManyBillWithdrawDetail(params.billid);
     }

@@ -53,6 +53,7 @@ export type TdataBillCheckImages = {
 export type TdataBillCheckCreate = {
   billId: string;
   status: string;
+  userId?: string;
 };
 
 export type TdataBillCheckUpdate = {
