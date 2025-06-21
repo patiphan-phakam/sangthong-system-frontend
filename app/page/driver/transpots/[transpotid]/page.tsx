@@ -173,22 +173,22 @@ export default function CheckTranspot() {
     <div>
       {contextHolder}
       <Card styles={{ body: { padding: 2 } }} className="w-full">
-        <div className="mb-2">
-          <DetailBill data={data} />
-        </div>
-        {data?.carDetail && (
+        <div className="mb-2">{data && <DetailBill data={data} />}</div>
+        {data && (
           <div className="mb-2">
             <DetailCar data={data} />
           </div>
         )}
 
-        <div>
-          <FormTranspotBill
-            updateStatus={updateStatus}
-            trid={params.transpotid}
-            data={data}
-          />
-        </div>
+        {data && (
+          <div>
+            <FormTranspotBill
+              updateStatus={updateStatus}
+              trid={params.transpotid}
+              data={data}
+            />
+          </div>
+        )}
         <div className="ml-6 ">
           <Form
             form={driverForm}
