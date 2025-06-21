@@ -21,11 +21,14 @@ import DriverServices from "./services/index.service";
 import { useSession } from "next-auth/react";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import DetailCar from "./components/detail-car";
+import CarManagementService from "@/app/page/car-management/cars/services";
+import { TDriver } from "../../common";
 
 export default function CheckTranspot() {
   const { data: session } = useSession();
   const useAxiosAuth = UseAxiosAuth();
   const driverServices = DriverServices(useAxiosAuth);
+  const carServices = CarManagementService(useAxiosAuth);
   const [form] = Form.useForm();
   const [driverForm] = Form.useForm();
   const [imageFilesCar, setImageFilesCar] = useState<UploadFile[]>([]);
@@ -36,7 +39,7 @@ export default function CheckTranspot() {
   }>();
 
   const [loading, setLoading] = useState<boolean>(true);
-  const [data, setData] = useState<any>({});
+  const [data, setData] = useState<TDriver | undefined>(undefined);
 
   useEffect(() => {
     if (loading) fectData();
@@ -126,24 +129,27 @@ export default function CheckTranspot() {
   };
 
   function onDeleteDriverCarImage(driverCarImageId: string): void {
-    Modal.confirm({
-      title: "แน่ใจแล้วใช่ไหม ?",
-      icon: <ExclamationCircleFilled />,
-      content: "ยืนยันการลบ",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
-      async onOk() {
-        const res = await driverServices.deleteDriverCarImage(driverCarImageId);
-        if (res) {
-          const carImages = await driverServices.getDriverCarImages(
-            data.driverId
+    if (data)
+      Modal.confirm({
+        title: "แน่ใจแล้วใช่ไหม ?",
+        icon: <ExclamationCircleFilled />,
+        content: "ยืนยันการลบ",
+        okText: "ยืนยัน",
+        cancelText: "ยกเลิก",
+        async onOk() {
+          const res = await driverServices.deleteDriverCarImage(
+            driverCarImageId
           );
+          if (res) {
+            const carImages = await driverServices.getDriverCarImages(
+              data.driverId
+            );
 
-          setDriverCarImageList(carImages);
-        }
-      },
-      onCancel() {},
-    });
+            setDriverCarImageList(carImages);
+          }
+        },
+        onCancel() {},
+      });
   }
 
   async function onChangeLastMiles(value: {
@@ -153,7 +159,11 @@ export default function CheckTranspot() {
       const resUpdated = await driverServices.update(data.driverId, {
         lastMiles: value.lastMiles,
       });
-      if (resUpdated) {
+
+      if (resUpdated && data.carId) {
+        await carServices.update(data.carId, {
+          carMileage: value.lastMiles,
+        });
         fectData();
       }
     }
@@ -166,9 +176,12 @@ export default function CheckTranspot() {
         <div className="mb-2">
           <DetailBill data={data} />
         </div>
-        <div className="mb-2">
-          <DetailCar data={data} />
-        </div>
+        {data?.carDetail && (
+          <div className="mb-2">
+            <DetailCar data={data} />
+          </div>
+        )}
+
         <div>
           <FormTranspotBill
             updateStatus={updateStatus}
