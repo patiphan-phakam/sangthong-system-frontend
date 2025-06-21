@@ -4,7 +4,7 @@ export type TDriverCreateDto = {
   createBy?: string;
   status?: string;
   lastMiles?: number;
-  carId?: String;
+  carId?: string;
   checkUserId?: string;
   checkUserName?: string;
   readUserId?: string;
