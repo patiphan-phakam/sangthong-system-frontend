@@ -34,6 +34,9 @@ export interface ITFrameServices {
       cusIdMembersoft: string;
     }[]
   ) => Promise<any>;
+  updateLevelFrameDetail: (
+    data: { id: number; level: number }[]
+  ) => Promise<any>;
   uploadCarImage: (frameId: string, form: any) => Promise<any>;
   findFrameBillImage: (query: object) => Promise<any>;
   findFrameBillImageByBillFrameId: (
@@ -171,6 +174,11 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
     createFrameDetailAll: async (frameId, bills) => {
       return await axiosInstance
         .post(`${frameDetail}/createMany/${frameId}`, bills)
+        .then((res) => res.data);
+    },
+    updateLevelFrameDetail: async (data) => {
+      return await axiosInstance
+        .patch(`${frameDetail}/level`, data)
         .then((res) => res.data);
     },
     uploadCarImage: async (frameId, data) => {

@@ -49,6 +49,7 @@ type Props = {
   managementData: TmanagementData;
   setManagementData: (managementData: TmanagementData) => void;
   frameDetailData: TFrameDetail[];
+  setFrameManagementStatus: (status: boolean) => void;
 };
 
 export const FrameDetail: React.FC<Props> = ({
@@ -57,6 +58,7 @@ export const FrameDetail: React.FC<Props> = ({
   managementData,
   setManagementData,
   frameDetailData,
+  setFrameManagementStatus,
 }) => {
   const [formAdd] = useForm();
   const { data: session } = useSession();
@@ -157,6 +159,7 @@ export const FrameDetail: React.FC<Props> = ({
         <Button type="primary" onClick={showModal}>
           เพิ่ม
         </Button>
+        <Button onClick={() => setFrameManagementStatus(true)}>แก้ไข</Button>
       </div>
       <Form className="pl-4">
         <Row gutter={[8, 8]}>

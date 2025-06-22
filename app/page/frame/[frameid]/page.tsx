@@ -28,6 +28,7 @@ import { FrameBillTable } from "./components/frame-bill-table";
 import BillServices from "../../bill/services/bill.service";
 import { TdataBill, TmanagementData } from "../common/index";
 import { useSession } from "next-auth/react";
+import { FrameBillEditLevel } from "./components/frame-bill-edit-level";
 
 export default function CreateUserPage() {
   const router = useRouter();
@@ -42,7 +43,9 @@ export default function CreateUserPage() {
   const [frameData, setFrameData] = useState<ITFrameForm | undefined>(
     undefined
   );
+  const [dataLevel, setDataLevel] = useState();
   const [frameDetailData, setFrameDetailData] = useState<TFrameDetail[]>([]);
+  const [selectedFrames, setSelectedFrames] = useState<TdataBill[]>([]);
   const [managementData, setManagementData] = useState<TmanagementData>({
     pagination: {
       total: 0,
@@ -55,9 +58,11 @@ export default function CreateUserPage() {
     dataBill: [],
     dataBillCount: 0,
   });
+  const [frameManagementStatus, setFrameManagementStatus] =
+    useState<boolean>(false);
 
   useEffect(() => {
-    fetchData();
+    if (managementData.loading) fetchData();
   }, [frameid, managementData.loading]);
 
   const fetchData = async () => {
@@ -82,14 +87,10 @@ export default function CreateUserPage() {
         },
         loading: false,
       });
-      // const frameCarImages = await frameServices.findFrameCarImagesByFramelId(
-      //   String(frameid)
-      // );
       const frameDetail = await frameServices.findFrameDetail(String(frameid));
       setFrameDetailData(frameDetail);
       const billSuccess = frameDetail.map((detail) => detail.billId);
       setBillSuccess(billSuccess);
-      // setImageCars(frameCarImages);
     }
   };
 
@@ -167,9 +168,13 @@ export default function CreateUserPage() {
   }
 
   const handleSubmit = async (events: any, record: any) => {
-    await frameServices.updateFramDetail(record.frameId, record.cusIdMembersoft, {
-      remark: events.remark,
-    });
+    await frameServices.updateFramDetail(
+      record.frameId,
+      record.cusIdMembersoft,
+      {
+        remark: events.remark,
+      }
+    );
     message.success("สำเร็จ");
     try {
       setManagementData({
@@ -196,6 +201,7 @@ export default function CreateUserPage() {
             managementData={managementData}
             setManagementData={setManagementData}
             frameDetailData={frameDetailData}
+            setFrameManagementStatus={setFrameManagementStatus}
           />
         )}
         {frameData && (
@@ -225,6 +231,12 @@ export default function CreateUserPage() {
           </Form>
         )}
       </Card>
+      <FrameBillEditLevel
+        selectedFrames={frameDetailData}
+        setSelectedFrames={setFrameDetailData}
+        setFrameManagementStatus={setFrameManagementStatus}
+        frameManagementStatus={frameManagementStatus}
+      />
       {/* <FrameBillDetail
         modalBillStatus={modalBillStatus}
         setModalBillStatus={(state: boolean) => setModalBillStatus(state)}
