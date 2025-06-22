@@ -112,6 +112,13 @@ export interface ITFrameServices {
       readStatus: string | null;
     }
   ) => Promise<any>;
+  updateReadCheck: (
+    frameId: string,
+    cusIdMembersoft: string,
+    data: {
+      readStatus: string | null;
+    }
+  ) => Promise<any>;
   updateFramDetail: (
     frameId: string,
     billId: string,
@@ -316,11 +323,14 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
         .catch(({ err }) => err);
     },
     updateListCheck: async (frameId, cusIdMembersoft, data) => {
-      const cleanedData = Object.fromEntries(
-        Object.entries(data).filter(([_, value]) => value !== null)
-      );
       return await axiosInstance
-        .patch(`${frameDetail}/${frameId}/${cusIdMembersoft}`, cleanedData)
+        .patch(`${frameDetail}/${frameId}/${cusIdMembersoft}`, data)
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
+    updateReadCheck: async (frameId, cusIdMembersoft, data) => {
+      return await axiosInstance
+        .patch(`${frameDetail}/read-check/${frameId}/${cusIdMembersoft}`, data)
         .then(({ data }) => data)
         .catch(({ err }) => err);
     },
