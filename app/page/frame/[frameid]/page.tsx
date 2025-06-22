@@ -60,6 +60,7 @@ export default function CreateUserPage() {
   });
   const [frameManagementStatus, setFrameManagementStatus] =
     useState<boolean>(false);
+  const [framTotal, setFramTotal] = useState<number>(0);
 
   useEffect(() => {
     if (managementData.loading) fetchData();
@@ -86,8 +87,10 @@ export default function CreateUserPage() {
           total: bills.total,
         },
         loading: false,
+        dataBillCount: bills.total,
       });
       const frameDetail = await frameServices.findFrameDetail(String(frameid));
+      setFramTotal(frameDetail.length);
       setFrameDetailData(frameDetail);
       const billSuccess = frameDetail.map((detail) => detail.billId);
       setBillSuccess(billSuccess);
@@ -202,6 +205,7 @@ export default function CreateUserPage() {
             setManagementData={setManagementData}
             frameDetailData={frameDetailData}
             setFrameManagementStatus={setFrameManagementStatus}
+            framTotal={framTotal}
           />
         )}
         {frameData && (

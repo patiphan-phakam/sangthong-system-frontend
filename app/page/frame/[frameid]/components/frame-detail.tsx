@@ -44,6 +44,7 @@ import { useSession } from "next-auth/react";
 import FrameService from "../../services/index.service";
 
 type Props = {
+  framTotal: number;
   frameData: ITFrameForm;
   imageCars: TFrameCarImage[];
   managementData: TmanagementData;
@@ -53,6 +54,7 @@ type Props = {
 };
 
 export const FrameDetail: React.FC<Props> = ({
+  framTotal,
   frameData,
   imageCars,
   managementData,
@@ -97,16 +99,19 @@ export const FrameDetail: React.FC<Props> = ({
         .length > 0
     )
       return message.warning("มีเลขที่บิลนี้อยู่แล้ว");
-
-    const dataCreate = [
-      {
-        billId: dataSource[0].bill_id,
-        cusIdMembersoft: dataSource[0].cus_id_membersoft,
-      },
-    ];
     const frameId = frameData.frameId;
     if (frameId) {
-      await frameServices.createFrameDetailAll(frameId, dataCreate);
+      await frameServices.createFrameDetail({
+        frame: {
+          connect: {
+            frameId: frameId,
+          },
+        },
+        billId: dataSource[0].bill_id,
+        cusIdMembersoft: dataSource[0].cus_id_membersoft,
+        level: Number(framTotal) + 1,
+        userId: session?.user.userId,
+      });
     }
     message.success("สำเร็จ");
     formAdd.resetFields();
