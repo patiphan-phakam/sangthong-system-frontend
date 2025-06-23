@@ -21,6 +21,8 @@ export type ITCustomerForm = {
   reference?: string;
   coin?: number;
   coinUpdate?: Date;
+  latitude?: any;
+  longitude?: any;
 };
 export type ITCustomer = {
   id: number;

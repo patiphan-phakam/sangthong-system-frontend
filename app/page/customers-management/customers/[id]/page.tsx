@@ -27,8 +27,13 @@ export default function CreateCustomerPage() {
 
   async function onCreateCustomer(createForm: ITCustomerForm) {
     delete createForm["confirmPassword"];
+    const data: ITCustomerForm = {
+      ...createForm,
+      longitude: parseFloat(createForm.longitude || "0"),
+      latitude: parseFloat(createForm.latitude || "0"),
+    };
     await customerServices
-      .updateCustomer(id.toString(), createForm)
+      .updateCustomer(id.toString(), data)
       .then((data) => {
         message.success("แก้ไข Customer สำเร็จ");
         setLoading(true);

@@ -194,6 +194,16 @@ const CustomerCreateForm: React.FC<prop> = ({
             <DatePicker format={"DD/MM/YYYY"} className="w-full" />
           </Form.Item>
         </Col>
+        <Col span={24} md={8}>
+          <Form.Item<ITCustomerForm> name={"latitude"} label={"Latitude"}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={24} md={8}>
+          <Form.Item<ITCustomerForm> name={"longitude"} label={"Longitude"}>
+            <Input />
+          </Form.Item>
+        </Col>
       </Row>
       <div className="flex justify-end gap-4">
         <Button href="/page/customers-management/customers">Cancel</Button>
