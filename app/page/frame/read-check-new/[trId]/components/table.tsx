@@ -188,7 +188,6 @@ const TableTransportRouteDetail: React.FC<porps> = ({
         record: TransportationRouteListCheckDetail,
         index: number
       ) => {
-        console.log(record.image);
         return (
           <div className=" flex  flex-wrap gap-2 justify-center items-center ">
             {record.image.length > 0 ? (

@@ -79,6 +79,7 @@ export interface TFrameDetail {
   frameId: string;
   billId: string;
   status: string | null;
+  level: number;
   userId: string;
   createdAt?: Date;
   updatedAt?: Date;

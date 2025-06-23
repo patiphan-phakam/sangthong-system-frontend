@@ -167,16 +167,10 @@ const FrameDetailPage = () => {
     values: TransportationRouteListCheckDetail
   ) => {
     const fileList = imageFilesChecklist[cusIdMembersoft as any];
-    const updateStatus = await frameservices.updateListCheck(
+    const updateStatus = await frameservices.updateReadCheck(
       values.fdFrameId,
       values.cusIdMembersoft,
       {
-        checkStatus: null,
-        rowpri: null,
-        rowsec: null,
-        rowThree: null,
-        rowFour: null,
-        rowFive: null,
         readStatus: "COMPLETE",
       }
     );

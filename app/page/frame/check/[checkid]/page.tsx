@@ -191,11 +191,11 @@ export default function PageCheckById() {
       record.cusIdMembersoft,
       {
         checkStatus: "COMPLETE",
-        rowpri: events.rowpri ? events.rowpri.toString() : null,
-        rowsec: events.rowsec ? events.rowsec.toString() : null,
-        rowThree: events.rowThree ? events.rowThree.toString() : null,
-        rowFour: events.rowFour ? events.rowFour.toString() : null,
-        rowFive: events.rowFive ? events.rowFive.toString() : null,
+        rowpri: events.rowpri ? events.rowpri.toString() : undefined,
+        rowsec: events.rowsec ? events.rowsec.toString() : undefined,
+        rowThree: events.rowThree ? events.rowThree.toString() : undefined,
+        rowFour: events.rowFour ? events.rowFour.toString() : undefined,
+        rowFive: events.rowFive ? events.rowFive.toString() : undefined,
         readStatus: null,
       }
     );

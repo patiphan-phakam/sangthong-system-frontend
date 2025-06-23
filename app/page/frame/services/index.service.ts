@@ -34,6 +34,9 @@ export interface ITFrameServices {
       cusIdMembersoft: string;
     }[]
   ) => Promise<any>;
+  updateLevelFrameDetail: (
+    data: { id: number; level: number }[]
+  ) => Promise<any>;
   uploadCarImage: (frameId: string, form: any) => Promise<any>;
   findFrameBillImage: (query: object) => Promise<any>;
   findFrameBillImageByBillFrameId: (
@@ -109,6 +112,13 @@ export interface ITFrameServices {
       readStatus: string | null;
     }
   ) => Promise<any>;
+  updateReadCheck: (
+    frameId: string,
+    cusIdMembersoft: string,
+    data: {
+      readStatus: string | null;
+    }
+  ) => Promise<any>;
   updateFramDetail: (
     frameId: string,
     billId: string,
@@ -171,6 +181,11 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
     createFrameDetailAll: async (frameId, bills) => {
       return await axiosInstance
         .post(`${frameDetail}/createMany/${frameId}`, bills)
+        .then((res) => res.data);
+    },
+    updateLevelFrameDetail: async (data) => {
+      return await axiosInstance
+        .patch(`${frameDetail}/level`, data)
         .then((res) => res.data);
     },
     uploadCarImage: async (frameId, data) => {
@@ -308,11 +323,14 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
         .catch(({ err }) => err);
     },
     updateListCheck: async (frameId, cusIdMembersoft, data) => {
-      const cleanedData = Object.fromEntries(
-        Object.entries(data).filter(([_, value]) => value !== null)
-      );
       return await axiosInstance
-        .patch(`${frameDetail}/${frameId}/${cusIdMembersoft}`, cleanedData)
+        .patch(`${frameDetail}/${frameId}/${cusIdMembersoft}`, data)
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
+    updateReadCheck: async (frameId, cusIdMembersoft, data) => {
+      return await axiosInstance
+        .patch(`${frameDetail}/read-check/${frameId}/${cusIdMembersoft}`, data)
         .then(({ data }) => data)
         .catch(({ err }) => err);
     },
