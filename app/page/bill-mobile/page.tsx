@@ -26,6 +26,7 @@ import { BillDetail } from "./components/bill-detail";
 import Link from "next/link";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import dayjs from "dayjs";
+import { getRangeDate } from "@/utils";
 
 export default function Page() {
   const useAxiosAuth = UseAxiosAuth();
@@ -74,11 +75,9 @@ export default function Page() {
       });
     } else {
       const searchJson = JSON.parse(saved);
-      if (searchJson.date) {
-        searchJson.date = [
-          dayjs(searchJson.date[0]),
-          dayjs(searchJson.date[1]),
-        ];
+      if (searchJson.rangeDate) {
+        const newDate = getRangeDate(searchJson.rangeDate);
+        searchJson["date"] = newDate;
       }
       formFilter.setFieldsValue(searchJson);
       setManagementData({

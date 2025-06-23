@@ -49,6 +49,9 @@ const FrameDetailPage = () => {
     { value: string; label: string }[]
   >([]);
   const [carDetail, setCarDetail] = useState<any>({});
+  const [carTransportRouteImages, setCarTransportRouteImages] = useState<any[]>(
+    []
+  );
 
   const [loadingCar, setLoadingCar] = useState<boolean>(true);
   useEffect(() => {
@@ -64,6 +67,9 @@ const FrameDetailPage = () => {
         findData.data.carId
       );
       setCarDetail({ Image: resDataCar });
+      if (findData.data.transportationRouteCarImages.length > 0) {
+        setCarTransportRouteImages(findData.data.transportationRouteCarImages);
+      }
       const detailcar = findData.data;
       formCar.setFieldsValue({
         ...detailcar,
@@ -167,16 +173,10 @@ const FrameDetailPage = () => {
     values: TransportationRouteListCheckDetail
   ) => {
     const fileList = imageFilesChecklist[cusIdMembersoft as any];
-    const updateStatus = await frameservices.updateListCheck(
+    const updateStatus = await frameservices.updateReadCheck(
       values.fdFrameId,
       values.cusIdMembersoft,
       {
-        checkStatus: null,
-        rowpri: null,
-        rowsec: null,
-        rowThree: null,
-        rowFour: null,
-        rowFive: null,
         readStatus: "COMPLETE",
       }
     );
@@ -215,6 +215,7 @@ const FrameDetailPage = () => {
           imageFiles={imageFiles}
           formCar={formCar}
           updateStatusTransport={updateStatusTransport}
+          carTransportRouteImages={carTransportRouteImages}
         />
       </div>
       <div>

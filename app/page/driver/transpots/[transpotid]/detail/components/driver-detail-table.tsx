@@ -29,6 +29,10 @@ const DriverDetailTable: React.FC<props> = ({
   onShowModalImage,
   onShowSignature,
 }): React.ReactElement => {
+  const gotoMap = (latitude: string, longitude: string) => {
+    const url = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
+    window.open(url, "_blank");
+  };
   const columns: TableColumnsType<TDriverDetail> = [
     {
       title: "No.",
@@ -49,21 +53,33 @@ const DriverDetailTable: React.FC<props> = ({
       title: "Map",
       dataIndex: "latitude",
       key: "storeName",
+      align: "center",
       render: (value, record, index) =>
-        record.latitude && record.longitude
-          ? `${record.latitude},${record.longitude}`
-          : "",
+        record.latitude && record.longitude ? (
+          <Button
+            type="link"
+            onClick={() =>
+              gotoMap(String(record.latitude), String(record.longitude))
+            }
+          >
+            ไปที่แผนที่
+          </Button>
+        ) : (
+          ""
+        ),
     },
     {
       title: "จำนวนลัง",
       dataIndex: "numberCrates",
       key: "numberCrates",
+      align: "center",
       render: (value, record, index) => formatNumberWithCommas(Number(value)),
     },
     {
       title: "รูปเช็คของ",
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
+      align: "center",
       render: (value, record, index) => (
         <Button
           type="link"
@@ -79,6 +95,7 @@ const DriverDetailTable: React.FC<props> = ({
       title: "รูปแพ็คของ",
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
+      align: "center",
       render: (value, record, index) => (
         <Button
           type="link"
