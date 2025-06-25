@@ -1,20 +1,16 @@
 import {
   Button,
-  ConfigProvider,
   Form,
   FormInstance,
-  Input,
   InputNumber,
   Modal,
-  Select,
   Space,
   Table,
   TableProps,
   UploadFile,
 } from "antd";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
-  ITFrameForm,
   TFrameDetail,
   TransportationRouteListCheckDetail,
 } from "../../../common";
@@ -22,9 +18,8 @@ import { TablePaginationConfig } from "antd/es/table";
 import { TmanagementDataCheckById } from "../page";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import FrameService from "../../../services/index.service";
-import { useForm } from "antd/es/form/Form";
 import BillServices from "@/app/page/bill/services/bill.service";
-import { PrinterOutlined } from "@ant-design/icons";
+import Numpad from "./numpad";
 
 type Props = {
   billSuccess: string[];
@@ -40,21 +35,20 @@ type Props = {
   handleSaveImage: (billId: number, fileList: UploadFile[]) => void;
   handdleDeleteImage: (bciId: string) => void;
   frameDetailData: TFrameDetail[];
-  form: FormInstance;
-  handleSubmit: (values: any, record: any) => void;
+  handleSubmit: (record: any) => void;
   onConfrimFram: () => void;
   formUpdate: FormInstance;
   handleUpdateNumberCrates: () => void;
   setIsModalOpenUpdateBill: (status: boolean) => void;
   isModalOpenUpdateBill: boolean;
   printRef: any;
+  setManagementData: (manage: TmanagementDataCheckById) => void;
 };
 
 export const FrameBillTable: React.FC<Props> = ({
   managementData,
   onChangePagination,
   frameDetailData,
-  form,
   handleSubmit,
   onConfrimFram,
   formUpdate,
@@ -62,24 +56,34 @@ export const FrameBillTable: React.FC<Props> = ({
   setIsModalOpenUpdateBill,
   isModalOpenUpdateBill,
   printRef,
+  setManagementData,
 }) => {
   const useAxiosAuth = UseAxiosAuth();
   const frameServices = FrameService(useAxiosAuth);
   const billServices = BillServices(useAxiosAuth);
   const [dataUpdateBill, setDataUpdateBill] = useState<any>([]);
-  useEffect(() => {
-    const initialValues = managementData.data.map((row) => ({
-      rowpri: row.rowpri,
-      rowsec: row.rowsec,
-      rowThree: row.rowThree,
-      rowFour: row.rowFour,
-      rowFive: row.rowFive,
-    }));
+  const [modalRow, setModalRow] = useState({
+    status: false,
+    title: "",
+    field: "rowpri",
+    index: 0,
+  });
 
-    form.setFieldsValue({
-      items: initialValues,
-    });
-  }, [managementData.data, form]);
+  const [valueNumpad, setValueNumpad] = useState<string>("");
+
+  // useEffect(() => {
+  //   const initialValues = managementData.data.map((row) => ({
+  //     rowpri: row.rowpri,
+  //     rowsec: row.rowsec,
+  //     rowThree: row.rowThree,
+  //     rowFour: row.rowFour,
+  //     rowFive: row.rowFive,
+  //   }));
+
+  //   form.setFieldsValue({
+  //     items: initialValues,
+  //   });
+  // }, [managementData.data, form]);
 
   const renderInputNumber =
     (field: string) => (_: any, __: any, index: number) =>
@@ -89,30 +93,30 @@ export const FrameBillTable: React.FC<Props> = ({
         </Form.Item>
       );
 
-  const renderRowSubmitButton =
-    (
-      form: FormInstance,
-      handleSubmit: (
-        values: any,
-        row: TransportationRouteListCheckDetail
-      ) => void
-    ) =>
-    (_: any, row: TransportationRouteListCheckDetail, index: number) => {
-      const handleRowSubmit = async () => {
-        try {
-          const values = await form.validateFields([["items", index]]);
-          handleSubmit(values.items[index], row);
-        } catch (err) {
-          console.warn("❌ Validation failed:", err);
-        }
-      };
+  // const renderRowSubmitButton =
+  //   (
+  //     form: FormInstance,
+  //     handleSubmit: (
+  //       values: any,
+  //       row: TransportationRouteListCheckDetail
+  //     ) => void
+  //   ) =>
+  //   (_: any, row: TransportationRouteListCheckDetail, index: number) => {
+  //     const handleRowSubmit = async () => {
+  //       try {
+  //         const values = await form.validateFields([["items", index]]);
+  //         handleSubmit(values.items[index], row);
+  //       } catch (err) {
+  //         console.warn("❌ Validation failed:", err);
+  //       }
+  //     };
 
-      return (
-        <Button onClick={handleRowSubmit} type="primary">
-          ยืนยัน
-        </Button>
-      );
-    };
+  //     return (
+  //       <Button onClick={handleRowSubmit} type="primary">
+  //         ยืนยัน
+  //       </Button>
+  //     );
+  //   };
 
   const columns: TableProps<TransportationRouteListCheckDetail>["columns"] = [
     {
@@ -160,9 +164,24 @@ export const FrameBillTable: React.FC<Props> = ({
       dataIndex: "rowpri",
       key: "rowpri",
       width: "10%",
-      render: (_, row, index) => {
-        // Set values once outside this render function (e.g., in useEffect)
-        return renderInputNumber("rowpri")(_, row, index);
+      render: (value, row, index) => {
+        return (
+          <Button
+            onClick={() => {
+              setValueNumpad(value ? value : "");
+              setModalRow({
+                status: true,
+                title: "แถว1",
+                field: "rowpri",
+                index: index,
+              });
+            }}
+            size="small"
+            type="link"
+          >
+            {value ? value : 0}
+          </Button>
+        );
       },
     },
     {
@@ -170,28 +189,103 @@ export const FrameBillTable: React.FC<Props> = ({
       dataIndex: "rowsec",
       key: "rowsec",
       width: "10%",
-      render: renderInputNumber("rowsec"),
+      render: (value, row, index) => {
+        return (
+          <Button
+            onClick={() => {
+              setValueNumpad(value ? value : "");
+              setModalRow({
+                status: true,
+                title: "แถว2",
+                field: "rowsec",
+                index: index,
+              });
+            }}
+            size="small"
+            type="link"
+          >
+            {value ? value : 0}
+          </Button>
+        );
+      },
     },
     {
       title: "แถว3",
       dataIndex: "rowThree",
       key: "rowThree",
       width: "10%",
-      render: renderInputNumber("rowThree"),
+      // render: renderInputNumber("rowThree"),
+      render: (value, row, index) => {
+        return (
+          <Button
+            onClick={() => {
+              setValueNumpad(value ? value : "");
+              setModalRow({
+                status: true,
+                title: "แถว3",
+                field: "rowThree",
+                index: index,
+              });
+            }}
+            size="small"
+            type="link"
+          >
+            {value ? value : 0}
+          </Button>
+        );
+      },
     },
     {
       title: "แถว4",
       dataIndex: "rowFour",
       key: "rowFour",
       width: "10%",
-      render: renderInputNumber("rowFour"),
+      // render: renderInputNumber("rowFour"),
+      render: (value, row, index) => {
+        return (
+          <Button
+            onClick={() => {
+              setValueNumpad(value ? value : "");
+              setModalRow({
+                status: true,
+                title: "แถว4",
+                field: "rowFour",
+                index: index,
+              });
+            }}
+            size="small"
+            type="link"
+          >
+            {value ? value : 0}
+          </Button>
+        );
+      },
     },
     {
       title: "แถว5",
       dataIndex: "rowFive",
       key: "rowFive",
       width: "10%",
-      render: renderInputNumber("rowFive"),
+      // render: renderInputNumber("rowFive"),
+      render: (value, row, index) => {
+        return (
+          <Button
+            onClick={() => {
+              setValueNumpad(value ? value : "");
+              setModalRow({
+                status: true,
+                title: "แถว5",
+                field: "rowFive",
+                index: index,
+              });
+            }}
+            size="small"
+            type="link"
+          >
+            {value ? value : 0}
+          </Button>
+        );
+      },
     },
     {
       title: "",
@@ -199,7 +293,15 @@ export const FrameBillTable: React.FC<Props> = ({
       key: "id",
       align: "center",
       width: "10%",
-      render: renderRowSubmitButton(form, handleSubmit),
+      // render: renderRowSubmitButton(form, handleSubmit),
+      render: (value, row, index) => {
+        // handleSubmit(values.items[index], row);
+        return (
+          <Button onClick={() => handleSubmit(row)} type="primary">
+            ยืนยัน
+          </Button>
+        );
+      },
     },
   ];
 
@@ -337,6 +439,25 @@ export const FrameBillTable: React.FC<Props> = ({
     },
   ];
 
+  const handleNumpadChange = (val: string) => {
+    // console.log("Current Input:", val);
+  };
+
+  const conFrimeRow = () => {
+    setManagementData({
+      ...managementData,
+      data: managementData.data.map((item, i) =>
+        i === modalRow.index ? { ...item, [modalRow.field]: valueNumpad } : item
+      ),
+    });
+    setModalRow({
+      status: false,
+      title: "",
+      field: "",
+      index: 0,
+    });
+  };
+
   return (
     <div className="p-1 ">
       <div ref={printRef} hidden>
@@ -348,7 +469,7 @@ export const FrameBillTable: React.FC<Props> = ({
         />
       </div>
       <Table
-        virtual
+        // virtual
         dataSource={managementData.data}
         columns={columns}
         scroll={{ y: 400 }}
@@ -391,6 +512,66 @@ export const FrameBillTable: React.FC<Props> = ({
             </Space>
           </Form.Item>
         </Form>
+      </Modal>
+      <Modal
+        title="แก้ใขบิล"
+        closable={{ "aria-label": "Custom Close Button" }}
+        open={isModalOpenUpdateBill}
+        onCancel={() => setIsModalOpenUpdateBill(false)}
+        footer={false}
+      >
+        <Form form={formUpdate} onFinish={handleUpdateNumberCrates}>
+          <div className="m-1">
+            <Table
+              dataSource={dataUpdateBill}
+              columns={columnsBill}
+              scroll={{ y: 400 }}
+              size="small"
+              rowKey={"billId"}
+              pagination={false}
+            />
+          </div>
+          <Form.Item className=" flex justify-end m-0">
+            <Space>
+              <Button onClick={() => setIsModalOpenUpdateBill(false)}>
+                ยกเลิก
+              </Button>
+              <Button htmlType="submit" type="primary">
+                ยืนยัน
+              </Button>
+            </Space>
+          </Form.Item>
+        </Form>
+      </Modal>
+      <Modal
+        title={modalRow.title}
+        closable={{ "aria-label": "Custom Close Button" }}
+        open={modalRow.status}
+        onCancel={() =>
+          setModalRow({
+            status: false,
+            title: "",
+            field: "",
+            index: 0,
+          })
+        }
+        footer={false}
+        width={350}
+      >
+        <Numpad
+          valueNumpad={valueNumpad}
+          setValueNumpad={setValueNumpad}
+          onChange={handleNumpadChange}
+          maxLength={6}
+        />
+        <div className=" flex justify-center mt-4">
+          <Space>
+            <Button danger>ยกเลิก</Button>
+            <Button type="primary" onClick={conFrimeRow}>
+              ยืนยัน
+            </Button>
+          </Space>
+        </div>
       </Modal>
     </div>
   );
