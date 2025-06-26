@@ -1,4 +1,4 @@
-import { formatDate } from "@/utils";
+import { formatDate, formatDateTime } from "@/utils";
 import { Button, Table, TablePaginationConfig } from "antd";
 import Link from "next/link";
 import React from "react";
@@ -34,17 +34,17 @@ const TableReadCheck: React.FC<props> = ({
 
     {
       title: "วันที่สร้าง",
-      dataIndex: "createdAt",
-      key: "createdAt",
+      dataIndex: "createAt",
+      key: "createAt",
       align: "center",
-      render: (date: string) => formatDate(date),
+      render: (date: string) => formatDateTime(date),
     },
     {
       title: "วันที่แก้ไข",
-      dataIndex: "updatedAt",
-      key: "updatedAt",
+      dataIndex: "updateAt",
+      key: "updateAt",
       align: "center",
-      render: (date: string) => formatDate(date),
+      render: (date: string) => formatDateTime(date),
     },
     {
       title: "เส้นทาง",
