@@ -566,7 +566,19 @@ export const FrameBillTable: React.FC<Props> = ({
         />
         <div className=" flex justify-center mt-4">
           <Space>
-            <Button danger>ยกเลิก</Button>
+            <Button
+              danger
+              onClick={() =>
+                setModalRow({
+                  status: false,
+                  title: "",
+                  field: "",
+                  index: 0,
+                })
+              }
+            >
+              ยกเลิก
+            </Button>
             <Button type="primary" onClick={conFrimeRow}>
               ยืนยัน
             </Button>
