@@ -86,7 +86,7 @@ export const groupRolesConfig = {
 
 export const MenuSider = [
   {
-    key: `product`,
+    key: `products`,
     icon: <DashboardOutlined />,
     label: `Product`,
     roles: [groupRolesConfig.admin, groupRolesConfig.product],
@@ -113,6 +113,12 @@ export const MenuSider = [
         key: `products/product-shelf`,
         icon: <ControlOutlined />,
         label: "Product Shelf",
+        roles: [groupRolesConfig.admin, groupRolesConfig.productBarcode],
+      },
+      {
+        key: `products/product-unit`,
+        icon: <ControlOutlined />,
+        label: "Product Unit",
         roles: [groupRolesConfig.admin, groupRolesConfig.productBarcode],
       },
     ],
@@ -172,13 +178,13 @@ export const MenuSider = [
       {
         key: `car-management/cars-activity`,
         icon: <FileTextOutlined />,
-        label: "Cars-Activity",
+        label: "Cars Activity",
         roles: [groupRolesConfig.carActive, groupRolesConfig.admin],
       },
       {
         key: `car-management/cars-activity-log`,
         icon: <FileTextOutlined />,
-        label: "Cars-Activity-log",
+        label: "Cars Activity log",
         roles: [groupRolesConfig.carActiveLog, groupRolesConfig.admin],
       },
     ],
@@ -338,14 +344,21 @@ export const menuSider = (user: any) => {
   });
 };
 
+function replaceSpecialCharactersWithSpace(input: string): string {
+  return input.replace(/[^a-zA-Z0-9]/g, " ");
+}
+
 export const itemBreadcrumbMenu = (pathname: string) => {
   const currentPath = pathname.split("/")[2] ?? pathname.split("/")[1];
   return MenuSider?.filter((menu: any) => menu.key === currentPath).map(
     (item: any) => {
       if (item.children && item.children.length > 1) {
         const currentPath = pathname.split("/")[3];
+
         const childPath = item?.children.find(
-          (x: any) => x.label.toLowerCase() === currentPath.toLocaleLowerCase()
+          (x: any) =>
+            x.label.toLowerCase() ===
+            replaceSpecialCharactersWithSpace(currentPath.toLocaleLowerCase())
         );
         return [
           { title: <Link href={"/page"}>Home</Link> },
