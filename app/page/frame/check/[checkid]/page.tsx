@@ -11,9 +11,8 @@ import {
   TablePaginationConfig,
   UploadFile,
 } from "antd";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import {
-  EuroOutlined,
   ExclamationCircleFilled,
   PrinterOutlined,
 } from "@ant-design/icons";
@@ -42,7 +41,6 @@ export type TmanagementDataCheckById = {
 
 export default function PageCheckById() {
   const { data: session } = useSession();
-  const [form] = Form.useForm();
   const printRef = useRef<HTMLDivElement>(null);
   const [formUpdate] = Form.useForm();
   const params = useParams<{
@@ -185,17 +183,17 @@ export default function PageCheckById() {
     const res = await frameServices.findFrameBillImage(query);
   }
 
-  const handleSubmit = async (events: any, record: any) => {
+  const handleSubmit = async (record: any) => {
     await frameServices.updateListCheck(
       record.fdFrameId,
       record.cusIdMembersoft,
       {
         checkStatus: "COMPLETE",
-        rowpri: events.rowpri ? events.rowpri.toString() : undefined,
-        rowsec: events.rowsec ? events.rowsec.toString() : undefined,
-        rowThree: events.rowThree ? events.rowThree.toString() : undefined,
-        rowFour: events.rowFour ? events.rowFour.toString() : undefined,
-        rowFive: events.rowFive ? events.rowFive.toString() : undefined,
+        rowpri: record.rowpri ? record.rowpri.toString() : undefined,
+        rowsec: record.rowsec ? record.rowsec.toString() : undefined,
+        rowThree: record.rowThree ? record.rowThree.toString() : undefined,
+        rowFour: record.rowFour ? record.rowFour.toString() : undefined,
+        rowFive: record.rowFive ? record.rowFive.toString() : undefined,
         readStatus: null,
       }
     );
@@ -205,7 +203,6 @@ export default function PageCheckById() {
         ...managementData,
         loading: true,
       });
-      form.resetFields();
     } catch (error) {
       console.warn("Validation failed for row", error);
     }
@@ -333,35 +330,31 @@ export default function PageCheckById() {
         {frameData && (
           <FrameDetail frameData={frameData} imageCars={imageCars} key={1} />
         )}
-        <Form form={form}>
-          <FrameBillTable
-            key={2}
-            billSuccess={billSuccess}
-            handdleSelectCar={function (carId: string): void {
-              throw new Error("Function not implemented.");
-            }}
-            handleSetImageCars={function (
-              newFileList: UploadFile<any>[]
-            ): void {
-              throw new Error("Function not implemented.");
-            }}
-            onChangePagination={onChangePagination}
-            managementData={managementData}
-            handleActionBill={handleActionBill}
-            onClickBillModal={onClickBillModal}
-            handleSaveImage={handleSaveImage}
-            handdleDeleteImage={handdleDeleteImage}
-            frameDetailData={frameDetailData}
-            form={form}
-            handleSubmit={handleSubmit}
-            onConfrimFram={onConfrimFram}
-            formUpdate={formUpdate}
-            handleUpdateNumberCrates={handleUpdateNumberCrates}
-            setIsModalOpenUpdateBill={setIsModalOpenUpdateBill}
-            isModalOpenUpdateBill={isModalOpenUpdateBill}
-            printRef={printRef}
-          />
-        </Form>
+        <FrameBillTable
+          key={2}
+          billSuccess={billSuccess}
+          handdleSelectCar={function (carId: string): void {
+            throw new Error("Function not implemented.");
+          }}
+          handleSetImageCars={function (newFileList: UploadFile<any>[]): void {
+            throw new Error("Function not implemented.");
+          }}
+          onChangePagination={onChangePagination}
+          managementData={managementData}
+          handleActionBill={handleActionBill}
+          onClickBillModal={onClickBillModal}
+          handleSaveImage={handleSaveImage}
+          handdleDeleteImage={handdleDeleteImage}
+          frameDetailData={frameDetailData}
+          handleSubmit={handleSubmit}
+          onConfrimFram={onConfrimFram}
+          formUpdate={formUpdate}
+          handleUpdateNumberCrates={handleUpdateNumberCrates}
+          setIsModalOpenUpdateBill={setIsModalOpenUpdateBill}
+          isModalOpenUpdateBill={isModalOpenUpdateBill}
+          printRef={printRef}
+          setManagementData={setManagementData}
+        />
       </Card>
     </Spin>
   );

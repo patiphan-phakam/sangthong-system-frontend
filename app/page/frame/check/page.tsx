@@ -78,7 +78,6 @@ const PagesFrameCheck: React.FC = (): React.ReactElement => {
       skip,
       managementData.params
     );
-    console.log(findAll);
     setManagementData({
       ...managementData,
       loading: false,
