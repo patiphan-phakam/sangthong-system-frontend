@@ -48,7 +48,6 @@ export default function MainLayout({
     return <div className="flex justify-center items-center h-screen"></div>;
   }
 
-  console.log(itemBreadcrumbMenu(pathname));
 
   return (
     <ConfigProvider
