@@ -3,7 +3,7 @@ import {
   TdataTransport,
   TdataTransportCreateDto,
 } from "@/app/page/frame/common";
-import { Button, DatePicker, Form, FormInstance, Select, Space } from "antd";
+import { Button, DatePicker, Form, FormInstance } from "antd";
 import React from "react";
 
 export interface props {
@@ -19,7 +19,6 @@ export const TranspotsFilters: React.FC<props> = ({
   carDetails,
   transportations,
 }): React.ReactElement => {
-  const { RangePicker } = DatePicker;
   return (
     <Form
       form={formFilter}
@@ -66,7 +65,7 @@ export const TranspotsFilters: React.FC<props> = ({
             />
           </Form.Item>
         </div> */}
-        <div>
+        {/* <div>
           <Form.Item<TdataTransportCreateDto>
             label={`วันที่สร้าง`}
             name={`createdAt`}
@@ -74,6 +73,14 @@ export const TranspotsFilters: React.FC<props> = ({
             rules={[{ message: "กรุณากรอก", required: true }]}
           >
             <RangePicker format={"DD/MM/YYYY"} className=" w-full" />
+          </Form.Item>
+        </div> */}
+        <div className=" grid grid-cols-2 gap-2">
+          <Form.Item label="วันที่เริ่ม" name={"startDate"} className=" m-0">
+            <DatePicker className="w-full" allowClear={false} />
+          </Form.Item>
+          <Form.Item label="วันที่สิ้นสุด" name={"endDate"} className=" m-0">
+            <DatePicker className="w-full" allowClear={false} />
           </Form.Item>
         </div>
         <div></div>

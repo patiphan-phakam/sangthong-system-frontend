@@ -82,6 +82,8 @@ export type TbillFilter = {
   storeName?: string;
   billStatus?: string;
   deliveryStatus?: string;
+  startDate?: Date | string;
+  endDate?: Date | string;
 };
 export type TBillProducts = {
   proId: string;

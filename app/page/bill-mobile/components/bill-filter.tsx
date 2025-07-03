@@ -51,19 +51,6 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
             />
           </Form.Item>
         </div>
-        {/* <div>
-          <Form.Item<TbillFilter>
-            name={`date`}
-            className="m-0"
-            label="วันที่"
-            rules={[{ required: true, message: "Please Select" }]}
-          >
-            <RangePicker
-              className="w-full"
-              showTime
-            />
-          </Form.Item>
-        </div> */}
         <div className=" grid grid-cols-2 gap-2">
           <Form.Item
             label="วันที่เริ่ม"

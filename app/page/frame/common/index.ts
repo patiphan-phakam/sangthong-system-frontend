@@ -1,4 +1,5 @@
 import { TablePaginationConfig } from "antd";
+import { Dayjs } from "dayjs";
 
 export type TmanagementDataDescription = {
   pagination: TablePaginationConfig;
@@ -25,6 +26,8 @@ export type TdataTransportCreateDto = {
   carName: string;
   level: number;
   createdAt: string;
+  startDate: any;
+  endDate: any;
 };
 
 export type TdataTransportUpdateDto = TdataTransportCreateDto & {
