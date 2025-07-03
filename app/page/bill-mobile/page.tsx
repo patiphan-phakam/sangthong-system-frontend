@@ -63,10 +63,19 @@ export default function Page() {
   useEffect(() => {
     const saved = localStorage.getItem("search-form");
     if (!saved) {
-      formFilter.setFieldValue("date", [
-        dayjs(new Date()).startOf("date").subtract(3, "day"),
-        dayjs(new Date()).endOf("date").add(3, "day"),
-      ]);
+      // formFilter.setFieldValue("date", [
+      //   dayjs(new Date()).startOf("date").subtract(3, "day"),
+      //   dayjs(new Date()).endOf("date").add(3, "day"),
+      // ]);
+      formFilter.setFieldValue(
+        "startDate",
+        dayjs(new Date()).startOf("date").subtract(3, "day")
+      );
+
+      formFilter.setFieldValue(
+        "endDate",
+        dayjs(new Date()).endOf("date").add(3, "day")
+      );
       formFilter.setFieldValue("rangeDate", "threedays");
       setManagementData({
         ...managementData,
@@ -77,7 +86,10 @@ export default function Page() {
       const searchJson = JSON.parse(saved);
       if (searchJson.rangeDate) {
         const newDate = getRangeDate(searchJson.rangeDate);
-        searchJson["date"] = newDate;
+        if (newDate) {
+          searchJson["startDate"] = newDate[0];
+          searchJson["endDate"] = newDate[1];
+        }
       }
       formFilter.setFieldsValue(searchJson);
       setManagementData({

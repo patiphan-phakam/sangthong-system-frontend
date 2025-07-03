@@ -1,19 +1,14 @@
 import {
   Button,
   DatePicker,
-  DatePickerProps,
   Form,
   FormInstance,
   Input,
-  Modal,
   Select,
-  Space,
   Tag,
-  TimePicker,
-  TimePickerProps,
 } from "antd";
-import React, { useEffect, useState } from "react";
-import { TbillFilter, TdataBillCreateDto, TmanagementData } from "../common";
+import React from "react";
+import { TbillFilter } from "../common";
 import { optionsDateFilter, TypeDateFilter } from "@/app/common";
 import { getRangeDate } from "@/utils";
 
@@ -21,12 +16,14 @@ type Props = {
   formFilter: FormInstance;
   onFilter: (event: TbillFilter) => void;
 };
-const { RangePicker } = DatePicker;
 
 export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
   const onChangTypeDateFilter = async (event: TypeDateFilter) => {
     const range = getRangeDate(event);
-    formFilter.setFieldValue("date", range);
+    if (range) {
+      formFilter.setFieldValue("startDate", range[0]);
+      formFilter.setFieldValue("endDate", range[1]);
+    }
   };
   // const filterFormat = (value: TbillFilter) => {
   //   const filter = {
@@ -50,12 +47,11 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
             <Select
               onChange={onChangTypeDateFilter}
               placeholder="Choose Date"
-              // allowClear
               options={optionsDateFilter}
             />
           </Form.Item>
         </div>
-        <div>
+        {/* <div>
           <Form.Item<TbillFilter>
             name={`date`}
             className="m-0"
@@ -64,9 +60,26 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
           >
             <RangePicker
               className="w-full"
-              //  allowClear
               showTime
             />
+          </Form.Item>
+        </div> */}
+        <div className=" grid grid-cols-2 gap-2">
+          <Form.Item
+            label="วันที่เริ่ม"
+            name={"startDate"}
+            className=" m-0"
+            rules={[{ required: true, message: "Please Select" }]}
+          >
+            <DatePicker className="w-full" allowClear={false} />
+          </Form.Item>
+          <Form.Item
+            label="วันที่สิ้นสุด"
+            name={"endDate"}
+            className=" m-0"
+            rules={[{ required: true, message: "Please Select" }]}
+          >
+            <DatePicker className="w-full" allowClear={false} />
           </Form.Item>
         </div>
         <div>
