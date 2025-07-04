@@ -44,6 +44,10 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
     if (loading) fecthData();
   }, [loading, onFilters]);
   useEffect(() => {
+    formDetail.setFieldValue("createdAt", [
+      dayjs().startOf("day"),
+      dayjs().endOf("day"),
+    ]);
     fecthMasterData();
   }, []);
 
