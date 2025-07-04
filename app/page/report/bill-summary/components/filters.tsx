@@ -14,7 +14,6 @@ const FiltersReportBillSummary: React.FC<props> = ({
   dropdownUser,
   onFilter,
 }): React.ReactElement => {
-
   const onChangTypeDateFilter = async (event: any) => {
     const range = getRangeDate(event);
     if (range) {
@@ -31,7 +30,7 @@ const FiltersReportBillSummary: React.FC<props> = ({
               name={"rangeDate"}
               className="m-0"
               label="ช่วงเวลา"
-              required
+              rules={[{ required: true }]}
             >
               <Select
                 onChange={onChangTypeDateFilter}
@@ -55,7 +54,7 @@ const FiltersReportBillSummary: React.FC<props> = ({
               name={`userId`}
               className="m-0"
               label="	ชื่อพนักงาน"
-              required
+              rules={[{ required: true }]}
             >
               <Select
                 showSearch

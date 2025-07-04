@@ -52,7 +52,7 @@ export default function ProductPage() {
           dayjs(new Date()).endOf("date"),
         ],
       },
-      loading: true,
+      loading: false,
       dataReportBill: [],
       dataReportBillCount: 0,
     });
@@ -71,16 +71,10 @@ export default function ProductPage() {
   const [modalApiStatus, setModalApiStatus] = useState<boolean>(false);
 
   useEffect(() => {
-    formFilter.setFieldValue("date", [
-      dayjs(new Date()).startOf("date"),
-      dayjs(new Date()).endOf("date"),
-    ]);
-    formFilter.setFieldValue("rangeDate", "toDay");
-  }, []);
-
-  useEffect(() => {
     masterData();
-    featchData();
+    if (managementData.loading) {
+      featchData();
+    }
   }, [managementData.loading]);
 
   const onClickDetail = async (billId: string) => {
@@ -132,7 +126,7 @@ export default function ProductPage() {
   const onFilter = async (event: TFilterReport) => {
     setManagementData({
       ...managementData,
-      params: event,
+      params: { ...event, date: [event.startDate, event.endDate] },
       loading: true,
       pagination: { ...managementData.pagination, current: 1 },
     });
