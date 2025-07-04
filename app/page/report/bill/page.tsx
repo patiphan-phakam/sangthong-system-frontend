@@ -124,6 +124,13 @@ export default function ProductPage() {
   };
 
   const onFilter = async (event: TFilterReport) => {
+    if (event.startDate && event.endDate) {
+      const start = event.startDate;
+      const end = event.endDate;
+      if (start > end) {
+        return message.warning("กรุณาเลือกวันที่เริ่ม น้อยกว่า วันที่สิ้นสุด");
+      }
+    }
     setManagementData({
       ...managementData,
       params: { ...event, date: [event.startDate, event.endDate] },

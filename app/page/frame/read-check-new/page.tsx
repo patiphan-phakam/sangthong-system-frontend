@@ -6,13 +6,13 @@ import FrameServices from "../services/index.service";
 import { TransportationRouteListCheck } from "../common";
 import TableReadCheck from "./components/table";
 import { FiltersReadCheck } from "./components/filters";
-import dayjs from "dayjs";
+import dayjs, { Dayjs } from "dayjs";
 
 const ReadCheckPage: React.FC = (): React.ReactElement => {
   const [formDetail] = Form.useForm();
   const useAxiosAuth = UseAxiosAuth();
   const frameservices = FrameServices(useAxiosAuth);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(false);
   const [onFilters, setOnFilters] = useState<{
     tptlName: { contains: string };
     createdAt: {
@@ -76,18 +76,31 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
     setOptionsTrasportion(transportationsOptions);
   };
 
-  const onFilter = (event: { tptlName: string; createdAt: string }) => {
-    const { tptlName, createdAt } = event;
+  const onFilter = (event: {
+    tptlName: string;
+    startDate: Dayjs;
+    endDate: Dayjs;
+  }) => {
+    const { tptlName, startDate, endDate } = event;
     let params: any = {};
     if (tptlName) {
       params = { ...params, tptlName: { contains: event.tptlName } };
     }
-    if (createdAt && createdAt[0] && createdAt[1]) {
+    if (startDate && endDate) {
+      if (event.startDate && event.endDate) {
+        const start = event.startDate;
+        const end = event.endDate;
+        if (start > end) {
+          return message.warning(
+            "กรุณาเลือกวันที่เริ่ม น้อยกว่า วันที่สิ้นสุด"
+          );
+        }
+      }
       params = {
         ...params,
         createdAt: {
-          gte: dayjs(event.createdAt[0]).startOf("day").toISOString(),
-          lte: dayjs(event.createdAt[1]).endOf("day").toISOString(),
+          gte: dayjs(startDate).startOf("day").toISOString(),
+          lte: dayjs(endDate).endOf("day").toISOString(),
         },
       };
     }

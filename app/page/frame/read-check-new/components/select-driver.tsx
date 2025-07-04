@@ -16,14 +16,13 @@ import {
   TransportationRouteListCheckDetail,
 } from "../../common";
 import { RcFile, UploadFile, UploadProps } from "antd/es/upload";
-import dayjs from "dayjs";
+import dayjs, { Dayjs } from "dayjs";
 import isBetween from "dayjs/plugin/isBetween";
-import { PlusOutlined } from "@ant-design/icons";
 dayjs.extend(isBetween);
 
 export interface props {
   optionsTrasportion: any;
-  onFilter: (value: { trid: string; createdAt: string }) => void;
+  onFilter: (value: { trid: string; startDate: Dayjs; endDate: Dayjs }) => void;
   transPortData: { data: TransportationRouteListCheckDetail[]; total: number };
   pagination: any;
   onChangePagination: (pagination: TablePaginationConfig) => void;
@@ -296,26 +295,26 @@ const TableReadcheck: React.FC<props> = ({
         layout="vertical"
         name="frameForm"
         onFinish={onFilter}
-        initialValues={{
-          createdAt: [
-            dayjs(new Date()).startOf("date"),
-            dayjs(new Date()).endOf("date"),
-          ],
-        }}
       >
         <div className=" grid md:grid-cols-4   gap-2">
-          <Form.Item<any>
-            label={`วันที่สร้าง`}
-            name={`createdAt`}
-            className="m-0"
-            rules={[{ required: true, message: "กรุณาเลือก" }]}
-          >
-            <RangePicker
-              format={"DD/MM/YYYY"}
-              className=" w-full"
-              onChange={checktrnlineDropdown}
-            />
-          </Form.Item>
+          <div className=" grid grid-cols-2 gap-2">
+            <Form.Item
+              label="วันที่เริ่ม"
+              name={"startDate"}
+              className=" m-0"
+              rules={[{ required: true, message: "กรุณาเลือก" }]}
+            >
+              <DatePicker className="w-full" allowClear />
+            </Form.Item>
+            <Form.Item
+              label="วันที่สิ้นสุด"
+              name={"endDate"}
+              className=" m-0"
+              rules={[{ required: true, message: "กรุณาเลือก" }]}
+            >
+              <DatePicker className="w-full" allowClear />
+            </Form.Item>
+          </div>
           <div>
             <Form.Item<any>
               label={`สายขนส่ง :`}
