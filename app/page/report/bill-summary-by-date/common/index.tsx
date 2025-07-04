@@ -1,3 +1,5 @@
+import { Dayjs } from "dayjs";
+
 export type ITypeBillSummary = {
   bsdId: string;
   check: string;
@@ -11,6 +13,8 @@ export type ITypeBillSummary = {
   userId: string;
   withdraw: string;
   withdrawItem: number;
+  startDate: string;
+  endDate:  string;
   user: {
     userId: string;
     firstName: string;

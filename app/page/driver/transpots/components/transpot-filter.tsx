@@ -65,16 +65,6 @@ export const TranspotsFilters: React.FC<props> = ({
             />
           </Form.Item>
         </div> */}
-        {/* <div>
-          <Form.Item<TdataTransportCreateDto>
-            label={`วันที่สร้าง`}
-            name={`createdAt`}
-            className="m-0"
-            rules={[{ message: "กรุณากรอก", required: true }]}
-          >
-            <RangePicker format={"DD/MM/YYYY"} className=" w-full" />
-          </Form.Item>
-        </div> */}
         <div className=" grid grid-cols-2 gap-2">
           <Form.Item label="วันที่เริ่ม" name={"startDate"} className=" m-0">
             <DatePicker className="w-full" allowClear={false} />

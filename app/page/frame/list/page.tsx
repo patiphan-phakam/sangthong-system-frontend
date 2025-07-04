@@ -1,5 +1,5 @@
 "use client";
-import { Card, TablePaginationConfig } from "antd";
+import { Card, message, TablePaginationConfig } from "antd";
 import React, { useEffect, useState } from "react";
 import { FrameDescriptionFilter } from "./components/frame-desciption-filters";
 import { FrameDescriptionTable } from "./components/frame-description-table";
@@ -45,7 +45,7 @@ const TableDetailFrame: React.FC = (): React.ReactElement => {
         },
       },
       titleModal: "",
-      loading: true,
+      loading: false,
       statusModal: false,
       dataTransport: [],
       dataTransportCount: 0,
@@ -97,12 +97,17 @@ const TableDetailFrame: React.FC = (): React.ReactElement => {
     if (event.carName) {
       params = { ...params, carName: { contains: event.carName } };
     }
-    if (event.createdAt && event.createdAt[0] && event.createdAt[1]) {
+    if (event.startDate && event.endDate) {
+      const start = event.startDate;
+      const end = event.endDate;
+      if (start > end) {
+        return message.warning("กรุณาเลือกวันที่เริ่ม น้อยกว่า วันที่สิ้นสุด");
+      }
       params = {
         ...params,
         createdAt: {
-          gte: dayjs(event.createdAt[0]).startOf("day").toISOString(),
-          lte: dayjs(event.createdAt[1]).endOf("day").toISOString(),
+          gte: dayjs(event.startDate).startOf("day").toISOString(),
+          lte: dayjs(event.endDate).endOf("day").toISOString(),
         },
       };
     }

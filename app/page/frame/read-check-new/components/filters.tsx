@@ -1,7 +1,8 @@
-import { Button, DatePicker, Form, FormInstance, Select, Space } from "antd";
+import { Button, DatePicker, Form, FormInstance, Select } from "antd";
+import { Dayjs } from "dayjs";
 import React from "react";
 export interface props {
-  onFilter: (value: { tptlName: string; createdAt: string }) => void;
+  onFilter: (value: { tptlName: string; startDate: Dayjs; endDate: Dayjs }) => void;
   formDetail: FormInstance;
   optionsTrasportion: any;
 }
@@ -11,7 +12,6 @@ export const FiltersReadCheck: React.FC<props> = ({
   formDetail,
   optionsTrasportion,
 }) => {
-  const { RangePicker } = DatePicker;
   return (
     <Form
       form={formDetail}
@@ -20,14 +20,22 @@ export const FiltersReadCheck: React.FC<props> = ({
       name="framForm"
     >
       <div className=" grid md:grid-cols-4   gap-2">
-        <div>
+        <div className=" grid grid-cols-2 gap-2">
           <Form.Item
-            label={`วันที่สร้าง`}
-            name={`createdAt`}
-            className="m-0"
-            rules={[{ required: true, message: "โปรดเลือกวันที่สร้าง!" }]}
+            label="วันที่เริ่ม"
+            name={"startDate"}
+            className=" m-0"
+            rules={[{ required: true, message: "กรุณาเลือก" }]}
           >
-            <RangePicker format={"DD/MM/YYYY"} className=" w-full" />
+            <DatePicker className="w-full" allowClear />
+          </Form.Item>
+          <Form.Item
+            label="วันที่สิ้นสุด"
+            name={"endDate"}
+            className=" m-0"
+            rules={[{ required: true, message: "กรุณาเลือก" }]}
+          >
+            <DatePicker className="w-full" allowClear />
           </Form.Item>
         </div>
         <div>

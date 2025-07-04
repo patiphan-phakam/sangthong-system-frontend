@@ -35,20 +35,53 @@ const DriverDetailTable: React.FC<props> = ({
   };
   const columns: TableColumnsType<TDriverDetail> = [
     {
+      title: "Action",
+      dataIndex: "id",
+      key: "id",
+      width: 50,
+      render: (value, record, index) => (
+        <>
+          <Button type="link" onClick={() => onActionDriverDetaill(record)}>
+            เลือก
+          </Button>
+        </>
+      ),
+    },
+    {
+      title: "ลายเซ็นต์",
+      dataIndex: "id",
+      key: "id",
+      width: 50,
+      render: (value, record, index) => (
+        <>
+          <Button type="link" onClick={() => onShowSignature(record)}>
+            แสดง
+          </Button>
+        </>
+      ),
+    },
+    {
       title: "No.",
       dataIndex: "id",
       key: "id",
       align: "center",
       render: (value, record, index) => index + 1,
+      width: 50,
     },
     // { title: "รหัสบิล", dataIndex: "billId", key: "billId" },
     // { title: "ชื่อลูกค้า", dataIndex: "cusName", key: "cusName" },
     {
+      width: 50,
       title: "รหัสร้าน",
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
     },
-    { title: "ชื่อร้านค้า", dataIndex: "storeName", key: "storeName" },
+    {
+      title: "ชื่อร้านค้า",
+      dataIndex: "storeName",
+      key: "storeName",
+      width: 100,
+    },
     {
       title: "Map",
       dataIndex: "latitude",
@@ -186,30 +219,6 @@ const DriverDetailTable: React.FC<props> = ({
       title: "กรอกคืนของ",
       dataIndex: "return",
       key: "return",
-    },
-    {
-      title: "ลายเซ็นต์",
-      dataIndex: "id",
-      key: "id",
-      render: (value, record, index) => (
-        <>
-          <Button type="primary" onClick={() => onShowSignature(record)}>
-            แสดง
-          </Button>
-        </>
-      ),
-    },
-    {
-      title: "Action",
-      dataIndex: "id",
-      key: "id",
-      render: (value, record, index) => (
-        <>
-          <Button type="primary" onClick={() => onActionDriverDetaill(record)}>
-            เลือก
-          </Button>
-        </>
-      ),
     },
   ];
   return (

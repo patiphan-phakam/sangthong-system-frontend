@@ -4,6 +4,7 @@ import {
 } from "@/app/page/frame/common";
 import { formatDate, formatDateTimeTh } from "@/utils";
 import { Button, Table, TablePaginationConfig } from "antd";
+import { ColumnsType } from "antd/es/table";
 import Link from "next/link";
 import React from "react";
 
@@ -22,30 +23,71 @@ const TranspotsTables: React.FC<props> = ({
   onShowList,
   onChooseTranspot,
 }): React.ReactElement => {
-  const columns: any = [
+  const columns: ColumnsType<any> = [
     {
-      title: "ลำดับ",
-      dataIndex: "name",
-      key: "name",
+      title: "ดำเนินการ",
+      dataIndex: "trid",
+      key: "trid",
       align: "center",
+      width: 50,
       render: (
-        id: number,
+        transpotid: string,
         record: TransportationRouteListCheck,
         index: number
-      ) =>
-        pagination.current && pagination.pageSize
-          ? (pagination.current - 1) * pagination.pageSize + index + 1
-          : "",
+      ) => (
+        <Button type="link" onClick={() => onChooseTranspot(record)}>
+          เลือก
+        </Button>
+      ),
+    },
+    {
+      title: "เช็ครายการ",
+      dataIndex: "trid",
+      key: "trid",
+      align: "center",
+      width: 50,
+      render: (
+        trid: string,
+        record: TransportationRouteListCheck,
+        index: number
+      ) => (
+        <Button type="link" onClick={() => onShowList(trid)}>
+          แสดง
+        </Button>
+      ),
+    },
+    // {
+    //   title: "ลำดับ",
+    //   dataIndex: "name",
+    //   key: "name",
+    //   align: "center",
+    //   render: (
+    //     id: number,
+    //     record: TransportationRouteListCheck,
+    //     index: number
+    //   ) =>
+    //     pagination.current && pagination.pageSize
+    //       ? (pagination.current - 1) * pagination.pageSize + index + 1
+    //       : "",
+    // },
+    {
+      title: "วันที่สร้าง",
+      dataIndex: "createAt",
+      key: "createAt",
+      width: 100,
+      render: (date: string) => formatDateTimeTh(date),
     },
     {
       title: "สายขนส่ง",
       dataIndex: "detailnames",
       key: "detailnames",
+      width: 100,
     },
     {
       title: "รถ",
       dataIndex: "carName",
       key: "carName",
+      width: 100,
     },
     // {
     //   title: "จำนวนชิ้น",
@@ -57,42 +99,6 @@ const TranspotsTables: React.FC<props> = ({
     //   dataIndex: "cratesNum",
     //   key: "cratesNum",
     // },
-    {
-      title: "วันที่สร้าง",
-      dataIndex: "createAt",
-      key: "createAt",
-      render: (date: string) => formatDateTimeTh(date),
-    },
-    {
-      title: "เช็ครายการ",
-      dataIndex: "trid",
-      key: "trid",
-      align: "center",
-      render: (
-        trid: string,
-        record: TransportationRouteListCheck,
-        index: number
-      ) => (
-        <Button type="link" onClick={() => onShowList(trid)}>
-          แสดง
-        </Button>
-      ),
-    },
-    {
-      title: "ดำเนินการ",
-      dataIndex: "trid",
-      key: "trid",
-      align: "center",
-      render: (
-        transpotid: string,
-        record: TransportationRouteListCheck,
-        index: number
-      ) => (
-        <Button type="link" onClick={() => onChooseTranspot(record)}>
-          เลือก
-        </Button>
-      ),
-    },
   ];
   return (
     <div>
