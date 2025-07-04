@@ -43,10 +43,10 @@ const FiltersReportBillSummary: React.FC<props> = ({
           </div>
           <div className=" grid grid-cols-2 gap-2">
             <Form.Item label="วันที่เริ่ม" name={"startDate"} className=" m-0">
-              <DatePicker className="w-full" allowClear={false} />
+              <DatePicker className="w-full" allowClear />
             </Form.Item>
             <Form.Item label="วันที่สิ้นสุด" name={"endDate"} className=" m-0">
-              <DatePicker className="w-full" allowClear={false} />
+              <DatePicker className="w-full" allowClear />
             </Form.Item>
           </div>
           <div>
