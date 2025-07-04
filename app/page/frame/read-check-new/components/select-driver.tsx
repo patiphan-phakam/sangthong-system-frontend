@@ -49,9 +49,6 @@ const TableReadcheck: React.FC<props> = ({
   updateStatusFrameDetail,
   formDetail,
 }): React.ReactElement => {
-  console.log(transPortData.data);
-
-  const { RangePicker } = DatePicker;
   const [filteredOptions, setFilteredOptions] = useState([]);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewImage, setPreviewImage] = useState("");

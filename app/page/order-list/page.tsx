@@ -21,7 +21,7 @@ export default function Page() {
     },
     params: {},
     titleModal: "",
-    loading: true,
+    loading: false,
     statusModal: false,
     orders: [],
     orderCount: 0,
