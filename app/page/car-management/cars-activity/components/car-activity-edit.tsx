@@ -60,7 +60,7 @@ export const CarActivityEdit: React.FC<props> = ({
             <Select
               placeholder="โปรดเลือก"
               options={[
-                { value: "day", label: "ระยะเวลา" },
+                { value: "month", label: "ระยะเวลา" },
                 { value: "miles", label: "เลขไมล์" },
               ]}
               onChange={(e) => {
