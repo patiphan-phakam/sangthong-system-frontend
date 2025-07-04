@@ -14,12 +14,14 @@ const FiltersReportBillSummary: React.FC<props> = ({
   dropdownUser,
   onFilter,
 }): React.ReactElement => {
-  const { RangePicker } = DatePicker;
-
   const onChangTypeDateFilter = async (event: any) => {
     const range = getRangeDate(event);
-    formFilter.setFieldValue("date", range);
+    if (range) {
+      formFilter.setFieldValue("startDate", range[0]);
+      formFilter.setFieldValue("endDate", range[1]);
+    }
   };
+
   return (
     <div>
       <Form form={formFilter} onFinish={onFilter} layout="vertical">
@@ -39,9 +41,12 @@ const FiltersReportBillSummary: React.FC<props> = ({
               />
             </Form.Item>
           </div>
-          <div>
-            <Form.Item name={`date`} className="m-0" label="วันที่" required>
-              <RangePicker className="w-full" allowClear showTime />
+          <div className=" grid grid-cols-2 gap-2">
+            <Form.Item label="วันที่เริ่ม" name={"startDate"} className=" m-0">
+              <DatePicker className="w-full" allowClear={false} />
+            </Form.Item>
+            <Form.Item label="วันที่สิ้นสุด" name={"endDate"} className=" m-0">
+              <DatePicker className="w-full" allowClear={false} />
             </Form.Item>
           </div>
           <div>
