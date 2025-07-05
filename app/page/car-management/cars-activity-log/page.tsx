@@ -21,6 +21,7 @@ import { CarActivityLogEdit } from "./components/car-activity-log-edit";
 import CarManagementService from "../cars/services";
 import CarActivityService from "../cars-activity/services";
 import UserServices from "../../users-management/users/services/index.service";
+import { ITypeCar } from "../cars/common";
 
 const page = () => {
   const [formAdd] = Form.useForm();
@@ -37,7 +38,7 @@ const page = () => {
   const [openModalEdit, setOpenModalEdit] = useState<boolean>(false);
   const [dataSource, setDataSource] = useState<ITypeCarActivitylog[]>([]);
   const [optionsCars, setOptionsCars] = useState<
-    { value: string; label: string }[]
+    { value: string; label: string; carMiles: number }[]
   >([]);
   const [optionsActivity, setOptionsActivity] = useState<
     { value: string; label: string }[]
@@ -80,8 +81,12 @@ const page = () => {
   };
   const fecthdataCar = async () => {
     const resultCar = await carmanagementservice.findAllCar();
-    const options = resultCar.map((event: any) => {
-      return { value: event.carId, label: event.carName };
+    const options = resultCar.map((event: ITypeCar) => {
+      return {
+        value: event.carId,
+        label: event.carName,
+        carMiles: event.carMileage ? event.carMileage : 0,
+      };
     });
     setOptionsCars(options);
   };
@@ -123,6 +128,7 @@ const page = () => {
     const result = await caractivitylogservice.create({
       ...form,
       carName: carname ? carname.label : "",
+      carMiles: carname ? String(carname.carMiles) : "",
       username: username ? username.label : "",
       activityName: caractivity ? caractivity.label : "",
     });
@@ -144,6 +150,7 @@ const page = () => {
       {
         ...form,
         carName: carname ? carname.label : "",
+        carMiles: carname ? String(carname.carMiles) : "",
         username: username ? username.label : "",
         activityName: caractivity ? caractivity.label : "",
       }

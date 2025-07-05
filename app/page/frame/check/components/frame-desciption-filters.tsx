@@ -22,7 +22,6 @@ export const FrameDescriptionFilter: React.FC<Props> = ({
   onFilter,
   carDetails,
 }) => {
-  const { RangePicker } = DatePicker;
   return (
     <Form
       form={formFilter}
@@ -31,32 +30,22 @@ export const FrameDescriptionFilter: React.FC<Props> = ({
       name="framForm"
     >
       <div className=" grid md:grid-cols-4   gap-2">
-        {/* <div>
-          <Form.Item<TdataTransportCreateDto>
-            label={`รถยนต์`}
-            name={`carName`}
-            className="m-0"
+        <div className=" grid grid-cols-2 gap-2">
+          <Form.Item
+            label="วันที่เริ่ม"
+            name={"startDate"}
+            className=" m-0"
+            rules={[{ required: true, message: "กรุณาเลือก" }]}
           >
-            <Select
-              placeholder={`Please Select`}
-              optionFilterProp="label"
-              showSearch
-              allowClear
-              options={carDetails?.map((car, index) => ({
-                key: index,
-                value: car.carName,
-                label: car.carName,
-              }))}
-            />
+            <DatePicker className="w-full" allowClear />
           </Form.Item>
-        </div> */}
-        <div>
-          <Form.Item<TdataTransportCreateDto>
-            label={`วันที่สร้าง`}
-            name={`createdAt`}
-            className="m-0"
+          <Form.Item
+            label="วันที่สิ้นสุด"
+            name={"endDate"}
+            className=" m-0"
+            rules={[{ required: true, message: "กรุณาเลือก" }]}
           >
-            <RangePicker format={"DD/MM/YYYY"} className=" w-full" />
+            <DatePicker className="w-full" allowClear />
           </Form.Item>
         </div>
         <div>
