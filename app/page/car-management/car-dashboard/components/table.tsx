@@ -1,28 +1,16 @@
-import { formatDateTimeTh } from "@/utils";
+import { formatDateTh, formatDateTimeTh } from "@/utils";
 import { Table, Tag } from "antd";
 import React from "react";
+import { ITypeDashboardCar } from "../common";
+import { validatesStatus } from "../../utils";
+import dayjs from "dayjs";
 
 export interface props {
-  data: {
-    carBrand: string;
-    carId: string;
-    carMileage: number;
-    carModel: string;
-    carName: string;
-    carRegistration: string;
-    carStart: string;
-    checkStatus: string;
-    createAt: string | Date;
-    id: number;
-    nextCheck: number | null;
-    nextDue: Date | null;
-    status: boolean;
-    updateAt: string | Date;
-  }[];
+  data: ITypeDashboardCar[];
 }
 
 const TablePage: React.FC<props> = ({ data }) => {
-  const columns = [
+  const columns: any = [
     {
       title: "ทะเบียนรถ",
       dataIndex: "carRegistration",
@@ -32,26 +20,7 @@ const TablePage: React.FC<props> = ({ data }) => {
       title: "ยี่ห้อ / รุ่น",
       dataIndex: "brand",
       key: "carBrand",
-      render: (
-        e: string,
-        record: {
-          carBrand: string;
-          carId: string;
-          carMileage: number;
-          carModel: string;
-          carName: string;
-          carRegistration: string;
-          carStart: string;
-          checkStatus: string;
-          createAt: string | Date;
-          id: number;
-          nextCheck: number | null;
-          nextDue: Date | null;
-          status: boolean;
-          updateAt: string | Date;
-        },
-        index: number
-      ) => {
+      render: (e: string, record: ITypeDashboardCar, index: number) => {
         return `${record.carBrand} / ${record.carName}`;
       },
     },
@@ -63,72 +32,37 @@ const TablePage: React.FC<props> = ({ data }) => {
         if (!e) {
           return "-";
         }
-        return formatDateTimeTh(e);
+        return formatDateTh(e);
       },
     },
     {
-      title: "รอบถัดไป",
+      title: "กำหนดถัดไป",
       dataIndex: "nextCheck",
       key: "nextCheck",
-      render: (
-        _: string,
-        record: {
-          carBrand: string;
-          carId: string;
-          carMileage: number;
-          carModel: string;
-          carName: string;
-          carRegistration: string;
-          carStart: string;
-          checkStatus: string;
-          createAt: string | Date;
-          id: number;
-          nextCheck: number | null;
-          nextDue: Date | null;
-          status: boolean;
-          updateAt: string | Date;
-        }
-      ) => {
-        let color = "default";
-        let text = "normal";
-
-        const nextCheck =
-          record.nextCheck !== null ? Number(record.nextCheck) : null;
-        const nextDue = record.nextDue !== null ? Number(record.nextDue) : null;
-
-        // ครบกำหนดพอดี
-        if (nextCheck === 0 || nextDue === 0) {
-          color = "volcano";
-          text = "due";
-        }
-        // ใกล้ถึงรอบ
-        else if (
-          (nextCheck !== null && nextCheck > 0 && nextCheck <= 1000) ||
-          (nextDue !== null && nextDue > 0 && nextDue <= 30)
-        ) {
-          color = "gold";
-          text = "soon";
-        }
-        // เกินกำหนด
-        else if (
-          (nextCheck !== null && nextCheck < 0) ||
-          (nextDue !== null && nextDue < 0)
-        ) {
-          color = "red";
-          text = "overdue";
-        }
-
-        return <Tag color={color}>{text}</Tag>;
+      render: (_: string, record: ITypeDashboardCar) => {
+        if (!record.type) return "-";
+        return record.type && record.type === "month"
+          ? `${formatDateTh(record.nextDue as any)}`
+          : `${record.nextCheck} กิโลเมตร`;
       },
     },
+    {
+      title: "สถานะ",
+      dataIndex: "nextCheck",
+      key: "nextCheck",
+      align: "center",
+      render: (_: string, record: ITypeDashboardCar) => validatesStatus(record),
+    },
+    ,
   ];
   return (
     <div>
       <Table
         columns={columns}
         dataSource={data}
-        pagination={false}
+        // pagination={false}
         size="small"
+        scroll={{ x: "max-content" }}
         rowKey={(e) => e.id}
       />
     </div>

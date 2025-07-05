@@ -1,14 +1,14 @@
 "use client";
-import useAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import React, { useEffect, useState } from "react";
-import CarDashboardService from "./services";
-
 import { Card, Col, Row, Typography } from "antd";
+import useAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import dayjs from "dayjs";
 import AlertPage from "./components/alert";
 import TablePage from "./components/table";
 import CaountsPage from "./components/counts";
 import ChartPage from "./components/chart";
+import CarDashboardService from "./services";
+import { ITypeDashboardCar } from "./common";
 
 const { Title } = Typography;
 
@@ -17,22 +17,7 @@ export default function Page() {
   const cardashboardservice = CarDashboardService(useAuth);
   const [loading, setLoading] = useState<boolean>(true);
   const [dataManage, setDataManage] = useState<{
-    data: {
-      carBrand: string;
-      carId: string;
-      carMileage: number;
-      carModel: string;
-      carName: string;
-      carRegistration: string;
-      carStart: string;
-      checkStatus: string;
-      createAt: string | Date;
-      id: number;
-      nextCheck: number | null;
-      nextDue: Date | null;
-      status: boolean;
-      updateAt: string | Date;
-    }[];
+    data: ITypeDashboardCar[];
     count: number;
     countUse: number;
     findOver: number;
@@ -74,7 +59,7 @@ export default function Page() {
   return (
     <div>
       <div className="p-4 md:p-6 lg:p-10 bg-gray-50 min-h-screen">
-        <Title level={3}>Dashbaord Cars</Title>
+        <Title level={3}>{`Dashbaord Cars`}</Title>
         <CaountsPage dataManage={dataManage} />
         <Card title="แจ้งเตือน" className="mb-6">
           <AlertPage />

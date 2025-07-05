@@ -1,24 +1,10 @@
 import { Card, Col, Row } from "antd";
 import React from "react";
+import { ITypeDashboardCar } from "../common";
 
 export interface props {
   dataManage: {
-    data: {
-      carBrand: string;
-      carId: string;
-      carMileage: number;
-      carModel: string;
-      carName: string;
-      carRegistration: string;
-      carStart: string;
-      checkStatus: string;
-      createAt: string | Date;
-      id: number;
-      nextCheck: number | null;
-      nextDue: Date | null;
-      status: boolean;
-      updateAt: string | Date;
-    }[];
+    data: ITypeDashboardCar[];
     count: number;
     countUse: number;
     findOver: number;

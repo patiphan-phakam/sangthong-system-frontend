@@ -1,24 +1,10 @@
 import { message } from "antd";
 import { AxiosInstance } from "axios";
 import { ITypeCar } from "../../cars/common";
+import { ITypeDashboardCar } from "../common";
 export interface ITCarDashboardServices {
   findAll: () => Promise<{
-    carsWithDueStatus: {
-      carBrand: string;
-      carId: string;
-      carMileage: number;
-      carModel: string;
-      carName: string;
-      carRegistration: string;
-      carStart: string;
-      checkStatus: string;
-      createAt: string | Date;
-      id: number;
-      nextCheck: number | null;
-      nextDue: Date | null;
-      status: boolean;
-      updateAt: string | Date;
-    }[];
+    carsWithDueStatus: ITypeDashboardCar[];
     carCount: number;
     carStatus: number;
   }>;
