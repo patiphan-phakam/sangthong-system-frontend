@@ -62,17 +62,19 @@ export default function Page() {
         <Title level={3}>{`Dashbaord Cars`}</Title>
         <CaountsPage dataManage={dataManage} />
         <Card title="แจ้งเตือน" className="mb-6">
-          <AlertPage />
+          <AlertPage data={dataManage.data} />
         </Card>
         <Row gutter={16}>
-          <Col xs={24} lg={12}>
+          <Col xs={24} lg={16}>
             <Card title="รายการรถที่ถึงรอบตรวจสภาพ">
               <TablePage data={dataManage.data} />
             </Card>
           </Col>
-          <Col xs={24} lg={12}>
+          <Col xs={24} lg={8}>
             <Card title="แนวโน้มการตรวจสภาพ">
-              <ChartPage />
+              {dataManage.data.length > 0 ? (
+                <ChartPage data={dataManage.data} />
+              ) : null}
             </Card>
           </Col>
         </Row>
