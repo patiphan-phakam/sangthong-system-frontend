@@ -12,10 +12,7 @@ import {
   UploadFile,
 } from "antd";
 import { useParams } from "next/navigation";
-import {
-  ExclamationCircleFilled,
-  PrinterOutlined,
-} from "@ant-design/icons";
+import { ExclamationCircleFilled, PrinterOutlined } from "@ant-design/icons";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import FrameService from "../../services/index.service";
 import { FrameDetail } from "./components/frame-detail";
@@ -266,7 +263,7 @@ export default function PageCheckById() {
                   body, html {
                     width: 100%;
                     height: 100%;
-                    margin: 0;
+                    margin: 10;
                     padding: 0;
                     font-family: Arial, sans-serif;
                     display: flex;
