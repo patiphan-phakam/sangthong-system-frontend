@@ -40,8 +40,6 @@ type Props = {
   onSearchValue: () => void;
 };
 
-const { RangePicker } = DatePicker;
-
 export const CreateFrameForm: React.FC<Props> = ({
   transportations,
   onChangSelectLise,
@@ -78,7 +76,7 @@ export const CreateFrameForm: React.FC<Props> = ({
 
   return (
     <>
-      <div className=" grid grid-cols-3 gap-2">
+      <div className=" grid md:grid-cols-3 gap-2">
         <Form.Item
           label="เลือกสายขนส่ง :"
           name={"tptlId"}
@@ -91,13 +89,6 @@ export const CreateFrameForm: React.FC<Props> = ({
               value: transpot.tptlId,
               label: ` ${transpot.name}`,
             }))}
-          />
-        </Form.Item>
-        <Form.Item label="วันที่ บิล" name={"billDate"} className=" m-0">
-          <RangePicker
-            className="w-full"
-            allowClear={false}
-            // onChange={onChangeDateBill}
           />
         </Form.Item>
         <Form.Item
@@ -118,6 +109,14 @@ export const CreateFrameForm: React.FC<Props> = ({
             ]}
           />
         </Form.Item>
+        <div className=" grid grid-cols-2 gap-2">
+          <Form.Item label="วันที่เริ่ม" name={"startDate"} className=" m-0">
+            <DatePicker className="w-full" allowClear />
+          </Form.Item>
+          <Form.Item label="วันที่สิ้นสุด" name={"endDate"} className=" m-0">
+            <DatePicker className="w-full" allowClear />
+          </Form.Item>
+        </div>
       </div>
       <div className=" grid grid-cols-1">
         <Form.Item className=" flex justify-end  m-1">

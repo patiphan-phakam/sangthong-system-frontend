@@ -1,16 +1,7 @@
-import {
-  Button,
-  Form,
-  FormInstance,
-  Input,
-  Space,
-  DatePicker,
-  Select,
-} from "antd";
+import { Button, Form, FormInstance, Space, DatePicker, Select } from "antd";
 import React from "react";
 import { TdataTransport, TdataTransportCreateDto } from "../../common";
 import { ITypeCar } from "@/app/page/car-management/cars/common";
-import { Key } from "antd/es/table/interface";
 
 type Props = {
   formFilter: FormInstance;
@@ -29,7 +20,6 @@ export const FrameDescriptionFilter: React.FC<Props> = ({
   selectedFrames,
   onManageFrameList,
 }) => {
-  const { RangePicker } = DatePicker;
   return (
     <Form
       form={formFilter}
@@ -38,13 +28,22 @@ export const FrameDescriptionFilter: React.FC<Props> = ({
       name="framForm"
     >
       <div className=" grid md:grid-cols-4   gap-2">
-        <div>
-          <Form.Item<TdataTransportCreateDto>
-            label={`วันที่สร้าง`}
-            name={`createdAt`}
-            className="m-0"
+        <div className=" grid grid-cols-2 gap-2">
+          <Form.Item
+            label="วันที่เริ่ม"
+            name={"startDate"}
+            className=" m-0"
+            rules={[{ required: true, message: "กรุณาเลือก" }]}
           >
-            <RangePicker format={"DD/MM/YYYY"} className=" w-full" />
+            <DatePicker className="w-full" allowClear />
+          </Form.Item>
+          <Form.Item
+            label="วันที่สิ้นสุด"
+            name={"endDate"}
+            className=" m-0"
+            rules={[{ required: true, message: "กรุณาเลือก" }]}
+          >
+            <DatePicker className="w-full" allowClear />
           </Form.Item>
         </div>
         <div>

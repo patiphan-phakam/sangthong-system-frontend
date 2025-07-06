@@ -1,0 +1,106 @@
+"use client";
+import { Card, Form, message, TablePaginationConfig } from "antd";
+import { useParams } from "next/navigation";
+import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
+import { ProductUnitTable } from "./components/table";
+import { IProductUnit } from "../types";
+import { useEffect, useState } from "react";
+import ProductUnitServices from "../services/product-unit.service";
+import ProductUnitCreateModal from "./components/modal-create";
+
+export default function Page() {
+  const useAxiosAuth = UseAxiosAuth();
+  const { proid } = useParams();
+  const [form] = Form.useForm();
+  const [dataSource, setDataSource] = useState<IProductUnit[]>([]);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [loading, setLoading] = useState<boolean>(true);
+  const productUnitServices = ProductUnitServices(useAxiosAuth);
+  const [data, setData] = useState<IProductUnit>({} as IProductUnit);
+  const [action, setAction] = useState<string>("create");
+
+  useEffect(() => {
+    if (loading) featchData();
+  }, [loading]);
+
+  const featchData = async () => {
+    if (proid) {
+      const result = await productUnitServices.findByProId(proid.toString());
+      if (!result) {
+        message.error("ไม่สามารถดึงข้อมูลได้");
+        setLoading(false);
+        return;
+      }
+      setDataSource(result);
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = async (dataProduct: IProductUnit) => {
+    try {
+      const data = {
+        ...dataProduct,
+        proId: proid?.toString(),
+      };
+      if (action === "edit") {
+        await productUnitServices.update(dataProduct.unitId, data);
+        message.success("Product unit updated successfully!");
+      } else {
+        await productUnitServices.create(data);
+      }
+      message.success("Product unit created successfully!");
+      setModalOpen(false);
+      setLoading(true);
+    } catch (err) {
+      console.error(err);
+      message.error("Failed to create product unit.");
+    }
+  };
+
+  const onClickModal = async (status: string, data: IProductUnit) => {
+    form.resetFields();
+    if (data) {
+      setAction(status);
+      setData(data);
+      form.setFieldsValue({
+        proId: data.proId,
+        orderUnit: data.orderUnit,
+        unitName: data.unitName,
+        unitNum: data.unitNum,
+        unitNumPrice: data.unitNumPrice,
+        unitNumCheck: data.unitNumCheck,
+      });
+      setModalOpen(true);
+    }
+  };
+
+  const handleDelete = async (unitId: string) => {
+    try {
+      await productUnitServices.delete(unitId);
+      message.success("Product unit deleted successfully!");
+      setLoading(true);
+    } catch (err) {
+      console.error(err);
+      message.error("Failed to delete product unit.");
+    }
+  };
+
+  return (
+    <Card>
+      <ProductUnitTable
+        loading={loading}
+        onClickModal={onClickModal}
+        confirmDelete={handleDelete}
+        data={dataSource}
+      />
+      <ProductUnitCreateModal
+        form={form}
+        open={modalOpen}
+        onCancel={() => setModalOpen(false)}
+        onSubmit={handleSubmit}
+        data={data}
+        action={action}
+      />
+    </Card>
+  );
+}

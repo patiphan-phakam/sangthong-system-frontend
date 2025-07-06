@@ -25,7 +25,7 @@ import { ITypeCar } from "../../car-management/cars/common";
 import { TdataTransport } from "../../transportation-line/common";
 import { useSession } from "next-auth/react";
 import { ITFrameForm, TBillsTranfer } from "../common";
-import dayjs from "dayjs";
+import dayjs, { Dayjs } from "dayjs";
 
 export default function CreateUserPage() {
   const { data: session } = useSession();
@@ -40,7 +40,7 @@ export default function CreateUserPage() {
   const [imageCars, setImageCars] = useState<UploadFile[]>([]);
   const [transportations, setTransportations] = useState<TdataTransport[]>([]);
   const [tptlIdValue, setTptlIdValue] = useState<string>("");
-  const [billDate, setBillDate] = useState<any[]>([]);
+  const [billDate, setBillDate] = useState<Dayjs[]>([]);
   const [dataBills, setDataBills] = useState<
     {
       no: number;
@@ -70,7 +70,8 @@ export default function CreateUserPage() {
     setCarDetails(cars);
     setTransportations(transportations);
     setBillDate([startDate, endDate]);
-    createForm.setFieldValue("date", dayjs());
+    createForm.setFieldValue("startDate", startDate);
+    createForm.setFieldValue("endDate", endDate);
     setLoading(false);
   };
 
@@ -136,12 +137,27 @@ export default function CreateUserPage() {
 
   const onSearchValue = async () => {
     const tptlId = createForm.getFieldValue("tptlId");
-    const billDate = createForm.getFieldValue("billDate");
+    const startDate = createForm.getFieldValue("startDate");
+    const endDate = createForm.getFieldValue("endDate");
+    if (startDate && endDate) {
+      const start =
+        startDate instanceof Date
+          ? startDate
+          : startDate.toDate?.() ?? new Date(startDate);
+      const end =
+        endDate instanceof Date
+          ? endDate
+          : endDate.toDate?.() ?? new Date(endDate);
+      if (start > end) {
+        return message.warning("กรุณาเลือกวันที่เริ่ม น้อยกว่า วันที่สิ้นสุด");
+      }
+    }
+    const date = [dayjs(startDate).startOf("day"), dayjs(endDate).endOf("day")];
     const deliveryType = createForm.getFieldValue("deliveryType");
-    if (tptlId && billDate) {
+    if (tptlId && date) {
       const resBillList = await transportationServices.findListBillByTptlId(
         tptlId,
-        billDate,
+        date,
         deliveryType
       );
       const formattedBills = resBillList.map(

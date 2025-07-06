@@ -139,7 +139,7 @@ export const CarManagementModalDetail: React.FC<
     },
     {
       key: "id",
-      dataIndex: ["carActivity", "createdAt"],
+      dataIndex: ["carActivity", "createdAtLog"],
       title: "วันที่ทำรายการ",
       render: (e: string) => formatDate(e),
     },

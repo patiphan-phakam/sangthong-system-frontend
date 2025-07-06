@@ -48,6 +48,7 @@ export default function MainLayout({
     return <div className="flex justify-center items-center h-screen"></div>;
   }
 
+
   return (
     <ConfigProvider
       theme={{
@@ -56,16 +57,14 @@ export default function MainLayout({
           colorLink: "#008075",
         },
         components: { Layout: { colorBgLayout: "#e1e1e1 " } },
-      }}
-    >
+      }}>
       <Layout className=" min-h-screen h-full  ">
         <Sider
           width={200}
           trigger={null}
           collapsible
           collapsed={collapsed}
-          className="hidden md:block  "
-        >
+          className="hidden md:block  ">
           <div className=" min-h-screen h-full bg-white">
             <div className="flex justify-center bg-white py-4 ">
               <Image
@@ -114,8 +113,7 @@ export default function MainLayout({
               paddingRight: 10,
               margin: 0,
               marginBottom: 20,
-            }}
-          >
+            }}>
             {children}
           </Content>
         </Layout>

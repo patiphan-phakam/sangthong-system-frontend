@@ -1,5 +1,5 @@
 "use client";
-import { Card, Form, Modal, TablePaginationConfig } from "antd";
+import { Card, Form, message, Modal, TablePaginationConfig } from "antd";
 import React, { useEffect, useState } from "react";
 import { TranspotsFilters } from "./components/transpot-filter";
 import TranspotsTables from "./components/transpot-table";
@@ -12,7 +12,7 @@ import CarServices from "../../car-management/cars/services";
 import TransportationServices from "../../transportation-line/services/index.service";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { ITypeCar } from "../../car-management/cars/common";
-import dayjs from "dayjs";
+import dayjs, { Dayjs } from "dayjs";
 import FrameServices from "../../frame/services/index.service";
 import DriverServices from "../services/index.service";
 import TranspotsStoreTables from "./components/transpot-store-table";
@@ -94,12 +94,29 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
     if (event.carName) {
       params = { ...params, carName: { contains: event.carName } };
     }
-    if (event.createdAt && event.createdAt[0] && event.createdAt[1]) {
+    if (event.startDate && event.endDate) {
+      const startDate = event.startDate;
+      const endDate = event.endDate;
+      if (startDate && endDate) {
+        const start =
+          startDate instanceof Date
+            ? startDate
+            : startDate.toDate?.() ?? new Date(startDate);
+        const end =
+          endDate instanceof Date
+            ? endDate
+            : endDate.toDate?.() ?? new Date(endDate);
+        if (start > end) {
+          return message.warning(
+            "กรุณาเลือกวันที่เริ่ม น้อยกว่า วันที่สิ้นสุด"
+          );
+        }
+      }
       params = {
         ...params,
         createdAt: {
-          gte: dayjs(event.createdAt[0]).toISOString(),
-          lte: dayjs(event.createdAt[1]).toISOString(),
+          gte: dayjs(event.startDate).toISOString(),
+          lte: dayjs(event.endDate).toISOString(),
         },
       };
     }

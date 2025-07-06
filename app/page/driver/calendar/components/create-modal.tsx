@@ -1,6 +1,5 @@
 import {
   Button,
-  DatePicker,
   Form,
   FormInstance,
   Input,
@@ -15,7 +14,6 @@ import { ICalendarUser } from "./create-teams";
 import MultiDatePicker from "./multi-select-date";
 import { Dayjs } from "dayjs";
 
-const { RangePicker } = DatePicker;
 
 export interface props {
   formAdd: FormInstance;
@@ -94,10 +92,6 @@ export const DriverCalendarCreate: React.FC<props> = ({
           </Form.Item>
 
           <Form.Item name={`date`} label={`วันที่ :`} required>
-            {/* <RangePicker
-              showTime={{ format: "HH:mm" }}
-              style={{ width: "100%" }}
-            /> */}
             <MultiDatePicker
               onChange={handleDatesChange}
               disablePastDates={false}

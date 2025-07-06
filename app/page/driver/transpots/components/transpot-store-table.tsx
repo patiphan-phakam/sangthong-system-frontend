@@ -5,6 +5,7 @@ import {
 } from "@/app/page/frame/common";
 import { formatDate } from "@/utils";
 import { Button, Table, TablePaginationConfig } from "antd";
+import { ColumnsType } from "antd/es/table";
 import Link from "next/link";
 import React from "react";
 
@@ -15,12 +16,13 @@ export interface props {
 const TranspotsStoreTables: React.FC<props> = ({
   dataSource,
 }): React.ReactElement => {
-  const columns: any = [
+  const columns: ColumnsType<any> = [
     {
       title: "ลำดับ",
       dataIndex: "name",
       key: "name",
       align: "center",
+      width: 50,
       render: (id: number, record: TdataTransport, index: number) => index + 1,
     },
     // {
@@ -48,17 +50,20 @@ const TranspotsStoreTables: React.FC<props> = ({
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
       align: "center",
+      width: 50,
     },
     {
       title: "ชื่อร้าน",
       dataIndex: "storeName",
       key: "storeName",
+      width: 150,
     },
     {
       title: "จำนวนลัง",
       dataIndex: "numberCrates",
       key: "numberCrates",
       align: "center",
+      width: 100,
       render: (e: string) => {
         return e ? e : "0";
       },

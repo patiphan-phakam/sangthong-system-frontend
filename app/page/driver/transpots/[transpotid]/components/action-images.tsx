@@ -175,7 +175,7 @@ const ActionImages: React.FC<porps> = ({
                     showUploadList={false}
                     // showUploadList={false}
                   >
-                    <Button type="primary" className=" w-44">
+                    <Button type="primary" className=" w-20">
                       เลือกรูป
                     </Button>
                   </Upload>
@@ -191,7 +191,7 @@ const ActionImages: React.FC<porps> = ({
                     listType="picture"
                   >
                     {/* {imageFilesCar.length >= 6 ? null : cameraButton} */}
-                    <Button type="primary" className=" w-44">
+                    <Button type="primary" className=" w-20">
                       ถ่ายรูป
                     </Button>
                   </Upload>

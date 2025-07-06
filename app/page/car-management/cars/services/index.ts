@@ -9,7 +9,7 @@ export interface ITUserServices {
     params: InForm
   ) => Promise<ITypeRes>;
   findCarActivityLogManageByCarId: (id: number, carId: string) => Promise<any>;
-  findAllCar: () => Promise<[]>;
+  findAllCar: () => Promise<ITypeCar[]>;
   findCarOptions: () => Promise<ITypeCar[]>;
   create: (form: InForm) => Promise<InForm>;
   update: (carId: string, form: InForm) => Promise<InForm>;
