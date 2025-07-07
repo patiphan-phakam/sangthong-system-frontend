@@ -99,6 +99,26 @@ const TableTransportRouteDetail: React.FC<porps> = ({
           : "",
     },
     {
+      title: "รหัสร้าน",
+      dataIndex: "cusIdMembersoft",
+      key: "cusIdMembersoft",
+      align: "center",
+    },
+    {
+      title: "ชื่อร้าน",
+      dataIndex: "storeName",
+      key: "storeName",
+    },
+    {
+      title: "จำนวนลัง",
+      dataIndex: "numberCrates",
+      key: "numberCrates",
+      align: "center",
+      render: (e: string) => {
+        return e ? e : "0";
+      },
+    },
+    {
       title: "แถว 1",
       dataIndex: "rowpri",
       key: "rowpri",
@@ -155,26 +175,6 @@ const TableTransportRouteDetail: React.FC<porps> = ({
         events: TransportationRouteListCheckDetail,
         index: number
       ) => {
-        return e ? e : "0";
-      },
-    },
-    {
-      title: "รหัสร้าน",
-      dataIndex: "cusIdMembersoft",
-      key: "cusIdMembersoft",
-      align: "center",
-    },
-    {
-      title: "ชื่อร้าน",
-      dataIndex: "storeName",
-      key: "storeName",
-    },
-    {
-      title: "จำนวนลัง",
-      dataIndex: "numberCrates",
-      key: "numberCrates",
-      align: "center",
-      render: (e: string) => {
         return e ? e : "0";
       },
     },

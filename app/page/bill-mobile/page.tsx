@@ -137,10 +137,15 @@ export default function Page() {
   };
 
   const onFilter = async (event: TbillFilter) => {
+    dayjs(new Date()).startOf("date"), dayjs(new Date()).endOf("date");
     setManagementData({
       ...managementData,
       pagination: { current: 1, pageSize: 100 },
-      params: event,
+      params: {
+        ...event,
+        startDate: dayjs(event.startDate).startOf("date"),
+        endDate: dayjs(event.endDate).endOf("date"),
+      },
       loading: true,
     });
     localStorage.setItem("search-form", JSON.stringify(event));

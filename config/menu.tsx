@@ -62,6 +62,7 @@ export const groupRolesConfig = {
   customer: "ct",
   customerDetail: "ct-d",
   car: "ca",
+  carDashboard: "ca-db",
   carDetail: "ca-d",
   carActive: "ca-a",
   carActiveLog: "ca-a-l",
@@ -170,20 +171,26 @@ export const MenuSider = [
     roles: [groupRolesConfig.car, groupRolesConfig.admin],
     children: [
       {
-        key: `car-management/cars`,
+        key: `car-management/car-dashboard`,
         icon: <FileTextOutlined />,
+        label: "Car Dashboard",
+        roles: [groupRolesConfig.carDashboard, groupRolesConfig.admin],
+      },
+      {
+        key: `car-management/cars`,
+        icon: <CarOutlined />,
         label: "Cars",
         roles: [groupRolesConfig.carDetail, groupRolesConfig.admin],
       },
       {
         key: `car-management/cars-activity`,
-        icon: <FileTextOutlined />,
+        icon: <CarOutlined />,
         label: "Cars Activity",
         roles: [groupRolesConfig.carActive, groupRolesConfig.admin],
       },
       {
         key: `car-management/cars-activity-log`,
-        icon: <FileTextOutlined />,
+        icon: <CarOutlined />,
         label: "Cars Activity log",
         roles: [groupRolesConfig.carActiveLog, groupRolesConfig.admin],
       },

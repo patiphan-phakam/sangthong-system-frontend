@@ -52,7 +52,7 @@ export default function ProductPage() {
           dayjs(new Date()).endOf("date"),
         ],
       },
-      loading: true,
+      loading: false,
       dataReportBill: [],
       dataReportBillCount: 0,
     });
@@ -71,16 +71,10 @@ export default function ProductPage() {
   const [modalApiStatus, setModalApiStatus] = useState<boolean>(false);
 
   useEffect(() => {
-    formFilter.setFieldValue("date", [
-      dayjs(new Date()).startOf("date"),
-      dayjs(new Date()).endOf("date"),
-    ]);
-    formFilter.setFieldValue("rangeDate", "toDay");
-  }, []);
-
-  useEffect(() => {
     masterData();
-    featchData();
+    if (managementData.loading) {
+      featchData();
+    }
   }, [managementData.loading]);
 
   const onClickDetail = async (billId: string) => {
@@ -130,9 +124,22 @@ export default function ProductPage() {
   };
 
   const onFilter = async (event: TFilterReport) => {
+    if (event.startDate && event.endDate) {
+      const start = event.startDate;
+      const end = event.endDate;
+      if (start > end) {
+        return message.warning("กรุณาเลือกวันที่เริ่ม น้อยกว่า วันที่สิ้นสุด");
+      }
+    }
     setManagementData({
       ...managementData,
-      params: event,
+      params: {
+        ...event,
+        date: [
+          dayjs(event.startDate).startOf("date"),
+          dayjs(event.endDate).endOf("date"),
+        ],
+      },
       loading: true,
       pagination: { ...managementData.pagination, current: 1 },
     });

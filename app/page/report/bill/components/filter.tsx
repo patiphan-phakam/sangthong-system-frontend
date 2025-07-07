@@ -10,8 +10,6 @@ type Props = {
   dropdownUser: any[];
 };
 
-const { RangePicker } = DatePicker;
-
 export const ReportFilter: React.FC<Props> = ({
   formFilter,
   onFilter,
@@ -19,14 +17,22 @@ export const ReportFilter: React.FC<Props> = ({
 }) => {
   const onChangTypeDateFilter = async (event: TypeDateFilter) => {
     const range = getRangeDate(event);
-    formFilter.setFieldValue("date", range);
+    if (range) {
+      formFilter.setFieldValue("startDate", range[0]);
+      formFilter.setFieldValue("endDate", range[1]);
+    }
   };
   return (
     <>
       <Form form={formFilter} onFinish={onFilter} layout="vertical">
         <div className=" grid md:grid-cols-4 gap-2">
           <div>
-            <Form.Item name={"rangeDate"} className="m-0" label="ช่วงเวลา">
+            <Form.Item
+              name={"rangeDate"}
+              className="m-0"
+              label="ช่วงเวลา"
+              rules={[{ required: true }]}
+            >
               <Select
                 onChange={onChangTypeDateFilter}
                 placeholder="Choose Date"
@@ -35,13 +41,12 @@ export const ReportFilter: React.FC<Props> = ({
               />
             </Form.Item>
           </div>
-          <div>
-            <Form.Item<TFilterReport>
-              name={`date`}
-              className="m-0"
-              label="วันที่"
-            >
-              <RangePicker className="w-full" allowClear showTime />
+          <div className=" grid grid-cols-2 gap-2">
+            <Form.Item label="วันที่เริ่ม" name={"startDate"} className=" m-0">
+              <DatePicker className="w-full" allowClear />
+            </Form.Item>
+            <Form.Item label="วันที่สิ้นสุด" name={"endDate"} className=" m-0">
+              <DatePicker className="w-full" allowClear />
             </Form.Item>
           </div>
           <div>

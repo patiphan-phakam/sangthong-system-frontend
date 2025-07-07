@@ -472,7 +472,7 @@ export const FrameBillTable: React.FC<Props> = ({
         // virtual
         dataSource={managementData.data}
         columns={columns}
-        scroll={{ y: 400 }}
+        // scroll={{ y: 400 }}
         size="small"
         rowKey={"id"}
         onChange={onChangePagination}

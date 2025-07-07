@@ -8,6 +8,8 @@ export type TFilterReport = {
   checkName: string;
   packName: string;
   billId: string;
+  startDate?: string;
+  endDate?: string;
 };
 
 export type TDatasourceReport = {

@@ -50,7 +50,6 @@ const TableReadcheck: React.FC<props> = ({
   updateStatusFrameDetail,
   formDetail,
 }): React.ReactElement => {
-  const { RangePicker } = DatePicker;
   const [filteredOptions, setFilteredOptions] = useState([]);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewImage, setPreviewImage] = useState("");
@@ -308,11 +307,6 @@ const TableReadcheck: React.FC<props> = ({
             className="m-0"
             rules={[{ required: true, message: "กรุณาเลือก" }]}
           >
-            <RangePicker
-              format={"DD/MM/YYYY"}
-              className=" w-full"
-              onChange={checktrnlineDropdown}
-            />
           </Form.Item>
           <div>
             <Form.Item<any>

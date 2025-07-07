@@ -19,6 +19,7 @@ import TableTransportRouteDetail from "./components/table";
 import CreateTask from "./components/create-task";
 import CarManagementService from "@/app/page/car-management/cars/services";
 import { useSession } from "next-auth/react";
+import { ITypeCar } from "@/app/page/car-management/cars/common";
 
 const FrameDetailPage = () => {
   const { data: session } = useSession();
@@ -45,9 +46,7 @@ const FrameDetailPage = () => {
     current: 1,
     pageSize: 10,
   });
-  const [optionsCars, setOptionsCars] = useState<
-    { value: string; label: string }[]
-  >([]);
+  const [optionsCars, setOptionsCars] = useState<ITypeCar[]>([]);
   const [carDetail, setCarDetail] = useState<any>({});
   const [carTransportRouteImages, setCarTransportRouteImages] = useState<any[]>(
     []

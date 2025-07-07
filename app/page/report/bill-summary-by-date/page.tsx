@@ -1,5 +1,5 @@
 "use client";
-import { Card, Spin, TablePaginationConfig } from "antd";
+import { Card, message, Spin, TablePaginationConfig } from "antd";
 import React, { useEffect, useState } from "react";
 import FiltersReportBillSummary from "./components/filters";
 import { useForm } from "antd/es/form/Form";
@@ -9,6 +9,7 @@ import UserServices from "../../users-management/users/services/index.service";
 import ReportBillSummaryServices from "./services/index.service";
 import { ITypeBillSummary } from "./common";
 import { SorterResult } from "antd/es/table/interface";
+import dayjs, { Dayjs } from "dayjs";
 
 const BillSummary: React.FC = (): React.ReactElement => {
   const useAxiosAuth = UseAxiosAuth();
@@ -31,7 +32,7 @@ const BillSummary: React.FC = (): React.ReactElement => {
     pageSize: 10,
   });
   const [params, setParams] = useState<{
-    date: Date | string | undefined;
+    date: Dayjs[] | string | undefined;
     userId: string | undefined;
   }>({
     date: undefined,
@@ -64,7 +65,20 @@ const BillSummary: React.FC = (): React.ReactElement => {
   };
 
   const onFilter = async (event: ITypeBillSummary) => {
-    const filter = { date: event.date, userId: event.userId };
+    if (event.startDate && event.endDate) {
+      const start = event.startDate;
+      const end = event.endDate;
+      if (start > end) {
+        return message.warning("กรุณาเลือกวันที่เริ่ม น้อยกว่า วันที่สิ้นสุด");
+      }
+    }
+    const filter = {
+      date: [
+        dayjs(event.startDate).startOf("date"),
+        dayjs(event.endDate).endOf("date"),
+      ],
+      userId: event.userId,
+    };
     setParams(filter);
     setPagination({
       current: 1,
