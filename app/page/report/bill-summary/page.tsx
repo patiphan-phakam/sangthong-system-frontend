@@ -77,7 +77,10 @@ const BillSummary: React.FC = (): React.ReactElement => {
       }
     }
     const filter = {
-      date: [event.startDate, event.endDate],
+      date: [
+        dayjs(event.startDate).startOf("date"),
+        dayjs(event.endDate).endOf("date"),
+      ],
       userId: event.userId,
     };
     setParams(filter);

@@ -9,7 +9,7 @@ import UserServices from "../../users-management/users/services/index.service";
 import ReportBillSummaryServices from "./services/index.service";
 import { ITypeBillSummary } from "./common";
 import { SorterResult } from "antd/es/table/interface";
-import { Dayjs } from "dayjs";
+import dayjs, { Dayjs } from "dayjs";
 
 const BillSummary: React.FC = (): React.ReactElement => {
   const useAxiosAuth = UseAxiosAuth();
@@ -32,7 +32,7 @@ const BillSummary: React.FC = (): React.ReactElement => {
     pageSize: 10,
   });
   const [params, setParams] = useState<{
-    date: Dayjs | string | undefined | string[];
+    date: Dayjs[] | string | undefined;
     userId: string | undefined;
   }>({
     date: undefined,
@@ -73,7 +73,10 @@ const BillSummary: React.FC = (): React.ReactElement => {
       }
     }
     const filter = {
-      date: [event.startDate, event.endDate],
+      date: [
+        dayjs(event.startDate).startOf("date"),
+        dayjs(event.endDate).endOf("date"),
+      ],
       userId: event.userId,
     };
     setParams(filter);

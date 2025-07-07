@@ -133,7 +133,13 @@ export default function ProductPage() {
     }
     setManagementData({
       ...managementData,
-      params: { ...event, date: [event.startDate, event.endDate] },
+      params: {
+        ...event,
+        date: [
+          dayjs(event.startDate).startOf("date"),
+          dayjs(event.endDate).endOf("date"),
+        ],
+      },
       loading: true,
       pagination: { ...managementData.pagination, current: 1 },
     });
