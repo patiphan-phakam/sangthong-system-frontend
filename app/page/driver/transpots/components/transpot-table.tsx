@@ -106,7 +106,11 @@ const TranspotsTables: React.FC<props> = ({
         size="small"
         dataSource={dataSource.data}
         columns={columns}
-        pagination={{ ...pagination, total: dataSource.total }}
+        pagination={{
+          ...pagination,
+          total: dataSource.total,
+          showSizeChanger: true,
+        }}
         onChange={onChangePagination}
         rowKey={`id`}
         scroll={{ x: "max-content" }}

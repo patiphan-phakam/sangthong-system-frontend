@@ -66,7 +66,11 @@ const TableReadCheck: React.FC<props> = ({
         size="small"
         dataSource={frameData.data}
         columns={columns}
-        pagination={{ ...pagination, total: frameData.total }}
+        pagination={{
+          ...pagination,
+          total: frameData.total,
+          showSizeChanger: true,
+        }}
         onChange={onChangePagination}
         rowKey={`id`}
         scroll={{ x: "max-content" }}
