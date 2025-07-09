@@ -1,6 +1,9 @@
 "use client";
 import React, { useState, useMemo, useEffect } from "react";
-import DashboardFilter from "./components/dashboard-filter";
+import DashboardFilter, {
+  IDateRange,
+  TimeRange,
+} from "./components/dashboard-filter";
 import StatisticsCards, {
   IchartPriceStataticData,
 } from "./components/statistics-cards";
@@ -14,7 +17,7 @@ import {
 } from "@/utils/chart-helper";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import DashboardService from "./services/index.service";
-import dayjs, { Dayjs } from "dayjs";
+import dayjs from "dayjs";
 
 interface ChartBillData {
   date: string;
@@ -25,13 +28,6 @@ interface ChartBillData {
 
 // Time period types
 type TimePeriod = "day" | "yesterday" | "week" | "month";
-
-interface TimeRange {
-  days: number;
-  label: string;
-  startDate?: Dayjs;
-  endDate?: Dayjs;
-}
 
 // Statistics types
 
@@ -44,32 +40,37 @@ interface BillStats {
 
 const BillDashboard: React.FC = () => {
   const [timePeriod, setTimePeriod] = useState<TimePeriod>("day");
+  const [dateType, setDateType] = useState<string>("DATE_RANGE");
+  const [dateRange, setDateRange] = useState<IDateRange>({
+    startDate: dayjs().startOf("date").toDate(),
+    endDate: dayjs().endOf("day").toDate(),
+  });
   const [loading, setLoading] = useState<boolean>(true);
 
   const timeRanges: Record<TimePeriod, TimeRange> = {
     day: {
       days: 1,
       label: "Today",
-      startDate: dayjs(),
-      endDate: dayjs(),
+      startDate: dayjs().startOf("day").toDate(),
+      endDate: dayjs().endOf("day").toDate(),
     },
     yesterday: {
       days: 2,
       label: "Yesterday vs Today",
-      startDate: dayjs().subtract(1, "day"),
-      endDate: dayjs().subtract(1, "day"),
+      startDate: dayjs().subtract(1, "day").startOf("day").toDate(),
+      endDate: dayjs().subtract(1, "day").endOf("day").toDate(),
     },
     week: {
       days: 7,
       label: "Last 7 Days",
-      startDate: dayjs().subtract(6, "day"),
-      endDate: dayjs(),
+      startDate: dayjs().subtract(6, "day").startOf("day").toDate(),
+      endDate: dayjs().endOf("day").toDate(),
     },
     month: {
       days: 30,
       label: "Last 30 Days",
-      startDate: dayjs().subtract(29, "day"),
-      endDate: dayjs(),
+      startDate: dayjs().subtract(29, "day").startOf("day").toDate(),
+      endDate: dayjs().endOf("day").toDate(),
     },
   };
 
@@ -83,11 +84,19 @@ const BillDashboard: React.FC = () => {
   useEffect(() => {
     const fetchPriceData = async () => {
       try {
-        const startDate = timeRanges[timePeriod].startDate;
-        const endDate = timeRanges[timePeriod].endDate;
+        const date = {
+          startDate:
+            dateType === "DATE_RANGE"
+              ? timeRanges[timePeriod].startDate
+              : dayjs(dateRange.startDate).startOf("day").toDate(),
+          endDate:
+            dateType === "DATE_RANGE"
+              ? timeRanges[timePeriod].endDate
+              : dayjs(dateRange.endDate).endOf("day").toDate(),
+        };
         const data = await dashboardService.findBillPrice(
-          startDate?.toDate(),
-          endDate?.toDate()
+          date.startDate,
+          date.endDate
         );
         setPriceData(data);
       } catch (error) {
@@ -97,11 +106,19 @@ const BillDashboard: React.FC = () => {
 
     const fetchSummaryData = async () => {
       try {
-        const startDate = timeRanges[timePeriod].startDate;
-        const endDate = timeRanges[timePeriod].endDate;
+        const date = {
+          startDate:
+            dateType === "DATE_RANGE"
+              ? timeRanges[timePeriod].startDate
+              : dayjs(dateRange.startDate).startOf("day").toDate(),
+          endDate:
+            dateType === "DATE_RANGE"
+              ? timeRanges[timePeriod].endDate
+              : dayjs(dateRange.endDate).endOf("day").toDate(),
+        };
         const data = await dashboardService.findBillSummary(
-          startDate?.toDate(),
-          endDate?.toDate()
+          date.startDate,
+          date.endDate
         );
         setBillSummaryData(data);
       } catch (error) {
@@ -177,6 +194,7 @@ const BillDashboard: React.FC = () => {
   // Format price data for charts
   const chartPriceData = useMemo((): ChartPriceData[] => {
     return priceData.map((item, index) => ({
+      key: index,
       date: dayjs(item.date).format("YYYY-MM-DD"),
       price: item.price,
       priceInCents: item.price,
@@ -203,6 +221,7 @@ const BillDashboard: React.FC = () => {
     }, {});
 
     return Object.values(groupedData).map((item: any, index) => ({
+      key: index,
       total: item.totalPrice,
       type: item.type,
       color: colors[index % colors.length],
@@ -235,6 +254,11 @@ const BillDashboard: React.FC = () => {
         <DashboardFilter
           timePeriod={timePeriod}
           handleTimePeriodChange={handleTimePeriodChange}
+          dateType={dateType}
+          setDateType={setDateType}
+          dateRange={dateRange}
+          setDateRange={setDateRange}
+          setLoading={setLoading}
         />
 
         <StatisticsCards
