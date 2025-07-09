@@ -174,7 +174,7 @@ export const CarManagementTable: React.FC<prop> = ({
         dataSource={dataSource}
         // loading={loading}
         columns={columns}
-        pagination={pagination}
+        pagination={{ ...pagination, showSizeChanger: true }}
         onChange={onChangePagination}
         rowKey={(e: ITypeCar) => e.id}
         scroll={{ x: "max-content" }}

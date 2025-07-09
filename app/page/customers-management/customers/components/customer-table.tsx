@@ -113,7 +113,8 @@ const CustomerTable: React.FC<prop> = ({
           <Button
             href={`/page/customers-management/customers/${cusId}`}
             size="small"
-            type="primary">
+            type="primary"
+          >
             Edit
           </Button>
         </div>
@@ -127,7 +128,7 @@ const CustomerTable: React.FC<prop> = ({
         size="small"
         dataSource={dataSource}
         columns={columns}
-        pagination={pagination}
+        pagination={{ ...pagination, showSizeChanger: true }}
         onChange={onChangePagination}
         rowKey={"id"}
         scroll={{ x: "max-content" }}

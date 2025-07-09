@@ -101,7 +101,7 @@ export const CarActivityTable: React.FC<prop> = ({
         size="small"
         dataSource={dataSource}
         columns={columns}
-        pagination={pagination}
+        pagination={{ ...pagination, showSizeChanger: true }}
         onChange={onChangePagination}
         rowKey={(e: ITypeCarActivity) => e.acId}
         scroll={{ x: "max-content" }}

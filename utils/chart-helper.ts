@@ -42,10 +42,10 @@ export interface IBillStats {
 export type TTimePeriod = "day" | "yesterday" | "week" | "month";
 
 export const timeRanges: Record<TTimePeriod, TTimeRange> = {
-  day: { days: 1, label: "Today" },
-  yesterday: { days: 2, label: "Yesterday vs Today" },
-  week: { days: 7, label: "Last 7 Days" },
-  month: { days: 30, label: "Last 30 Days" },
+  day: { days: 1, label: "วันนี้" },
+  yesterday: { days: 2, label: "เมื่อวาน" },
+  week: { days: 7, label: "อาทิตย์นี้" },
+  month: { days: 30, label: "เดือนนี้" },
 };
 
 export const formatTooltipDate = (

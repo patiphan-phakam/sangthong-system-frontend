@@ -50,6 +50,8 @@ export interface IMenu {
 }
 
 export const groupRolesConfig = {
+  wallboard: "wallboard",
+  dashboard: "dashboard",
   admin: "admin",
   userManagment: "um",
   userManagmentUser: "um-u",
@@ -86,6 +88,18 @@ export const groupRolesConfig = {
 };
 
 export const MenuSider = [
+  {
+    key: `dashboard`,
+    icon: <ContainerOutlined />,
+    label: `Dashbaord Bill`,
+    roles: [groupRolesConfig.dashboard, groupRolesConfig.admin],
+  },
+  {
+    key: `wallboard`,
+    icon: <ContainerOutlined />,
+    label: `Wallboard`,
+    roles: [groupRolesConfig.wallboard, groupRolesConfig.admin],
+  },
   {
     key: `products`,
     icon: <DashboardOutlined />,

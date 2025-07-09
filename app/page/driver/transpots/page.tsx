@@ -84,6 +84,10 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
       await transportationServices.findTransportsOptions();
     setCarDetails(cars);
     setTransportations(transportations);
+    const startdate = dayjs().endOf("date");
+    const endDate = dayjs().endOf("date");
+    formFilter.setFieldsValue({ startDate: startdate, endDate: endDate });
+    formFilter.submit();
   };
 
   const onFilter = (event: TdataTransportCreateDto) => {

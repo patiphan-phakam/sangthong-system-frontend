@@ -117,6 +117,7 @@ export const TransportTable: React.FC<Props> = ({
       pagination={{
         ...managementData.pagination,
         total: managementData.dataTransportCount,
+        showSizeChanger: true,
       }}
       onChange={onChangePagination}
       rowKey={(data, index?: number) => data.id}
