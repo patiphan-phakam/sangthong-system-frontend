@@ -81,16 +81,6 @@ const PriceChart: React.FC<Props> = ({
   const data = transformedData();
   const types = Array.from(new Set(chartPriceData.map((item) => item.type)));
 
-  const colors = [
-    "#1890ff",
-    "#52c41a",
-    "#fa541c",
-    "#722ed1",
-    "#eb2f96",
-    "#13c2c2",
-  ];
-
-  // Custom tooltip formatter
   const CustomTooltip: React.FC<TooltipProps> = ({
     active,
     payload,
@@ -111,7 +101,6 @@ const PriceChart: React.FC<Props> = ({
     return null;
   };
 
-  // Format Y-axis labels to show Thai Baht
   const formatYAxis = (value: number): string => {
     if (value >= 1000000) {
       return `฿${(value / 1000000).toFixed(1)}M`;
@@ -150,7 +139,7 @@ const PriceChart: React.FC<Props> = ({
               <YAxis tickFormatter={formatYAxis} tick={{ fontSize: 12 }} />
               <Tooltip content={<CustomTooltip />} />
               <Legend />
-              {types.map((type, index) => (
+              {types.map((type) => (
                 <Line
                   key={type}
                   type="monotone"

@@ -72,18 +72,16 @@ const StatisticsCards: React.FC<Props> = ({
         </Card>
       </Col>
       {chartPriceStataticData.map((x, index) => (
-        <>
-          <Col key={index} xs={24} sm={12} md={6}>
-            <Card>
-              <Statistic
-                title={x.type}
-                value={x.total}
-                prefix={<FileTextOutlined />}
-                valueStyle={{ color: x.color }}
-              />
-            </Card>
-          </Col>
-        </>
+        <Col key={index} xs={24} sm={12} md={6}>
+          <Card>
+            <Statistic
+              title={x.type}
+              value={x.total}
+              prefix={<FileTextOutlined />}
+              valueStyle={{ color: x.color }}
+            />
+          </Card>
+        </Col>
       ))}
     </Row>
   );

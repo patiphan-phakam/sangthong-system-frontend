@@ -227,7 +227,7 @@ export const BillTable: React.FC<Props> = ({
   const onClickBill = async (
     billId: string,
     billStatus: string,
-    billType: "bill" | "inprogress" | "pack" | "bills" | "check"
+    billType:  "pack" | "bills" | "check"
   ) => {
     billStatus === "INPROGRESS"
       ? confirmEdit(billId, billType)
@@ -236,10 +236,10 @@ export const BillTable: React.FC<Props> = ({
 
   const confirmEdit = (
     billId: string,
-    billType: "bill" | "inprogress" | "pack" | "bills" | "check"
+    billType: "pack" | "bills" | "check"
   ) => {
     confirm({
-      title: "ยื่นยันที่จะกำเนินการต่อหรือไม่?",
+      title: "ยื่นยันที่จะดำเนินการต่อหรือไม่?",
       icon: <ExclamationCircleFilled />,
       content: "ขณะนี้มีผู้กำลังดำเนินการอยู่ ยื่นยันที่จะดำเนินการต่อหรือไม่?",
       onOk: async () => {
@@ -251,9 +251,9 @@ export const BillTable: React.FC<Props> = ({
           cusId: resBill.cusId,
           storeName: resBill.storeName,
           detail:
-            billType === "bill"
+            billType === "bills"
               ? "เบิคบิล"
-              : billType === "inprogress"
+              : billType === "check"
               ? "เช็คของ"
               : "แพ็กของ",
         });
