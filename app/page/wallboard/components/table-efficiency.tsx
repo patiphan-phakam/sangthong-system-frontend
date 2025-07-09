@@ -102,7 +102,7 @@ export const TableEfficiency: React.FC<props> = ({
                 <span className="text-white text-xl">🤝</span>
               </div>
               <span className="text-xl font-bold text-gray-800">
-                {`บริการลูกค้า`}
+                {`เช็คของ`}
               </span>
             </div>
           }

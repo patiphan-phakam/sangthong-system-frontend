@@ -34,8 +34,8 @@ export default function WallBoardPage() {
   useEffect(() => {
     const interval = setInterval(() => {
       setLoading(true);
-    }, 5 * 60 * 1000); // 5 minutes
-    // }, 5000); // 5 sec for test
+      // }, 5 * 60 * 1000); // 5 minutes
+    }, 5000); // 5 sec for test
     return () => clearInterval(interval);
   }, []);
 

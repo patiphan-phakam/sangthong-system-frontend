@@ -4,7 +4,7 @@ export type IWallboardType = {
   userId: string;
   itemCount: number;
   billCount: number;
-  Type: string;
+  Type: "withdraw" | "pack" | "check";
   createdAt: Date;
   updatedAt: Date;
 };

@@ -99,7 +99,7 @@ export const TableSales: React.FC<props> = ({ data }): React.ReactElement => {
               <div className="w-10 h-10 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full flex items-center justify-center">
                 <span className="text-white text-xl">📊</span>
               </div>
-              <span className="text-xl font-bold text-gray-800">{`ยอดขาย`}</span>
+              <span className="text-xl font-bold text-gray-800">{`เบิกบิล`}</span>
             </div>
           }
           bordered={false}
