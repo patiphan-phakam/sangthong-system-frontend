@@ -1,186 +1,95 @@
 "use client";
 
-import { Table, Card, Avatar, Badge } from "antd";
-import type { ColumnsType } from "antd/es/table";
-import { CrownFilled } from "@ant-design/icons";
 import { motion } from "framer-motion";
-import React from "react";
+import React, { useEffect, useState } from "react";
+import rankdata from "./utils/data.json";
+import { TableSales } from "./components/table-sales";
+import { RankData } from "./common";
+import { TableEfficiency } from "./components/table-efficiency";
+import { TableCustomers } from "./components/table-customers";
+import dayjs, { Dayjs } from "dayjs";
 
-interface RankData {
-  key: number;
-  name: string;
-  score: number;
-  avatar: string;
-}
-
-const getMedal = (rank: number) => {
-  switch (rank) {
-    case 1:
-      return <CrownFilled className="text-yellow-500 text-xl animate-bounce" />;
-    case 2:
-      return <CrownFilled className="text-gray-400 text-xl" />;
-    case 3:
-      return <CrownFilled className="text-orange-400 text-xl" />;
-    default:
-      return rank;
-  }
-};
-
-const createColumns = (): ColumnsType<RankData> => [
-  {
-    title: "Rank",
-    dataIndex: "key",
-    key: "key",
-    render: (text) => <div className="text-center">{getMedal(text)}</div>,
-  },
-  {
-    title: "Name",
-    dataIndex: "name",
-    key: "name",
-    render: (text, record) => (
-      <div className="flex items-center gap-2">
-        <Avatar src={record.avatar} />
-        <span className="font-semibold">{text}</span>
-      </div>
-    ),
-  },
-  {
-    title: "Score",
-    dataIndex: "score",
-    key: "score",
-    render: (score) => (
-      <Badge
-        count={score}
-        style={{ backgroundColor: "#52c41a" }}
-        className="text-base"
-      />
-    ),
-  },
-];
-
-const AnimatedTable = ({ data }: { data: RankData[] }) => {
-  const columns = createColumns();
-
-  return (
-    <Table
-      columns={columns}
-      dataSource={data}
-      pagination={false}
-      rowKey="key"
-      components={{
-        body: {
-          row: ({ children, ...props }: any) => (
-            <motion.tr
-              {...props}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: props["data-row-key"] * 0.1 }}
-              className="transition-all"
-            >
-              {children}
-            </motion.tr>
-          ),
-        },
-      }}
-    />
-  );
-};
-
-const data1: RankData[] = [
-  {
-    key: 1,
-    name: "Alice",
-    score: 98,
-    avatar: "https://i.pravatar.cc/100?img=1",
-  },
-  { key: 2, name: "Bob", score: 93, avatar: "https://i.pravatar.cc/100?img=2" },
-  {
-    key: 3,
-    name: "Charlie",
-    score: 88,
-    avatar: "https://i.pravatar.cc/100?img=3",
-  },
-];
-
-const data2: RankData[] = [
-  {
-    key: 1,
-    name: "Diana",
-    score: 95,
-    avatar: "https://i.pravatar.cc/100?img=4",
-  },
-  {
-    key: 2,
-    name: "Ethan",
-    score: 90,
-    avatar: "https://i.pravatar.cc/100?img=5",
-  },
-  {
-    key: 3,
-    name: "Fiona",
-    score: 85,
-    avatar: "https://i.pravatar.cc/100?img=6",
-  },
-];
-
-const data3: RankData[] = [
-  {
-    key: 1,
-    name: "George",
-    score: 92,
-    avatar: "https://i.pravatar.cc/100?img=7",
-  },
-  {
-    key: 2,
-    name: "Hannah",
-    score: 89,
-    avatar: "https://i.pravatar.cc/100?img=8",
-  },
-  { key: 3, name: "Ian", score: 84, avatar: "https://i.pravatar.cc/100?img=9" },
-];
 export default function WallBoardPage() {
+  const [loading, setLoading] = useState<boolean>(true);
+  const [data1, setData1] = useState<RankData[]>([]);
+  const [data2, setData2] = useState<RankData[]>([]);
+  const [data3, setData3] = useState<RankData[]>([]);
+  const [time, setTime] = useState<Dayjs>();
+
+  useEffect(() => {
+    if (loading) fecthData();
+  }, [loading]);
+
+  const fecthData = () => {
+    const data1: RankData[] = rankdata.data1;
+    const data2: RankData[] = rankdata.data2;
+    const data3: RankData[] = rankdata.data3;
+    setData1(data1);
+    setData2(data2);
+    setData3(data3);
+    setTime(dayjs());
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setLoading(true);
+    }, 5 * 60 * 1000); // 5 minutes
+    // }, 5000); // 5 sec for test
+    return () => clearInterval(interval);
+  }, []);
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-100 to-blue-200 py-10 px-6">
-      <h1 className="text-4xl font-bold text-center text-blue-800 mb-12">
-        🌟 Team Rankings Wallboard
-      </h1>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card
-          title={
-            <span className="text-xl font-semibold text-blue-700">
-              🏅 Top Sales
-            </span>
-          }
-          bordered={false}
-          className="shadow-xl rounded-2xl"
-        >
-          <AnimatedTable data={data1} />
-        </Card>
-
-        <Card
-          title={
-            <span className="text-xl font-semibold text-blue-700">
-              🤝 Customer Service
-            </span>
-          }
-          bordered={false}
-          className="shadow-xl rounded-2xl"
-        >
-          <AnimatedTable data={data2} />
-        </Card>
-
-        <Card
-          title={
-            <span className="text-xl font-semibold text-blue-700">
-              ⚙️ Productivity
-            </span>
-          }
-          bordered={false}
-          className="shadow-xl rounded-2xl"
-        >
-          <AnimatedTable data={data3} />
-        </Card>
+    <div className="min-h-screen bg-gradient-to-br from-white via-green-50 to-emerald-100 py-8 px-4">
+      {/* Header */}
+      <motion.div
+        initial={{ opacity: 0, y: -30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8 }}
+        className="text-center mb-12"
+      >
+        <h1 className="text-5xl font-bold bg-gradient-to-r from-green-600 to-emerald-700 bg-clip-text text-transparent mb-4">
+          🏆 Team Performance Dashboard
+        </h1>
+        <p className="text-gray-600 text-lg font-medium">
+          แดชบอร์ดติดตามผลงานทีม - อัพเดทแบบเรียลไทม์
+        </p>
+      </motion.div>
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <TableSales data={data1} />
+        <TableEfficiency data={data2} />
+        <TableCustomers data={data3} />
       </div>
+      {/* Stats Footer */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 0.8 }}
+        className="mt-16 text-center"
+      >
+        <div className="inline-flex items-center gap-2 bg-white/70 backdrop-blur-sm px-6 py-3 rounded-full shadow-lg">
+          <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+          <span className="text-gray-600 font-medium">
+            อัพเดทล่าสุด: {dayjs(time).format("DD / MM / YY HH:mm")} น.
+          </span>
+        </div>
+      </motion.div>
+
+      <style jsx>{`
+        .modern-table .ant-table-thead > tr > th {
+          background: linear-gradient(135deg, #f0fdf4, #dcfce7) !important;
+          color: #065f46 !important;
+          font-weight: 600 !important;
+          border-bottom: 2px solid #d1fae5 !important;
+        }
+        .modern-table .ant-table-tbody > tr > td {
+          border-bottom: 1px solid #e5e7eb !important;
+          padding: 16px 12px !important;
+        }
+        .modern-table .ant-table-tbody > tr:last-child > td {
+          border-bottom: none !important;
+        }
+      `}</style>
     </div>
   );
 }
