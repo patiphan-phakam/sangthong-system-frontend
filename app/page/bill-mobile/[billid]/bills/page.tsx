@@ -408,12 +408,18 @@ export default function PageDetail() {
       const units = await getProductUnit(data.proId);
       const unit = units.find((unit) => unit.unitName === data.proUnit);
       if (unit) {
-        const calProPriceTotal = data?.proPrice
-          ? (data.proPrice / unit.unitNumPrice) * Number(data.proNum)
-          : 0;
-        newProPriceTotal = Math.round(calProPriceTotal * 100) / 100;
+        if (data?.proPrice) {
+          const calProPriceTotal = data?.proPrice
+            ? (data.proPrice / unit.unitNumPrice) * Number(data.proNum)
+            : 0;
+          newProPriceTotal = Math.round(calProPriceTotal * 100) / 100;
+        } else {
+          message.error("ผลรวมผิดพลาด ,กรุณากดยืนยันอีกรอบ (1)");
+          newProPriceTotal = oldProPriceTotal;
+        }
       } else {
-        newProPriceTotal = 0;
+        message.error("ผลรวมผิดพลาด ,กรุณากดยืนยันอีกรอบ (2)");
+        newProPriceTotal = oldProPriceTotal;
       }
       const totalPrice =
         Number(managementData.dataBill?.totalPrice || 0) -
