@@ -37,7 +37,9 @@ const BillSummaryChart: React.FC<Props> = ({ timePeriod, chartBillData }) => {
   return (
     <Row gutter={[16, 16]}>
       <Col xs={24} lg={24}>
-        <Card title={`จำนวนบิลและสินค้า - ${timeRanges[timePeriod].label}`}>
+        <Card
+          title={`จำนวนบิลและจำนวนรายการสินค้า - ${timeRanges[timePeriod].label}`}
+        >
           <ResponsiveContainer width="100%" height={350}>
             <ComposedChart data={chartBillData}>
               <CartesianGrid strokeDasharray="3 3" />
@@ -67,7 +69,7 @@ const BillSummaryChart: React.FC<Props> = ({ timePeriod, chartBillData }) => {
                 yAxisId="right"
                 dataKey="itemCount"
                 fill="#52c41a"
-                name="จำนวนสินค้า"
+                name="จำนวนรายการสินค้า"
               />
             </ComposedChart>
           </ResponsiveContainer>

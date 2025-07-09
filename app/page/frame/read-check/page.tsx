@@ -99,7 +99,13 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
       }
     );
     setOptionsTrasportion(transportationsOptions);
-    setOptionsCars(response);
+    setOptionsCars(
+      response.map((car: any) => ({
+        value: car.carId,
+        label: car.carRegistration,
+        ...car,
+      }))
+    );
   };
 
   const onFilter = (event: { trid: string; createdAt: string }) => {
