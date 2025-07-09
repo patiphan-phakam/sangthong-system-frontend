@@ -64,7 +64,7 @@ const StatisticsCards: React.FC<Props> = ({
       <Col xs={24} sm={12} md={6}>
         <Card>
           <Statistic
-            title="สินค้าทั้งหมด"
+            title="รายการสินค้าทั้งหมด"
             value={billStats.totalItems}
             prefix={<ShoppingOutlined />}
             valueStyle={{ color: "#52c41a" }}
