@@ -243,7 +243,11 @@ const BillDashboard: React.FC = () => {
           chartPriceStataticData={chartPriceStataticData}
         />
 
-        <PriceChart chartPriceData={chartPriceData} timePeriod={timePeriod} />
+        <PriceChart
+          chartPriceData={chartPriceData}
+          timePeriod={timePeriod}
+          chartPriceStataticData={chartPriceStataticData}
+        />
 
         <BillSummaryChart
           chartBillData={chartBillData}

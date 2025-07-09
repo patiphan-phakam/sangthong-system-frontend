@@ -17,6 +17,7 @@ import {
   BarChart,
   Bar,
 } from "recharts";
+import { IchartPriceStataticData } from "./statistics-cards";
 
 export interface ChartPriceData {
   date: string;
@@ -29,6 +30,7 @@ export interface ChartPriceData {
 interface Props {
   chartPriceData: ChartPriceData[];
   timePeriod: TTimePeriod;
+  chartPriceStataticData: IchartPriceStataticData[];
 }
 
 interface TooltipProps {
@@ -49,7 +51,11 @@ interface TooltipProps {
   label?: string;
 }
 
-const PriceChart: React.FC<Props> = ({ timePeriod, chartPriceData }) => {
+const PriceChart: React.FC<Props> = ({
+  timePeriod,
+  chartPriceData,
+  chartPriceStataticData,
+}) => {
   const transformedData = () => {
     const dateGroups: { [key: string]: { [key: string]: number } } = {};
     const allTypes = new Set<string>();
@@ -150,22 +156,19 @@ const PriceChart: React.FC<Props> = ({ timePeriod, chartPriceData }) => {
                   type="monotone"
                   dataKey={type}
                   stroke={
-                    chartPriceData.find((x) => x.type === type)?.color ||
-                    colors[index % colors.length]
+                    chartPriceStataticData.find((x) => x.type === type)?.color
                   }
                   strokeWidth={3}
                   dot={{
-                    fill:
-                      chartPriceData.find((x) => x.type === type)?.color ||
-                      colors[index % colors.length],
+                    fill: chartPriceStataticData.find((x) => x.type === type)
+                      ?.color,
                     strokeWidth: 2,
                     r: 6,
                   }}
                   activeDot={{
                     r: 8,
-                    fill:
-                      chartPriceData.find((x) => x.type === type)?.color ||
-                      colors[index % colors.length],
+                    fill: chartPriceStataticData.find((x) => x.type === type)
+                      ?.color,
                   }}
                   name={type}
                   connectNulls={false}
