@@ -2,17 +2,17 @@ import { Avatar, Badge, Card, Table } from "antd";
 import { ColumnsType } from "antd/es/table";
 import { motion } from "framer-motion";
 import React from "react";
-import { RankData } from "../common";
+import { IWallboardType, RankData } from "../common";
 import { getMedal } from "../utils";
 
 export interface props {
-  data: RankData[];
+  data: IWallboardType[];
 }
 
 export const TableCustomers: React.FC<props> = ({
   data,
 }): React.ReactElement => {
-  const createColumns = (): ColumnsType<RankData> => [
+  const createColumns = (): ColumnsType<IWallboardType> => [
     {
       title: "อันดับ",
       dataIndex: "key",
@@ -23,23 +23,23 @@ export const TableCustomers: React.FC<props> = ({
     },
     {
       title: "ชื่อ",
-      dataIndex: "name",
-      key: "name",
+      dataIndex: "fullName",
+      key: "fullName",
       render: (text, record) => (
         <div className="flex items-center gap-3">
-          <Avatar
+          {/* <Avatar
             src={record.avatar}
             size={40}
             className="border-2 border-green-200 shadow-sm"
-          />
+          /> */}
           <span className="font-medium text-gray-800">{text}</span>
         </div>
       ),
     },
     {
       title: "คะแนน",
-      dataIndex: "score",
-      key: "score",
+      dataIndex: "itemCount",
+      key: "itemCount",
       width: 100,
       render: (score) => (
         <div className="flex justify-center">
@@ -56,7 +56,7 @@ export const TableCustomers: React.FC<props> = ({
     },
   ];
 
-  const AnimatedTable = ({ data }: { data: RankData[] }) => {
+  const AnimatedTable = ({ data }: { data: IWallboardType[] }) => {
     const columns = createColumns();
     return (
       <Table

@@ -8,12 +8,10 @@ export interface TWallboardBillService {
 const WallboardBillServices = (
   axiosInstance: AxiosInstance
 ): TWallboardBillService => {
-  const productUrl = "api/product-unit";
+  const baseUrl = "api/wallboard-bill";
   return {
     findByProId: async (proId) => {
-      return await axiosInstance
-        .get(`${productUrl}/products/${proId}`)
-        .then((res) => res.data);
+      return await axiosInstance.get(`${baseUrl}`).then((res) => res.data);
     },
   };
 };

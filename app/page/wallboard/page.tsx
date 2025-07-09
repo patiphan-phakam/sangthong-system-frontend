@@ -4,29 +4,34 @@ import { motion } from "framer-motion";
 import React, { useEffect, useState } from "react";
 import rankdata from "./utils/data.json";
 import { TableSales } from "./components/table-sales";
-import { RankData } from "./common";
+import { IWallboardType, RankData } from "./common";
 import { TableEfficiency } from "./components/table-efficiency";
 import { TableCustomers } from "./components/table-customers";
+import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import dayjs, { Dayjs } from "dayjs";
+import WallboardBillServices from "./services/wall-board.services";
 
 export default function WallBoardPage() {
+  const useAxiosAuth = UseAxiosAuth();
+  const wallboardbillServices = WallboardBillServices(useAxiosAuth);
   const [loading, setLoading] = useState<boolean>(true);
-  const [data1, setData1] = useState<RankData[]>([]);
-  const [data2, setData2] = useState<RankData[]>([]);
-  const [data3, setData3] = useState<RankData[]>([]);
+  const [data1, setData1] = useState<IWallboardType[]>([]);
+  const [data2, setData2] = useState<IWallboardType[]>([]);
+  const [data3, setData3] = useState<IWallboardType[]>([]);
   const [time, setTime] = useState<Dayjs>();
 
   useEffect(() => {
     if (loading) fecthData();
   }, [loading]);
 
-  const fecthData = () => {
-    const data1: RankData[] = rankdata.data1;
-    const data2: RankData[] = rankdata.data2;
-    const data3: RankData[] = rankdata.data3;
-    setData1(data1);
-    setData2(data2);
-    setData3(data3);
+  const fecthData = async () => {
+    const response = await wallboardbillServices.findByProId("");
+    const withdrawData = response.filter((item) => item.Type === "withdraw");
+    const packData = response.filter((item) => item.Type === "pack");
+    const checkData = response.filter((item) => item.Type === "check");
+    setData1(withdrawData);
+    setData2(packData);
+    setData3(checkData);
     setTime(dayjs());
     setLoading(false);
   };
@@ -34,8 +39,8 @@ export default function WallBoardPage() {
   useEffect(() => {
     const interval = setInterval(() => {
       setLoading(true);
-      // }, 5 * 60 * 1000); // 5 minutes
-    }, 5000); // 5 sec for test
+    }, 5 * 60 * 1000); // 5 minutes
+    // }, 5000); // 5 sec for test
     return () => clearInterval(interval);
   }, []);
 
