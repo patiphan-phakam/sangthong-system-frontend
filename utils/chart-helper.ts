@@ -57,3 +57,22 @@ export const formatTooltipDate = (
     ? date.toLocaleString()
     : date.toLocaleDateString();
 };
+
+export function sortByDate<T extends { date: string }>(
+  arr: T[],
+  order: "asc" | "desc" = "asc"
+): T[] {
+  return [...arr].sort((a, b) => {
+    const dateA = new Date(a.date);
+    const dateB = new Date(b.date);
+
+    // Handle invalid dates
+    if (isNaN(dateA.getTime()) || isNaN(dateB.getTime())) {
+      console.warn("Invalid date found during sorting");
+      return 0;
+    }
+
+    const diff = dateA.getTime() - dateB.getTime();
+    return order === "asc" ? diff : -diff;
+  });
+}

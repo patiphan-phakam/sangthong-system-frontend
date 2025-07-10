@@ -14,6 +14,7 @@ import {
   IBillSummary,
   IBillSummaryPriceDaily,
   IPriceStats,
+  sortByDate,
 } from "@/utils/chart-helper";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import DashboardService from "./services/index.service";
@@ -268,7 +269,7 @@ const BillDashboard: React.FC = () => {
         />
 
         <PriceChart
-          chartPriceData={chartPriceData}
+          chartPriceData={sortByDate(chartPriceData, "asc")}
           timePeriod={timePeriod}
           chartPriceStataticData={chartPriceStataticData}
         />
