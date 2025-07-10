@@ -34,12 +34,14 @@ import BillCheckServices from "../check/services/bill-check.service";
 import { formatNumberWithCommas } from "@/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { playAudio } from "../playVoice";
+import { useSession } from "next-auth/react";
 // import { ExclamationCircleOutlined } from "@ant-design/icons";
 // import { formatDateTimeTh } from "@/utils";
 
 const { Title, Text } = Typography;
 
 export default function PageDetail() {
+  const { data: session } = useSession();
   const router = useRouter();
   const useAxiosAuth = UseAxiosAuth();
   const billServices = BillServices(useAxiosAuth);
@@ -121,6 +123,7 @@ export default function PageDetail() {
       await billServices.createBillWithdraw({
         billId: params.billid,
         status: "INPROGRESS",
+        userId: session?.user.userId,
       });
       await billServices.createManyBillWithdrawDetail(params.billid);
     }
@@ -146,7 +149,6 @@ export default function PageDetail() {
       await billCheckServices.createBillCheck({
         billId: params.billid,
         status: "NEW",
-        userId: "",
       });
       await billCheckServices.createManyBillCheckDetail(params.billid);
     }

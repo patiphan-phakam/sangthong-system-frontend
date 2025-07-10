@@ -274,12 +274,12 @@ export const MenuSider = [
     label: `Oders List`,
     roles: [groupRolesConfig.orderList, groupRolesConfig.admin],
   },
-  {
-    key: `bill`,
-    icon: <ContainerOutlined />,
-    label: `Bill`,
-    roles: [groupRolesConfig.bill, groupRolesConfig.admin],
-  },
+  // {
+  //   key: `bill`,
+  //   icon: <ContainerOutlined />,
+  //   label: `Bill`,
+  //   roles: [groupRolesConfig.bill, groupRolesConfig.admin],
+  // },
   {
     key: `bill-mobile`,
     icon: <ContainerOutlined />,
