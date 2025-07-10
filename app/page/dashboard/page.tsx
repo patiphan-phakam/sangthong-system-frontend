@@ -41,10 +41,9 @@ interface BillStats {
 
 const BillDashboard: React.FC = () => {
   const [timePeriod, setTimePeriod] = useState<TimePeriod>("day");
-  const [dateType, setDateType] = useState<string>("DATE_RANGE");
   const [dateRange, setDateRange] = useState<IDateRange>({
-    startDate: dayjs().startOf("date").toDate(),
-    endDate: dayjs().endOf("day").toDate(),
+    startDate: dayjs().startOf("date"),
+    endDate: dayjs().endOf("day"),
   });
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -86,14 +85,8 @@ const BillDashboard: React.FC = () => {
     const fetchPriceData = async () => {
       try {
         const date = {
-          startDate:
-            dateType === "DATE_RANGE"
-              ? timeRanges[timePeriod].startDate
-              : dayjs(dateRange.startDate).startOf("day").toDate(),
-          endDate:
-            dateType === "DATE_RANGE"
-              ? timeRanges[timePeriod].endDate
-              : dayjs(dateRange.endDate).endOf("day").toDate(),
+          startDate: dayjs(dateRange.startDate).toDate(),
+          endDate: dayjs(dateRange.endDate).toDate(),
         };
         const data = await dashboardService.findBillPrice(
           date.startDate,
@@ -108,14 +101,8 @@ const BillDashboard: React.FC = () => {
     const fetchSummaryData = async () => {
       try {
         const date = {
-          startDate:
-            dateType === "DATE_RANGE"
-              ? timeRanges[timePeriod].startDate
-              : dayjs(dateRange.startDate).startOf("day").toDate(),
-          endDate:
-            dateType === "DATE_RANGE"
-              ? timeRanges[timePeriod].endDate
-              : dayjs(dateRange.endDate).endOf("day").toDate(),
+          startDate: dayjs(dateRange.startDate).toDate(),
+          endDate: dayjs(dateRange.endDate).toDate(),
         };
         const data = await dashboardService.findBillSummary(
           date.startDate,
@@ -253,10 +240,6 @@ const BillDashboard: React.FC = () => {
       }}>
       <div style={{ maxWidth: "1400px", margin: "0 auto" }}>
         <DashboardFilter
-          timePeriod={timePeriod}
-          handleTimePeriodChange={handleTimePeriodChange}
-          dateType={dateType}
-          setDateType={setDateType}
           dateRange={dateRange}
           setDateRange={setDateRange}
           setLoading={setLoading}
@@ -270,13 +253,13 @@ const BillDashboard: React.FC = () => {
 
         <PriceChart
           chartPriceData={sortByDate(chartPriceData, "asc")}
-          timePeriod={timePeriod}
+          // timePeriod={timePeriod}
           chartPriceStataticData={chartPriceStataticData}
         />
 
         <BillSummaryChart
           chartBillData={chartBillData}
-          timePeriod={timePeriod}
+          // timePeriod={timePeriod}
         />
 
         {/* <SummarySaction

@@ -23,23 +23,18 @@ interface ChartBillData {
 
 interface Props {
   chartBillData: ChartBillData[];
-  timePeriod: TTimePeriod;
 }
 
-const BillSummaryChart: React.FC<Props> = ({ timePeriod, chartBillData }) => {
+const BillSummaryChart: React.FC<Props> = ({ chartBillData }) => {
   const formatTooltipDate = (label: string): string => {
     const date = new Date(label);
-    return timePeriod === "day"
-      ? date.toLocaleString()
-      : date.toLocaleDateString();
+    return date.toLocaleDateString();
   };
 
   return (
     <Row gutter={[16, 16]}>
       <Col xs={24} lg={24}>
-        <Card
-          title={`จำนวนบิลและจำนวนรายการสินค้า - ${timeRanges[timePeriod].label}`}
-        >
+        <Card title={`จำนวนบิลและจำนวนรายการสินค้า`}>
           <ResponsiveContainer width="100%" height={350}>
             <ComposedChart data={chartBillData}>
               <CartesianGrid strokeDasharray="3 3" />

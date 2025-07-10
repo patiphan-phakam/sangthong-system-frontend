@@ -1,9 +1,11 @@
+import { optionsDateFilter, TypeDateFilter } from "@/app/common";
+import { getRangeDate } from "@/utils";
 import { TTimePeriod } from "@/utils/chart-helper";
-import { Row, Col, Select, Space, DatePicker, Form } from "antd";
+import { Row, Col, Select, Space, DatePicker, Form, Button } from "antd";
 import { useForm } from "antd/es/form/Form";
 import Title from "antd/es/typography/Title";
-import dayjs, { Dayjs } from "dayjs";
-import { useMemo } from "react";
+import { Dayjs } from "dayjs";
+import { useEffect, useMemo } from "react";
 
 const { RangePicker } = DatePicker;
 
@@ -15,113 +17,128 @@ export interface TimeRange {
 }
 
 export interface IDateRange {
-  startDate: Date;
-  endDate: Date;
+  startDate: Date | string | Dayjs;
+  endDate: Date | string | Dayjs;
 }
 
 interface Props {
-  timePeriod: TTimePeriod;
-  handleTimePeriodChange: (value: TTimePeriod) => void;
-  dateType: string;
-  setDateType: (dateType: string) => void;
   dateRange: IDateRange;
   setDateRange: (dateRange: IDateRange) => void;
   setLoading: (status: boolean) => void;
 }
 
 const DashboardFilter: React.FC<Props> = ({
-  timePeriod,
-  handleTimePeriodChange,
-  dateType,
-  setDateType,
   dateRange,
   setDateRange,
   setLoading,
 }) => {
   const [form] = useForm();
 
-  const handleChangeDate = (date: any) => {
-    setDateRange({
-      startDate: date[0].toDate(),
-      endDate: date[1].toDate(),
-    });
-    setLoading(true);
-  };
-  const handleChangeDateType = (dateType: string) => {
-    setDateType(dateType);
-    setLoading(true);
-  };
-
   useMemo(() => {
     form.setFieldsValue({
-      typeDate: dateType,
-      rangeDate: timePeriod,
-      selectDate: [
-        dayjs(dateRange.startDate).startOf("day"),
-        dayjs(dateRange.endDate).endOf("day"),
-      ],
+      startDate: dateRange.startDate,
+      endDate: dateRange.endDate,
     });
-  }, [dateType, timePeriod, dateRange]);
+  }, [dateRange]);
+
+  useEffect(() => {
+    form.setFieldsValue({
+      rangeDate: "toDay",
+    });
+  }, []);
+
+  const onChangTypeDateFilter = async (event: TypeDateFilter) => {
+    const range = getRangeDate(event);
+    if (range) {
+      form.setFieldValue("startDate", range[0]);
+      form.setFieldValue("endDate", range[1]);
+    }
+  };
+
+  const handleFinish = () => {
+    form.validateFields().then((x) => {
+      setDateRange({
+        startDate: x.startDate,
+        endDate: x.endDate,
+      });
+      setLoading(true);
+    });
+  };
 
   return (
-    <Row gutter={[16, 16]} style={{ marginBottom: "24px" }}>
-      <Col span={12}>
-        <Title level={2} style={{ margin: 0 }}>
-          Bill Summary Dashboard
-        </Title>
-      </Col>
-      <Col span={12} style={{ textAlign: "right" }}>
-        <Space>
-          <Form form={form} layout="inline">
-            <Form.Item name={"typeDate"} className="m-0" label="แบบเวลา">
-              <Select
-                options={[
-                  {
-                    label: "Date Range",
-                    value: "DATE_RANGE",
-                  },
-                  {
-                    label: "Select Date",
-                    value: "SELECT_DATE",
-                  },
-                ]}
-                value={dateType}
-                onChange={handleChangeDateType}
-              />
-            </Form.Item>
-            {dateType === "SELECT_DATE" ? (
-              <Form.Item name={"selectDate"} className="m-0" label="ช่วงเวลา">
-                <RangePicker className="w-full" onChange={handleChangeDate} />
-              </Form.Item>
-            ) : (
-              <Form.Item name={"rangeDate"} className="m-0" label="ช่วงเวลา">
+    <>
+      <Row gutter={[16, 16]} style={{ marginBottom: "24px" }}>
+        <Col span={24}>
+          <Title level={2} style={{ margin: 0 }}>
+            Bill Summary Dashboard
+          </Title>
+        </Col>
+      </Row>
+      <Row className="mb-6" gutter={[16, 16]}>
+        <Form form={form} onFinish={handleFinish} className="w-full">
+          <Row gutter={[16, 16]}>
+            <Col xs={24} sm={24} md={12} lg={6} xl={6}>
+              <Form.Item
+                name={"rangeDate"}
+                className="m-0"
+                label="ช่วงเวลา"
+                rules={[{ required: true, message: "Please Select" }]}>
                 <Select
-                  options={[
-                    {
-                      label: "Today",
-                      value: "day",
-                    },
-                    {
-                      label: "Yesterday",
-                      value: "yesterday",
-                    },
-                    {
-                      label: "This Week",
-                      value: "week",
-                    },
-                    {
-                      label: "This Month",
-                      value: "month",
-                    },
-                  ]}
-                  onChange={handleTimePeriodChange}
+                  onChange={onChangTypeDateFilter}
+                  placeholder="Choose Date"
+                  options={optionsDateFilter}
+                  className="w-full"
                 />
               </Form.Item>
-            )}
-          </Form>
-        </Space>
-      </Col>
-    </Row>
+            </Col>
+
+            <Col xs={24} sm={24} md={12} lg={6} xl={6}>
+              <Form.Item
+                label="วันที่เริ่ม"
+                name={"startDate"}
+                className="m-0"
+                rules={[{ required: true, message: "Please Select" }]}>
+                <DatePicker
+                  className="w-full"
+                  allowClear={false}
+                  style={{ width: "100%" }}
+                  size="middle"
+                />
+              </Form.Item>
+            </Col>
+
+            <Col xs={24} sm={24} md={12} lg={6} xl={6}>
+              <Form.Item
+                label="วันที่สิ้นสุด"
+                name={"endDate"}
+                className="m-0"
+                rules={[{ required: true, message: "Please Select" }]}>
+                <DatePicker
+                  className="w-full"
+                  allowClear={false}
+                  style={{ width: "100%" }}
+                  size="middle"
+                />
+              </Form.Item>
+            </Col>
+
+            <Col
+              xs={24}
+              sm={24}
+              md={12}
+              lg={6}
+              xl={6}
+              className="flex items-end">
+              <Form.Item className="w-full">
+                <Button type="primary" htmlType="submit" className="w-full">
+                  ค้นหา
+                </Button>
+              </Form.Item>
+            </Col>
+          </Row>
+        </Form>
+      </Row>
+    </>
   );
 };
 

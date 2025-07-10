@@ -29,7 +29,6 @@ export interface ChartPriceData {
 
 interface Props {
   chartPriceData: ChartPriceData[];
-  timePeriod: TTimePeriod;
   chartPriceStataticData: IchartPriceStataticData[];
 }
 
@@ -52,7 +51,6 @@ interface TooltipProps {
 }
 
 const PriceChart: React.FC<Props> = ({
-  timePeriod,
   chartPriceData,
   chartPriceStataticData,
 }) => {
@@ -114,7 +112,7 @@ const PriceChart: React.FC<Props> = ({
     <div className="w-full bg-white">
       <div className="p-6">
         <p className="text-base font-bold text-gray-800 mb-6 ">
-          {`ยอดขายตามประเภทการขนส่ง - ${timeRanges[timePeriod].label}`}
+          {`ยอดขายตามประเภทการขนส่ง`}
         </p>
 
         <div className="h-96">
