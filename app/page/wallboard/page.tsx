@@ -60,11 +60,12 @@ export default function WallBoardPage() {
           แดชบอร์ดติดตามผลงานทีม - อัพเดทแบบเรียลไทม์
         </p>
       </motion.div>
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="max-w-[2000px] mx-auto grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-3 gap-6 px-6">
         <TableSales data={data1} />
         <TableEfficiency data={data2} />
         <TableCustomers data={data3} />
       </div>
+
       {/* Stats Footer */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}

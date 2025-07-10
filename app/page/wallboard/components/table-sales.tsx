@@ -17,7 +17,9 @@ export const TableSales: React.FC<props> = ({ data }): React.ReactElement => {
       key: "key",
       width: 80,
       align: "center",
-      render: (text) => <div className="text-center">{getMedal(text)}</div>,
+      render: (text) => (
+        <div className="text-center text-lg">{getMedal(text)}</div>
+      ),
     },
     {
       title: "ชื่อ",
@@ -26,11 +28,11 @@ export const TableSales: React.FC<props> = ({ data }): React.ReactElement => {
       render: (text, record) => (
         <div className="flex items-center gap-3">
           {/* <Avatar
-            src={record.avatar}
-            size={40}
-            className="border-2 border-green-200 shadow-sm"
-          /> */}
-          <span className="font-medium text-gray-800">{text}</span>
+             src={record.avatar}
+             size={40}
+             className="border-2 border-green-200 shadow-sm"
+           /> */}
+          <span className="font-medium text-gray-800 text-xl">{text}</span>
         </div>
       ),
     },
@@ -43,11 +45,16 @@ export const TableSales: React.FC<props> = ({ data }): React.ReactElement => {
         <div className="flex justify-center">
           <Badge
             count={score}
+            overflowCount={999999}
             style={{
               backgroundColor: "linear-gradient(135deg, #10b981, #059669)",
               boxShadow: "0 2px 8px rgba(16, 185, 129, 0.3)",
+              fontSize: "18px", // Increased badge font size
+              minWidth: "28px", // Increased badge size
+              height: "28px",
+              lineHeight: "28px",
             }}
-            className="text-base font-semibold"
+            className="text-lg font-semibold"
           />
         </div>
       ),
@@ -64,7 +71,17 @@ export const TableSales: React.FC<props> = ({ data }): React.ReactElement => {
         rowKey="key"
         size="middle"
         className="modern-table"
+        style={{
+          fontSize: "16px", // Base table font size
+        }}
         components={{
+          header: {
+            cell: (props: any) => (
+              <th {...props} className="text-lg font-bold text-gray-700">
+                {props.children}
+              </th>
+            ),
+          },
           body: {
             row: ({ children, ...props }: any) => (
               <motion.tr
@@ -76,6 +93,7 @@ export const TableSales: React.FC<props> = ({ data }): React.ReactElement => {
                   delay: props["data-row-key"] * 0.1,
                 }}
                 className="hover:bg-gradient-to-r hover:from-green-50 hover:to-emerald-50 transition-all duration-300 border-b border-green-100"
+                style={{ fontSize: "16px" }} // Row font size
               >
                 {children}
               </motion.tr>
@@ -91,15 +109,17 @@ export const TableSales: React.FC<props> = ({ data }): React.ReactElement => {
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.2 }}
+        transition={{ duration: 0.6, delay: 0.6 }}
       >
         <Card
           title={
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full flex items-center justify-center">
-                <span className="text-white text-xl">📊</span>
+                <span className="text-white text-2xl">⚡</span>
               </div>
-              <span className="text-xl font-bold text-gray-800">{`เบิกบิล`}</span>
+              <span className="text-2xl font-bold text-gray-800">
+                {`แพ็คของ`}
+              </span>
             </div>
           }
           bordered={false}
