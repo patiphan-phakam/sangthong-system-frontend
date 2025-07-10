@@ -18,7 +18,7 @@ export const TableSales: React.FC<props> = ({ data }): React.ReactElement => {
       width: 80,
       align: "center",
       render: (text) => (
-        <div className="text-center text-lg">{getMedal(text)}</div>
+        <div className="text-center text-[28px]">{getMedal(text)}</div>
       ),
     },
     {
@@ -32,7 +32,7 @@ export const TableSales: React.FC<props> = ({ data }): React.ReactElement => {
              size={40}
              className="border-2 border-green-200 shadow-sm"
            /> */}
-          <span className="font-medium text-gray-800 text-xl">{text}</span>
+          <span className="font-medium text-gray-800 text-[28px]">{text}</span>
         </div>
       ),
     },
@@ -49,12 +49,12 @@ export const TableSales: React.FC<props> = ({ data }): React.ReactElement => {
             style={{
               backgroundColor: "linear-gradient(135deg, #10b981, #059669)",
               boxShadow: "0 2px 8px rgba(16, 185, 129, 0.3)",
-              fontSize: "18px", // Increased badge font size
+              fontSize: "28px", // Increased badge font size
               minWidth: "28px", // Increased badge size
               height: "28px",
               lineHeight: "28px",
             }}
-            className="text-lg font-semibold"
+            className="text-[28px] font-semibold"
           />
         </div>
       ),
@@ -72,12 +72,12 @@ export const TableSales: React.FC<props> = ({ data }): React.ReactElement => {
         size="middle"
         className="modern-table"
         style={{
-          fontSize: "16px", // Base table font size
+          fontSize: "28px", // Base table font size
         }}
         components={{
           header: {
             cell: (props: any) => (
-              <th {...props} className="text-lg font-bold text-gray-700">
+              <th {...props} className="text-2xl font-bold text-gray-700">
                 {props.children}
               </th>
             ),
@@ -93,7 +93,7 @@ export const TableSales: React.FC<props> = ({ data }): React.ReactElement => {
                   delay: props["data-row-key"] * 0.1,
                 }}
                 className="hover:bg-gradient-to-r hover:from-green-50 hover:to-emerald-50 transition-all duration-300 border-b border-green-100"
-                style={{ fontSize: "16px" }} // Row font size
+                style={{ fontSize: "28px" }} // Row font size
               >
                 {children}
               </motion.tr>
@@ -115,9 +115,9 @@ export const TableSales: React.FC<props> = ({ data }): React.ReactElement => {
           title={
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full flex items-center justify-center">
-                <span className="text-white text-2xl">📊</span>
+                <span className="text-white text-[28px]">📊</span>
               </div>
-              <span className="text-2xl font-bold text-gray-800">
+              <span className="text-[38px] font-bold text-gray-800">
                 {`เบิกบิล`}
               </span>
             </div>
