@@ -25,10 +25,10 @@ export default function WallBoardPage() {
   }, [loading]);
 
   const fecthData = async () => {
-    const response = await wallboardbillServices.findByProId("");
-    const withdrawData = response.filter((item) => item.Type === "withdraw");
-    const packData = response.filter((item) => item.Type === "pack");
-    const checkData = response.filter((item) => item.Type === "check");
+    const withdrawData = await wallboardbillServices.findByProId("withdraw");
+    const packData = await wallboardbillServices.findByProId("pack");
+    const checkData = await wallboardbillServices.findByProId("check");
+
     setData1(withdrawData);
     setData2(packData);
     setData3(checkData);
