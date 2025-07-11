@@ -84,14 +84,11 @@ const BillDashboard: React.FC = () => {
   useEffect(() => {
     const fetchPriceData = async () => {
       try {
-        const date = {
-          startDate: dayjs(dateRange.startDate).toDate(),
-          endDate: dayjs(dateRange.endDate).toDate(),
-        };
         const data = await dashboardService.findBillPrice(
-          date.startDate,
-          date.endDate
+          dateRange.startDate,
+          dateRange.endDate
         );
+
         setPriceData(data);
       } catch (error) {
         console.error("Error fetching price data:", error);
@@ -100,13 +97,9 @@ const BillDashboard: React.FC = () => {
 
     const fetchSummaryData = async () => {
       try {
-        const date = {
-          startDate: dayjs(dateRange.startDate).toDate(),
-          endDate: dayjs(dateRange.endDate).toDate(),
-        };
         const data = await dashboardService.findBillSummary(
-          date.startDate,
-          date.endDate
+          dateRange.startDate,
+          dateRange.endDate
         );
         setBillSummaryData(data);
       } catch (error) {

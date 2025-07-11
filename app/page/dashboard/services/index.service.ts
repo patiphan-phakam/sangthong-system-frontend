@@ -1,13 +1,14 @@
 import { IBillSummary, IBillSummaryPriceDaily } from "@/utils/chart-helper";
 import { AxiosInstance } from "axios";
+import { Dayjs } from "dayjs";
 export interface ITDriverServices {
   findBillPrice: (
-    startDate: Date | undefined,
-    endDate: Date | undefined
+    startDate: Dayjs,
+    endDate: Dayjs
   ) => Promise<IBillSummaryPriceDaily[]>;
   findBillSummary: (
-    startDate: Date | undefined,
-    endDate: Date | undefined
+    startDate: Dayjs,
+    endDate: Dayjs
   ) => Promise<IBillSummary[]>;
 }
 const DashboardService = (axiosInstance: AxiosInstance): ITDriverServices => {

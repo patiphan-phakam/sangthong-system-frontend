@@ -17,8 +17,8 @@ export interface TimeRange {
 }
 
 export interface IDateRange {
-  startDate: Date | string | Dayjs;
-  endDate: Date | string | Dayjs;
+  startDate: Dayjs;
+  endDate: Dayjs;
 }
 
 interface Props {
