@@ -85,8 +85,8 @@ const BillDashboard: React.FC = () => {
     const fetchPriceData = async () => {
       try {
         const data = await dashboardService.findBillPrice(
-          dateRange.startDate,
-          dateRange.endDate
+          dayjs(dateRange.startDate).startOf("date"),
+          dayjs(dateRange.endDate).startOf("date")
         );
 
         setPriceData(data);
@@ -98,8 +98,8 @@ const BillDashboard: React.FC = () => {
     const fetchSummaryData = async () => {
       try {
         const data = await dashboardService.findBillSummary(
-          dateRange.startDate,
-          dateRange.endDate
+          dayjs(dateRange.startDate).startOf("date"),
+          dayjs(dateRange.endDate).startOf("date")
         );
         setBillSummaryData(data);
       } catch (error) {
