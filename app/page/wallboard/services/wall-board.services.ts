@@ -11,7 +11,9 @@ const WallboardBillServices = (
   const baseUrl = "api/wallboard-bill";
   return {
     findByProId: async (proId) => {
-      return await axiosInstance.get(`${baseUrl}`).then((res) => res.data);
+      return await axiosInstance
+        .get(`${baseUrl}/${proId}`)
+        .then((res) => res.data);
     },
   };
 };
