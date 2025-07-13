@@ -55,7 +55,7 @@ const DriverDetailTable: React.FC<props> = ({
       render: (value, record, index) => (
         <>
           <Button type="link" onClick={() => onShowSignature(record)}>
-            แสดง
+            ลายเซ็นต์
           </Button>
         </>
       ),
@@ -120,7 +120,7 @@ const DriverDetailTable: React.FC<props> = ({
             onShowModalImage(record?.frameId || "", value, "check")
           }
         >
-          แสดง
+          รูปเช็ค
         </Button>
       ),
     },
@@ -134,7 +134,7 @@ const DriverDetailTable: React.FC<props> = ({
           type="link"
           onClick={() => onShowModalImage(record?.frameId || "", value, "pack")}
         >
-          แสดง
+          รูปลัง
         </Button>
       ),
     },

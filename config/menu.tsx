@@ -91,7 +91,7 @@ export const MenuSider = [
   {
     key: `dashboard`,
     icon: <ContainerOutlined />,
-    label: `Dashbaord Bill`,
+    label: `Dashbaord`,
     roles: [groupRolesConfig.dashboard, groupRolesConfig.admin],
   },
   {
