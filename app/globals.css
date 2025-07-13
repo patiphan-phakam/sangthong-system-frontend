@@ -45,3 +45,10 @@
 .row-read {
   background-color: rgb(133, 219, 133); /* light teal */
 }
+
+@media (max-width: 576px) {
+  .ant-pagination-options {
+    display: flex !important;
+    flex-wrap: nowrap;
+  }
+}

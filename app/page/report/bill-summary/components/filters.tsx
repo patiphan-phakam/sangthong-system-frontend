@@ -54,7 +54,6 @@ const FiltersReportBillSummary: React.FC<props> = ({
               name={`userId`}
               className="m-0"
               label="	ชื่อพนักงาน"
-              rules={[{ required: true }]}
             >
               <Select
                 showSearch
