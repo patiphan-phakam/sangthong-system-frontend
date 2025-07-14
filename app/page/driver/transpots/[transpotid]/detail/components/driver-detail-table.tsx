@@ -61,6 +61,18 @@ const DriverDetailTable: React.FC<props> = ({
       ),
     },
     {
+      title: "Status",
+      dataIndex: "status",
+      key: "status",
+      align: "center",
+      render: (value, record, index) =>
+        value === "COMPLETE" ? (
+          <Tag color="green">Complete</Tag>
+        ) : (
+          <Tag>Waiting</Tag>
+        ),
+    },
+    {
       title: "No.",
       dataIndex: "id",
       key: "id",
@@ -138,18 +150,7 @@ const DriverDetailTable: React.FC<props> = ({
         </Button>
       ),
     },
-    {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
-      align: "center",
-      render: (value, record, index) =>
-        value === "COMPLETE" ? (
-          <Tag color="green">Complete</Tag>
-        ) : (
-          <Tag>Waiting</Tag>
-        ),
-    },
+
     {
       title: "ราคารวม",
       dataIndex: "billPrice",
