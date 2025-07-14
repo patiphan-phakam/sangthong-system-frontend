@@ -19,6 +19,7 @@ import DriverDetailCheckackImage from "./components/driver-detail-chackpack-imag
 import { ExclamationCircleFilled, LeftCircleOutlined } from "@ant-design/icons";
 import DriverSignature from "./components/driver-signature";
 import { useSession } from "next-auth/react";
+import DriverDetailList from "./components/driver-detail-list";
 
 export default function CheckTranspot() {
   const { data: session } = useSession();
@@ -251,24 +252,31 @@ export default function CheckTranspot() {
 
   return (
     <Spin spinning={loading}>
-      <Card styles={{ body: { padding: 1 } }} className="w-full">
-        {/* <div>{params.transpotid}</div> */}
-        <Button
-          type="link"
-          className=" text-xl m-2"
-          onClick={() => router.push(`/page/driver/transpots/${trId}/`)}
-        >
-          <LeftCircleOutlined />
-          ย้อนกลับ
-        </Button>
-        <DriverDetailTable
+      {/* <Card styles={{ body: { padding: 1 } }} className="w-full"> */}
+      {/* <div>{params.transpotid}</div> */}
+      <Button
+        // type="primary"
+        className=" text-xl my-2 p-4 text-gray-600"
+        onClick={() => router.push(`/page/driver/transpots/${trId}/`)}
+      >
+        <LeftCircleOutlined />
+        ย้อนกลับ
+      </Button>
+      {/* <DriverDetailTable
           trId={trId}
           driverDetails={driverDetails}
           onActionDriverDetaill={onActionDriverDetaill}
           onShowModalImage={onShowModalImage}
           onShowSignature={onShowSignature}
-        />
-      </Card>
+        /> */}
+      <DriverDetailList
+        trId={trId}
+        driverDetails={driverDetails}
+        onActionDriverDetaill={onActionDriverDetaill}
+        onShowModalImage={onShowModalImage}
+        onShowSignature={onShowSignature}
+      />
+      {/* </Card> */}
       {actionDriverDetail && (
         <Modal
           width={"100%"}
