@@ -23,6 +23,7 @@ import { ExclamationCircleFilled } from "@ant-design/icons";
 import DetailCar from "./components/detail-car";
 import CarManagementService from "@/app/page/car-management/cars/services";
 import { TDriver } from "../../common";
+import DetailCarRefuel from "./components/detail-car-refuel";
 
 export default function CheckTranspot() {
   const { data: session } = useSession();
@@ -31,8 +32,10 @@ export default function CheckTranspot() {
   const carServices = CarManagementService(useAxiosAuth);
   const [form] = Form.useForm();
   const [driverForm] = Form.useForm();
+  const [refuelForm] = Form.useForm();
   const [imageFilesCar, setImageFilesCar] = useState<UploadFile[]>([]);
   const [driverCarImageList, setDriverCarImageList] = useState<any[]>([]);
+  const [carRefuelList, setCarRefuelList] = useState<any[]>([]);
   const [messageApi, contextHolder] = message.useMessage();
   const params = useParams<{
     transpotid: string;
@@ -42,15 +45,19 @@ export default function CheckTranspot() {
   const [data, setData] = useState<TDriver | undefined>(undefined);
 
   useEffect(() => {
-    if (loading) fectData();
+    if (loading) fecthData();
   }, [loading]);
 
-  const fectData = async () => {
+  const fecthData = async () => {
     const data = await driverServices.findByTrid(params.transpotid);
     if (data) {
       const carImages = await driverServices.getDriverCarImages(data.driverId);
       driverForm.setFieldValue("lastMiles", data.lastMiles);
       setDriverCarImageList(carImages);
+      const carRefuels = await driverServices.findByDriverCarRefuelByDriverId(
+        data.driverId
+      );
+      setCarRefuelList(carRefuels);
     }
     setData(data);
     setLoading(false);
@@ -164,7 +171,24 @@ export default function CheckTranspot() {
         await carServices.update(data.carId, {
           carMileage: value.lastMiles,
         });
-        fectData();
+        fecthData();
+      }
+    }
+  }
+
+  async function onChangeRefuel(values: any): Promise<void> {
+    if (data) {
+      const lastMiles = driverForm.getFieldValue("lastMiles");
+      const form = {
+        ...values,
+        lastMiles,
+        driverId: data.driverId,
+        carId: data.carId,
+      };
+      const res = await driverServices.createDriverCarRefuel(form);
+      if (res) {
+        fecthData();
+        refuelForm.resetFields();
       }
     }
   }
@@ -189,31 +213,68 @@ export default function CheckTranspot() {
             />
           </div>
         )}
-        <div className="ml-6 ">
+        <div className="ml-6 space-y-2 ">
           <Form
             form={driverForm}
             name="mile-limit"
             onFinish={onChangeLastMiles}
             layout="inline"
           >
-            <Form.Item name={"lastMiles"} label={"เลขไมค์"}>
-              <InputNumber
-                min={0}
-                style={{ width: "200px" }}
-                formatter={(value) =>
-                  `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
-                }
-                parser={(value: string | undefined) =>
-                  value?.replace(/\$\s?|(,*)/g, "") as unknown as number
-                }
-              />
-            </Form.Item>
-            <Button type="primary" htmlType="submit">
-              อัพเดท
-            </Button>
+            <div className=" w-[410px] flex justify-between">
+              <div className=" w-[250px]">
+                <Form.Item
+                  name={"lastMiles"}
+                  label={"เลขไมค์"}
+                  labelCol={{ xs: 8, md: 10 }}
+                >
+                  <InputNumber
+                    min={0}
+                    style={{ width: "150px" }}
+                    formatter={(value) =>
+                      `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                    }
+                    parser={(value: string | undefined) =>
+                      value?.replace(/\$\s?|(,*)/g, "") as unknown as number
+                    }
+                  />
+                </Form.Item>
+              </div>
+              <Button type="primary" htmlType="submit">
+                อัพเดทเลขไมค์
+              </Button>
+            </div>
           </Form>
+          <Form form={refuelForm} onFinish={onChangeRefuel} layout="inline">
+            <div className=" w-[410px] flex justify-between">
+              <div className=" w-[250px]">
+                <Form.Item
+                  name={"price"}
+                  label={"ราคาน้ำมัน"}
+                  labelCol={{ xs: 8, md: 10 }}
+                >
+                  <InputNumber
+                    min={0}
+                    placeholder="กรุณากรอกราคา"
+                    style={{ width: "150px" }}
+                    formatter={(value) =>
+                      `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                    }
+                    parser={(value: string | undefined) =>
+                      value?.replace(/\$\s?|(,*)/g, "") as unknown as number
+                    }
+                  />
+                </Form.Item>
+              </div>
+
+              <Button type="primary" htmlType="submit">
+                อัพเดทราคาน้ำมัน
+              </Button>
+            </div>
+          </Form>
+          <div className=" text-[15px] font-bold">{`ข้อมูลการเติมน้ำมัน`}</div>
+          <DetailCarRefuel data={carRefuelList} />
           <Divider />
-          <div className=" text-lg font-bold">{`Action`}</div>
+          <div className=" text-[15px] font-bold">{`Action`}</div>
           <ActionImages
             driverCarImageList={driverCarImageList}
             handleChangeImageFiles={handleChangeImageFiles}

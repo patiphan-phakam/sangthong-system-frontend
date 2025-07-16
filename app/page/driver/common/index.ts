@@ -103,3 +103,12 @@ export type TransportationRouteDetail = {
   latitude?: number;
   longitude?: number;
 };
+export type TDetailCarRefuel = {
+  id: number;
+  driverId: string;
+  carId: string;
+  price: number;
+  createdAt: string;
+  updatedAt: string;
+  lastMiles?: string;
+};

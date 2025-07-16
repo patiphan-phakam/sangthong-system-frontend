@@ -15,12 +15,15 @@ export interface IDriverServices {
   uploadDriverImages: (driverId: string, form: any) => Promise<any>;
   getDriverCarImages: (driverId: string) => Promise<any>;
   deleteDriverCarImage: (driverCarImageId: string) => Promise<any>;
+  findByDriverCarRefuelByDriverId: (driverId: string) => Promise<any>;
+  createDriverCarRefuel: (form: any) => Promise<any>;
 }
 
 const DriverServices = (axiosInstance: AxiosInstance): IDriverServices => {
   const driverUrl = "api/driver";
   const driverLogUrl = "api/driver-log";
   const driverCarImage = "api/driver-car-image";
+  const driverCarRefuel = "api/driver-car-refuel";
   return {
     findAll: async () =>
       await axiosInstance.get(`${driverUrl}`).then((res) => res.data),
@@ -60,6 +63,13 @@ const DriverServices = (axiosInstance: AxiosInstance): IDriverServices => {
       await axiosInstance
         .delete(`${driverLogUrl}/${carlendarId}`)
         .then((res) => res.data),
+
+    getDriverCarImages: async (driverId) => {
+      return await axiosInstance
+        .get(`${driverCarImage}/driver/${driverId}`)
+        .then(({ data }) => data)
+        .catch(({ err }) => err);
+    },
     uploadDriverImages: async (driverId, data) => {
       return await axiosInstance.post(
         `${driverCarImage}/action/${driverId}`,
@@ -71,17 +81,22 @@ const DriverServices = (axiosInstance: AxiosInstance): IDriverServices => {
         }
       );
     },
-    getDriverCarImages: async (driverId) => {
-      return await axiosInstance
-        .get(`${driverCarImage}/driver/${driverId}`)
-        .then(({ data }) => data)
-        .catch(({ err }) => err);
-    },
+
     deleteDriverCarImage: async (driverCarImageId) => {
       return await axiosInstance
         .delete(`${driverCarImage}/${driverCarImageId}`)
         .then(({ data }) => data)
         .catch(({ err }) => err);
+    },
+    findByDriverCarRefuelByDriverId: async (driverId) => {
+      return await axiosInstance
+        .get(`${driverCarRefuel}/driver/${driverId}`)
+        .then((res) => res.data);
+    },
+    createDriverCarRefuel: async (form) => {
+      return await axiosInstance
+        .post(`${driverCarRefuel}`, form)
+        .then((res) => res.data);
     },
   };
 };
