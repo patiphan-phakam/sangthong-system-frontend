@@ -16,6 +16,8 @@ export type TDriverCreateDto = {
     carName?: string;
     carRegistration?: string;
   };
+  trdlevel?: number;
+  tlclevel?: number;
 };
 export type TDriver = {
   id: number;
@@ -102,6 +104,8 @@ export type TransportationRouteDetail = {
   image: any[];
   latitude?: number;
   longitude?: number;
+  trdlevel?: number;
+  tlclevel?: number;
 };
 export type TDetailCarRefuel = {
   id: number;
