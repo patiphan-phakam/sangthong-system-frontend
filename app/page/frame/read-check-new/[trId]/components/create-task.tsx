@@ -165,7 +165,7 @@ const CreateTask: React.FC<props> = ({
                   className="m-0"
                   rules={[{ required: true, message: "กรุณากรอกเลขไมล์" }]}
                 >
-                  <Input />
+                  <Input type="number" />
                 </Form.Item>
               </div>
               <div>

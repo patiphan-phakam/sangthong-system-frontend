@@ -2,9 +2,8 @@
 
 import { motion } from "framer-motion";
 import React, { useEffect, useState } from "react";
-import rankdata from "./utils/data.json";
 import { TableSales } from "./components/table-sales";
-import { IWallboardType, RankData } from "./common";
+import { IWallboardType } from "./common";
 import { TableEfficiency } from "./components/table-efficiency";
 import { TableCustomers } from "./components/table-customers";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
