@@ -144,8 +144,8 @@ export const FrameDescriptionManage: React.FC<Props> = ({
     const data = {
       name: "name",
       createBy: session?.user.userId,
-      carRegistration: "carRegistration",
-      carMileage: "carMileage",
+      carRegistration: "",
+      carMileage: "",
     } as TransportationRouteCreateInput;
     const resultCreate = await frameServices.transportationRouteCreateArgs(
       data
