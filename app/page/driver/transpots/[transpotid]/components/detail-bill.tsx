@@ -58,6 +58,7 @@ const DetailBill: React.FC<props> = ({
                 mode="multiple"
                 className=" w-full"
                 placeholder="กรุณาเลือกคนขับ"
+                optionFilterProp="label"
                 onChange={onSelectDriverUser}
                 value={data.driverUsers.map((user) => user.userId)}
                 options={userAll.map((user) => ({
