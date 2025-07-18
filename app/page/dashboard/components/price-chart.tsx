@@ -1,10 +1,3 @@
-import { formatDate } from "@/utils";
-import {
-  formatTooltipDate,
-  timeRanges,
-  TTimePeriod,
-} from "@/utils/chart-helper";
-import { Row, Col, Card } from "antd";
 import {
   ResponsiveContainer,
   LineChart,
@@ -14,8 +7,6 @@ import {
   Legend,
   Line,
   Tooltip,
-  BarChart,
-  Bar,
 } from "recharts";
 import { IchartPriceStataticData } from "./statistics-cards";
 

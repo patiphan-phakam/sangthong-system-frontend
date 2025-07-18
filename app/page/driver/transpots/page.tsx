@@ -84,8 +84,8 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
       await transportationServices.findTransportsOptions();
     setCarDetails(cars);
     setTransportations(transportations);
-    const startdate = dayjs().subtract(1, 'day').endOf("date");
-    const endDate = dayjs().subtract(1, 'day').endOf("date");
+    const startdate = dayjs().subtract(1, "day").endOf("date");
+    const endDate = dayjs().subtract(1, "day").endOf("date");
     formFilter.setFieldsValue({ startDate: startdate, endDate: endDate });
     formFilter.submit();
   };
@@ -187,6 +187,8 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
           userName: "",
           latitude: data?.latitude,
           longitude: data?.longitude,
+          trdlevel: data?.trdlevel,
+          tlclevel: data?.tlclevel,
         }));
         await driverServices.driverDetailCreateMany(detailForm);
       }

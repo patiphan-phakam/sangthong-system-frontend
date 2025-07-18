@@ -9,7 +9,6 @@ import StatisticsCards, {
 } from "./components/statistics-cards";
 import PriceChart, { ChartPriceData } from "./components/price-chart";
 import BillSummaryChart from "./components/bill-summary-chart ";
-import SummarySaction from "./components/summary-saction";
 import {
   IBillSummary,
   IBillSummaryPriceDaily,
@@ -40,7 +39,6 @@ interface BillStats {
 }
 
 const BillDashboard: React.FC = () => {
-  const [timePeriod, setTimePeriod] = useState<TimePeriod>("day");
   const [dateRange, setDateRange] = useState<IDateRange>({
     startDate: dayjs().startOf("date"),
     endDate: dayjs().endOf("day"),
@@ -149,10 +147,7 @@ const BillDashboard: React.FC = () => {
     );
     const avgItemsPerBill =
       totalBills > 0 ? (totalItems / totalBills).toFixed(1) : "0";
-    const avgBillsPerDay =
-      timePeriod !== "day"
-        ? (totalBills / timeRanges[timePeriod].days).toFixed(1)
-        : totalBills.toString();
+    const avgBillsPerDay = totalBills.toString();
 
     return {
       totalBills,
@@ -160,7 +155,7 @@ const BillDashboard: React.FC = () => {
       avgItemsPerBill,
       avgBillsPerDay,
     };
-  }, [billSummaryData, timePeriod, timeRanges]);
+  }, [billSummaryData, timeRanges]);
 
   // Colors for different types
   const colors = [
@@ -219,11 +214,6 @@ const BillDashboard: React.FC = () => {
     }));
   }, [billSummaryData]);
 
-  const handleTimePeriodChange = (value: TimePeriod): void => {
-    setTimePeriod(value);
-    setLoading(true);
-  };
-
   return (
     <div
       style={{
@@ -246,20 +236,10 @@ const BillDashboard: React.FC = () => {
 
         <PriceChart
           chartPriceData={sortByDate(chartPriceData, "asc")}
-          // timePeriod={timePeriod}
           chartPriceStataticData={chartPriceStataticData}
         />
 
-        <BillSummaryChart
-          chartBillData={chartBillData}
-          // timePeriod={timePeriod}
-        />
-
-        {/* <SummarySaction
-          priceStats={priceStats}
-          timePeriod={timePeriod}
-          billStats={billStats}
-        /> */}
+        <BillSummaryChart chartBillData={sortByDate(chartBillData)} />
       </div>
     </div>
   );
