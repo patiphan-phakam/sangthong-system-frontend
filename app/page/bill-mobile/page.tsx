@@ -36,13 +36,13 @@ export default function Page() {
   const [paginationDetail, setPaginationDetail] = useState<any>({
     total: 0,
     current: 1,
-    pageSize: 100,
+    pageSize: 10,
   });
   const [managementData, setManagementData] = useState<TmanagementData>({
     pagination: {
       total: 0,
       current: 1,
-      pageSize: 100,
+      pageSize: 10,
     },
     params: {
       date: [
@@ -79,7 +79,7 @@ export default function Page() {
       formFilter.setFieldValue("rangeDate", "threedays");
       setManagementData({
         ...managementData,
-        pagination: { current: 1, pageSize: 100 },
+        pagination: { current: 1, pageSize: 10 },
         loading: true,
       });
     } else {
@@ -94,7 +94,7 @@ export default function Page() {
       formFilter.setFieldsValue(searchJson);
       setManagementData({
         ...managementData,
-        pagination: { current: 1, pageSize: 100 },
+        pagination: { current: 1, pageSize: 10 },
         params: searchJson,
         loading: true,
       });
@@ -140,7 +140,7 @@ export default function Page() {
     dayjs(new Date()).startOf("date"), dayjs(new Date()).endOf("date");
     setManagementData({
       ...managementData,
-      pagination: { current: 1, pageSize: 100 },
+      pagination: { current: 1, pageSize: 10 },
       params: {
         ...event,
         startDate: dayjs(event.startDate).startOf("date"),
@@ -197,7 +197,7 @@ export default function Page() {
   const onCancelModal = async () => {
     form.resetFields();
     setManagementData({ ...managementData, statusModal: false });
-    setPaginationDetail({ ...paginationDetail, current: 1, pageSize: 100 });
+    setPaginationDetail({ ...paginationDetail, current: 1, pageSize: 10 });
   };
 
   return (

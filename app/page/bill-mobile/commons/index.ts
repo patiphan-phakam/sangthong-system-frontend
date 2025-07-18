@@ -231,6 +231,7 @@ export type TBillDetailFormData = {
   proPrice?: number;
   proPriceTotal: number;
   proUuid?: string;
+  orderNum?: string;
 };
 export type TUnit = {
   id: number;

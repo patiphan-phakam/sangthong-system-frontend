@@ -35,6 +35,8 @@ import { formatNumberWithCommas } from "@/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { playAudio } from "../playVoice";
 import { useSession } from "next-auth/react";
+import BillLogActionServices from "../../services/billLogAction.service";
+import { BillLogActionCreateManyInput } from "../../common/billLogAction";
 // import { ExclamationCircleOutlined } from "@ant-design/icons";
 // import { formatDateTimeTh } from "@/utils";
 
@@ -45,6 +47,7 @@ export default function PageDetail() {
   const router = useRouter();
   const useAxiosAuth = UseAxiosAuth();
   const billServices = BillServices(useAxiosAuth);
+  const billLogActionServices = BillLogActionServices(useAxiosAuth);
   const billCheckServices = BillCheckServices(useAxiosAuth);
   const params = useParams<{
     billid: string;
@@ -409,6 +412,13 @@ export default function PageDetail() {
       const oldProPriceTotal = data.proPriceTotal || 0;
       const units = await getProductUnit(data.proId);
       const unit = units.find((unit) => unit.unitName === data.proUnit);
+      const dataBillLogAction = {
+        type: "เบิกบิล",
+        billId: params.billid,
+        orderNum: data.orderNum ? +data.orderNum : 0,
+        proId: data.proId,
+      } as BillLogActionCreateManyInput;
+      billLogActionServices.create(dataBillLogAction);
       if (unit) {
         if (data?.proPrice) {
           const calProPriceTotal = data?.proPrice
