@@ -1,6 +1,6 @@
 import { formatDate } from "@/utils";
-import { timeRanges, TTimePeriod } from "@/utils/chart-helper";
 import { Row, Col, Card } from "antd";
+import dayjs from "dayjs";
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -9,8 +9,6 @@ import {
   YAxis,
   Legend,
   Bar,
-  Line,
-  BarChart,
   Tooltip,
 } from "recharts";
 
@@ -27,8 +25,8 @@ interface Props {
 
 const BillSummaryChart: React.FC<Props> = ({ chartBillData }) => {
   const formatTooltipDate = (label: string): string => {
-    const date = new Date(label);
-    return date.toLocaleDateString();
+    const date = dayjs(new Date(label));
+    return date.format("YYYY-MM-DD");
   };
 
   return (
@@ -70,35 +68,6 @@ const BillSummaryChart: React.FC<Props> = ({ chartBillData }) => {
           </ResponsiveContainer>
         </Card>
       </Col>
-      {/* <Col xs={24} lg={12}>
-        <Card
-          title={`Average Items per Bill - ${timeRanges[timePeriod].label}`}>
-          <ResponsiveContainer width="100%" height={350}>
-            <BarChart data={chartBillData}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis
-                dataKey="date"
-                tick={{ fontSize: 12 }}
-                tickFormatter={formatDate}
-              />
-              <YAxis tick={{ fontSize: 12 }} />
-              <Tooltip
-                formatter={(value: number) => [
-                  value.toFixed(1),
-                  "Avg Items per Bill",
-                ]}
-                labelFormatter={formatTooltipDate}
-              />
-              <Legend />
-              <Bar
-                dataKey="avgItemsPerBill"
-                fill="#fa8c16"
-                name="Avg Items per Bill"
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        </Card>
-      </Col> */}
     </Row>
   );
 };
