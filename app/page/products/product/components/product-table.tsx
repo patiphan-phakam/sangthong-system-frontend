@@ -1,70 +1,107 @@
-import { Button, Table, TablePaginationConfig } from "antd";
+import { Button, Popconfirm, Table, TablePaginationConfig } from "antd";
 import React from "react";
-import { TmanageData, TproductData } from "../common";
+import { TproductData } from "../common";
+import { ColumnsType } from "antd/es/table";
 
 type Props = {
-  onClickModal: (status: "create" | "edit", record: TproductData) => void;
-  managementData: TmanageData;
+  onClickModal: (
+    open: boolean,
+    type: "create" | "edit" | "delete",
+    record: TproductData | null
+  ) => void;
+  dataSource: { data: TproductData[]; total: number };
   onChangePagination: (pagination: TablePaginationConfig) => void;
+  pagination: TablePaginationConfig;
+  loading: boolean;
 };
 
 export const ProductTable: React.FC<Props> = ({
   onClickModal,
-  managementData,
+  dataSource,
   onChangePagination,
+  pagination,
+  loading,
 }) => {
-  const columns = [
+  const columns: ColumnsType<TproductData> = [
     {
-      title: "Name",
-      dataIndex: "name",
-      key: "name",
-      width: "30%",
-    },
-    {
-      title: "Description",
-      dataIndex: "description",
-      key: "description",
-      width: "30%",
-    },
-    {
-      title: "createAt",
-      dataIndex: "createAt",
-      key: "createAt",
-      width: "10%",
-    },
-    {
-      title: "updateAt",
-      dataIndex: "updateAt",
-      key: "updateAt",
-      width: "10%",
-    },
-    {
-      title: "Action",
+      title: "ID",
       dataIndex: "id",
-      width: "20%",
       key: "id",
-      render: (id: number, record: TproductData) => (
-        <div className=" flex space-x-2">
-          <Button
-            size="small"
-            type="primary"
-            onClick={() => onClickModal("edit", record)}
-          >
-            Edit
-          </Button>
-        </div>
-      ),
+      render: (_: number, records: TproductData, index: number) =>
+        pagination.current && pagination.pageSize
+          ? pagination.pageSize * (pagination.current - 1) + index + 1
+          : null,
+    },
+    {
+      title: "Barcode",
+      dataIndex: "barcode",
+      key: "barcode",
+    },
+    {
+      title: "ชื่อสินค้า (ไทย)",
+      dataIndex: "nameThai",
+      key: "nameThai",
+    },
+    {
+      title: "Name (English)",
+      dataIndex: "nameEnglish",
+      key: "nameEnglish",
+    },
+    {
+      title: "รายละเอียด",
+      dataIndex: "indications",
+      key: "indications",
+      ellipsis: true, // long text trimmed
+    },
+    {
+      title: "TypeNo",
+      dataIndex: "typeNo",
+      key: "typeNo",
+    },
+    {
+      title: "Expired",
+      dataIndex: "expired",
+      key: "expired",
+      render: (value) => new Date(value).toLocaleDateString(),
+    },
+    {
+      title: "...",
+      dataIndex: "id",
+      key: "id",
+      render: (value, record, index) => {
+        return (
+          <div className="flex justify-center gap-2">
+            <Button
+              type="primary"
+              size="small"
+              onClick={() => onClickModal(true, "edit", record)}
+            >{`อัพเดต`}</Button>
+            <Button
+              type="primary"
+              size="small"
+              onClick={() => onClickModal(true, "delete", record)}
+              danger
+            >
+              ลบ
+            </Button>
+          </div>
+        );
+      },
     },
   ];
 
   return (
     <Table
       size="small"
-      dataSource={managementData.dataProduct}
+      dataSource={dataSource.data}
       columns={columns}
-      pagination={managementData.pagination}
+      pagination={{
+        ...pagination,
+        total: dataSource.total,
+      }}
       onChange={onChangePagination}
-      rowKey={(data, index?: number) => data.id}
+      rowKey="id"
+      scroll={{ x: "max-content" }}
     />
   );
 };
