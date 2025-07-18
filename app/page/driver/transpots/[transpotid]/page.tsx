@@ -24,29 +24,41 @@ import DetailCar from "./components/detail-car";
 import CarManagementService from "@/app/page/car-management/cars/services";
 import { TDriver } from "../../common";
 import DetailCarRefuel from "./components/detail-car-refuel";
+import { TUser } from "../../calendar/types/driverCalendar.type";
+import UserServices from "@/app/page/users-management/users/services/index.service";
+import { s } from "framer-motion/client";
 
 export default function CheckTranspot() {
+  const params = useParams<{
+    transpotid: string;
+  }>();
   const { data: session } = useSession();
   const useAxiosAuth = UseAxiosAuth();
   const driverServices = DriverServices(useAxiosAuth);
   const carServices = CarManagementService(useAxiosAuth);
+  const userServices = UserServices(useAxiosAuth);
   const [form] = Form.useForm();
+  const [messageApi, contextHolder] = message.useMessage();
   const [driverForm] = Form.useForm();
   const [refuelForm] = Form.useForm();
   const [imageFilesCar, setImageFilesCar] = useState<UploadFile[]>([]);
   const [driverCarImageList, setDriverCarImageList] = useState<any[]>([]);
   const [carRefuelList, setCarRefuelList] = useState<any[]>([]);
-  const [messageApi, contextHolder] = message.useMessage();
-  const params = useParams<{
-    transpotid: string;
-  }>();
+  const [userAll, setUserAll] = useState<TUser[]>([]);
 
   const [loading, setLoading] = useState<boolean>(true);
   const [data, setData] = useState<TDriver | undefined>(undefined);
-
   useEffect(() => {
-    if (loading) fecthData();
-  }, [loading]);
+    getConfig();
+    fecthData();
+  }, []);
+  // useEffect(() => {
+  //   if (loading) fecthData();
+  // }, [loading]);
+  const getConfig = async () => {
+    const res = await userServices.findAllUser();
+    setUserAll(res);
+  };
 
   const fecthData = async () => {
     const data = await driverServices.findByTrid(params.transpotid);
@@ -163,6 +175,7 @@ export default function CheckTranspot() {
     lastMiles: number;
   }): Promise<void> {
     if (data) {
+      setLoading(true);
       const resUpdated = await driverServices.update(data.driverId, {
         lastMiles: value.lastMiles,
       });
@@ -178,6 +191,7 @@ export default function CheckTranspot() {
 
   async function onChangeRefuel(values: any): Promise<void> {
     if (data) {
+      setLoading(true);
       const lastMiles = driverForm.getFieldValue("lastMiles");
       const form = {
         ...values,
@@ -193,11 +207,34 @@ export default function CheckTranspot() {
     }
   }
 
+  async function onSelectDriverUser(userIds: string[]): Promise<void> {
+    if (data) {
+      setLoading(true);
+      const drivers = userAll
+        .filter((user) => userIds.includes(user.userId))
+        .map((user) => ({
+          userId: user.userId,
+          name: `${user.firstName || ""} ${user.lastName || ""}`,
+          nickname: user.nickname,
+        }));
+      await driverServices.update(data.driverId, { driverUsers: drivers });
+      fecthData();
+    }
+  }
+
   return (
     <div>
       {contextHolder}
       <Card styles={{ body: { padding: 2 } }} className="w-full">
-        <div className="mb-2">{data && <DetailBill data={data} />}</div>
+        <div className="mb-2">
+          {data && (
+            <DetailBill
+              data={data}
+              userAll={userAll}
+              onSelectDriverUser={onSelectDriverUser}
+            />
+          )}
+        </div>
         {data && (
           <div className="mb-2">
             <DetailCar data={data} />

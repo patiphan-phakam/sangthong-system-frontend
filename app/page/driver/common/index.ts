@@ -18,6 +18,7 @@ export type TDriverCreateDto = {
   };
   trdlevel?: number;
   tlclevel?: number;
+  driverUsers: { userId: string; name: string; nickname: string }[];
 };
 export type TDriver = {
   id: number;

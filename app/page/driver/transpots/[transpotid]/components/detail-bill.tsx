@@ -1,11 +1,19 @@
-import { Card, Tag } from "antd";
+import { Card, Select, Tag } from "antd";
 import React from "react";
+import { TUser } from "../../../calendar/types/driverCalendar.type";
+import { TDriver } from "../../../common";
 
 export interface props {
-  data: any;
+  data: TDriver;
+  userAll: TUser[];
+  onSelectDriverUser: (userIds: string[]) => void;
 }
 
-const DetailBill: React.FC<props> = ({ data }): React.ReactElement => {
+const DetailBill: React.FC<props> = ({
+  data,
+  userAll,
+  onSelectDriverUser,
+}): React.ReactElement => {
   return (
     <div className="p-4">
       <Card title="รายละเอียดของสายขนส่ง">
@@ -43,10 +51,29 @@ const DetailBill: React.FC<props> = ({ data }): React.ReactElement => {
             <span className="font-semibold">จำนวนชิ้น:</span>
             <span className="ml-2">-</span>
           </div> */}
-          {/* <div>
-            <span className="font-semibold">คนรับของ:</span>
-            <span className="ml-2">-</span>
-          </div> */}
+          <div>
+            <span className="font-semibold">คนขับ:</span>
+            <span className="">
+              <Select
+                mode="multiple"
+                className=" w-full"
+                placeholder="กรุณาเลือกคนขับ"
+                onChange={onSelectDriverUser}
+                value={data.driverUsers.map((user) => user.userId)}
+                options={userAll.map((user) => ({
+                  value: user.userId,
+                  label: `${user.firstName || ""} ${user.lastName || ""} (${
+                    user.nickname || ""
+                  })`,
+                }))}
+              />
+              {data.driverUsers.length === 0 ? (
+                <div className=" text-red-600"> * ยังไม่มีเลือกคนขับ</div>
+              ) : (
+                " "
+              )}
+            </span>
+          </div>
         </div>
       </Card>
     </div>

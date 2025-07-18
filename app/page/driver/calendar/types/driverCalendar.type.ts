@@ -20,6 +20,8 @@ export type TUser = {
   name: string;
   email: string;
   nickname: string;
+  firstName: string;
+  lastName: string;
 };
 
 export type TTransport = {
