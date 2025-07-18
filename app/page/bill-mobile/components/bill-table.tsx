@@ -227,7 +227,7 @@ export const BillTable: React.FC<Props> = ({
   const onClickBill = async (
     billId: string,
     billStatus: string,
-    billType:  "pack" | "bills" | "check"
+    billType: "pack" | "bills" | "check"
   ) => {
     billStatus === "INPROGRESS"
       ? confirmEdit(billId, billType)
@@ -272,6 +272,7 @@ export const BillTable: React.FC<Props> = ({
       columns={columns}
       pagination={{
         total: managementData.dataBillCount,
+        ...managementData.pagination,
       }}
       onChange={onChangePagination}
       rowKey={(data, index?: number) => data.id}

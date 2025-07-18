@@ -37,6 +37,8 @@ import { formatNumberWithCommas } from "@/utils";
 import { playAudio } from "../playVoice";
 import { PageScanner } from "./components/bill-detail-scanner";
 import { useSession } from "next-auth/react";
+import { BillLogActionCreateManyInput } from "../../common/billLogAction";
+import BillLogActionServices from "../../services/billLogAction.service";
 // import { ExclamationCircleOutlined } from "@ant-design/icons";
 // import { formatDateTimeTh } from "@/utils";
 
@@ -47,6 +49,7 @@ export default function PageDetail() {
   const router = useRouter();
   const useAxiosAuth = UseAxiosAuth();
   const billServices = BillServices(useAxiosAuth);
+  const billLogActionServices = BillLogActionServices(useAxiosAuth);
   const billCheckServices = BillCheckServices(useAxiosAuth);
   const params = useParams<{
     billid: string;
@@ -190,6 +193,7 @@ export default function PageDetail() {
           proUuid: detail.proUuid,
           proPriceTotal: Number(detail.proPriceTotal),
           proPrice: Number(detail.proPrice),
+          orderNum: Number(detail.orderNum),
         });
         setBillDetailValues(defaultValues);
 
@@ -270,6 +274,7 @@ export default function PageDetail() {
               proUuid: detail.proUuid,
               proPriceTotal: Number(detail.proPriceTotal),
               proPrice: Number(detail.proPrice),
+              orderNum: Number(detail.orderNum),
             });
             return { ...detail };
           })
@@ -355,6 +360,7 @@ export default function PageDetail() {
               proUuid: detail.proUuid,
               proPriceTotal: Number(detail.proPriceTotal),
               proPrice: Number(detail.proPrice),
+              orderNum: Number(detail.orderNum),
             });
             return { ...detail };
           })
@@ -434,6 +440,13 @@ export default function PageDetail() {
 
       const units = await getProductUnit(data.proId);
       const unit = units.find((unit) => unit.unitName === data.proUnit);
+      const dataBillLogAction = {
+        type: "เบิกบิล",
+        billId: params.billid,
+        orderNum: data.orderNum ? +data.orderNum : 0,
+        proId: data.proId,
+      } as BillLogActionCreateManyInput;
+      billLogActionServices.create(dataBillLogAction);
       if (unit) {
         if (data?.proPrice) {
           const calProPriceTotal = data?.proPrice
