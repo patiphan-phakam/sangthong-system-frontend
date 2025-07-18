@@ -242,7 +242,7 @@ export default function CheckTranspot() {
         )}
 
         {data && (
-          <div>
+          <div className=" mb-5">
             <FormTranspotBill
               updateStatus={updateStatus}
               trid={params.transpotid}
@@ -250,7 +250,7 @@ export default function CheckTranspot() {
             />
           </div>
         )}
-        <div className="ml-6 space-y-2 ">
+        <div className="ml-6 space-y-2">
           <Form
             form={driverForm}
             name="mile-limit"
@@ -277,7 +277,7 @@ export default function CheckTranspot() {
                 </Form.Item>
               </div>
               <Button type="primary" htmlType="submit">
-                อัพเดทเลขไมค์
+                อัพเดท
               </Button>
             </div>
           </Form>
@@ -304,7 +304,7 @@ export default function CheckTranspot() {
               </div>
 
               <Button type="primary" htmlType="submit">
-                อัพเดทราคาน้ำมัน
+                อัพเดท
               </Button>
             </div>
           </Form>
