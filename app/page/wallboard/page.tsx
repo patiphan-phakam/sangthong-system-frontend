@@ -15,9 +15,9 @@ export default function WallBoardPage() {
   const useAxiosAuth = UseAxiosAuth();
   const wallboardbillServices = WallboardBillServices(useAxiosAuth);
   const [loading, setLoading] = useState<boolean>(true);
-  const [data1, setData1] = useState<IWallboardType[]>([]);
-  const [data2, setData2] = useState<IWallboardType[]>([]);
-  const [data3, setData3] = useState<IWallboardType[]>([]);
+  const [dataWithdraw, setDataWithdraw] = useState<IWallboardType[]>([]);
+  const [dataPack, setDataPack] = useState<IWallboardType[]>([]);
+  const [dataCheck, setDataCheck] = useState<IWallboardType[]>([]);
   const [time, setTime] = useState<Dayjs>();
 
   useEffect(() => {
@@ -29,9 +29,9 @@ export default function WallBoardPage() {
     const packData = await wallboardbillServices.findByProId("pack");
     const checkData = await wallboardbillServices.findByProId("check");
 
-    setData1(withdrawData);
-    setData2(packData);
-    setData3(checkData);
+    setDataWithdraw(withdrawData);
+    setDataPack(packData);
+    setDataCheck(checkData);
     setTime(dayjs());
     setLoading(false);
   };
@@ -61,9 +61,9 @@ export default function WallBoardPage() {
         </p>
       </motion.div>
       <div className="max-w-[2000px] mx-auto grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-3 gap-6 px-6">
-        <TableSales data={data1} />
-        <TableEfficiency data={data2} />
-        <TableCustomers data={data3} />
+        <TableSales data={dataWithdraw} />
+        <TableEfficiency data={dataCheck} />
+        <TableCustomers data={dataPack} />
       </div>
 
       {/* Stats Footer */}
