@@ -441,7 +441,7 @@ export default function PageDetail() {
       const units = await getProductUnit(data.proId);
       const unit = units.find((unit) => unit.unitName === data.proUnit);
       const dataBillLogAction = {
-        type: "เบิกบิล",
+        type: "เช็คบิล",
         billId: params.billid,
         orderNum: data.orderNum ? +data.orderNum : 0,
         proId: data.proId,
