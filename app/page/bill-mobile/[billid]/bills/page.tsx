@@ -433,6 +433,7 @@ export default function PageDetail() {
         message.error("ผลรวมผิดพลาด ,กรุณากดยืนยันอีกรอบ (2)");
         newProPriceTotal = oldProPriceTotal;
       }
+
       const totalPrice =
         Number(managementData.dataBill?.totalPrice || 0) -
         oldProPriceTotal +
@@ -504,13 +505,17 @@ export default function PageDetail() {
   }
 
   async function onConfirmNoBillDetail(bwddId: string): Promise<void> {
+    setLoadingSave(true);
     const data = billDetailValues.find((value) => value.bwddId === bwddId);
     if (data) {
       data.proNum = "0";
+      console.log(data.proPriceTotal);
       const oldProPriceTotal = data.proPriceTotal || 0;
+      console.log(oldProPriceTotal);
       const totalPrice =
-        Number(managementData.dataBill?.totalPrice || 0) - oldProPriceTotal;
-      // // console.time(`updateBill`);
+        Number(managementData.dataBill?.totalPrice || 0) -
+        Number(oldProPriceTotal);
+      console.log(totalPrice);
       await billServices.updateBill(params.billid, {
         totalPrice: totalPrice,
       });
@@ -537,14 +542,17 @@ export default function PageDetail() {
             );
           }
           // setBillDetailValues([...data]);
-
+          setManagementData({
+            ...managementData,
+            loading: true,
+          });
           message.success("อัพเดทข้อมูลสำเร็จ");
-          changeTab(tabType);
         })
         .catch((err) => {
           console.log(err);
           message.error("ผิดพลาด");
         });
+      setLoadingSave(false);
     }
   }
   const onChangePage = (pagination?: { page: number; pageSize: number }) => {
