@@ -61,6 +61,10 @@ export default function ProductPage() {
       proId: proId ? { contains: proId } : undefined,
       nameThai: nameThai ? { contains: nameThai } : undefined,
     });
+    setPagination({
+      current: 1,
+      pageSize: 10,
+    });
     setLoading(true);
   };
   return (
@@ -70,13 +74,15 @@ export default function ProductPage() {
         <div className=" flex justify-between pb-2">
           <div className=" font-bold text-2xl ">Product Unit</div>
         </div>
-      }>
+      }
+    >
       <Card styles={{ body: { padding: 5 } }}>
         <Form
           form={formFilter}
           layout="vertical"
           autoComplete="off"
-          onFinish={onSubmitFilters}>
+          onFinish={onSubmitFilters}
+        >
           <div className=" grid grid-cols-2 gap-2">
             <Form.Item label="Pro Id:" name={"proId"} className="m-1">
               <Input />
