@@ -145,6 +145,10 @@ export default function ProductShelfPage() {
         shelfId: shelfId ? { contains: shelfId } : undefined,
         proId: proId ? { contains: proId } : undefined,
       },
+      pagination: {
+        current: 1,
+        pageSize: 10,
+      },
       loading: true,
     });
   };
