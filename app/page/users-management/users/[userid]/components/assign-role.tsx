@@ -48,7 +48,7 @@ export const AssignRole: React.FC<Props> = ({
       ),
     });
     const roles = resRoleAll.map((item: TdataRole) => ({
-      label: item.roleName,
+      label: `${item.roleName}(${item.description})`,
       value: item.roleId,
       desc: item.description,
     }));

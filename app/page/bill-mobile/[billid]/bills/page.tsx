@@ -197,6 +197,7 @@ export default function PageDetail() {
           proUuid: detail.proUuid,
           proPrice: Number(detail.proPrice),
           proPriceTotal: Number(detail.proPriceTotal),
+          orderNum: +detail.orderNum,
         });
         setBillDetailValues(defaultValues);
         // const units = await getProductUnit(detail.proId);
@@ -274,6 +275,7 @@ export default function PageDetail() {
               proUuid: detail.proUuid,
               proPrice: Number(detail.proPrice),
               proPriceTotal: Number(detail.proPriceTotal),
+              orderNum: +detail.orderNum,
             });
             // const units = await getProductUnit(detail.proId);
             return { ...detail };
@@ -346,6 +348,7 @@ export default function PageDetail() {
             proUuid: detail.proUuid,
             proPrice: Number(detail.proPrice),
             proPriceTotal: Number(detail.proPriceTotal),
+            orderNum: +detail.orderNum,
           });
           return { ...detail };
         })
@@ -412,10 +415,11 @@ export default function PageDetail() {
       const oldProPriceTotal = data.proPriceTotal || 0;
       const units = await getProductUnit(data.proId);
       const unit = units.find((unit) => unit.unitName === data.proUnit);
+      console.log(data.orderNum);
       const dataBillLogAction = {
         type: "เบิกบิล",
         billId: params.billid,
-        orderNum: data.orderNum ? +data.orderNum : 0,
+        orderNum: Number(data.orderNum),
         proId: data.proId,
       } as BillLogActionCreateManyInput;
       billLogActionServices.create(dataBillLogAction);
