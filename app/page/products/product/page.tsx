@@ -37,11 +37,7 @@ export default function ProductPage() {
     nameThai?: string;
     barcode?: string;
     TypeNo?: string;
-  }>({
-    nameThai: "",
-    barcode: "",
-    TypeNo: "",
-  });
+  }>({});
   const [isModalOpen, setIsModalOpen] = useState<{
     open: boolean;
     type: "create" | "edit" | "delete" | "close";
@@ -92,13 +88,13 @@ export default function ProductPage() {
   }) => {
     let search = {};
     if (event.nameThai) {
-      search = { ...search, nameThai: event.nameThai };
+      search = { ...search, nameThai: { contains: event.nameThai } };
     }
     if (event.barcode) {
-      search = { ...search, barcode: event.barcode };
+      search = { ...search, barcode: { contains: event.barcode } };
     }
     if (event.TypeNo) {
-      search = { ...search, TypeNo: event.TypeNo };
+      search = { ...search, TypeNo: { contains: event.TypeNo } };
     }
     setParams(search);
     setPagination({
