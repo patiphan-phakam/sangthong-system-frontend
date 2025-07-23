@@ -24,9 +24,10 @@ import React, { useState } from "react";
 export interface porps {
   handleChangeImageFiles: (fielslist: any) => void;
   beforUploadImageFiles: (value: RcFile) => void;
-  form: FormInstance;
   imageFilesCar: UploadFile[];
   driverCarImageList: any[];
+  form: FormInstance;
+
   onfinish: (values: any) => void;
   onDeleteDriverCarImage: (driverCarImageId: string) => void;
 }
@@ -34,9 +35,10 @@ export interface porps {
 const ActionImages: React.FC<porps> = ({
   handleChangeImageFiles,
   beforUploadImageFiles,
-  form,
   imageFilesCar,
   driverCarImageList,
+  form,
+
   onfinish,
   onDeleteDriverCarImage,
 }): React.ReactElement => {
