@@ -6,12 +6,14 @@ import {
   InputNumber,
   Table,
   Tag,
+  Image,
   Upload,
 } from "antd";
 import React from "react";
 import { TDetailCarRefuel } from "../../../common";
 import { formatDateTimeTh, formatNumberWithCommas } from "@/utils";
 import { RcFile, UploadFile } from "antd/es/upload";
+import { blankImage } from "@/utils/default";
 
 export interface props {
   handleChangeRefuelImageFiles: (fielslist: any) => void;
@@ -116,6 +118,23 @@ const DetailCarRefuel: React.FC<props> = ({
       <div className="p-4">
         <Table
           columns={[
+            {
+              title: "รูปภาพ",
+              dataIndex: "image",
+              key: "image",
+              width: "200px",
+              render: (value: string) => (
+                <Image
+                  style={{ height: 50 }}
+                  src={
+                    value
+                      ? `${process.env.BACKEND_URL}/api/public/driver/refuel/${value}`
+                      : "error"
+                  }
+                  fallback={blankImage}
+                />
+              ),
+            },
             {
               key: "updatedAt",
               dataIndex: "updatedAt",
