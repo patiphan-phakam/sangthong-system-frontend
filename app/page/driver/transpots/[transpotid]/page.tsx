@@ -19,7 +19,10 @@ import { RcFile } from "antd/es/upload";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import DriverServices from "./services/index.service";
 import { useSession } from "next-auth/react";
-import { ExclamationCircleFilled } from "@ant-design/icons";
+import {
+  ExclamationCircleFilled,
+  ExclamationCircleOutlined,
+} from "@ant-design/icons";
 import DetailCar from "./components/detail-car";
 import CarManagementService from "@/app/page/car-management/cars/services";
 import { TDriver } from "../../common";
@@ -27,6 +30,8 @@ import DetailCarRefuel from "./components/detail-car-refuel";
 import { TUser } from "../../calendar/types/driverCalendar.type";
 import UserServices from "@/app/page/users-management/users/services/index.service";
 import { s } from "framer-motion/client";
+import { formatNumberWithCommas } from "@/utils";
+import modal from "antd/es/modal";
 
 export default function CheckTranspot() {
   const params = useParams<{
@@ -173,6 +178,8 @@ export default function CheckTranspot() {
 
   async function onChangeLastMiles(value: {
     lastMiles: number;
+    lastMilesStart?: number;
+    lastMilesEnd?: number;
   }): Promise<void> {
     if (data) {
       setLoading(true);
@@ -187,6 +194,65 @@ export default function CheckTranspot() {
         fecthData();
       }
     }
+  }
+  async function onChangeLastMilesStart(value: {
+    lastMilesStart: number;
+  }): Promise<void> {
+    modal.confirm({
+      title: "Confirm",
+      icon: <ExclamationCircleOutlined />,
+      content: "ยืนยันการกรอก เลขไมค์เริ่มต้น",
+      okText: "ยืนยัน",
+      cancelText: "ยกเลิก",
+      async onOk() {
+        if (data) {
+          setLoading(true);
+          const resUpdated = await driverServices.update(data.driverId, {
+            lastMilesStart: {
+              number: value.lastMilesStart,
+              userId: session?.user.userId || "",
+              name: session?.user.fullName || "",
+            },
+          });
+
+          if (resUpdated && data.carId) {
+            await carServices.update(data.carId, {
+              carMileage: value.lastMilesStart,
+            });
+            fecthData();
+          }
+        }
+      },
+    });
+  }
+  async function onChangeLastMilesEnd(value: {
+    lastMilesEnd: number;
+  }): Promise<void> {
+    modal.confirm({
+      title: "Confirm",
+      icon: <ExclamationCircleOutlined />,
+      content: "ยืนยันการกรอก เลขไมค์สิ้นสุด",
+      okText: "ยืนยัน",
+      cancelText: "ยกเลิก",
+      async onOk() {
+        if (data) {
+          setLoading(true);
+          const resUpdated = await driverServices.update(data.driverId, {
+            lastMilesEnd: {
+              number: value.lastMilesEnd,
+              userId: session?.user.userId || "",
+              name: session?.user.fullName || "",
+            },
+          });
+          if (resUpdated && data.carId) {
+            await carServices.update(data.carId, {
+              carMileage: value.lastMilesEnd,
+            });
+            fecthData();
+          }
+        }
+      },
+    });
   }
 
   async function onChangeRefuel(values: any): Promise<void> {
@@ -250,20 +316,16 @@ export default function CheckTranspot() {
             />
           </div>
         )}
-        <div className="ml-6 space-y-2">
-          <Form
-            form={driverForm}
-            name="mile-limit"
-            onFinish={onChangeLastMiles}
-            layout="inline"
-          >
-            <div className=" w-[410px] flex justify-between">
-              <div className=" w-[250px]">
-                <Form.Item
-                  name={"lastMiles"}
-                  label={"เลขไมค์"}
-                  labelCol={{ xs: 8, md: 10 }}
-                >
+        <div className="mx-6 space-y-2">
+          <div>
+            <div className=" space-y-5">
+              <Form
+                form={driverForm}
+                name="mile-limit"
+                onFinish={onChangeLastMiles}
+                layout="inline"
+              >
+                <Form.Item name={"lastMiles"} label={"เลขไมค์"}>
                   <InputNumber
                     min={0}
                     style={{ width: "150px" }}
@@ -275,15 +337,73 @@ export default function CheckTranspot() {
                     }
                   />
                 </Form.Item>
-              </div>
-              <Button type="primary" htmlType="submit">
-                อัพเดท
-              </Button>
+                <Button type="primary" htmlType="submit">
+                  อัพเดท
+                </Button>
+              </Form>
+              <Form onFinish={onChangeLastMilesStart} layout="inline">
+                <Form.Item name={["lastMilesStart"]} label={"เลขไมค์เริ่มต้น"}>
+                  {data?.lastMilesStart?.number ? (
+                    <div>
+                      {`${formatNumberWithCommas(
+                        data?.lastMilesStart?.number
+                      )} ${data?.lastMilesStart?.name}`}
+                    </div>
+                  ) : (
+                    <InputNumber
+                      style={{ width: "150px" }}
+                      min={0}
+                      formatter={(value) =>
+                        `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                      }
+                      parser={(value: string | undefined) =>
+                        value?.replace(/\$\s?|(,*)/g, "") as unknown as number
+                      }
+                    />
+                  )}
+                </Form.Item>
+                {!data?.lastMilesStart?.number && (
+                  <Button type="primary" htmlType="submit">
+                    อัพเดท
+                  </Button>
+                )}
+              </Form>
+              <Form onFinish={onChangeLastMilesEnd} layout="inline">
+                <Form.Item name={["lastMilesEnd"]} label={"เลขไมค์สิ้นสุด"}>
+                  {data?.lastMilesEnd?.number ? (
+                    <div>
+                      {`${formatNumberWithCommas(data?.lastMilesEnd?.number)} ${
+                        data?.lastMilesEnd?.name
+                      }`}
+                    </div>
+                  ) : (
+                    <InputNumber
+                      style={{ width: "150px" }}
+                      min={0}
+                      formatter={(value) =>
+                        `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                      }
+                      parser={(value: string | undefined) =>
+                        value?.replace(/\$\s?|(,*)/g, "") as unknown as number
+                      }
+                    />
+                  )}
+                </Form.Item>
+                {!data?.lastMilesEnd?.number && (
+                  <Button type="primary" htmlType="submit">
+                    อัพเดท
+                  </Button>
+                )}
+              </Form>
+
+              <div></div>
             </div>
-          </Form>
-          <Form form={refuelForm} onFinish={onChangeRefuel} layout="inline">
-            <div className=" w-[410px] flex justify-between">
-              <div className=" w-[250px]">
+          </div>
+          <Divider />
+          <div className=" text-[15px] font-bold">{`ข้อมูลการเติมน้ำมัน`}</div>
+          <Form form={refuelForm} onFinish={onChangeRefuel} layout="vertical">
+            <div className=" grid md:grid-cols-4 sm:grid-cols-1 xs:grid-cols-1 md:gap-10">
+              <div>
                 <Form.Item
                   name={"price"}
                   label={"ราคาน้ำมัน"}
@@ -292,7 +412,7 @@ export default function CheckTranspot() {
                   <InputNumber
                     min={0}
                     placeholder="กรุณากรอกราคา"
-                    style={{ width: "150px" }}
+                    className=" w-full"
                     formatter={(value) =>
                       `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                     }
@@ -302,13 +422,13 @@ export default function CheckTranspot() {
                   />
                 </Form.Item>
               </div>
-
-              <Button type="primary" htmlType="submit">
-                อัพเดท
-              </Button>
+              <div>
+                <Button type="primary" htmlType="submit">
+                  อัพเดท
+                </Button>
+              </div>
             </div>
           </Form>
-          <div className=" text-[15px] font-bold">{`ข้อมูลการเติมน้ำมัน`}</div>
           <DetailCarRefuel data={carRefuelList} />
           <Divider />
           <div className=" text-[15px] font-bold">{`Action`}</div>
