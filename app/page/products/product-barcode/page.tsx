@@ -142,6 +142,10 @@ export default function ProductBarcodePage() {
         barcode: barcode ? { contains: barcode } : undefined,
         proId: proId ? { contains: proId } : undefined,
       },
+      pagination: {
+        current: 1,
+        pageSize: 10,
+      },
       loading: true,
     });
   };

@@ -19,7 +19,10 @@ import { RcFile } from "antd/es/upload";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import DriverServices from "./services/index.service";
 import { useSession } from "next-auth/react";
-import { ExclamationCircleFilled } from "@ant-design/icons";
+import {
+  ExclamationCircleFilled,
+  ExclamationCircleOutlined,
+} from "@ant-design/icons";
 import DetailCar from "./components/detail-car";
 import CarManagementService from "@/app/page/car-management/cars/services";
 import { TDriver } from "../../common";
@@ -27,6 +30,8 @@ import DetailCarRefuel from "./components/detail-car-refuel";
 import { TUser } from "../../calendar/types/driverCalendar.type";
 import UserServices from "@/app/page/users-management/users/services/index.service";
 import { s } from "framer-motion/client";
+import { formatNumberWithCommas } from "@/utils";
+import modal from "antd/es/modal";
 
 export default function CheckTranspot() {
   const params = useParams<{
@@ -42,6 +47,7 @@ export default function CheckTranspot() {
   const [driverForm] = Form.useForm();
   const [refuelForm] = Form.useForm();
   const [imageFilesCar, setImageFilesCar] = useState<UploadFile[]>([]);
+  const [imageFilesRefuel, setImageFilesRefuel] = useState<UploadFile[]>([]);
   const [driverCarImageList, setDriverCarImageList] = useState<any[]>([]);
   const [carRefuelList, setCarRefuelList] = useState<any[]>([]);
   const [userAll, setUserAll] = useState<TUser[]>([]);
@@ -173,6 +179,8 @@ export default function CheckTranspot() {
 
   async function onChangeLastMiles(value: {
     lastMiles: number;
+    lastMilesStart?: number;
+    lastMilesEnd?: number;
   }): Promise<void> {
     if (data) {
       setLoading(true);
@@ -188,24 +196,119 @@ export default function CheckTranspot() {
       }
     }
   }
+  async function onChangeLastMilesStart(value: {
+    lastMilesStart: number;
+  }): Promise<void> {
+    modal.confirm({
+      title: "Confirm",
+      icon: <ExclamationCircleOutlined />,
+      content: "ยืนยันการกรอก เลขไมค์เริ่มต้น",
+      okText: "ยืนยัน",
+      cancelText: "ยกเลิก",
+      async onOk() {
+        if (data) {
+          setLoading(true);
+          const resUpdated = await driverServices.update(data.driverId, {
+            lastMilesStart: {
+              number: value.lastMilesStart,
+              userId: session?.user.userId || "",
+              name: session?.user.fullName || "",
+            },
+          });
+
+          if (resUpdated && data.carId) {
+            await carServices.update(data.carId, {
+              carMileage: value.lastMilesStart,
+            });
+            fecthData();
+          }
+        }
+      },
+    });
+  }
+  async function onChangeLastMilesEnd(value: {
+    lastMilesEnd: number;
+  }): Promise<void> {
+    modal.confirm({
+      title: "Confirm",
+      icon: <ExclamationCircleOutlined />,
+      content: "ยืนยันการกรอก เลขไมค์สิ้นสุด",
+      okText: "ยืนยัน",
+      cancelText: "ยกเลิก",
+      async onOk() {
+        if (data) {
+          setLoading(true);
+          const resUpdated = await driverServices.update(data.driverId, {
+            lastMilesEnd: {
+              number: value.lastMilesEnd,
+              userId: session?.user.userId || "",
+              name: session?.user.fullName || "",
+            },
+          });
+          if (resUpdated && data.carId) {
+            await carServices.update(data.carId, {
+              carMileage: value.lastMilesEnd,
+            });
+            fecthData();
+          }
+        }
+      },
+    });
+  }
 
   async function onChangeRefuel(values: any): Promise<void> {
+    if (imageFilesRefuel.length === 0) {
+      messageApi.error(`กรุณาเลือกรูป`);
+    }
     if (data) {
       setLoading(true);
       const lastMiles = driverForm.getFieldValue("lastMiles");
-      const form = {
-        ...values,
-        lastMiles,
-        driverId: data.driverId,
-        carId: data.carId,
-      };
-      const res = await driverServices.createDriverCarRefuel(form);
+
+      let formData: any = new FormData();
+      imageFilesRefuel.map(async (file, index) => {
+        formData.append("file", file.originFileObj);
+      });
+      formData.append("lastMiles", +lastMiles);
+      formData.append("driverId", data.driverId);
+      formData.append("carId", data.carId);
+      formData.append("price", +values.price);
+      //  {
+      //   ...values,
+      //   lastMiles,
+      //   driverId: data.driverId,
+      //   carId: data.carId,
+      // };
+      const res = await driverServices.createDriverCarRefuel(formData);
+      console.log();
       if (res) {
         fecthData();
         refuelForm.resetFields();
+        setImageFilesRefuel([]);
       }
     }
   }
+  const handleChangeRefuelImageFiles: UploadProps["onChange"] = ({
+    fileList: newFile,
+  }) => {
+    if (newFile.length > 0) {
+      return setImageFilesRefuel([newFile[newFile.length - 1]]);
+    }
+    {
+      return setImageFilesRefuel([]);
+    }
+  };
+
+  const beforUploadRefuelImageFiles = (file: RcFile) => {
+    if (
+      imageFilesRefuel.find(
+        (imageFile: UploadFile) => imageFile.name === file.name
+      )
+    ) {
+      messageApi.warning(`ชื่อไฟล์ ${file.name} ซ้ำ`);
+      return false;
+    }
+    return false;
+  };
 
   async function onSelectDriverUser(userIds: string[]): Promise<void> {
     if (data) {
@@ -250,19 +353,19 @@ export default function CheckTranspot() {
             />
           </div>
         )}
-        <div className="ml-6 space-y-2">
-          <Form
-            form={driverForm}
-            name="mile-limit"
-            onFinish={onChangeLastMiles}
-            layout="inline"
-          >
-            <div className=" w-[410px] flex justify-between">
-              <div className=" w-[250px]">
+        <div className="mx-6 space-y-2">
+          <div>
+            <div className=" space-y-5">
+              <Form
+                form={driverForm}
+                name="mile-limit"
+                onFinish={onChangeLastMiles}
+                layout="inline"
+              >
                 <Form.Item
                   name={"lastMiles"}
                   label={"เลขไมค์"}
-                  labelCol={{ xs: 8, md: 10 }}
+                  rules={[{ message: "กรุณากรอก", required: true }]}
                 >
                   <InputNumber
                     min={0}
@@ -275,41 +378,85 @@ export default function CheckTranspot() {
                     }
                   />
                 </Form.Item>
-              </div>
-              <Button type="primary" htmlType="submit">
-                อัพเดท
-              </Button>
-            </div>
-          </Form>
-          <Form form={refuelForm} onFinish={onChangeRefuel} layout="inline">
-            <div className=" w-[410px] flex justify-between">
-              <div className=" w-[250px]">
+                <Button type="primary" htmlType="submit">
+                  อัพเดท
+                </Button>
+              </Form>
+              <Form onFinish={onChangeLastMilesStart} layout="inline">
                 <Form.Item
-                  name={"price"}
-                  label={"ราคาน้ำมัน"}
-                  labelCol={{ xs: 8, md: 10 }}
+                  name={["lastMilesStart"]}
+                  label={"เลขไมค์เริ่มต้น"}
+                  rules={[{ message: "กรุณากรอก", required: true }]}
                 >
-                  <InputNumber
-                    min={0}
-                    placeholder="กรุณากรอกราคา"
-                    style={{ width: "150px" }}
-                    formatter={(value) =>
-                      `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
-                    }
-                    parser={(value: string | undefined) =>
-                      value?.replace(/\$\s?|(,*)/g, "") as unknown as number
-                    }
-                  />
+                  {data?.lastMilesStart?.number ? (
+                    <div>
+                      {`${formatNumberWithCommas(
+                        data?.lastMilesStart?.number
+                      )} ${data?.lastMilesStart?.name}`}
+                    </div>
+                  ) : (
+                    <InputNumber
+                      style={{ width: "150px" }}
+                      min={0}
+                      formatter={(value) =>
+                        `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                      }
+                      parser={(value: string | undefined) =>
+                        value?.replace(/\$\s?|(,*)/g, "") as unknown as number
+                      }
+                    />
+                  )}
                 </Form.Item>
-              </div>
+                {!data?.lastMilesStart?.number && (
+                  <Button type="primary" htmlType="submit">
+                    อัพเดท
+                  </Button>
+                )}
+              </Form>
+              <Form onFinish={onChangeLastMilesEnd} layout="inline">
+                <Form.Item
+                  name={["lastMilesEnd"]}
+                  label={"เลขไมค์สิ้นสุด"}
+                  rules={[{ message: "กรุณากรอก", required: true }]}
+                >
+                  {data?.lastMilesEnd?.number ? (
+                    <div>
+                      {`${formatNumberWithCommas(data?.lastMilesEnd?.number)} ${
+                        data?.lastMilesEnd?.name
+                      }`}
+                    </div>
+                  ) : (
+                    <InputNumber
+                      style={{ width: "150px" }}
+                      min={0}
+                      formatter={(value) =>
+                        `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                      }
+                      parser={(value: string | undefined) =>
+                        value?.replace(/\$\s?|(,*)/g, "") as unknown as number
+                      }
+                    />
+                  )}
+                </Form.Item>
+                {!data?.lastMilesEnd?.number && (
+                  <Button type="primary" htmlType="submit">
+                    อัพเดท
+                  </Button>
+                )}
+              </Form>
 
-              <Button type="primary" htmlType="submit">
-                อัพเดท
-              </Button>
+              <div></div>
             </div>
-          </Form>
-          <div className=" text-[15px] font-bold">{`ข้อมูลการเติมน้ำมัน`}</div>
-          <DetailCarRefuel data={carRefuelList} />
+          </div>
+          <Divider />
+          <DetailCarRefuel
+            data={carRefuelList}
+            refuelForm={refuelForm}
+            onChangeRefuel={onChangeRefuel}
+            handleChangeRefuelImageFiles={handleChangeRefuelImageFiles}
+            beforUploadRefuelImageFiles={beforUploadRefuelImageFiles}
+            imageFilesRefuel={imageFilesRefuel}
+          />
           <Divider />
           <div className=" text-[15px] font-bold">{`Action`}</div>
           <ActionImages

@@ -95,7 +95,11 @@ const DriverServices = (axiosInstance: AxiosInstance): IDriverServices => {
     },
     createDriverCarRefuel: async (form) => {
       return await axiosInstance
-        .post(`${driverCarRefuel}`, form)
+        .post(`${driverCarRefuel}`, form, {
+          headers: {
+            "Content-Type": " multipart/form-data",
+          },
+        })
         .then((res) => res.data);
     },
   };
