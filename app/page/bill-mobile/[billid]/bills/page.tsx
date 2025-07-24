@@ -513,13 +513,11 @@ export default function PageDetail() {
     const data = billDetailValues.find((value) => value.bwddId === bwddId);
     if (data) {
       data.proNum = "0";
-      console.log(data.proPriceTotal);
       const oldProPriceTotal = data.proPriceTotal || 0;
-      console.log(oldProPriceTotal);
+
       const totalPrice =
         Number(managementData.dataBill?.totalPrice || 0) -
         Number(oldProPriceTotal);
-      console.log(totalPrice);
       await billServices.updateBill(params.billid, {
         totalPrice: totalPrice,
       });
