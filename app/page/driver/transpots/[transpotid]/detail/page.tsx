@@ -310,8 +310,8 @@ export default function CheckTranspot() {
           title={
             <div>
               {billImageList.type === "check"
-                ? "รูปภาพแพ็คของ"
-                : "รูปภาพเช็คของ"}
+                ? "รูปภาพเช็คของ"
+                : "รูปภาพแพ็คของ"}
             </div>
           }
           onCancel={() => setBillImageList(undefined)}

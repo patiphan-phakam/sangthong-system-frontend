@@ -89,7 +89,7 @@ const DriverDetailList: React.FC<props> = ({
                     )
                   }
                 >
-                  รูปแพ็ค
+                  รูปลัง
                 </Button>
                 <Button
                   style={{ borderRadius: 0 }}
@@ -119,10 +119,17 @@ const DriverDetailList: React.FC<props> = ({
                       gotoMap(String(record.latitude), String(record.longitude))
                     }
                   >
-                    ไปที่แผนที่
+                    แผนที่
                   </Button>
                 ) : (
-                  "ไม่มีแผนที่"
+                  <Button
+                    style={{ borderRadius: 0 }}
+                    size="small"
+                    type="primary"
+                    ghost
+                  >
+                    ไม่มีแผนที่
+                  </Button>
                 )}
                 <div>
                   <div className=" font-bold">จำนวนลัง </div>
