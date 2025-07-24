@@ -126,7 +126,7 @@ const DriverDetailForm: React.FC<props> = ({
       <Divider />
       <div className=" mt-5">
         <div className=" flex  justify-between">
-          <div className=" text-lg font-bold">รูปรับของ</div>
+          <div className=" text-lg font-bold">รูปส่งของ</div>
           <div className=" flex gap-2">
             <Upload
               accept="image/png, image/jpeg"
@@ -236,7 +236,7 @@ const DriverDetailForm: React.FC<props> = ({
       </div>
       <div className=" mt-5">
         <div className=" flex  justify-between">
-          <div className=" text-lg font-bold">รูปคืนของ</div>{" "}
+          <div className=" text-lg font-bold">รูปของคืน</div>{" "}
           <div className=" flex gap-2">
             <Upload
               accept="image/png, image/jpeg"
