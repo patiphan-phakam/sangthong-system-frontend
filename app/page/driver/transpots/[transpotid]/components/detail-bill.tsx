@@ -29,9 +29,10 @@ const DetailBill: React.FC<props> = ({
                 <Tag>รอ</Tag>
               ) : data.status === "START" ? (
                 <Tag color="blue">กำลังดำเนินการ</Tag>
-              ) : data.status === "STOP" ? (
-                <Tag color="red">หยุด</Tag>
-              ) : data.status === "STOP" ? (
+              ) : // : data.status === "STOP" ? (
+              //   <Tag color="red">หยุด</Tag>
+              // )
+              data.status === "COMPLETE" ? (
                 <Tag color="green">สำเร็จ</Tag>
               ) : (
                 ""
