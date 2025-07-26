@@ -6,14 +6,24 @@ import TableTransportPage from "./components/table-transport";
 import TableTransportActionLogsPage from "./components/table-transport-action-logs";
 import DropboxSummaryPage from "./components/dropbox-summary";
 import { TTransportActionDashboard, TTransportDashboard } from "./common";
+import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import jsonData from "./utils/index.json";
+import TransportDashboardServices from "./services/index.service";
 
 const { Title, Text } = Typography;
 
 const TransportDashboard: React.FC = () => {
+  const useAxiosAuth = UseAxiosAuth();
+  const transportdashboardServices = TransportDashboardServices(useAxiosAuth);
   const [loading, setLoading] = useState<boolean>(true);
-  const [transportData, setTransportData] = useState<TTransportDashboard[]>([]);
-  const [actionData, setActionData] = useState<TTransportActionDashboard[]>([]);
+  const [transportData, setTransportData] = useState<{
+    data: TTransportDashboard[];
+    count: number;
+  }>({ data: [], count: 0 });
+  const [actionData, setActionData] = useState<{
+    data: TTransportActionDashboard[];
+    count: number;
+  }>({ data: [], count: 0 });
   const [totalSum, setTotalSum] = useState<{
     totalTransports: number;
     totalStores: number;
@@ -44,26 +54,44 @@ const TransportDashboard: React.FC = () => {
     }
   }, [loading]);
 
-  const fecthData = () => {
-    setTransportData(jsonData.transportData);
-    setActionData(jsonData.actionData);
-    const totalTransports = jsonData.transportData.length;
-    const totalStores = jsonData.transportData.reduce(
-      (sum, item) => sum + item.totalStores,
-      0
-    );
-    const completedStores = jsonData.transportData.reduce(
-      (sum, item) => sum + (item.totalStores - item.remainingStores),
-      0
-    );
-    const totalActions = jsonData.actionData.length;
-    setTotalSum({
-      totalTransports: totalTransports,
-      totalStores: totalStores,
-      completedStores: completedStores,
-      totalActions: totalActions,
-    });
+  const fecthData = async () => {
+    fecthDataDashboard();
+    fecthDataAction();
     setLoading(false);
+  };
+
+  const fecthDataDashboard = async () => {
+    const skip =
+      (Number(paginationTransportData.current) - 1) *
+      Number(paginationTransportData.pageSize);
+    const take = Number(paginationTransportData.pageSize);
+    const TransportData =
+      await transportdashboardServices.findTransportDashboard({}, take, skip);
+    const count = await transportdashboardServices.countTransportDashboard();
+    const { totalStores, completedStores } =
+      await transportdashboardServices.countTransportDashboardStore();
+    setTotalSum((values) => ({
+      ...values,
+      totalTransports: count,
+      totalStores,
+      completedStores,
+    }));
+    setTransportData(TransportData);
+  };
+
+  const fecthDataAction = async () => {
+    const skip =
+      (Number(paginationActionData.current) - 1) *
+      Number(paginationActionData.pageSize);
+    const take = Number(paginationActionData.pageSize);
+    const actionData = await transportdashboardServices.findAction(
+      {},
+      take,
+      skip
+    );
+    const count = await transportdashboardServices.countFindAction();
+    setTotalSum((values) => ({ ...values, totalActions: count }));
+    setActionData(actionData);
   };
 
   const onChangePaginationTransportData = (

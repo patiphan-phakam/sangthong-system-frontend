@@ -5,7 +5,10 @@ import { TTransportActionDashboard } from "../common";
 import dayjs from "dayjs";
 
 export interface props {
-  actionData: TTransportActionDashboard[];
+  actionData: {
+    data: TTransportActionDashboard[];
+    count: number;
+  };
   paginationActionData: TablePaginationConfig;
   onChangePaginationActionData: (pagination: TablePaginationConfig) => void;
 }
@@ -44,9 +47,13 @@ const TableTransportActionLogsPage: React.FC<props> = ({
     <div>
       <Table
         columns={actionColumns}
-        dataSource={actionData}
+        dataSource={actionData.data}
         rowKey="id"
-        pagination={{ ...paginationActionData, pageSize: 10 }}
+        pagination={{
+          ...paginationActionData,
+          pageSize: 10,
+          total: actionData.count,
+        }}
         className="custom-table"
         onChange={onChangePaginationActionData}
       />

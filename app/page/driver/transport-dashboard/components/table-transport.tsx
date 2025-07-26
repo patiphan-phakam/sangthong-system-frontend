@@ -6,7 +6,10 @@ import { ShopOutlined, TruckOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 
 export interface props {
-  transportData: TTransportDashboard[];
+  transportData: {
+    data: TTransportDashboard[];
+    count: number;
+  };
   paginationTransportData: TablePaginationConfig;
   onChangePaginationTransportData: (pagination: TablePaginationConfig) => void;
 }
@@ -80,9 +83,13 @@ const TableTransportPage: React.FC<props> = ({
     <div>
       <Table
         columns={transportColumns}
-        dataSource={transportData}
+        dataSource={transportData.data}
         rowKey="id"
-        pagination={{ ...paginationTransportData, pageSize: 10 }}
+        pagination={{
+          ...paginationTransportData,
+          pageSize: 10,
+          total: transportData.count,
+        }}
         className="custom-table"
         scroll={{ x: 1000 }}
         onChange={onChangePaginationTransportData}
