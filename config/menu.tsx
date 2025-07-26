@@ -70,6 +70,7 @@ export const groupRolesConfig = {
   carActiveLog: "ca-a-l",
   driver: "dv",
   driverTranspots: "dv-t",
+  transportDashboard: "tsl-d",
   driverCalendar: "dv-c",
   transportationLine: "tsl",
   frame: "fr",
@@ -216,6 +217,12 @@ export const MenuSider = [
     label: `Driver`,
     roles: [groupRolesConfig.driver, groupRolesConfig.admin],
     children: [
+      {
+        key: `driver/transport-dashboard`,
+        icon: <CarOutlined />,
+        label: "Dashboard",
+        roles: [groupRolesConfig.transportDashboard, groupRolesConfig.admin],
+      },
       {
         key: `driver/transpots`,
         icon: <CarOutlined />,
