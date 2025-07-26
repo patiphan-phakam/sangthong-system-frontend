@@ -71,6 +71,7 @@ export const groupRolesConfig = {
   driver: "dv",
   driverTranspots: "dv-t",
   transportDashboard: "tsl-d",
+  transportReport: "tsl-r",
   driverCalendar: "dv-c",
   transportationLine: "tsl",
   frame: "fr",
@@ -224,10 +225,16 @@ export const MenuSider = [
         roles: [groupRolesConfig.transportDashboard, groupRolesConfig.admin],
       },
       {
+        key: `driver/report`,
+        icon: <CarOutlined />,
+        label: "Report",
+        roles: [groupRolesConfig.transportDashboard, groupRolesConfig.admin],
+      },
+      {
         key: `driver/transpots`,
         icon: <CarOutlined />,
         label: "Transpots",
-        roles: [groupRolesConfig.driverTranspots, groupRolesConfig.admin],
+        roles: [groupRolesConfig.transportReport, groupRolesConfig.admin],
       },
       {
         key: `driver/calendar`,
