@@ -89,13 +89,14 @@ export default function CheckTranspot() {
       if (driverUpdateStatus) {
         const log = {
           driId: driverUpdateStatus?.driverId,
-          action: driverUpdateStatus?.status,
-          storeName: driverUpdateStatus?.name,
+          action: type,
+          // storeName: driverUpdateStatus?.name,
+          details: `อัพเดทสถานะเป็น ${type}`,
           userId: session?.user.userId,
           username: session?.user.username,
         };
-        const resLogs = await driverServices.createLog(log);
-        if (resLogs) {
+        await driverServices.createLog(log);
+        if (driverUpdateStatus) {
           messageApi.success(`Update Status Success`);
         }
       }
@@ -143,6 +144,15 @@ export default function CheckTranspot() {
         formData
       );
       if (res.data) {
+        const log = {
+          driId: data.driverId,
+          action: "Action",
+          // storeName: driverUpdateStatus?.name,
+          details: value.remark,
+          userId: session?.user.userId,
+          username: session?.user.username,
+        };
+        await driverServices.createLog(log);
         setLoading(true);
         messageApi.success(`อัพเดทแล้ว`);
       } else {
@@ -166,6 +176,15 @@ export default function CheckTranspot() {
             driverCarImageId
           );
           if (res) {
+            const log = {
+              driId: data.driverId,
+              action: "ลบ Action",
+              // storeName: driverUpdateStatus?.name,
+              details: `${res.createdAt} : ${res.remark}`,
+              userId: session?.user.userId,
+              username: session?.user.username,
+            };
+            await driverServices.createLog(log);
             const carImages = await driverServices.getDriverCarImages(
               data.driverId
             );
@@ -192,6 +211,15 @@ export default function CheckTranspot() {
         await carServices.update(data.carId, {
           carMileage: value.lastMiles,
         });
+        const log = {
+          driId: data.driverId,
+          action: "อัพเดทเลขไมล์",
+          // storeName: driverUpdateStatus?.name,
+          details: `เลขไมล์: ${value.lastMiles}`,
+          userId: session?.user.userId,
+          username: session?.user.username,
+        };
+        await driverServices.createLog(log);
         fecthData();
       }
     }
@@ -220,6 +248,15 @@ export default function CheckTranspot() {
             await carServices.update(data.carId, {
               carMileage: value.lastMilesStart,
             });
+            const log = {
+              driId: data.driverId,
+              action: "อัพเดทเลขไมล์เริ่มต้น",
+              // storeName: driverUpdateStatus?.name,
+              details: `เลขไมล์: ${value.lastMilesStart}`,
+              userId: session?.user.userId,
+              username: session?.user.username,
+            };
+            await driverServices.createLog(log);
             fecthData();
           }
         }
@@ -249,6 +286,15 @@ export default function CheckTranspot() {
             await carServices.update(data.carId, {
               carMileage: value.lastMilesEnd,
             });
+            const log = {
+              driId: data.driverId,
+              action: "อัพเดทเลขไมล์เริ่มต้น",
+              // storeName: driverUpdateStatus?.name,
+              details: `เลขไมล์: ${value.lastMilesEnd}`,
+              userId: session?.user.userId,
+              username: session?.user.username,
+            };
+            await driverServices.createLog(log);
             fecthData();
           }
         }
@@ -281,6 +327,15 @@ export default function CheckTranspot() {
       const res = await driverServices.createDriverCarRefuel(formData);
       console.log();
       if (res) {
+        const log = {
+          driId: data.driverId,
+          action: "อัพเดทราคาน้ำมัน",
+          // storeName: driverUpdateStatus?.name,
+          details: `ราคา : ${values.price} `,
+          userId: session?.user.userId,
+          username: session?.user.username,
+        };
+        await driverServices.createLog(log);
         fecthData();
         refuelForm.resetFields();
         setImageFilesRefuel([]);
@@ -321,6 +376,16 @@ export default function CheckTranspot() {
           nickname: user.nickname,
         }));
       await driverServices.update(data.driverId, { driverUsers: drivers });
+      const driversText = drivers.map((data) => data.name).join(",");
+      const log = {
+        driId: data.driverId,
+        action: "อัพเดท คนขับ",
+        // storeName: driverUpdateStatus?.name,
+        details: `${driversText}`,
+        userId: session?.user.userId,
+        username: session?.user.username,
+      };
+      await driverServices.createLog(log);
       fecthData();
     }
   }
