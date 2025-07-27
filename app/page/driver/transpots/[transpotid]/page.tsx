@@ -45,6 +45,7 @@ export default function CheckTranspot() {
   const [form] = Form.useForm();
   const [messageApi, contextHolder] = message.useMessage();
   const [driverForm] = Form.useForm();
+  const [mileStartForm] = Form.useForm();
   const [refuelForm] = Form.useForm();
   const [imageFilesCar, setImageFilesCar] = useState<UploadFile[]>([]);
   const [imageFilesRefuel, setImageFilesRefuel] = useState<UploadFile[]>([]);
@@ -71,6 +72,7 @@ export default function CheckTranspot() {
     if (data) {
       const carImages = await driverServices.getDriverCarImages(data.driverId);
       driverForm.setFieldValue("lastMiles", data.lastMiles);
+      mileStartForm.setFieldValue("lastMilesStart", data.lastMiles);
       setDriverCarImageList(carImages);
       const carRefuels = await driverServices.findByDriverCarRefuelByDriverId(
         data.driverId
@@ -447,7 +449,11 @@ export default function CheckTranspot() {
                   อัพเดท
                 </Button>
               </Form>
-              <Form onFinish={onChangeLastMilesStart} layout="inline">
+              <Form
+                onFinish={onChangeLastMilesStart}
+                layout="inline"
+                form={mileStartForm}
+              >
                 <Form.Item
                   name={["lastMilesStart"]}
                   label={"เลขไมค์เริ่มต้น"}
