@@ -102,16 +102,16 @@ const DriverDetailForm: React.FC<props> = ({
         </Form.Item> */}
         <div className=" font-bold">จำนวนเงินที่ชำระ</div>
         <Form.Item label={"เงินสด"} name={["payment", "cash"]}>
-          <InputNumber className=" w-full" placeholder="จำนวยเงิน" />
+          <InputNumber className=" w-full" placeholder="จำนวนเงิน" />
         </Form.Item>
         <Form.Item label={"เช็ค"} name={["payment", "check"]}>
-          <InputNumber className=" w-full" placeholder="จำนวยเงิน" />
+          <InputNumber className=" w-full" placeholder="จำนวนเงิน" />
         </Form.Item>
         <Form.Item label={"โอน"} name={["payment", "transfer"]}>
-          <InputNumber className=" w-full" placeholder="จำนวยเงิน" />
+          <InputNumber className=" w-full" placeholder="จำนวนเงิน" />
         </Form.Item>
         <Form.Item label={"เครดิต"} name={["payment", "credit"]}>
-          <InputNumber className=" w-full" placeholder="จำนวยเงิน" />
+          <InputNumber className=" w-full" placeholder="จำนวนเงิน" />
         </Form.Item>
         <Form.Item label={"กรอกคืนของ"} name={"return"}>
           <TextArea style={{ width: "100%" }} placeholder="ข้อมูลการคืนของ" />
