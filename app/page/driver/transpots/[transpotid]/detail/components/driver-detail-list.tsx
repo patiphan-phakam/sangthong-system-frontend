@@ -22,14 +22,14 @@ interface props {
     billId: string,
     type: "pack" | "check"
   ) => void;
-  onShowSignature: (driverDetail: TDriverDetail) => void;
+  // onShowSignature: (driverDetail: TDriverDetail) => void;
 }
 const DriverDetailList: React.FC<props> = ({
   trId,
   driverDetails,
   onActionDriverDetaill,
   onShowModalImage,
-  onShowSignature,
+  // onShowSignature,
 }): React.ReactElement => {
   const gotoMap = (latitude: string, longitude: string) => {
     const url = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
@@ -91,6 +91,7 @@ const DriverDetailList: React.FC<props> = ({
                 >
                   รูปลัง
                 </Button>
+                <div></div>
                 <Button
                   style={{ borderRadius: 0 }}
                   size="small"
@@ -100,7 +101,7 @@ const DriverDetailList: React.FC<props> = ({
                 >
                   รายละเอียด
                 </Button>
-                <Button
+                {/* <Button
                   style={{ borderRadius: 0 }}
                   size="small"
                   type="primary"
@@ -108,7 +109,7 @@ const DriverDetailList: React.FC<props> = ({
                   onClick={() => onShowSignature(record)}
                 >
                   ลายเซ็นต์
-                </Button>
+                </Button> */}
                 {record.latitude && record.longitude ? (
                   <Button
                     style={{ borderRadius: 0 }}

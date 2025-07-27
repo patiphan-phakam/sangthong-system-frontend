@@ -127,3 +127,16 @@ export type TDetailCarRefuel = {
   updatedAt: string;
   lastMiles?: string;
 };
+export type ITDriverLog = {
+  id: number;
+  driLogId: string;
+  driId: string;
+  action: string;
+  cusId?: string;
+  storeName?: string;
+  userId?: string;
+  username?: string;
+  detail?: string;
+  createdAt: Date;
+  updatedAt: Date;
+};

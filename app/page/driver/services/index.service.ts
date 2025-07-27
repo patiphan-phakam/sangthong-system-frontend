@@ -17,44 +17,14 @@ export interface ITDriverServices {
     total: number;
   }>;
   findByDriverId: (driverId: string) => Promise<TDriver>;
-  //DriverDetail
-  driverDetailFindByTrid: (trid: string) => Promise<TDriverDetail[]>;
-  driverDetailFindByDriverDetailId: (
-    driverDetailId: string
-  ) => Promise<TDriverDetail>;
+  //dtiver detail
   driverDetailCreateMany: (
     data: TDriverDetailCreateDto[]
   ) => Promise<TDriverDetail>;
-  driverDetailUpdate: (
-    driverDetailId: string,
-    data: Partial<TDriverDetailCreateDto>
-  ) => Promise<TDriverDetail>;
-  uploadDriverDetailBillImage: (
-    driverDetaillId: string,
-    form: any
-  ) => Promise<any>;
-  uploadDriverDetailBillSignature: (
-    driverDetaillId: string,
-    form: any
-  ) => Promise<any>;
-  uploadDriverDetailPaymentImage: (
-    driverDetaillId: string,
-    form: any
-  ) => Promise<any>;
-  uploadDriverDetailReturnImage: (
-    driverDetaillId: string,
-    form: any
-  ) => Promise<any>;
-  deleteDriverDetailBillImage: (id: string) => Promise<any>;
-  deleteDriverDetailPaymentImage: (id: string) => Promise<any>;
-  deleteDriverDetailReturnImage: (id: string) => Promise<any>;
 }
 const FrameServices = (axiosInstance: AxiosInstance): ITDriverServices => {
   const driverUrl = "api/driver";
   const driverDetailUrl = "api/driver-detail";
-  const driverDetailBillImageUrl = "api/driver-detail-bill-image";
-  const driverDetailPaymentImageUrl = "api/driver-detail-payment-image";
-  const driverDetailReturnImageUrl = "api/driver-detail-return-image";
   return {
     create: async (data) => {
       return await axiosInstance
@@ -71,89 +41,11 @@ const FrameServices = (axiosInstance: AxiosInstance): ITDriverServices => {
         .get(`${driverUrl}/${driverId}`)
         .then((res) => res.data);
     },
-
-    //DriverDetail
-    driverDetailFindByTrid: async (trid) => {
-      return await axiosInstance
-        .get(`${driverDetailUrl}/tr/${trid}`)
-        .then((res) => res.data);
-    },
-    driverDetailFindByDriverDetailId: async (driverDetailId) => {
-      return await axiosInstance
-        .get(`${driverDetailUrl}/${driverDetailId}`)
-        .then((res) => res.data);
-    },
+    //dtiver-detail
     driverDetailCreateMany: async (data) => {
       return await axiosInstance
         .post(`${driverDetailUrl}/many`, data)
         .then((res) => res.data);
-    },
-    driverDetailUpdate: async (driverDetailId, data) => {
-      return await axiosInstance
-        .patch(`${driverDetailUrl}/${driverDetailId}`, data)
-        .then((res) => res.data);
-    },
-    uploadDriverDetailBillImage: async (driverDetaillId, data) => {
-      return await axiosInstance
-        .post(`${driverDetailBillImageUrl}/upload/${driverDetaillId}`, data, {
-          headers: {
-            "Content-Type": " multipart/form-data",
-          },
-        })
-        .then(({ data }) => data)
-        .catch(({ err }) => err);
-    },
-    uploadDriverDetailBillSignature: async (driverDetaillId, data) => {
-      return await axiosInstance
-        .post(`${driverDetailUrl}/upload-signature/${driverDetaillId}`, data, {
-          headers: {
-            "Content-Type": " multipart/form-data",
-          },
-        })
-        .then(({ data }) => data)
-        .catch(({ err }) => err);
-    },
-    uploadDriverDetailPaymentImage: async (driverDetaillId, data) => {
-      return await axiosInstance
-        .post(
-          `${driverDetailPaymentImageUrl}/upload/${driverDetaillId}`,
-          data,
-          {
-            headers: {
-              "Content-Type": " multipart/form-data",
-            },
-          }
-        )
-        .then(({ data }) => data)
-        .catch(({ err }) => err);
-    },
-    uploadDriverDetailReturnImage: async (driverDetaillId, data) => {
-      return await axiosInstance
-        .post(`${driverDetailReturnImageUrl}/upload/${driverDetaillId}`, data, {
-          headers: {
-            "Content-Type": " multipart/form-data",
-          },
-        })
-        .then(({ data }) => data)
-        .catch(({ err }) => err);
-    },
-    deleteDriverDetailBillImage: async (id) => {
-      return await axiosInstance
-        .delete(`${driverDetailBillImageUrl}/${id}`)
-        .then(({ data }) => data)
-        .catch(({ err }) => err);
-    },
-    deleteDriverDetailPaymentImage: async (id) => {
-      return await axiosInstance
-        .delete(`${driverDetailPaymentImageUrl}/${id}`)
-        .then(({ data }) => data)
-        .catch(({ err }) => err);
-    },
-    deleteDriverDetailReturnImage: async (id) => {
-      return await axiosInstance
-        .delete(`${driverDetailReturnImageUrl}/${id}`)
-        .then(({ data }) => data)
-        .catch(({ err }) => err);
     },
   };
 };

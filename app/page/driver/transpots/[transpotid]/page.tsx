@@ -91,7 +91,7 @@ export default function CheckTranspot() {
           driId: driverUpdateStatus?.driverId,
           action: type,
           // storeName: driverUpdateStatus?.name,
-          details: `อัพเดทสถานะเป็น ${type}`,
+          detail: `อัพเดทสถานะเป็น ${type}`,
           userId: session?.user.userId,
           username: session?.user.username,
         };
@@ -148,7 +148,7 @@ export default function CheckTranspot() {
           driId: data.driverId,
           action: "Action",
           // storeName: driverUpdateStatus?.name,
-          details: value.remark,
+          detail: value.remark,
           userId: session?.user.userId,
           username: session?.user.username,
         };
@@ -180,7 +180,7 @@ export default function CheckTranspot() {
               driId: data.driverId,
               action: "ลบ Action",
               // storeName: driverUpdateStatus?.name,
-              details: `${res.createdAt} : ${res.remark}`,
+              detail: `${res.createdAt} : ${res.remark}`,
               userId: session?.user.userId,
               username: session?.user.username,
             };
@@ -215,7 +215,7 @@ export default function CheckTranspot() {
           driId: data.driverId,
           action: "อัพเดทเลขไมล์",
           // storeName: driverUpdateStatus?.name,
-          details: `เลขไมล์: ${value.lastMiles}`,
+          detail: `เลขไมล์: ${value.lastMiles}`,
           userId: session?.user.userId,
           username: session?.user.username,
         };
@@ -252,7 +252,7 @@ export default function CheckTranspot() {
               driId: data.driverId,
               action: "อัพเดทเลขไมล์เริ่มต้น",
               // storeName: driverUpdateStatus?.name,
-              details: `เลขไมล์: ${value.lastMilesStart}`,
+              detail: `เลขไมล์: ${value.lastMilesStart}`,
               userId: session?.user.userId,
               username: session?.user.username,
             };
@@ -290,7 +290,7 @@ export default function CheckTranspot() {
               driId: data.driverId,
               action: "อัพเดทเลขไมล์เริ่มต้น",
               // storeName: driverUpdateStatus?.name,
-              details: `เลขไมล์: ${value.lastMilesEnd}`,
+              detail: `เลขไมล์: ${value.lastMilesEnd}`,
               userId: session?.user.userId,
               username: session?.user.username,
             };
@@ -331,7 +331,7 @@ export default function CheckTranspot() {
           driId: data.driverId,
           action: "อัพเดทราคาน้ำมัน",
           // storeName: driverUpdateStatus?.name,
-          details: `ราคา : ${values.price} `,
+          detail: `ราคา : ${values.price} `,
           userId: session?.user.userId,
           username: session?.user.username,
         };
@@ -381,7 +381,7 @@ export default function CheckTranspot() {
         driId: data.driverId,
         action: "อัพเดท คนขับ",
         // storeName: driverUpdateStatus?.name,
-        details: `${driversText}`,
+        detail: `${driversText}`,
         userId: session?.user.userId,
         username: session?.user.username,
       };
