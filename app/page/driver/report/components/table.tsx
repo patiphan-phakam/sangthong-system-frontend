@@ -2,6 +2,7 @@ import { Button, Table, TablePaginationConfig, TableProps } from "antd";
 import React from "react";
 import { TDataSource, TmanagementData } from "../common";
 import { SorterResult } from "antd/es/table/interface";
+import { formatDateTimeTh } from "@/utils";
 
 type Props = {
   managementData: TmanagementData;
@@ -10,7 +11,7 @@ type Props = {
     filters: Record<string, any | null>,
     sorter: SorterResult<any> | SorterResult<any>[]
   ) => void;
-  onClickDetail: (id: number) => void;
+  onClickDetail: (driverId: string) => void;
 };
 
 export const ComponentTable: React.FC<Props> = ({
@@ -33,32 +34,35 @@ export const ComponentTable: React.FC<Props> = ({
     },
     {
       title: "สายขนส่ง",
-      dataIndex: "detailnames",
-      key: "detailnames",
+      dataIndex: "name",
+      key: "name",
       sorter: true,
     },
     {
       title: "วันที่สร้าง",
-      dataIndex: "createAt",
-      key: "createAt",
+      dataIndex: "createdAt",
+      key: "createdAt",
       sorter: true,
+      render: (date: string) => formatDateTimeTh(date),
     },
     {
       title: "วันที่ส่งของ",
-      dataIndex: "updateAt",
-      key: "updateAt",
+      dataIndex: "updatedAt",
+      key: "updatedAt",
       sorter: true,
+      render: (date: string) => formatDateTimeTh(date),
     },
     {
       title: "รถ",
-      dataIndex: "car",
-      key: "car",
+      dataIndex: "carDetail",
+      key: "carDetail",
     },
     {
       title: "คนส่ง",
-      dataIndex: "username",
-      key: "username",
-      render: (value: string) => value || "",
+      dataIndex: "driverUsers",
+      key: "driverUsers",
+      render: (value: string[]) =>
+        value.length > 0 ? value.map((item) => item) : "",
     },
     {
       title: "สถานะ",
@@ -68,14 +72,14 @@ export const ComponentTable: React.FC<Props> = ({
     },
     {
       title: "รายละเอียด",
-      dataIndex: "id",
-      key: "id",
-      render: (value: number) => (
+      dataIndex: "driverId",
+      key: "driverId",
+      render: (driverId: string) => (
         <div className=" flex space-x-2">
           <Button
             size="small"
             type="primary"
-            onClick={() => onClickDetail(value)}
+            onClick={() => onClickDetail(driverId)}
           >
             รายละเอียด
           </Button>
@@ -87,14 +91,14 @@ export const ComponentTable: React.FC<Props> = ({
   return (
     <Table
       size="small"
-      dataSource={managementData.dataReportBill}
+      dataSource={managementData.dataSource}
       columns={columns}
       pagination={{
         ...managementData.pagination,
-        total: managementData.dataReportBillCount,
+        total: managementData.dataSourceTotal,
       }}
       onChange={onChangePagination}
-      rowKey={(data, index?: number) => data.id}
+      rowKey={"id"}
       scroll={{ x: " max-content" }}
     />
   );

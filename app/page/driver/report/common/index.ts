@@ -1,4 +1,5 @@
 import { TablePaginationConfig } from "antd";
+import { TCarDetail, TDriverCarImage, TDriverDetail } from "../[id]/common";
 
 export type TFilter = {
   date: string | Date;
@@ -10,15 +11,32 @@ export type TmanagementData = {
   pagination: TablePaginationConfig;
   params: {};
   loading: boolean;
-  dataReportBill: TDataSource[];
-  dataReportBillCount: number;
+  dataSource: TDataSource[];
+  dataSourceTotal: number;
 };
+
 export type TDataSource = {
   id: number;
-  detailnames: string;
-  createAt?: string;
-  updateAt?: string;
-  car: string;
-  username: string;
+  driverId: string;
+  createdAt: string | Date;
+  updatedAt: string | Date;
+  carId: string;
+  createBy: string;
+  name: string;
   status: string;
+  trId: string;
+  lastMiles: number;
+  lastMilesStart: null | string;
+  lastMilesEnd: null | string;
+  checkUserId: string;
+  checkUserName: string;
+  readUserId: string;
+  readUserName: string;
+  carDetail?: TCarDetail;
+  driverUsers: string[];
+  driverDetail?: TDriverDetail[];
+  DriverCarRefuel: [];
+  totalDistance?: number;
+  targetDistance?: number;
+  driverCarImage?: TDriverCarImage[];
 };
