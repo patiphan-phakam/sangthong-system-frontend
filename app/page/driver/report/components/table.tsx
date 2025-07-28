@@ -1,6 +1,6 @@
 import { Button, Table, TablePaginationConfig, TableProps } from "antd";
 import React from "react";
-import { TDataSource, TmanagementData } from "../common";
+import { TDataSource, TDriverUsers, TmanagementData } from "../common";
 import { SorterResult } from "antd/es/table/interface";
 import { formatDateTimeTh } from "@/utils";
 
@@ -61,8 +61,8 @@ export const ComponentTable: React.FC<Props> = ({
       title: "คนส่ง",
       dataIndex: "driverUsers",
       key: "driverUsers",
-      render: (value: string[]) =>
-        value.length > 0 ? value.map((item) => item) : "",
+      render: (value: TDriverUsers[]) =>
+        value.length > 0 ? value.map((item:TDriverUsers) => `[ ${item.name} ]`) : "",
     },
     {
       title: "สถานะ",
