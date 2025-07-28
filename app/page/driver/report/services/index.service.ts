@@ -1,5 +1,6 @@
 import { AxiosInstance } from "axios";
 import { TDataSource } from "../common";
+import { TDriverDetail } from "../../common";
 
 export interface TService {
   findAll: (
@@ -11,9 +12,13 @@ export interface TService {
     total: number;
   }>;
   findByDriverId: (driverId: string) => Promise<TDataSource>;
+  findByDriverDetailId: (
+    driverId: string
+  ) => Promise<TDriverDetail | undefined>;
 }
 const ReportDriverServices = (axiosInstance: AxiosInstance): TService => {
   const baseUrl = `/api/driver`;
+  const baseUrlDetail = `/api/driver-detail`;
   return {
     findAll: async (take, skip, params) => {
       return await axiosInstance
@@ -23,6 +28,11 @@ const ReportDriverServices = (axiosInstance: AxiosInstance): TService => {
     findByDriverId: async (driverId) => {
       return await axiosInstance
         .get(`${baseUrl}/${driverId}`)
+        .then((res) => res.data);
+    },
+    findByDriverDetailId: async (driverId) => {
+      return await axiosInstance
+        .get(`${baseUrlDetail}/${driverId}`)
         .then((res) => res.data);
     },
   };

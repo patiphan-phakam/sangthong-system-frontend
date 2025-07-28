@@ -41,7 +41,14 @@ export type TDriverDetail = {
   longitude: number;
   trdlevel: null | string;
   tlclevel: null | string;
+  driverDetailBillImage: TDriverDetailBillImage[];
+  driverDetailPaymentImage: TDriverDetailBillImage[];
+  driverDetailReturnImage: TDriverDetailBillImage[];
+  billPackImages: TDriverDetailBillImage[];
+  billCheckImages: TBillCheckImages[];
+  driverLogs: TDriverLogs[];
 };
+
 export type TDriverCarImage = {
   id: number;
   driverId: string;
@@ -51,4 +58,38 @@ export type TDriverCarImage = {
   updatedAt: string | Date;
   driverCarImageId: string;
   remark: string;
+};
+
+export type TDriverDetailBillImage = {
+  id: number;
+  ddbiId: string;
+  billId: string | null;
+  image: string;
+  createdAt: string;
+  updatedAt: string;
+  driverDetailId: string;
+};
+
+export type TBillCheckImages = {
+  id: number;
+  bciId: string;
+  billCheckId: string;
+  image: string;
+  createdAt: string | Date;
+  updatedAt: string | Date;
+};
+
+export type TDriverLogs = {
+  id: number;
+  driLogId: string;
+  driId: string;
+  driverDetailId: string;
+  action: string;
+  cusId: string | null;
+  storeName: string;
+  userId: string;
+  username: string;
+  detail: string;
+  createdAt: string | Date;
+  updatedAt: string | Date;
 };
