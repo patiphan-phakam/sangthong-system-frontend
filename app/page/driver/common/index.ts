@@ -78,6 +78,7 @@ export type TDriverDetailForm = {
   paymentType?: string;
   paymentPrice?: number;
   return?: string;
+  returnSelect?: string[];
   payment?: {
     cash?: number;
     check?: number;
@@ -134,9 +135,11 @@ export type TDetailCarRefuel = {
 export type ITDriverLog = {
   id: number;
   driLogId: string;
+
   driId: string;
   action: string;
   cusId?: string;
+  driverDetailId?: string;
   storeName?: string;
   userId?: string;
   username?: string;

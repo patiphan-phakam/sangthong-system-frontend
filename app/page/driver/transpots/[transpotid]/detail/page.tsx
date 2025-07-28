@@ -95,7 +95,9 @@ export default function CheckTranspot() {
       paymentType: data.paymentType,
       paymentPrice: data.paymentPrice,
       payment: data.payment,
-      return: data.return,
+      return: data.returnSelect
+        ? [...data.returnSelect, data.return || ""].join(",")
+        : "",
       status: "COMPLETE",
       userId: session?.user.userId || "",
       userName: session?.user.username || "",
