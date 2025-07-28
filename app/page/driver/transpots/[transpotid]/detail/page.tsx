@@ -110,6 +110,7 @@ export default function CheckTranspot() {
         detail: `จำนวนเงินที่ชำระ :เงินสด ${data.payment?.cash},เช็ค ${data.payment?.check},โอน ${data.payment?.transfer}, เครดิต ${data.payment?.credit} ,คืนของ :${data.return}`,
         userId: session?.user.userId,
         username: session?.user.username,
+        driverDetailId: driverDetailId,
       };
       await driverServices.createLog(log);
       const detail = await driverServices.driverDetailFindByDriverDetailId(
@@ -263,6 +264,7 @@ export default function CheckTranspot() {
         detail: ``,
         userId: session?.user.userId,
         username: session?.user.username,
+        driverDetailId: driverDetailId,
       };
       await driverServices.createLog(log);
       setSignatureShow({
