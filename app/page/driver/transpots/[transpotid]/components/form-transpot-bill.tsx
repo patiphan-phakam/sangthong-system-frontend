@@ -3,7 +3,7 @@ import Link from "next/link";
 import React from "react";
 
 export interface props {
-  updateStatus: (type: string) => void;
+  updateStatus: (type: "START" | "COMPLETE") => void;
   trid: string;
   data: any;
 }
