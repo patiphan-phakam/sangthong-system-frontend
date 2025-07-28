@@ -85,6 +85,7 @@ export default function ProductPage() {
     nameThai: string;
     barcode: string;
     TypeNo: string;
+    proId: string;
   }) => {
     let search = {};
     if (event.nameThai) {
@@ -95,6 +96,9 @@ export default function ProductPage() {
     }
     if (event.TypeNo) {
       search = { ...search, TypeNo: { contains: event.TypeNo } };
+    }
+    if (event.proId) {
+      search = { ...search, proId: { contains: event.proId } };
     }
     setParams(search);
     setPagination({

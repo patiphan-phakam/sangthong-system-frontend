@@ -25,13 +25,14 @@ import {
 } from "@ant-design/icons";
 import DetailCar from "./components/detail-car";
 import CarManagementService from "@/app/page/car-management/cars/services";
-import { TDriver } from "../../common";
+import { TDriver, TDriverCreateDto } from "../../common";
 import DetailCarRefuel from "./components/detail-car-refuel";
 import { TUser } from "../../calendar/types/driverCalendar.type";
 import UserServices from "@/app/page/users-management/users/services/index.service";
 import { s } from "framer-motion/client";
 import { formatNumberWithCommas } from "@/utils";
 import modal from "antd/es/modal";
+import dayjs from "dayjs";
 
 export default function CheckTranspot() {
   const params = useParams<{
@@ -83,11 +84,20 @@ export default function CheckTranspot() {
     setLoading(false);
   };
 
-  const updateStatus = async (type: string) => {
+  const updateStatus = async (type: "START" | "COMPLETE") => {
     if (data) {
-      const driverUpdateStatus = await driverServices.update(data.driverId, {
+      let form = {
         status: type,
-      });
+      } as Partial<TDriverCreateDto>;
+      if (type === "START") {
+        form = { ...form, startDate: new Date() };
+      } else if (type === "COMPLETE") {
+      }
+      form = { ...form, endDate: new Date() };
+      const driverUpdateStatus = await driverServices.update(
+        data.driverId,
+        form
+      );
       if (driverUpdateStatus) {
         const log = {
           driId: driverUpdateStatus?.driverId,
@@ -103,7 +113,7 @@ export default function CheckTranspot() {
         }
       }
     }
-
+    fecthData();
     setLoading(true);
   };
 
@@ -243,6 +253,7 @@ export default function CheckTranspot() {
               number: value.lastMilesStart,
               userId: session?.user.userId || "",
               name: session?.user.fullName || "",
+              updatedAt: new Date(),
             },
           });
 
@@ -282,6 +293,7 @@ export default function CheckTranspot() {
               number: value.lastMilesEnd,
               userId: session?.user.userId || "",
               name: session?.user.fullName || "",
+              updatedAt: new Date(),
             },
           });
           if (resUpdated && data.carId) {
@@ -320,6 +332,9 @@ export default function CheckTranspot() {
       formData.append("driverId", data.driverId);
       formData.append("carId", data.carId);
       formData.append("price", +values.price);
+      formData.append("updatedId", session?.user.userId || "");
+      formData.append("updatedName", session?.user.username || "");
+
       //  {
       //   ...values,
       //   lastMiles,
