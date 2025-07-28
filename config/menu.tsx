@@ -103,6 +103,12 @@ export const MenuSider = [
     roles: [groupRolesConfig.wallboard, groupRolesConfig.admin],
   },
   {
+    key: `transport-dashboard`,
+    icon: <CarOutlined />,
+    label: "Transport Dashboard",
+    roles: [groupRolesConfig.transportDashboard, groupRolesConfig.admin],
+  },
+  {
     key: `products`,
     icon: <DashboardOutlined />,
     label: `Product`,
@@ -218,12 +224,6 @@ export const MenuSider = [
     label: `Driver`,
     roles: [groupRolesConfig.driver, groupRolesConfig.admin],
     children: [
-      {
-        key: `driver/transport-dashboard`,
-        icon: <CarOutlined />,
-        label: "Dashboard",
-        roles: [groupRolesConfig.transportDashboard, groupRolesConfig.admin],
-      },
       {
         key: `driver/report`,
         icon: <CarOutlined />,
