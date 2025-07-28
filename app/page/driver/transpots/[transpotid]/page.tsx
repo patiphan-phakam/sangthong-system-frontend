@@ -253,6 +253,7 @@ export default function CheckTranspot() {
               number: value.lastMilesStart,
               userId: session?.user.userId || "",
               name: session?.user.fullName || "",
+              updatedAt: new Date(),
             },
           });
 
@@ -292,6 +293,7 @@ export default function CheckTranspot() {
               number: value.lastMilesEnd,
               userId: session?.user.userId || "",
               name: session?.user.fullName || "",
+              updatedAt: new Date(),
             },
           });
           if (resUpdated && data.carId) {

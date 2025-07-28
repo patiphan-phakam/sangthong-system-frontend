@@ -1,6 +1,8 @@
 export type TDriverCreateDto = {
   trId: string;
   name?: string;
+  startDate?: Date;
+  endDate?: Date;
   createBy?: string;
   status?: string;
   lastMiles?: number;
@@ -8,11 +10,13 @@ export type TDriverCreateDto = {
     number: number;
     userId: string;
     name: string;
+    updatedAt: Date;
   };
   lastMilesEnd?: {
     number: number;
     userId: string;
     name: string;
+    updatedAt: Date;
   };
   carId?: string;
   checkUserId?: string;
