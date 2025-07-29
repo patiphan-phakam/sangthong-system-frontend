@@ -213,7 +213,11 @@ export const ComponentsModal: React.FC<Props> = ({
           <div className="overflow-x-auto">
             <Table
               columns={columns}
-              dataSource={manageModal.dataSource.driverLogs}
+              dataSource={
+                manageModal.dataSource && manageModal.dataSource.driverLogs
+                  ? manageModal.dataSource.driverLogs
+                  : []
+              }
               pagination={false}
               bordered
               scroll={{ x: "max-content" }}

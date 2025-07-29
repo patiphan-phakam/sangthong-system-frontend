@@ -112,7 +112,7 @@ export default function DriverReportPage() {
   };
 
   const onClickDetail = (driverId: string) => {
-    router.push(`report/${driverId}`);
+    router.push(`transports-detail/${driverId}`);
   };
 
   return (
