@@ -1,6 +1,6 @@
 import { AxiosInstance } from "axios";
 import { TDataSource } from "../common";
-import { TDriverDetail } from "../../common";
+import { TDriverDetail } from "@/app/page/driver/common";
 
 export interface TService {
   findAll: (
