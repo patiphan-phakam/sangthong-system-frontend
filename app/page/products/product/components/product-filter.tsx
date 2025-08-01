@@ -7,6 +7,7 @@ export interface props {
     nameThai: string;
     barcode: string;
     TypeNo: string;
+    proId: string;
   }) => void;
 }
 
@@ -16,6 +17,11 @@ export const ProductFilter: React.FC<props> = ({ FormFilter, onFilter }) => {
       <Form form={FormFilter} onFinish={onFilter} layout="vertical">
         <div className=" grid md:grid-cols-4 gap-2">
           <div>
+            <Form.Item name={"proId"} className="m-0" label="รหัสสินค้า">
+              <Input />
+            </Form.Item>
+          </div>
+          <div>
             <Form.Item
               name={"nameThai"}
               className="m-0"
@@ -24,6 +30,7 @@ export const ProductFilter: React.FC<props> = ({ FormFilter, onFilter }) => {
               <Input />
             </Form.Item>
           </div>
+
           <div>
             <Form.Item name={"barcode"} className="m-0" label="Barcode">
               <Input />

@@ -25,13 +25,14 @@ import {
 } from "@ant-design/icons";
 import DetailCar from "./components/detail-car";
 import CarManagementService from "@/app/page/car-management/cars/services";
-import { TDriver } from "../../common";
+import { TDriver, TDriverCreateDto } from "../../common";
 import DetailCarRefuel from "./components/detail-car-refuel";
 import { TUser } from "../../calendar/types/driverCalendar.type";
 import UserServices from "@/app/page/users-management/users/services/index.service";
 import { s } from "framer-motion/client";
 import { formatNumberWithCommas } from "@/utils";
 import modal from "antd/es/modal";
+import dayjs from "dayjs";
 
 export default function CheckTranspot() {
   const params = useParams<{
@@ -45,6 +46,7 @@ export default function CheckTranspot() {
   const [form] = Form.useForm();
   const [messageApi, contextHolder] = message.useMessage();
   const [driverForm] = Form.useForm();
+  const [mileStartForm] = Form.useForm();
   const [refuelForm] = Form.useForm();
   const [imageFilesCar, setImageFilesCar] = useState<UploadFile[]>([]);
   const [imageFilesRefuel, setImageFilesRefuel] = useState<UploadFile[]>([]);
@@ -71,6 +73,7 @@ export default function CheckTranspot() {
     if (data) {
       const carImages = await driverServices.getDriverCarImages(data.driverId);
       driverForm.setFieldValue("lastMiles", data.lastMiles);
+      mileStartForm.setFieldValue("lastMilesStart", data.lastMiles);
       setDriverCarImageList(carImages);
       const carRefuels = await driverServices.findByDriverCarRefuelByDriverId(
         data.driverId
@@ -81,26 +84,36 @@ export default function CheckTranspot() {
     setLoading(false);
   };
 
-  const updateStatus = async (type: string) => {
+  const updateStatus = async (type: "START" | "COMPLETE") => {
     if (data) {
-      const driverUpdateStatus = await driverServices.update(data.driverId, {
+      let form = {
         status: type,
-      });
+      } as Partial<TDriverCreateDto>;
+      if (type === "START") {
+        form = { ...form, startDate: new Date() };
+      } else if (type === "COMPLETE") {
+      }
+      form = { ...form, endDate: new Date() };
+      const driverUpdateStatus = await driverServices.update(
+        data.driverId,
+        form
+      );
       if (driverUpdateStatus) {
         const log = {
           driId: driverUpdateStatus?.driverId,
-          action: driverUpdateStatus?.status,
-          storeName: driverUpdateStatus?.name,
+          action: type,
+          // storeName: driverUpdateStatus?.name,
+          detail: `อัพเดทสถานะเป็น ${type}`,
           userId: session?.user.userId,
           username: session?.user.username,
         };
-        const resLogs = await driverServices.createLog(log);
-        if (resLogs) {
+        await driverServices.createLog(log);
+        if (driverUpdateStatus) {
           messageApi.success(`Update Status Success`);
         }
       }
     }
-
+    fecthData();
     setLoading(true);
   };
 
@@ -143,6 +156,15 @@ export default function CheckTranspot() {
         formData
       );
       if (res.data) {
+        const log = {
+          driId: data.driverId,
+          action: "Action",
+          // storeName: driverUpdateStatus?.name,
+          detail: value.remark,
+          userId: session?.user.userId,
+          username: session?.user.username,
+        };
+        await driverServices.createLog(log);
         setLoading(true);
         messageApi.success(`อัพเดทแล้ว`);
       } else {
@@ -166,6 +188,15 @@ export default function CheckTranspot() {
             driverCarImageId
           );
           if (res) {
+            const log = {
+              driId: data.driverId,
+              action: "ลบ Action",
+              // storeName: driverUpdateStatus?.name,
+              detail: `${res.createdAt} : ${res.remark}`,
+              userId: session?.user.userId,
+              username: session?.user.username,
+            };
+            await driverServices.createLog(log);
             const carImages = await driverServices.getDriverCarImages(
               data.driverId
             );
@@ -192,6 +223,15 @@ export default function CheckTranspot() {
         await carServices.update(data.carId, {
           carMileage: value.lastMiles,
         });
+        const log = {
+          driId: data.driverId,
+          action: "อัพเดทเลขไมล์",
+          // storeName: driverUpdateStatus?.name,
+          detail: `เลขไมล์: ${value.lastMiles}`,
+          userId: session?.user.userId,
+          username: session?.user.username,
+        };
+        await driverServices.createLog(log);
         fecthData();
       }
     }
@@ -213,6 +253,7 @@ export default function CheckTranspot() {
               number: value.lastMilesStart,
               userId: session?.user.userId || "",
               name: session?.user.fullName || "",
+              updatedAt: new Date(),
             },
           });
 
@@ -220,6 +261,15 @@ export default function CheckTranspot() {
             await carServices.update(data.carId, {
               carMileage: value.lastMilesStart,
             });
+            const log = {
+              driId: data.driverId,
+              action: "อัพเดทเลขไมล์เริ่มต้น",
+              // storeName: driverUpdateStatus?.name,
+              detail: `เลขไมล์: ${value.lastMilesStart}`,
+              userId: session?.user.userId,
+              username: session?.user.username,
+            };
+            await driverServices.createLog(log);
             fecthData();
           }
         }
@@ -243,12 +293,22 @@ export default function CheckTranspot() {
               number: value.lastMilesEnd,
               userId: session?.user.userId || "",
               name: session?.user.fullName || "",
+              updatedAt: new Date(),
             },
           });
           if (resUpdated && data.carId) {
             await carServices.update(data.carId, {
               carMileage: value.lastMilesEnd,
             });
+            const log = {
+              driId: data.driverId,
+              action: "อัพเดทเลขไมล์เริ่มต้น",
+              // storeName: driverUpdateStatus?.name,
+              detail: `เลขไมล์: ${value.lastMilesEnd}`,
+              userId: session?.user.userId,
+              username: session?.user.username,
+            };
+            await driverServices.createLog(log);
             fecthData();
           }
         }
@@ -272,6 +332,9 @@ export default function CheckTranspot() {
       formData.append("driverId", data.driverId);
       formData.append("carId", data.carId);
       formData.append("price", +values.price);
+      formData.append("updatedId", session?.user.userId || "");
+      formData.append("updatedName", session?.user.username || "");
+
       //  {
       //   ...values,
       //   lastMiles,
@@ -281,6 +344,15 @@ export default function CheckTranspot() {
       const res = await driverServices.createDriverCarRefuel(formData);
       console.log();
       if (res) {
+        const log = {
+          driId: data.driverId,
+          action: "อัพเดทราคาน้ำมัน",
+          // storeName: driverUpdateStatus?.name,
+          detail: `ราคา : ${values.price} `,
+          userId: session?.user.userId,
+          username: session?.user.username,
+        };
+        await driverServices.createLog(log);
         fecthData();
         refuelForm.resetFields();
         setImageFilesRefuel([]);
@@ -321,6 +393,16 @@ export default function CheckTranspot() {
           nickname: user.nickname,
         }));
       await driverServices.update(data.driverId, { driverUsers: drivers });
+      const driversText = drivers.map((data) => data.name).join(",");
+      const log = {
+        driId: data.driverId,
+        action: "อัพเดท คนขับ",
+        // storeName: driverUpdateStatus?.name,
+        detail: `${driversText}`,
+        userId: session?.user.userId,
+        username: session?.user.username,
+      };
+      await driverServices.createLog(log);
       fecthData();
     }
   }
@@ -382,7 +464,11 @@ export default function CheckTranspot() {
                   อัพเดท
                 </Button>
               </Form>
-              <Form onFinish={onChangeLastMilesStart} layout="inline">
+              <Form
+                onFinish={onChangeLastMilesStart}
+                layout="inline"
+                form={mileStartForm}
+              >
                 <Form.Item
                   name={["lastMilesStart"]}
                   label={"เลขไมค์เริ่มต้น"}

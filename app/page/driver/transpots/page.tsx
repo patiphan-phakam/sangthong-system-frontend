@@ -190,6 +190,7 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
           trdlevel: data?.trdlevel,
           tlclevel: data?.tlclevel,
         }));
+
         await driverServices.driverDetailCreateMany(detailForm);
       }
     }

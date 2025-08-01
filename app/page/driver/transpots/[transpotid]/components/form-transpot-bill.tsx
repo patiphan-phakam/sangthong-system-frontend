@@ -3,7 +3,7 @@ import Link from "next/link";
 import React from "react";
 
 export interface props {
-  updateStatus: (type: string) => void;
+  updateStatus: (type: "START" | "COMPLETE") => void;
   trid: string;
   data: any;
 }
@@ -23,7 +23,7 @@ const FormTranspotBill: React.FC<props> = ({
             onClick={() => updateStatus("START")}
             disabled={data.status === "START" || data.status === "COMPLETE"}
           >{`เริ่ม`}</Button>
-          <Button
+          {/* <Button
             type="primary"
             onClick={() => updateStatus("STOP")}
             danger
@@ -32,7 +32,7 @@ const FormTranspotBill: React.FC<props> = ({
               data.status === "COMPLETE" ||
               data.status === "STOP"
             }
-          >{`หยุด`}</Button>
+          >{`หยุด`}</Button> */}
           <Button
             type="primary"
             onClick={() => updateStatus("COMPLETE")}

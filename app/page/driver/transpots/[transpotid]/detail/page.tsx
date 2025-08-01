@@ -3,8 +3,8 @@ import { Button, Card, message, Modal, Spin, Tag, UploadFile } from "antd";
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
-import DriverServices from "../../../services/index.service";
-import { TDriverDetail, TDriverDetailForm } from "../../../common";
+import DriverServices from "../services/index.service";
+import { TDriver, TDriverDetail, TDriverDetailForm } from "../../../common";
 import DriverDetailTable from "./components/driver-detail-table";
 import DriverDetailForm from "./components/driver-detail-form";
 import type {
@@ -32,6 +32,7 @@ export default function CheckTranspot() {
   const driverServices = DriverServices(useAxiosAuth);
   const billCheckServices = BillCheckServices(useAxiosAuth);
   const bilPackServices = BillPackServices(useAxiosAuth);
+  const [driver, setDriver] = useState<TDriver | undefined>(undefined);
   const [loading, setLoading] = useState<boolean>(true);
   const [driverDetails, setDriverDetails] = useState<TDriverDetail[]>([]);
   const [actionDriverDetail, setActionDriverDetail] = useState<
@@ -47,6 +48,13 @@ export default function CheckTranspot() {
   const [signatureShow, setSignatureShow] = useState<
     { driverDetailId: string; image?: string } | undefined
   >();
+  useEffect(() => {
+    fetchDriver();
+  }, []);
+  const fetchDriver = async () => {
+    const driver = await driverServices.findByTrid(trId);
+    setDriver(driver);
+  };
   useEffect(() => {
     if (loading) {
       fetchData();
@@ -73,6 +81,10 @@ export default function CheckTranspot() {
 
   function onActionDriverDetaill(driverDetail: TDriverDetail): void {
     setActionDriverDetail(driverDetail);
+    setSignatureShow({
+      driverDetailId: driverDetail.driverDetailId,
+      image: driverDetail.signatureImage,
+    });
   }
 
   async function onSaveDriverDetail(
@@ -83,13 +95,26 @@ export default function CheckTranspot() {
       paymentType: data.paymentType,
       paymentPrice: data.paymentPrice,
       payment: data.payment,
-      return: data.return,
+      return: data.returnSelect
+        ? [...data.returnSelect, data.return || ""].join(",")
+        : "",
       status: "COMPLETE",
       userId: session?.user.userId || "",
       userName: session?.user.username || "",
     };
+
     const res = await driverServices.driverDetailUpdate(driverDetailId, form);
     if (res) {
+      const log = {
+        driId: driver?.driverId,
+        action: "บันทึกเก็บเงิน",
+        storeName: actionDriverDetail?.storeName,
+        detail: `จำนวนเงินที่ชำระ :เงินสด ${data.payment?.cash},เช็ค ${data.payment?.check},โอน ${data.payment?.transfer}, เครดิต ${data.payment?.credit} ,คืนของ :${data.return}`,
+        userId: session?.user.userId,
+        username: session?.user.username,
+        driverDetailId: driverDetailId,
+      };
+      await driverServices.createLog(log);
       const detail = await driverServices.driverDetailFindByDriverDetailId(
         res.driverDetailId
       );
@@ -110,10 +135,6 @@ export default function CheckTranspot() {
           formData
         );
         if (res) {
-          const detail = await driverServices.driverDetailFindByDriverDetailId(
-            actionDriverDetail.driverDetailId
-          );
-          setActionDriverDetail(detail);
           setLoading(true);
         }
       }
@@ -137,10 +158,6 @@ export default function CheckTranspot() {
           formData
         );
         if (res) {
-          const detail = await driverServices.driverDetailFindByDriverDetailId(
-            actionDriverDetail.driverDetailId
-          );
-          setActionDriverDetail(detail);
           setLoading(true);
         }
       }
@@ -191,13 +208,19 @@ export default function CheckTranspot() {
       async onOk() {
         if (type === "bill") {
           const res = await driverServices.deleteDriverDetailBillImage(id);
-          if (res) fetchActionDriverDetail();
+          if (res) {
+            fetchActionDriverDetail();
+          }
         } else if (type === "payment") {
           const res = await driverServices.deleteDriverDetailPaymentImage(id);
-          if (res) fetchActionDriverDetail();
+          if (res) {
+            fetchActionDriverDetail();
+          }
         } else if (type === "return") {
           const res = await driverServices.deleteDriverDetailReturnImage(id);
-          if (res) fetchActionDriverDetail();
+          if (res) {
+            fetchActionDriverDetail();
+          }
         }
       },
       onCancel() {},
@@ -224,12 +247,6 @@ export default function CheckTranspot() {
       setBillImageList({ type: "pack", data: images });
     }
   }
-  function onShowSignature(driverDetail: TDriverDetail): void {
-    setSignatureShow({
-      driverDetailId: driverDetail.driverDetailId,
-      image: driverDetail.signatureImage,
-    });
-  }
 
   async function onUpdateSignature(
     driverDetailId: string,
@@ -242,6 +259,16 @@ export default function CheckTranspot() {
       formData
     );
     if (res) {
+      const log = {
+        driId: driver?.driverId,
+        action: "เซ็นต์ชื่อ",
+        storeName: actionDriverDetail?.storeName,
+        detail: ``,
+        userId: session?.user.userId,
+        username: session?.user.username,
+        driverDetailId: driverDetailId,
+      };
+      await driverServices.createLog(log);
       setSignatureShow({
         driverDetailId: res.driverDetailId,
         image: res.signatureImage,
@@ -274,7 +301,7 @@ export default function CheckTranspot() {
         driverDetails={driverDetails}
         onActionDriverDetaill={onActionDriverDetaill}
         onShowModalImage={onShowModalImage}
-        onShowSignature={onShowSignature}
+        // onShowSignature={onShowSignature}
       />
       {/* </Card> */}
       {actionDriverDetail && (
@@ -300,6 +327,12 @@ export default function CheckTranspot() {
             onSaveDriverDetailReturnImages={onSaveDriverDetailReturnImages}
             onDeleteDriverImage={onDeleteDriverImage}
           />
+          {signatureShow && (
+            <DriverSignature
+              signatureShow={signatureShow}
+              onUpdateSignature={onUpdateSignature}
+            />
+          )}
         </Modal>
       )}
       {billImageList && (
@@ -310,8 +343,8 @@ export default function CheckTranspot() {
           title={
             <div>
               {billImageList.type === "check"
-                ? "รูปภาพแพ็คของ"
-                : "รูปภาพเช็คของ"}
+                ? "รูปภาพเช็คของ"
+                : "รูปภาพแพ็คของ"}
             </div>
           }
           onCancel={() => setBillImageList(undefined)}
@@ -322,7 +355,7 @@ export default function CheckTranspot() {
           />
         </Modal>
       )}
-      {signatureShow && (
+      {/* {signatureShow && (
         <Modal
           footer={false}
           open={signatureShow ? true : false}
@@ -330,12 +363,9 @@ export default function CheckTranspot() {
           onCancel={() => setSignatureShow(undefined)}
           width={"100%"}
         >
-          <DriverSignature
-            signatureShow={signatureShow}
-            onUpdateSignature={onUpdateSignature}
-          />
+          
         </Modal>
-      )}
+      )} */}
     </Spin>
   );
 }

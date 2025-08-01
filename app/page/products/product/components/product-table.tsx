@@ -27,7 +27,7 @@ export const ProductTable: React.FC<Props> = ({
       title: "ID",
       dataIndex: "id",
       key: "id",
-      render: (_: number, records: TproductData, index: number) =>
+      render: (_, records, index) =>
         pagination.current && pagination.pageSize
           ? pagination.pageSize * (pagination.current - 1) + index + 1
           : null,
@@ -36,6 +36,11 @@ export const ProductTable: React.FC<Props> = ({
       title: "Barcode",
       dataIndex: "barcode",
       key: "barcode",
+    },
+    {
+      title: "รหัสสินค้า",
+      dataIndex: "proId",
+      key: "proId",
     },
     {
       title: "ชื่อสินค้า (ไทย)",

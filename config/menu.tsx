@@ -70,6 +70,8 @@ export const groupRolesConfig = {
   carActiveLog: "ca-a-l",
   driver: "dv",
   driverTranspots: "dv-t",
+  transportDashboard: "tsl-d",
+  transportReport: "tsl-r",
   driverCalendar: "dv-c",
   transportationLine: "tsl",
   frame: "fr",
@@ -99,6 +101,12 @@ export const MenuSider = [
     icon: <ContainerOutlined />,
     label: `Wallboard`,
     roles: [groupRolesConfig.wallboard, groupRolesConfig.admin],
+  },
+  {
+    key: `transport-dashboard`,
+    icon: <CarOutlined />,
+    label: "Transport Dashboard",
+    roles: [groupRolesConfig.transportDashboard, groupRolesConfig.admin],
   },
   {
     key: `products`,
@@ -220,7 +228,7 @@ export const MenuSider = [
         key: `driver/transpots`,
         icon: <CarOutlined />,
         label: "Transpots",
-        roles: [groupRolesConfig.driverTranspots, groupRolesConfig.admin],
+        roles: [groupRolesConfig.transportReport, groupRolesConfig.admin],
       },
       {
         key: `driver/calendar`,
@@ -312,6 +320,12 @@ export const MenuSider = [
         icon: <FileTextOutlined />,
         label: "Bill Summary",
         roles: [groupRolesConfig.reportBillSummary, groupRolesConfig.admin],
+      },
+      {
+        key: `report/transports-detail`,
+        icon: <CarOutlined />,
+        label: "Transports Detail",
+        roles: [groupRolesConfig.transportDashboard, groupRolesConfig.admin],
       },
       // {
       //   key: `report/bill/check`,

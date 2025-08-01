@@ -1,6 +1,8 @@
 export type TDriverCreateDto = {
   trId: string;
   name?: string;
+  startDate?: Date;
+  endDate?: Date;
   createBy?: string;
   status?: string;
   lastMiles?: number;
@@ -8,11 +10,13 @@ export type TDriverCreateDto = {
     number: number;
     userId: string;
     name: string;
+    updatedAt: Date;
   };
   lastMilesEnd?: {
     number: number;
     userId: string;
     name: string;
+    updatedAt: Date;
   };
   carId?: string;
   checkUserId?: string;
@@ -74,6 +78,7 @@ export type TDriverDetailForm = {
   paymentType?: string;
   paymentPrice?: number;
   return?: string;
+  returnSelect?: string[];
   payment?: {
     cash?: number;
     check?: number;
@@ -126,4 +131,19 @@ export type TDetailCarRefuel = {
   createdAt: string;
   updatedAt: string;
   lastMiles?: string;
+};
+export type ITDriverLog = {
+  id: number;
+  driLogId: string;
+
+  driId: string;
+  action: string;
+  cusId?: string;
+  driverDetailId?: string;
+  storeName?: string;
+  userId?: string;
+  username?: string;
+  detail?: string;
+  createdAt: Date;
+  updatedAt: Date;
 };

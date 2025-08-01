@@ -116,8 +116,8 @@ const DriverSignature: React.FC<props> = ({
     <div className=" w-full">
       <canvas
         ref={canvasRef}
-        height={300}
-        width={400}
+        height={400}
+        width={300}
         style={{ border: "1px solid #ccc", touchAction: "none" }}
         onMouseDown={startDrawing}
         onMouseMove={draw}

@@ -47,6 +47,15 @@ const DriverDetailForm: React.FC<props> = ({
   onSaveDriverDetailReturnImages,
   onDeleteDriverImage,
 }): React.ReactElement => {
+  const returnTypes = [
+    "ไม่ได้สั่ง",
+    "หมดอายุ",
+    "ชำรุด",
+    "สั่งผิด",
+    "ของเกิน",
+    "ของผิด",
+    "อายุสั้น",
+  ];
   // const refSignature = useRef<SignatureRef>(null);
   // const handdleClearSignature = (e: any) => {
   //   refSignature.current && refSignature.current?.clear();
@@ -62,9 +71,15 @@ const DriverDetailForm: React.FC<props> = ({
   //   }
   // };
   useEffect(() => {
+    const returns = actionDriverDetail.return?.split(",");
+    const returnSelect = returns
+      ? returns?.filter((data) => returnTypes.includes(data))
+      : undefined;
+    const returnVal = returns?.filter((data) => !returnTypes.includes(data));
     addForm.setFieldsValue({
       paymentPrice: actionDriverDetail.paymentPrice,
-      return: actionDriverDetail.return,
+      return: returnVal?.join(",") || "",
+      returnSelect: returnSelect,
       paymentType: actionDriverDetail.paymentType,
       payment: actionDriverDetail.payment,
     });
@@ -102,18 +117,26 @@ const DriverDetailForm: React.FC<props> = ({
         </Form.Item> */}
         <div className=" font-bold">จำนวนเงินที่ชำระ</div>
         <Form.Item label={"เงินสด"} name={["payment", "cash"]}>
-          <InputNumber className=" w-full" placeholder="จำนวยเงิน" />
+          <InputNumber className=" w-full" placeholder="จำนวนเงิน" />
         </Form.Item>
         <Form.Item label={"เช็ค"} name={["payment", "check"]}>
-          <InputNumber className=" w-full" placeholder="จำนวยเงิน" />
+          <InputNumber className=" w-full" placeholder="จำนวนเงิน" />
         </Form.Item>
         <Form.Item label={"โอน"} name={["payment", "transfer"]}>
-          <InputNumber className=" w-full" placeholder="จำนวยเงิน" />
+          <InputNumber className=" w-full" placeholder="จำนวนเงิน" />
         </Form.Item>
         <Form.Item label={"เครดิต"} name={["payment", "credit"]}>
-          <InputNumber className=" w-full" placeholder="จำนวยเงิน" />
+          <InputNumber className=" w-full" placeholder="จำนวนเงิน" />
         </Form.Item>
-        <Form.Item label={"กรอกคืนของ"} name={"return"}>
+        <Form.Item label={"กรอกคืนของ"} name={"returnSelect"}>
+          <Select
+            mode="multiple"
+            options={returnTypes.map((data) => ({
+              value: data,
+            }))}
+          />
+        </Form.Item>
+        <Form.Item label={"กรอกคืนของ อื่นๆ"} name={"return"}>
           <TextArea style={{ width: "100%" }} placeholder="ข้อมูลการคืนของ" />
         </Form.Item>
 
@@ -126,7 +149,7 @@ const DriverDetailForm: React.FC<props> = ({
       <Divider />
       <div className=" mt-5">
         <div className=" flex  justify-between">
-          <div className=" text-lg font-bold">รูปรับของ</div>
+          <div className=" text-lg font-bold">รูปส่งของ</div>
           <div className=" flex gap-2">
             <Upload
               accept="image/png, image/jpeg"
@@ -236,7 +259,7 @@ const DriverDetailForm: React.FC<props> = ({
       </div>
       <div className=" mt-5">
         <div className=" flex  justify-between">
-          <div className=" text-lg font-bold">รูปคืนของ</div>{" "}
+          <div className=" text-lg font-bold">รูปของคืน</div>{" "}
           <div className=" flex gap-2">
             <Upload
               accept="image/png, image/jpeg"

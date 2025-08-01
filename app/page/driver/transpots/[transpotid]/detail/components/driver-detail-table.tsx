@@ -107,7 +107,7 @@ const DriverDetailTable: React.FC<props> = ({
               gotoMap(String(record.latitude), String(record.longitude))
             }
           >
-            ไปที่แผนที่
+            แผนที่
           </Button>
         ) : (
           ""
