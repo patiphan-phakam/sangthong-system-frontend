@@ -26,7 +26,7 @@ interface Props {
 const BillSummaryChart: React.FC<Props> = ({ chartBillData }) => {
   const formatTooltipDate = (label: string): string => {
     const date = dayjs(new Date(label));
-    return date.format("YYYY-MM-DD");
+    return date.format("DD-MM-YYYY");
   };
 
   return (
