@@ -76,9 +76,13 @@ const PriceChart: React.FC<Props> = ({
     label,
   }) => {
     if (active && payload && payload.length) {
+      const total = payload.reduce((sum, entry) => sum + (entry.value || 0), 0);
       return (
-        <div className="bg-white  border-gray-200 rounded shadow-lg">
+        <div className="bg-white  border-gray-200 rounded shadow-lg p-2">
           <p className="font-medium text-gray-800 mb-2">{`วันที่: ${label}`}</p>
+          <p className="font-medium text-gray-800 mb-2">
+            {`รวม: ฿${total.toLocaleString()}`}
+          </p>
           {payload.map((entry: any, index) => (
             <p key={index} style={{ color: entry.color }} className="text-sm">
               {`${entry.name}: ฿${entry.value?.toLocaleString()}`}
