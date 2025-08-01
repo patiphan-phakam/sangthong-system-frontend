@@ -1,6 +1,7 @@
 import { Button, Table, TablePaginationConfig } from "antd";
 import React from "react";
 import { TdataModule, TmanagementData } from "../common";
+import { formatDateTimeTh } from "@/utils";
 
 type Props = {
   onClickModal: (status: "create" | "edit", record: TdataModule) => void;
@@ -14,33 +15,49 @@ export const ModuleTable: React.FC<Props> = ({
 }) => {
   const columns = [
     {
+      title: "ลำดับ",
+      dataIndex: "id",
+      key: "id",
+      render: (id: number, row: TdataModule, index: number) => {
+        if (
+          managementData.pagination.current &&
+          managementData.pagination.pageSize
+        ) {
+          return (
+            managementData.pagination.pageSize *
+              (managementData.pagination.current - 1) +
+            1 +
+            index
+          );
+        }
+        return null;
+      },
+    },
+    {
       title: "Name",
       dataIndex: "name",
       key: "name",
-      width: "30%",
     },
     {
       title: "Description",
       dataIndex: "description",
       key: "description",
-      width: "30%",
     },
     {
       title: "createAt",
       dataIndex: "createAt",
       key: "createAt",
-      width: "10%",
+      render: (_: Date) => formatDateTimeTh(_),
     },
     {
       title: "updateAt",
       dataIndex: "updateAt",
       key: "updateAt",
-      width: "10%",
+      render: (_: Date) => formatDateTimeTh(_),
     },
     {
       title: "Action",
       dataIndex: "id",
-      width: "20%",
       key: "id",
       render: (id: number, record: TdataModule) => (
         <div className=" flex space-x-2">
