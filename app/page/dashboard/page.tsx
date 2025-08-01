@@ -171,7 +171,7 @@ const BillDashboard: React.FC = () => {
   const chartPriceData = useMemo((): ChartPriceData[] => {
     return priceData.map((item, index) => ({
       key: index,
-      date: dayjs(item.date).format("YYYY-MM-DD"),
+      date: dayjs(item.date).format("DD-MM-YYYY"),
       price: item.price,
       priceInCents: item.price,
       type: item.type,
@@ -192,7 +192,7 @@ const BillDashboard: React.FC = () => {
       }
       acc[type].totalPrice += item.price;
       acc[type].count += 1;
-      acc[type].dates.push(dayjs(item.date).format("YYYY-MM-DD"));
+      acc[type].dates.push(dayjs(item.date).format("DD-MM-YYYY"));
       return acc;
     }, {});
 

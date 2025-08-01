@@ -34,6 +34,9 @@ export type TDriverDetail = {
   frameRemark: string;
   payment: {
     cash: number;
+    check: number;
+    transfer: number;
+    credit: number;
   };
   numberCrates: string;
   userName: string;
