@@ -72,6 +72,11 @@ export default function DriverReportPage() {
         return message.warning("กรุณาเลือกวันที่เริ่ม น้อยกว่า วันที่สิ้นสุด");
       }
     }
+    let searchName;
+    if (event.name) {
+      searchName = event.name;
+      setSearch({ name: event.name });
+    }
     setManagementData({
       ...managementData,
       params: {
@@ -79,6 +84,7 @@ export default function DriverReportPage() {
           gte: dayjs(event.startDate).toISOString(),
           lte: dayjs(event.endDate).toISOString(),
         },
+        name: searchName,
       },
       loading: true,
       pagination: { ...managementData.pagination, current: 1 },

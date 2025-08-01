@@ -45,7 +45,7 @@ export const ComponentFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
             </Form.Item>
           </div>
           <div className=" grid grid-cols-2 gap-2">
-            <Form.Item label="	สายขนส่ง" name={"name"} className=" m-0">
+            <Form.Item label="สายขนส่ง" name={"name"} className=" m-0">
               <Input />
             </Form.Item>
           </div>

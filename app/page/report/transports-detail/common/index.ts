@@ -5,6 +5,7 @@ export type TFilter = {
   date: string | Date;
   startDate?: string;
   endDate?: string;
+  name: string;
 };
 
 export type TmanagementData = {
