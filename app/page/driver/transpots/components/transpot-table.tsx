@@ -2,7 +2,7 @@ import {
   TdataTransport,
   TransportationRouteListCheck,
 } from "@/app/page/frame/common";
-import { formatDate, formatDateTimeTh } from "@/utils";
+import { formatDate, formatDateTimeTh, formatNumberWithCommas } from "@/utils";
 import { Button, Table, TablePaginationConfig } from "antd";
 import { ColumnsType } from "antd/es/table";
 import Link from "next/link";
@@ -88,6 +88,13 @@ const TranspotsTables: React.FC<props> = ({
       dataIndex: "carName",
       key: "carName",
       width: 100,
+    },
+    {
+      title: "ราคารวม",
+      dataIndex: "totalPrice",
+      key: "totalPrice",
+      width: 100,
+      render: (data: number) => (data ? formatNumberWithCommas(data) : "-"),
     },
     // {
     //   title: "จำนวนชิ้น",
