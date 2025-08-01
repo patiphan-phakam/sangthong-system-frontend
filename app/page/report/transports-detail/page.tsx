@@ -110,6 +110,7 @@ export default function DriverReportPage() {
     } else {
       setSorter({ field: "id", order: "asc" });
     }
+    setPagination({ ...pagination });
     setManagementData({
       ...managementData,
       pagination: { ...pagination },
