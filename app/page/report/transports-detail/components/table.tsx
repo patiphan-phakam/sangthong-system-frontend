@@ -40,9 +40,16 @@ export const ComponentTable: React.FC<Props> = ({
       sorter: true,
     },
     {
-      title: "วันที่ส่งของ",
+      title: "วันที่สร้าง",
       dataIndex: "createdAt",
       key: "createdAt",
+      sorter: true,
+      render: (date: string) => formatDateTimeTh(date),
+    },
+    {
+      title: "วันที่ส่งของ",
+      dataIndex: "startDate",
+      key: "startDate",
       sorter: true,
       render: (date: string) => formatDateTimeTh(date),
     },

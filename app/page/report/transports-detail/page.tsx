@@ -80,11 +80,11 @@ export default function DriverReportPage() {
     setManagementData({
       ...managementData,
       params: {
-        createdAt: {
+        startDate: {
           gte: dayjs(event.startDate).toISOString(),
           lte: dayjs(event.endDate).toISOString(),
         },
-        name: searchName,
+        name: { contains: searchName },
       },
       loading: true,
       pagination: { ...managementData.pagination, current: 1 },
