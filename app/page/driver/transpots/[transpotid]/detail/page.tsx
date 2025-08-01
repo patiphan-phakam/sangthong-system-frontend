@@ -34,10 +34,13 @@ export default function CheckTranspot() {
   const bilPackServices = BillPackServices(useAxiosAuth);
   const [driver, setDriver] = useState<TDriver | undefined>(undefined);
   const [loading, setLoading] = useState<boolean>(true);
+  const [loadingShow, setLoadingShow] = useState<boolean>(false);
   const [driverDetails, setDriverDetails] = useState<TDriverDetail[]>([]);
   const [actionDriverDetail, setActionDriverDetail] = useState<
     TDriverDetail | undefined
   >();
+  const [messageApi, contextHolder] = message.useMessage();
+
   const [billImageList, setBillImageList] = useState<
     | {
         type: "check" | "pack";
@@ -125,6 +128,7 @@ export default function CheckTranspot() {
   }
   async function onSaveDriverDetailBillImages(options: RcCustomRequestOptions) {
     const { file, onSuccess, onError } = options;
+    setLoadingShow(true);
     try {
       if (actionDriverDetail) {
         let formData: any = new FormData();
@@ -135,7 +139,20 @@ export default function CheckTranspot() {
           formData
         );
         if (res) {
+          messageApi.open({
+            type: "success",
+            content: "สำเร็จ",
+          });
+          const detail = await driverServices.driverDetailFindByDriverDetailId(
+            actionDriverDetail.driverDetailId
+          );
+          setActionDriverDetail(detail);
           setLoading(true);
+        } else {
+          messageApi.error({
+            type: "error",
+            content: "ลงรูปไม่ได้",
+          });
         }
       }
 
@@ -143,10 +160,12 @@ export default function CheckTranspot() {
     } catch (err) {
       onError?.(err as Error);
     }
+    setLoadingShow(false);
   }
   async function onSaveDriverDetailPaymentImages(
     options: RcCustomRequestOptions
   ) {
+    setLoadingShow(true);
     const { file, onSuccess, onError } = options;
     try {
       if (actionDriverDetail) {
@@ -158,7 +177,20 @@ export default function CheckTranspot() {
           formData
         );
         if (res) {
+          messageApi.open({
+            type: "success",
+            content: "สำเร็จ",
+          });
+          const detail = await driverServices.driverDetailFindByDriverDetailId(
+            actionDriverDetail.driverDetailId
+          );
+          setActionDriverDetail(detail);
           setLoading(true);
+        } else {
+          messageApi.error({
+            type: "error",
+            content: "ลงรูปไม่ได้",
+          });
         }
       }
 
@@ -166,10 +198,12 @@ export default function CheckTranspot() {
     } catch (err) {
       onError?.(err as Error);
     }
+    setLoadingShow(false);
   }
   async function onSaveDriverDetailReturnImages(
     options: RcCustomRequestOptions
   ) {
+    setLoadingShow(true);
     const { file, onSuccess, onError } = options;
     try {
       if (actionDriverDetail) {
@@ -181,11 +215,20 @@ export default function CheckTranspot() {
           formData
         );
         if (res) {
+          messageApi.open({
+            type: "success",
+            content: "สำเร็จ",
+          });
           const detail = await driverServices.driverDetailFindByDriverDetailId(
             actionDriverDetail.driverDetailId
           );
           setActionDriverDetail(detail);
           setLoading(true);
+        } else {
+          messageApi.error({
+            type: "error",
+            content: "ลงรูปไม่ได้",
+          });
         }
       }
 
@@ -193,6 +236,7 @@ export default function CheckTranspot() {
     } catch (err) {
       onError?.(err as Error);
     }
+    setLoadingShow(false);
   }
 
   function onDeleteDriverImage(
@@ -278,7 +322,8 @@ export default function CheckTranspot() {
   }
 
   return (
-    <Spin spinning={loading}>
+    <Spin spinning={loading || loadingShow}>
+      {contextHolder}
       {/* <Card styles={{ body: { padding: 1 } }} className="w-full"> */}
       {/* <div>{params.transpotid}</div> */}
       <Button
@@ -306,6 +351,7 @@ export default function CheckTranspot() {
       {/* </Card> */}
       {actionDriverDetail && (
         <Modal
+          loading={loadingShow}
           width={"100%"}
           footer={false}
           open={actionDriverDetail ? true : false}
