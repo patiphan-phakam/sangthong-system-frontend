@@ -22,6 +22,7 @@ import ReportDriverServices from "../services/index.service";
 import { TDataSource, TDriverUsers } from "../common";
 import dayjs from "dayjs";
 import { ComponentsModal } from "./components/modal";
+import { formatDateTimeTh, formatNumberWithCommas } from "@/utils";
 
 export default function DriverReportPageById() {
   const [formActivity] = Form.useForm();
@@ -55,19 +56,22 @@ export default function DriverReportPageById() {
       DriverCarRefuel: res.DriverCarRefuel
         ? {
             ...res.DriverCarRefuel[0],
-            createdAt: dayjs(res.DriverCarRefuel[0].createdAt),
+            createdAt: formatDateTimeTh(res.DriverCarRefuel[0].createdAt),
           }
         : [],
       lastMilesStart: {
         ...res.lastMilesStart,
-        updatedAt: dayjs(res.lastMilesStart?.updatedAt),
+        updatedAt: formatDateTimeTh(res.lastMilesStart?.updatedAt),
       },
       lastMilesEnd: {
         ...res.lastMilesEnd,
-        updatedAt: dayjs(res.lastMilesEnd?.updatedAt),
+        updatedAt: formatDateTimeTh(res.lastMilesEnd?.updatedAt),
       },
-      startDate: res.startDate ? dayjs(res.startDate) : "",
-      endDate: res.startDate ? dayjs(res.endDate) : "",
+      consumptionRate: res.DriverCarRefuel
+        ? `${formatNumberWithCommas(res.consumptionRate)} บาทต่อกิโลเมตร`
+        : "",
+      startDate: res.startDate ? formatDateTimeTh(res.startDate) : "",
+      endDate: res.startDate ? formatDateTimeTh(res.endDate) : "",
       driverUsers: res.driverUsers.map(
         (item: TDriverUsers) => `[ ${item.name} ]`
       ),
@@ -77,8 +81,11 @@ export default function DriverReportPageById() {
 
   const onClickStore = async (value: string) => {
     const res = await reportServiceApi.findByDriverDetailId(value);
-    formModal.setFieldsValue(res);
-    setManageModal({dataSource: res, status: true });
+    formModal.setFieldsValue({
+      ...res,
+      billPrice: res && formatNumberWithCommas(Number(res.billPrice)),
+    });
+    setManageModal({ dataSource: { ...res }, status: true });
   };
 
   const columns: TableProps<TDriverDetail>["columns"] = [
@@ -90,15 +97,55 @@ export default function DriverReportPageById() {
         index + 1,
     },
     { title: "รหัสร้าน", dataIndex: "cusIdMembersoft", key: "cusIdMembersoft" },
-    { title: "ชื่อร้าน", dataIndex: "cusName", key: "cusName" },
+    { title: "ชื่อร้าน", dataIndex: "storeName", key: "storeName" },
     { title: "จำนวนลัง", dataIndex: "numberCrates", key: "numberCrates" },
-    { title: "การชำระ", dataIndex: ["payment", "cash"], key: "id" },
-    { title: "สำเร็จ (เวลา)", dataIndex: "updatedAt", key: "updatedAt" },
+    {
+      title: "การชำระ",
+      dataIndex: "payment",
+      key: "id",
+      render: (value, record) => {
+        return (
+          <div>
+            {record && record.payment ? (
+              <div>
+                {record.payment.cash && (
+                  <div>
+                    เงินสด : {formatNumberWithCommas(record.payment.cash)}
+                  </div>
+                )}
+                {record.payment.check && (
+                  <div>
+                    เช็ค : {formatNumberWithCommas(record.payment.check)}
+                  </div>
+                )}
+                {record.payment.transfer && (
+                  <div>
+                    โอน : {formatNumberWithCommas(record.payment.transfer)}
+                  </div>
+                )}
+                {record.payment.credit && (
+                  <div>
+                    เครดิต : {formatNumberWithCommas(record.payment.credit)}
+                  </div>
+                )}
+              </div>
+            ) : (
+              "-"
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      title: "สำเร็จ (เวลา)",
+      dataIndex: "updatedAt",
+      key: "updatedAt",
+      render: (date: string) => formatDateTimeTh(date),
+    },
     { title: "ของคืน", dataIndex: "return", key: "return" },
     { title: "ผู้ขนส่ง", dataIndex: "userName", key: "userName" },
-    { title: "timeline", dataIndex: "longitude", key: "longitude" },
     {
-      title: "Details",
+      title: "timeline",
       dataIndex: "driverDetailId",
       key: "driverDetailId",
       render: (driverDetailId: string) => {
@@ -132,7 +179,8 @@ export default function DriverReportPageById() {
                   <Input readOnly placeholder="ชื่อเล่น / ชื่อจริง" />
                 </Form.Item>
                 <Form.Item<TDataSource> label="ออกเดินทาง" name="startDate">
-                  <DatePicker disabled showTime className="w-full" />
+                  {/* <DatePicker disabled showTime className="w-full" /> */}
+                  <Input readOnly />
                 </Form.Item>
               </Col>
               <Col span={12}>
@@ -143,7 +191,8 @@ export default function DriverReportPageById() {
                   <Input readOnly placeholder="ชื่อเล่น / ชื่อจริง" />
                 </Form.Item>
                 <Form.Item<TDataSource> label="ถึงที่หมาย" name="endDate">
-                  <DatePicker disabled readOnly showTime className="w-full" />
+                  {/* <DatePicker disabled readOnly showTime className="w-full" /> */}
+                  <Input readOnly />
                 </Form.Item>
               </Col>
             </Row>
@@ -191,7 +240,8 @@ export default function DriverReportPageById() {
                   label="เวลาบันทึก"
                   name={["lastMilesStart", "updatedAt"]}
                 >
-                  <DatePicker disabled readOnly showTime className="w-full" />
+                  {/* <DatePicker disabled readOnly showTime className="w-full" /> */}
+                  <Input readOnly />
                 </Form.Item>
               </Col>
               <Col xs={24} sm={24} md={8}>
@@ -216,7 +266,8 @@ export default function DriverReportPageById() {
                   label="เวลาบันทึก"
                   name={["lastMilesEnd", "updatedAt"]}
                 >
-                  <DatePicker disabled readOnly showTime className="w-full" />
+                  {/* <DatePicker disabled readOnly showTime className="w-full" /> */}
+                  <Input readOnly />
                 </Form.Item>
               </Col>
               <Col xs={24} sm={24} md={8}>
@@ -244,7 +295,8 @@ export default function DriverReportPageById() {
                   label="วันที่เวลากรอก"
                   name={["DriverCarRefuel", "createdAt"]}
                 >
-                  <DatePicker disabled readOnly showTime className="w-full" />
+                  {/* <DatePicker disabled readOnly showTime className="w-full" /> */}
+                  <Input readOnly />
                 </Form.Item>
               </Col>
               <Col xs={24} sm={24} md={8}>
@@ -302,9 +354,10 @@ export default function DriverReportPageById() {
                         <Form.Item
                           label="วันที่"
                           name="driverCarImageCreatedAt"
-                          initialValue={dayjs(item.createdAt)}
+                          initialValue={formatDateTimeTh(item.createdAt)}
                         >
-                          <DatePicker disabled readOnly className="w-full" />
+                          {/* <DatePicker disabled readOnly className="w-full" /> */}
+                          <Input readOnly />
                         </Form.Item>
                         <Form.Item
                           label="ข้อความ"

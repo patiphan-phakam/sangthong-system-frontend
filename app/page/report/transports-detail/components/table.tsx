@@ -3,6 +3,7 @@ import React from "react";
 import { TDataSource, TDriverUsers, TmanagementData } from "../common";
 import { SorterResult } from "antd/es/table/interface";
 import { formatDateTimeTh } from "@/utils";
+import { TCarDetail } from "../[id]/common";
 
 type Props = {
   managementData: TmanagementData;
@@ -39,16 +40,9 @@ export const ComponentTable: React.FC<Props> = ({
       sorter: true,
     },
     {
-      title: "วันที่สร้าง",
+      title: "วันที่ส่งของ",
       dataIndex: "createdAt",
       key: "createdAt",
-      sorter: true,
-      render: (date: string) => formatDateTimeTh(date),
-    },
-    {
-      title: "วันที่ส่งของ",
-      dataIndex: "updatedAt",
-      key: "updatedAt",
       sorter: true,
       render: (date: string) => formatDateTimeTh(date),
     },
@@ -56,6 +50,7 @@ export const ComponentTable: React.FC<Props> = ({
       title: "รถ",
       dataIndex: "carDetail",
       key: "carDetail",
+      render: (carDetail: TCarDetail) => carDetail && carDetail.carName ,
     },
     {
       title: "คนส่ง",
