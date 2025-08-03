@@ -9,7 +9,7 @@
     "lint": "next lint",
     "docker:buildx": "docker build --no-cache --platform linux/amd64 -t sangthong-frontend:v1.0.0 -f Dockerfile .",
     "docker:image": "docker save -o  sangthong-frontend.tar sangthong-frontend:v1.0.0",
-    "docker:all": "docker system prune -a && docker build --no-cache --platform linux/amd64 -t sangthong-frontend:v1.0.51 -f Dockerfile . && docker save -o sangthong-frontend_v1.0.51.tar sangthong-frontend:v1.0.51"
+    "docker:all": "docker system prune -a && docker build --no-cache --platform linux/amd64 -t sangthong-frontend:v1.1.2 -f Dockerfile . && docker save -o sangthong-frontend_v1.1.2.tar sangthong-frontend:v1.1.2"
   },
   "dependencies": {
     "@ant-design/icons": "^5.2.6",
@@ -19,6 +19,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "antd": "^5.18.3",
     "axios": "^1.7.2",
+    "browser-image-compression": "^2.0.2",
     "dayjs": "^1.11.11",
     "framer-motion": "^12.23.0",
     "lucide-react": "^0.536.0",
