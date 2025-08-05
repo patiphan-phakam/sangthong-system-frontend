@@ -1,4 +1,10 @@
-import { formatDateTh, formatDateTimeTh } from "@/utils";
+import {
+  formatDateTh,
+  formatDateTime,
+  formatDateTimeTh,
+  formatNumber,
+  formatNumberWithCommas,
+} from "@/utils";
 import { Table, Tag } from "antd";
 import React from "react";
 import { ITypeDashboardCar } from "../common";
@@ -32,7 +38,7 @@ const TablePage: React.FC<props> = ({ data }) => {
         if (!e) {
           return "-";
         }
-        return formatDateTh(e);
+        return formatDateTime(e);
       },
     },
     {
@@ -42,8 +48,8 @@ const TablePage: React.FC<props> = ({ data }) => {
       render: (_: string, record: ITypeDashboardCar) => {
         if (!record.type) return "-";
         return record.type && record.type === "month"
-          ? `${formatDateTh(record.nextDue as any)}`
-          : `${record.nextCheck} กิโลเมตร`;
+          ? `${formatDateTime(record.nextDue as any)}`
+          : `${formatNumber(record.nextCheck as number)} กิโลเมตร`;
       },
     },
     {
