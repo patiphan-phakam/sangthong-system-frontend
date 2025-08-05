@@ -4,6 +4,7 @@ import {
   Form,
   FormInstance,
   Input,
+  InputNumber,
   Modal,
   Switch,
   Upload,
@@ -95,7 +96,17 @@ export const CarManagementCreate: React.FC<props> = ({
               <Input placeholder="Please Input" />
             </Form.Item>
             <Form.Item name={`carMileage`} label={`เลขไมล์ :`} required>
-              <Input type="number" placeholder="Please Input" />
+              <InputNumber
+                className=" w-full"
+                formatter={(value) => {
+                  if (value === undefined || value === null) return "";
+                  return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+                }}
+                parser={(value) => {
+                  if (!value) return "";
+                  return value.replace(/,/g, "");
+                }}
+              />
             </Form.Item>
           </div>
           <div className="grid grid-cols-2 gap-2">

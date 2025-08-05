@@ -10,6 +10,7 @@ import {
   Upload,
   Space,
   DatePicker,
+  InputNumber,
 } from "antd";
 import React from "react";
 import { InForm } from "../common";
@@ -119,7 +120,17 @@ export const CarManagementEdit: React.FC<props> = ({
               <Input />
             </Form.Item>
             <Form.Item name={`carMileage`} label={`เลขไมล์ :`} required>
-              <Input type="number" />
+              <InputNumber
+                className=" w-full"
+                formatter={(value) => {
+                  if (value === undefined || value === null) return "";
+                  return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+                }}
+                parser={(value) => {
+                  if (!value) return "";
+                  return value.replace(/,/g, "");
+                }}
+              />
             </Form.Item>
           </div>
           <div className="grid grid-cols-2 gap-2">

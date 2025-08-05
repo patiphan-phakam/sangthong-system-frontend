@@ -123,13 +123,19 @@ const FrameDetailPage = () => {
 
   const fecthMasterData = async () => {
     const response = await carmanagementservice.findAllCar();
+    const { data } = await frameservices.transportationRouteFindFirst(
+      params.trId
+    );
+    const resData = formCar.getFieldsValue(true);
+    formCar.setFieldsValue({ ...resData, carMileNew: data.carMileage });
     setOptionsCars(response);
   };
 
   const onSelectCar = async (value: any) => {
     const car = optionsCars.find((event: any) => event.carId === value);
     const resImage = await carmanagementservice.getCarImageByUserId(value);
-    formCar.setFieldsValue({ ...car });
+    const resData = formCar.getFieldsValue(true);
+    formCar.setFieldsValue({ ...resData, ...car });
     setCarDetail({ Image: resImage });
   };
 

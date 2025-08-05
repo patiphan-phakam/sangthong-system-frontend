@@ -10,6 +10,7 @@ import {
 import React from "react";
 import { ITypeCarActivity } from "../common";
 import { CarActivityModalDetail } from "./car-activity-modal-detail";
+import { formatNumber } from "@/utils";
 
 export interface prop {
   dataSource: ITypeCarActivity[];
@@ -63,7 +64,7 @@ export const CarActivityTable: React.FC<prop> = ({
       dataIndex: "numbersOrDays",
       key: "numbersOrDays",
       render: (e: number, event: ITypeCarActivity) =>
-        event.wayOfCalculator === "day" ? `${e} เดือน` : e,
+        event.wayOfCalculator === "day" ? `${e} เดือน` : formatNumber(e),
     },
 
     {

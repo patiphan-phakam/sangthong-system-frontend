@@ -3,6 +3,7 @@ import {
   Form,
   FormInstance,
   Input,
+  InputNumber,
   Modal,
   Select,
   Switch,
@@ -83,7 +84,17 @@ export const CarActivityCreate: React.FC<props> = ({
               label={checktypeactivity === "day" ? `เดือน :` : `รอบไมล์ :`}
               required
             >
-              <Input />
+              <InputNumber
+                className=" w-full"
+                formatter={(value) => {
+                  if (value === undefined || value === null) return "";
+                  return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+                }}
+                parser={(value) => {
+                  if (!value) return "";
+                  return value.replace(/,/g, "");
+                }}
+              />
             </Form.Item>
           ) : null}
           {checktypeactivity === "day" ? (
