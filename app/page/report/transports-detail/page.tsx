@@ -81,8 +81,8 @@ export default function DriverReportPage() {
       ...managementData,
       params: {
         startDate: {
-          gte: dayjs(event.startDate).toISOString(),
-          lte: dayjs(event.endDate).toISOString(),
+          gte: dayjs(event.startDate).startOf("date").toISOString(),
+          lte: dayjs(event.endDate).endOf("date").toISOString(),
         },
         name: { contains: searchName },
       },
