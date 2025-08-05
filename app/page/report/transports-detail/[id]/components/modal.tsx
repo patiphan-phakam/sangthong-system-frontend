@@ -24,7 +24,7 @@ import {
   TDriverDetail,
   TDriverDetailBillImage,
 } from "../common";
-import { formatDateTimeTh } from "@/utils";
+import { formatDateTimeTh, formatNumberWithCommas } from "@/utils";
 import {
   ShoppingBagIcon,
   PackageIcon,
@@ -186,7 +186,9 @@ const StoreInfoSection: React.FC<{ dataSource: TDriverDetail }> = ({
 );
 
 // Order Details Section
-const OrderDetailsSection: React.FC = () => (
+const OrderDetailsSection: React.FC<{ dataSource: TDriverDetail }> = ({
+  dataSource,
+}) => (
   <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-2xl border border-green-200 mb-6">
     <div className="flex items-center gap-3 mb-4">
       <Avatar size={40} className="bg-green-500">
@@ -196,7 +198,6 @@ const OrderDetailsSection: React.FC = () => (
         รายละเอียดคำสั่งซื้อ
       </Title>
     </div>
-
     <Row gutter={[16, 16]}>
       <Col xs={24} md={8}>
         <FormItemWithIcon
@@ -217,7 +218,7 @@ const OrderDetailsSection: React.FC = () => (
             </IconWrapper>
           }
           label="ราคารวม"
-          name={["payment", "cash"]}
+          name="billPrice"
         />
       </Col>
       <Col xs={24} md={8}>
@@ -228,7 +229,44 @@ const OrderDetailsSection: React.FC = () => (
             </IconWrapper>
           }
           label="จำนวนเงินที่ชำระ"
-          name="billPrice"
+          children={
+            <div>
+              {dataSource.payment ? (
+                <>
+                  {dataSource.payment.cash && (
+                    <div>
+                      เงินสด :{" "}
+                      {formatNumberWithCommas(dataSource.payment.cash || 0)} บาท
+                    </div>
+                  )}
+                  {dataSource.payment.check && (
+                    <div>
+                      เช็ค : {formatNumberWithCommas(dataSource.payment.check)}{" "}
+                      บาท
+                    </div>
+                  )}
+                  {dataSource.payment.transfer && (
+                    <div>
+                      โอน :{" "}
+                      {formatNumberWithCommas(dataSource.payment.transfer)} บาท
+                    </div>
+                  )}
+                  {dataSource.payment.credit && (
+                    <div>
+                      เครดิต :{" "}
+                      {dataSource.payment.credit
+                        ? formatNumberWithCommas(dataSource.payment.credit)
+                        : "-"}{" "}
+                      บาท
+                    </div>
+                  )}
+                </>
+              ) : (
+                ""
+              )}
+            </div>
+          }
+          name={""}
         />
       </Col>
     </Row>
@@ -502,7 +540,7 @@ export const ComponentsModal: React.FC<Props> = ({
         <div className="space-y-6">
           <Form form={formModal} layout="vertical">
             <StoreInfoSection dataSource={manageModal.dataSource} />
-            <OrderDetailsSection />
+            <OrderDetailsSection dataSource={manageModal.dataSource} />
             <SignatureReturnSection dataSource={manageModal.dataSource} />
             <ImagesSection dataSource={manageModal.dataSource} />
           </Form>

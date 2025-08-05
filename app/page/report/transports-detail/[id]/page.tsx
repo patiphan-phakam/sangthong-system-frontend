@@ -29,6 +29,7 @@ import {
   UserOutlined,
   CalendarOutlined,
   DashboardOutlined,
+  ShoppingCartOutlined,
 } from "@ant-design/icons";
 import { TDriverCarImage, TDriverDetail, TmanageData } from "./common";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
@@ -36,7 +37,12 @@ import ReportDriverServices from "../services/index.service";
 import { TDataSource, TDriverUsers } from "../common";
 import dayjs from "dayjs";
 import { ComponentsModal } from "./components/modal";
-import { formatDateTimeTh, formatNumberWithCommas } from "@/utils";
+import {
+  formatDateTimeTh,
+  formatNumber,
+  formatNumberWithCommas,
+} from "@/utils";
+import { number } from "framer-motion";
 
 const { Title, Text } = Typography;
 
@@ -78,6 +84,17 @@ export default function DriverReportPageById() {
     loading: true,
     dataSource: undefined,
   });
+  const [totalPayments, setTotalPayments] = useState<{
+    cash: number;
+    check: number;
+    transfer: number;
+    credit: number;
+  }>({
+    cash: 0,
+    check: 0,
+    transfer: 0,
+    credit: 0,
+  });
 
   const [manageModal, setManageModal] = useState<{
     status: boolean;
@@ -102,15 +119,22 @@ export default function DriverReportPageById() {
           ? {
               ...res.DriverCarRefuel[0],
               createdAt: formatDateTimeTh(res.DriverCarRefuel[0].createdAt),
+              price: formatNumberWithCommas(res.DriverCarRefuel[0].price),
             }
           : [],
         lastMilesStart: {
           ...res.lastMilesStart,
-          updatedAt: formatDateTimeTh(res.lastMilesStart?.updatedAt),
+          updatedAt: formatDateTimeTh(res.lastMilesStart?.number),
+          number: res.lastMilesStart?.number
+            ? formatNumber(res.lastMilesStart?.number || 0)
+            : "-",
         },
         lastMilesEnd: {
           ...res.lastMilesEnd,
           updatedAt: formatDateTimeTh(res.lastMilesEnd?.updatedAt),
+          number: res.lastMilesStart?.number
+            ? formatNumber(res.lastMilesStart?.number || 0)
+            : "-",
         },
         consumptionRate: res.DriverCarRefuel
           ? `${formatNumberWithCommas(res.consumptionRate)} บาทต่อกิโลเมตร`
@@ -122,12 +146,30 @@ export default function DriverReportPageById() {
         ),
       });
       setManagementData({ loading: false, dataSource: res });
+      calculatePayment(res.driverDetail);
     } catch (error) {
       console.error("Error fetching data:", error);
       setManagementData({ loading: false, dataSource: undefined });
     }
   };
-
+  const calculatePayment = (details: TDriverDetail[] | undefined) => {
+    if (!details) {
+      setTotalPayments({ cash: 0, check: 0, transfer: 0, credit: 0 });
+    } else {
+      const totalPayment = details.reduce(
+        (acc, curr) => {
+          const payment = curr.payment || {};
+          acc.cash += payment.cash || 0;
+          acc.check += payment.check || 0;
+          acc.transfer += payment.transfer || 0;
+          acc.credit += payment.credit || 0;
+          return acc;
+        },
+        { cash: 0, check: 0, transfer: 0, credit: 0 }
+      );
+      setTotalPayments(totalPayment);
+    }
+  };
   const onClickStore = async (value: string) => {
     try {
       const res = await reportServiceApi.findByDriverDetailId(value);
@@ -318,7 +360,6 @@ export default function DriverReportPageById() {
                 </Form.Item>
               </Col>
             </Row>
-
             <Divider orientation="left">
               <div className="flex items-center gap-2">
                 <CarOutlined />
@@ -351,7 +392,6 @@ export default function DriverReportPageById() {
                 </Form.Item>
               </Col>
             </Row>
-
             <Divider orientation="left">
               <div className="flex items-center gap-2">
                 <DashboardOutlined />
@@ -409,7 +449,6 @@ export default function DriverReportPageById() {
                 </Form.Item>
               </Col>
             </Row>
-
             <Divider orientation="left">
               <div className="flex items-center gap-2">
                 <DollarOutlined />
@@ -455,7 +494,6 @@ export default function DriverReportPageById() {
                 </Form.Item>
               </Col>
             </Row>
-
             <Divider orientation="left">
               <div className="flex items-center gap-2">
                 <EnvironmentOutlined />
@@ -475,6 +513,28 @@ export default function DriverReportPageById() {
                 <Form.Item label="อัตราการสิ้นเปลือง" name="consumptionRate">
                   <Input readOnly />
                 </Form.Item>
+              </Col>
+            </Row>
+            <Divider orientation="left">
+              <div className="flex items-center gap-2">
+                <ShoppingCartOutlined />
+                <span>จำนวนเงินที่ชำระ</span>
+              </div>
+            </Divider>
+            <Row gutter={[16, 16]}>
+              <Col xs={24} sm={12}>
+                <div>
+                  เงินสด : {formatNumberWithCommas(totalPayments.cash)} บาท
+                </div>
+                <div>
+                  เช็ค : {formatNumberWithCommas(totalPayments.check)} บาท
+                </div>
+                <div>
+                  โอน : {formatNumberWithCommas(totalPayments.transfer)} บาท
+                </div>
+                <div>
+                  เครดิต : {formatNumberWithCommas(totalPayments.credit)} บาท
+                </div>
               </Col>
             </Row>
           </Form>
