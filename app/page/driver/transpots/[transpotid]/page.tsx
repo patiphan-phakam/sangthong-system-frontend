@@ -30,7 +30,7 @@ import DetailCarRefuel from "./components/detail-car-refuel";
 import { TUser } from "../../calendar/types/driverCalendar.type";
 import UserServices from "@/app/page/users-management/users/services/index.service";
 import { s } from "framer-motion/client";
-import { formatNumberWithCommas } from "@/utils";
+import { formatNumber, formatNumberWithCommas } from "@/utils";
 import modal from "antd/es/modal";
 import dayjs from "dayjs";
 
@@ -451,6 +451,7 @@ export default function CheckTranspot() {
                 >
                   <InputNumber
                     min={0}
+                    precision={0}
                     style={{ width: "150px" }}
                     formatter={(value) =>
                       `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
@@ -476,14 +477,15 @@ export default function CheckTranspot() {
                 >
                   {data?.lastMilesStart?.number ? (
                     <div>
-                      {`${formatNumberWithCommas(
-                        data?.lastMilesStart?.number
-                      )} ${data?.lastMilesStart?.name}`}
+                      {`${formatNumber(data?.lastMilesStart?.number)} ${
+                        data?.lastMilesStart?.name
+                      }`}
                     </div>
                   ) : (
                     <InputNumber
                       style={{ width: "150px" }}
                       min={0}
+                      precision={0}
                       formatter={(value) =>
                         `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                       }
@@ -507,7 +509,7 @@ export default function CheckTranspot() {
                 >
                   {data?.lastMilesEnd?.number ? (
                     <div>
-                      {`${formatNumberWithCommas(data?.lastMilesEnd?.number)} ${
+                      {`${formatNumber(data?.lastMilesEnd?.number)} ${
                         data?.lastMilesEnd?.name
                       }`}
                     </div>
@@ -515,6 +517,7 @@ export default function CheckTranspot() {
                     <InputNumber
                       style={{ width: "150px" }}
                       min={0}
+                      precision={0}
                       formatter={(value) =>
                         `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                       }

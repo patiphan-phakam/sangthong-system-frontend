@@ -144,16 +144,60 @@ const DriverDetailForm: React.FC<props> = ({
         </Form.Item> */}
         <div className=" font-bold">จำนวนเงินที่ชำระ</div>
         <Form.Item label={"เงินสด"} name={["payment", "cash"]}>
-          <InputNumber className=" w-full" placeholder="จำนวนเงิน" />
+          <InputNumber
+            className=" w-full"
+            placeholder="จำนวนเงิน"
+            min={0}
+            precision={2}
+            formatter={(value) =>
+              `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+            }
+            parser={(value: string | undefined) =>
+              value?.replace(/\$\s?|(,*)/g, "") as unknown as number
+            }
+          />
         </Form.Item>
         <Form.Item label={"เช็ค"} name={["payment", "check"]}>
-          <InputNumber className=" w-full" placeholder="จำนวนเงิน" />
+          <InputNumber
+            className=" w-full"
+            placeholder="จำนวนเงิน"
+            min={0}
+            precision={2}
+            formatter={(value) =>
+              `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+            }
+            parser={(value: string | undefined) =>
+              value?.replace(/\$\s?|(,*)/g, "") as unknown as number
+            }
+          />
         </Form.Item>
         <Form.Item label={"โอน"} name={["payment", "transfer"]}>
-          <InputNumber className=" w-full" placeholder="จำนวนเงิน" />
+          <InputNumber
+            className=" w-full"
+            placeholder="จำนวนเงิน"
+            precision={2}
+            min={0}
+            formatter={(value) =>
+              `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+            }
+            parser={(value: string | undefined) =>
+              value?.replace(/\$\s?|(,*)/g, "") as unknown as number
+            }
+          />
         </Form.Item>
         <Form.Item label={"เครดิต"} name={["payment", "credit"]}>
-          <InputNumber className=" w-full" placeholder="จำนวนเงิน" />
+          <InputNumber
+            className=" w-full"
+            placeholder="จำนวนเงิน"
+            min={0}
+            precision={2}
+            formatter={(value) =>
+              `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+            }
+            parser={(value: string | undefined) =>
+              value?.replace(/\$\s?|(,*)/g, "") as unknown as number
+            }
+          />
         </Form.Item>
         <Form.Item label={"กรอกคืนของ"} name={"returnSelect"}>
           <Select
