@@ -33,6 +33,7 @@ export type TDriverCreateDto = {
   trdlevel?: number;
   tlclevel?: number;
   driverUsers: { userId: string; name: string; nickname: string }[];
+  totalPrice?: number;
 };
 export type TDriver = {
   id: number;
@@ -102,6 +103,7 @@ export type TransportationRouteFormDriver = {
   carModel?: string;
   carName?: string;
   carRegistration?: string;
+  totalPrice?: number;
 };
 export type TransportationRouteDetail = {
   fdFrameId: string;

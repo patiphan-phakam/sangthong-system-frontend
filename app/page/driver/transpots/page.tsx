@@ -130,6 +130,7 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
 
   const onChangePagination = (pagination: TablePaginationConfig) => {
     setPagination({ ...pagination });
+    setLoading(true);
   };
   async function onShowList(trid: string) {
     const dataList =
@@ -156,6 +157,7 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
         checkUserName: record?.checkUserName,
         readUserId: record?.readUserId,
         readUserName: record?.readUserName,
+        totalPrice: record.totalPrice,
         carDetail: {
           carBrand: record?.carBrand,
           carMileage: record?.carMileage,
