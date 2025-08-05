@@ -48,7 +48,15 @@ export function formatNumberWithCommas(number: number | undefined) {
   const formattedNumber = formatter.format(number);
   return formattedNumber;
 }
-
+export function formatNumber(number: number | undefined) {
+  if (!number) return "0";
+  const formatter = new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  });
+  const formattedNumber = formatter.format(number);
+  return formattedNumber;
+}
 export function formatDate(date: string) {
   if (date !== null && date !== "-" && date !== "") {
     return dayjs(date).locale("th").format("DD-MM-YYYY");
