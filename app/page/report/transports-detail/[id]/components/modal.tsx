@@ -388,7 +388,7 @@ const ImagesSection: React.FC<{ dataSource: TDriverDetail }> = ({
       <Col xs={24} lg={8}>
         <ImageGallery
           images={dataSource?.driverDetailReturnImage || []}
-          pathPrefix="driver-detail/tr"
+          pathPrefix="driver-detail/return"
           title="รูปของคืน"
           icon={<UndoIcon className="w-4 h-4 text-red-600" />}
           color="border-red-300"
