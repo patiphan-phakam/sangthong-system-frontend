@@ -124,7 +124,7 @@ export default function DriverReportPageById() {
           : [],
         lastMilesStart: {
           ...res.lastMilesStart,
-          updatedAt: formatDateTimeTh(res.lastMilesStart?.number),
+          updatedAt: formatDateTimeTh(res.lastMilesStart?.updatedAt),
           number: res.lastMilesStart?.number
             ? formatNumber(res.lastMilesStart?.number || 0)
             : "-",
