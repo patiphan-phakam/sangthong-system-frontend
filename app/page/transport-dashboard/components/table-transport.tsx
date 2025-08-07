@@ -22,8 +22,8 @@ const TableTransportPage: React.FC<props> = ({
   const transportColumns: ColumnsType<TTransportDashboard> = [
     {
       title: "สายขนส่ง",
-      dataIndex: "transportName",
-      key: "transportName",
+      dataIndex: "tarnsportName",
+      key: "tarnsportName",
       render: (text) => (
         <Space>
           <TruckOutlined className="text-green-600" />
@@ -70,12 +70,6 @@ const TableTransportPage: React.FC<props> = ({
           progress >= 70 ? "green" : progress >= 40 ? "orange" : "red";
         return <Tag color={color}>{count} ร้าน</Tag>;
       },
-    },
-    {
-      title: "สร้างเมื่อ",
-      dataIndex: "createdAt",
-      key: "createdAt",
-      render: (date) => dayjs(date).format("DD/MM/YYYY HH:mm"),
     },
   ];
 
