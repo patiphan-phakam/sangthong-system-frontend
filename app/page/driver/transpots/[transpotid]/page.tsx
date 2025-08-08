@@ -92,8 +92,8 @@ export default function CheckTranspot() {
       if (type === "START") {
         form = { ...form, startDate: new Date() };
       } else if (type === "COMPLETE") {
+        form = { ...form, endDate: new Date() };
       }
-      form = { ...form, endDate: new Date() };
       const driverUpdateStatus = await driverServices.update(
         data.driverId,
         form

@@ -151,6 +151,7 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
       const form = {
         trId: record.trid,
         name: record.detailnames,
+        lastMiles: record.carMileage,
         carId: record.carid,
         createBy: session?.user.userId || "",
         checkUserId: record?.checkUserId,
@@ -174,7 +175,6 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
           )) as TransportationRouteDetail[];
         const detailForm = lists.map((data) => ({
           driverId: driver.driverId,
-          // billId: data.fdBillId,
           billPrice: data.totalPrice,
           cusIdMembersoft: data.cusIdMembersoft,
           storeName: data.storeName,
