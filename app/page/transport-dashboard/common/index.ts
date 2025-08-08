@@ -15,6 +15,7 @@ export type TTransportActionDashboard = {
   remark: string;
   createdBy?: string;
   createdAt: string;
+  transportName?: string;
 };
 
 export type TMonthlyActionData = {

@@ -20,9 +20,9 @@ const TableTransportActionLogsPage: React.FC<props> = ({
 }): React.ReactElement => {
   const actionColumns: ColumnsType<TTransportActionDashboard> = [
     {
-      title: "รหัส",
-      dataIndex: "tradId",
-      key: "tradId",
+      title: "สายขนส่ง",
+      dataIndex: "transportName",
+      key: "transportName",
       render: (text) => <Typography.Text code>{text}</Typography.Text>,
     },
     {

@@ -124,7 +124,7 @@ export default function DriverReportPageById() {
           : [],
         lastMilesStart: {
           ...res.lastMilesStart,
-          updatedAt: formatDateTimeTh(res.lastMilesStart?.number),
+          updatedAt: formatDateTimeTh(res.lastMilesStart?.updatedAt),
           number: res.lastMilesStart?.number
             ? formatNumber(res.lastMilesStart?.number || 0)
             : "-",
@@ -132,8 +132,8 @@ export default function DriverReportPageById() {
         lastMilesEnd: {
           ...res.lastMilesEnd,
           updatedAt: formatDateTimeTh(res.lastMilesEnd?.updatedAt),
-          number: res.lastMilesStart?.number
-            ? formatNumber(res.lastMilesStart?.number || 0)
+          number: res.lastMilesEnd?.number
+            ? formatNumber(res.lastMilesEnd?.number || 0)
             : "-",
         },
         consumptionRate: res.DriverCarRefuel
@@ -204,22 +204,22 @@ export default function DriverReportPageById() {
             {record && record.payment ? (
               <div>
                 {record.payment.cash && (
-                  <div>
+                  <div className="text-[#1e8449] font-bold">
                     เงินสด : {formatNumberWithCommas(record.payment.cash)}
                   </div>
                 )}
                 {record.payment.check && (
-                  <div>
+                  <div className="text-[#21618c] font-bold">
                     เช็ค : {formatNumberWithCommas(record.payment.check)}
                   </div>
                 )}
                 {record.payment.transfer && (
-                  <div>
+                  <div className="text-[#b9770e] font-bold">
                     โอน : {formatNumberWithCommas(record.payment.transfer)}
                   </div>
                 )}
                 {record.payment.credit && (
-                  <div>
+                  <div className="text-[#922b21] font-bold">
                     เครดิต : {formatNumberWithCommas(record.payment.credit)}
                   </div>
                 )}
@@ -523,16 +523,16 @@ export default function DriverReportPageById() {
             </Divider>
             <Row gutter={[16, 16]}>
               <Col xs={24} sm={12}>
-                <div>
+                <div className="text-[#1e8449] font-bold">
                   เงินสด : {formatNumberWithCommas(totalPayments.cash)} บาท
                 </div>
-                <div>
+                <div className="text-[#21618c] font-bold">
                   เช็ค : {formatNumberWithCommas(totalPayments.check)} บาท
                 </div>
-                <div>
+                <div className="text-[#b9770e] font-bold">
                   โอน : {formatNumberWithCommas(totalPayments.transfer)} บาท
                 </div>
-                <div>
+                <div className="text-[#922b21] font-bold">
                   เครดิต : {formatNumberWithCommas(totalPayments.credit)} บาท
                 </div>
               </Col>
