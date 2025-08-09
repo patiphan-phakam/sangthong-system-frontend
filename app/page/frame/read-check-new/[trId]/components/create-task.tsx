@@ -7,6 +7,7 @@ import {
   message,
   Select,
   Image,
+  InputNumber,
 } from "antd";
 import Upload, { RcFile, UploadFile, UploadProps } from "antd/es/upload";
 import React, { useState } from "react";
@@ -124,7 +125,20 @@ const CreateTask: React.FC<props> = ({
                   name={`carMileage`}
                   className="m-0"
                 >
-                  <Input disabled />
+                  <InputNumber
+                    disabled
+                    className=" w-full"
+                    formatter={(value) => {
+                      if (value === undefined || value === null) return "";
+                      return value
+                        .toString()
+                        .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+                    }}
+                    parser={(value) => {
+                      if (!value) return "";
+                      return value.replace(/,/g, "");
+                    }}
+                  />
                 </Form.Item>
               </div>
             </div>
@@ -165,7 +179,20 @@ const CreateTask: React.FC<props> = ({
                   className="m-0"
                   rules={[{ required: true, message: "กรุณากรอกเลขไมล์" }]}
                 >
-                  <Input type="number" />
+                  {/* <Input type="number" /> */}
+                  <InputNumber
+                    className=" w-full"
+                    formatter={(value) => {
+                      if (value === undefined || value === null) return "";
+                      return value
+                        .toString()
+                        .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+                    }}
+                    parser={(value) => {
+                      if (!value) return "";
+                      return value.replace(/,/g, "");
+                    }}
+                  />
                 </Form.Item>
               </div>
               <div>
