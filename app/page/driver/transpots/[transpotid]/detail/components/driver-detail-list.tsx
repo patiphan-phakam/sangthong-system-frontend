@@ -175,6 +175,10 @@ const DriverDetailList: React.FC<props> = ({
                   <div className=" font-bold">คืนของ</div>
                   {record.return || "-"}
                 </div>
+                <div className=" col-span-3">
+                  <div className=" font-bold">หมายเหตุ</div>
+                  {record.frameRemark || "-"}
+                </div>
               </div>
             </div>
           </Card>

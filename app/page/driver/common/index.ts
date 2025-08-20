@@ -59,6 +59,7 @@ export type TDriverDetailCreateDto = {
   };
   latitude?: number;
   longitude?: number;
+  frameRemark?: string;
 };
 export type TDriverDetail = {
   id: number;

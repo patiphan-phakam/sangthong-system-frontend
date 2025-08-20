@@ -194,6 +194,7 @@ export default function DriverReportPageById() {
     { title: "รหัสร้าน", dataIndex: "cusIdMembersoft", key: "cusIdMembersoft" },
     { title: "ชื่อร้าน", dataIndex: "storeName", key: "storeName" },
     { title: "จำนวนลัง", dataIndex: "numberCrates", key: "numberCrates" },
+    { title: "หมายเหตุ", dataIndex: "frameRemark", key: "frameRemark" },
     {
       title: "การชำระ",
       dataIndex: "payment",
