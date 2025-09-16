@@ -113,30 +113,34 @@ export default function DriverReportPageById() {
   const fetchData = async () => {
     try {
       const res = await reportServiceApi.findByDriverId(params.id);
-      form.setFieldsValue({
+      const data = {
         ...res,
-        DriverCarRefuel: res.DriverCarRefuel
+        DriverCarRefuel: res?.DriverCarRefuel[0]
           ? {
               ...res.DriverCarRefuel[0],
               createdAt: formatDateTimeTh(res.DriverCarRefuel[0].createdAt),
               price: formatNumberWithCommas(res.DriverCarRefuel[0].price),
             }
-          : [],
-        lastMilesStart: {
-          ...res.lastMilesStart,
-          updatedAt: formatDateTimeTh(res.lastMilesStart?.updatedAt),
-          number: res.lastMilesStart?.number
-            ? formatNumber(res.lastMilesStart?.number || 0)
-            : "-",
-        },
-        lastMilesEnd: {
-          ...res.lastMilesEnd,
-          updatedAt: formatDateTimeTh(res.lastMilesEnd?.updatedAt),
-          number: res.lastMilesEnd?.number
-            ? formatNumber(res.lastMilesEnd?.number || 0)
-            : "-",
-        },
-        consumptionRate: res.DriverCarRefuel
+          : undefined,
+        lastMilesStart: res.lastMilesStart
+          ? {
+              ...res.lastMilesStart,
+              updatedAt: formatDateTimeTh(res.lastMilesStart?.updatedAt),
+              number: res.lastMilesStart?.number
+                ? formatNumber(res.lastMilesStart?.number || 0)
+                : "-",
+            }
+          : undefined,
+        lastMilesEnd: res.lastMilesEnd
+          ? {
+              ...res.lastMilesEnd,
+              updatedAt: formatDateTimeTh(res.lastMilesEnd?.updatedAt),
+              number: res.lastMilesEnd?.number
+                ? formatNumber(res.lastMilesEnd?.number || 0)
+                : "-",
+            }
+          : undefined,
+        consumptionRate: res?.DriverCarRefuel[0]
           ? `${formatNumberWithCommas(res.consumptionRate)} บาทต่อกิโลเมตร`
           : "",
         startDate: res.startDate ? formatDateTimeTh(res.startDate) : "",
@@ -144,7 +148,8 @@ export default function DriverReportPageById() {
         driverUsers: res.driverUsers.map(
           (item: TDriverUsers) => `[ ${item.name} ]`
         ),
-      });
+      };
+      form.setFieldsValue(data);
       setManagementData({ loading: false, dataSource: res });
       calculatePayment(res.driverDetail);
     } catch (error) {
