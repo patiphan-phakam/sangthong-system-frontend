@@ -1,0 +1,31 @@
+# sangthong-system-frontend — page/feature docs
+
+เอกสารในโฟลเดอร์นี้จัดโครงสร้าง**ตรงกับ `app/page/` เป๊ะๆ** — หน้า `app/page/<path>` คู่กับ `docs/page/<path>/README.md` path เดียวกัน เพื่อให้หาเจอง่าย ไม่ต้องเดาว่าเอกสารของหน้าไหนอยู่ไฟล์ไหน
+
+ภาพรวมทั้งระบบ (กฎ prod DB, dev commands, กฎการดูแลเอกสาร) ดูที่ [`../CLAUDE.md`](../CLAUDE.md) ก่อน แล้วค่อยไล่อ่านหน้าที่เกี่ยวข้องด้านล่าง
+
+**เอกสารฝั่ง backend (คนละ git repo — `sangthong-system-backend`) แยกเก็บไว้ในเอกสารของ repo นั้นเอง ไม่รวมไว้ที่นี่** — อ้างอิงกันได้แค่ผ่านชื่อ endpoint ที่เรียก
+
+## หน้าที่มีเอกสารแล้ว
+
+กลุ่ม Frame:
+
+- [page/frame/list](page/frame/list/README.md) — list โครง, ปุ่มลบ, filter default วันนี้
+- [page/frame/check](page/frame/check/README.md) — list โครงที่ยืนยันเข้าสายขนส่งแล้ว, filter default วันนี้
+
+กลุ่ม bill-mobile (ฟอร์มแนบรูปสำหรับพนักงาน/คนขับใช้งานบนมือถือ):
+
+- [page/bill-mobile/[billid]/check](<page/bill-mobile/[billid]/check/README.md>) — แนบรูปขั้นตอนเช็คบิล, 3 ปุ่มถ่าย/อัปโหลดรูป
+- [page/bill-mobile/[billid]/pack](<page/bill-mobile/[billid]/pack/README.md>) — แนบรูปขั้นตอนแพ็คบิล (หน้าคู่แฝดของ check) + จำนวนลัง auto-save + พิมพ์ป้ายหลายใบตามจำนวนลัง
+
+## หน้าที่ยังไม่มีเอกสาร
+
+ที่เหลือใน `app/page/` (bill, car-management, customers-management, dashboard, driver, order-list, products, report, transport-dashboard, transportation-line, users-management, wallboard, ...) — ยังไม่ได้เขียน อ่านจากโค้ดตรงๆ ไปก่อน
+
+## กติกาเพิ่มเอกสารใหม่
+
+1. สร้างโฟลเดอร์ `docs/page/<path>/` ให้ path ตรงกับ `app/page/<path>/` เป๊ะ
+2. ใส่ไฟล์ `README.md` ในนั้น
+3. เพิ่มลิงก์ในหัวข้อ "หน้าที่มีเอกสารแล้ว" ของไฟล์นี้ และย้ายชื่อออกจาก "หน้าที่ยังไม่มีเอกสาร"
+4. อ้างอิงฝั่ง backend ได้แค่ผ่านชื่อ endpoint (เช่น `GET /api/frame`) ห้ามอ้าง path ไฟล์/implementation ของ backend repo ตรงๆ
+5. ถ้าเปลี่ยนโค้ดของหน้านั้นในอนาคต ต้องกลับมาอัปเดตไฟล์นี้ด้วย (ดู "กฎการดูแลเอกสาร" ใน [`../CLAUDE.md`](../CLAUDE.md))

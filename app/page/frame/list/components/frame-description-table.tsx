@@ -1,4 +1,10 @@
-import { Button, Checkbox, Table, TablePaginationConfig } from "antd";
+import {
+  Button,
+  Checkbox,
+  Popconfirm,
+  Table,
+  TablePaginationConfig,
+} from "antd";
 import React, { useState } from "react";
 import { TdataTransport, TmanagementDataDescription } from "../../common";
 import { formatDate, formatTime } from "@/utils";
@@ -11,6 +17,7 @@ type Props = {
   onShowModalDetail: (tptlId: string) => void;
   selectedFrames: TdataTransport[];
   setSelectedFrames: (selectedFrames: TdataTransport[]) => void;
+  onDeleteFrame: (frameId: string) => void;
 };
 export const FrameDescriptionTable: React.FC<Props> = ({
   onClickModal,
@@ -19,6 +26,7 @@ export const FrameDescriptionTable: React.FC<Props> = ({
   onShowModalDetail,
   selectedFrames,
   setSelectedFrames,
+  onDeleteFrame,
 }) => {
   const columns: any = [
     {
@@ -99,6 +107,25 @@ export const FrameDescriptionTable: React.FC<Props> = ({
         <Link href={`/page/frame/${frameId}`}>
           <Button type="link">แสดง</Button>
         </Link>
+      ),
+    },
+    {
+      title: "ลบ",
+      dataIndex: "frameId",
+      key: "delete",
+      align: "center",
+      render: (frameId: string) => (
+        <Popconfirm
+          title="ลบข้อมูลขึ้นโครง"
+          description="ต้องการลบข้อมูลนี้ใช่หรือไม่ ?"
+          onConfirm={() => onDeleteFrame(frameId)}
+          okText="ใช่"
+          cancelText="ยกเลิก"
+        >
+          <Button type="link" danger>
+            ลบ
+          </Button>
+        </Popconfirm>
       ),
     },
   ];

@@ -128,6 +128,18 @@ const TableDetailFrame: React.FC = (): React.ReactElement => {
   };
   const onShowModalDetail = () => {};
 
+  const onDeleteFrame = async (frameId: string) => {
+    try {
+      await frameservices.deleteFrame(frameId);
+      message.success("ลบข้อมูลสำเร็จ");
+      setSelectedFrames(selectedFrames.filter((frame: any) => frame.frameId !== frameId));
+      setManagementData({ ...managementData, loading: true });
+    } catch (err: any) {
+      console.log(err);
+      message.error(err?.response?.data?.message ?? "ลบข้อมูลไม่สำเร็จ");
+    }
+  };
+
   function onManageFrameList(): void {
     setFrameManagementStatus(true);
   }
@@ -166,6 +178,7 @@ const TableDetailFrame: React.FC = (): React.ReactElement => {
             onShowModalDetail={onShowModalDetail}
             selectedFrames={selectedFrames}
             setSelectedFrames={setSelectedFrames}
+            onDeleteFrame={onDeleteFrame}
           />
         </Card>
       </div>

@@ -360,7 +360,13 @@ export default function PageDetail() {
 
   const handlePrint = async () => {
     if (customer && printRef.current) {
-      const printContent = printRef.current.innerHTML;
+      // ดึงจำนวนลังล่าสุดจาก database ตรงๆ ตอนกดพิมพ์ (กันกรณีค่าใน state เก่ากว่าใน DB)
+      const resBill = await billServices.findBillById(params.billid);
+      const numberCrates = Number(resBill?.numberCrates) || 1;
+      const printSection = printRef.current.innerHTML;
+      const printContent = Array.from({ length: numberCrates })
+        .map(() => printSection)
+        .join("");
       const printWindow = window.open("", "_blank");
       if (printWindow) {
         printWindow.document.open();
@@ -376,13 +382,9 @@ export default function PageDetail() {
                   }
                   body, html {
                     width: 100%;
-                    height: 100%;
                     margin: 0;
                     padding: 0;
                     font-family: Arial, sans-serif;
-                    display: flex;
-                    justify-content: center;
-                    align-items: flex-start; /* จัดให้ชิดขอบบน */
                   }
                   .print-section {
                     width: 50mm; /* กำหนดความกว้างเท่ากับ 1/6 ของหน้ากระดาษ A4 */
@@ -393,7 +395,11 @@ export default function PageDetail() {
                     flex-direction: column;
                     gap: 8px;
                     font-size: 12px;
-                    margin-top: 2mm; /* เพิ่มระยะห่างจากขอบบนกระดาษเล็กน้อย */
+                    margin: 2mm auto 0; /* จัดกึ่งกลางแนวนอน + เว้นระยะจากขอบบน */
+                    page-break-after: always; /* ขึ้นหน้าใหม่ต่อ 1 ลัง */
+                  }
+                  .print-section:last-child {
+                    page-break-after: auto;
                   }
                   .header {
                     font-size: 16px;
@@ -415,6 +421,24 @@ export default function PageDetail() {
         printWindow.document.close();
         printWindow.print();
       }
+    }
+  };
+
+  const onChangeNumberCrates = async (value: number) => {
+    if (value === undefined || value === null) return;
+    const resSave = await billServices.updateBill(params.billid, {
+      numberCrates: value.toString(),
+    });
+    if (resSave) {
+      message.success("บันทึกจำนวนลังสำเร็จ");
+      setManagementData((prev) => ({
+        ...prev,
+        dataBill: prev.dataBill
+          ? { ...prev.dataBill, numberCrates: value.toString() }
+          : prev.dataBill,
+      }));
+    } else {
+      message.error("บันทึกจำนวนลังไม่สำเร็จ");
     }
   };
 
@@ -522,6 +546,7 @@ export default function PageDetail() {
                   options={Array.from({ length: 150 }, (_, i) => i + 1).map(
                     (number) => ({ value: number })
                   )}
+                  onChange={onChangeNumberCrates}
                 />
               </Form.Item>
             </div>

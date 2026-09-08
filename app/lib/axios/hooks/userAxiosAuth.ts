@@ -20,7 +20,7 @@ const useAxiosAuth = () => {
         return config;
       },
       (error) => {
-        Promise.reject(error);
+        return Promise.reject(error);
       }
     );
 
@@ -36,7 +36,7 @@ const useAxiosAuth = () => {
           signOut();
           return axiosAuth(prevRequest);
         }
-        Promise.reject(error);
+        return Promise.reject(error);
       }
     );
 

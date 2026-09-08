@@ -1,5 +1,6 @@
 import { Button, Form, FormInstance, Space, DatePicker, Select } from "antd";
 import React from "react";
+import dayjs from "dayjs";
 import { TdataTransport, TdataTransportCreateDto } from "../../common";
 import { ITypeCar } from "@/app/page/car-management/cars/common";
 
@@ -33,6 +34,7 @@ export const FrameDescriptionFilter: React.FC<Props> = ({
             label="วันที่เริ่ม"
             name={"startDate"}
             className=" m-0"
+            initialValue={dayjs()}
             rules={[{ required: true, message: "กรุณาเลือก" }]}
           >
             <DatePicker className="w-full" allowClear />
@@ -41,6 +43,7 @@ export const FrameDescriptionFilter: React.FC<Props> = ({
             label="วันที่สิ้นสุด"
             name={"endDate"}
             className=" m-0"
+            initialValue={dayjs()}
             rules={[{ required: true, message: "กรุณาเลือก" }]}
           >
             <DatePicker className="w-full" allowClear />

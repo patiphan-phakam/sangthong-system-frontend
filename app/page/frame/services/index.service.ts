@@ -25,6 +25,7 @@ export interface ITFrameServices {
   findFrameCarImagesByFramelId: (frameId: string) => Promise<TFrameCarImage[]>;
   create: (createForm: ITFrameForm) => Promise<ITFrameForm>;
   update: (frameId: string, updateFram: ITFrameForm) => Promise<ITFrameForm>;
+  deleteFrame: (frameId: string) => Promise<any>;
   createFrameLog: (data: FrameLogCreateManyInput) => Promise<any>;
   createFrameDetail: (createForm: any) => Promise<any>;
   createFrameDetailAll: (
@@ -156,6 +157,11 @@ const FrameServices = (axiosInstance: AxiosInstance): ITFrameServices => {
     update: async (frameId, updateFram) => {
       return await axiosInstance
         .patch(`${frameUrl}/${frameId}`, updateFram)
+        .then((res) => res.data);
+    },
+    deleteFrame: async (frameId) => {
+      return await axiosInstance
+        .delete(`${frameUrl}/${frameId}`)
         .then((res) => res.data);
     },
     createFrameLog: async (updateFram) => {
