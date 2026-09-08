@@ -64,7 +64,7 @@ export const BillDetailFilter: React.FC<Props> = ({
     const resProductUnit = await billServices.findProductUnit(data[0].proId);
     setOptionProductUnit(resProductUnit);
     formFilter.setFieldsValue({
-      proImage: `http://sangthongsaraburi.com/images/products/${data[0].proImage}`,
+      proImage: `/api/images/products/${data[0].proImage}`,
       bcdId: data[0].bcdId,
       billId: data[0].billId,
       proName: data[0].proName,

@@ -45,11 +45,8 @@ export default function Page() {
       pageSize: 10,
     },
     params: {
-      date: [
-        dayjs(new Date()).startOf("date").subtract(3, "day"),
-        dayjs(new Date()).endOf("date").add(3, "day"),
-      ],
-      rangeDate: "threedays",
+      date: [dayjs(new Date()).startOf("date"), dayjs(new Date()).endOf("date")],
+      rangeDate: "toDay",
     },
     titleModal: "",
     loading: false,
@@ -63,20 +60,10 @@ export default function Page() {
   useEffect(() => {
     const saved = localStorage.getItem("search-form");
     if (!saved) {
-      // formFilter.setFieldValue("date", [
-      //   dayjs(new Date()).startOf("date").subtract(3, "day"),
-      //   dayjs(new Date()).endOf("date").add(3, "day"),
-      // ]);
-      formFilter.setFieldValue(
-        "startDate",
-        dayjs(new Date()).startOf("date").subtract(3, "day")
-      );
+      formFilter.setFieldValue("startDate", dayjs(new Date()).startOf("date"));
 
-      formFilter.setFieldValue(
-        "endDate",
-        dayjs(new Date()).endOf("date").add(3, "day")
-      );
-      formFilter.setFieldValue("rangeDate", "threedays");
+      formFilter.setFieldValue("endDate", dayjs(new Date()).endOf("date"));
+      formFilter.setFieldValue("rangeDate", "toDay");
       setManagementData({
         ...managementData,
         pagination: { current: 1, pageSize: 10 },
