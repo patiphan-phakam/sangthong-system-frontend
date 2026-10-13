@@ -44,6 +44,8 @@ npm run build
 npm run start
 ```
 
+`.dockerignore` ตัด `node_modules`, `.next`, `.git`, `*.tar` ออกจาก build context — `Dockerfile` ติดตั้ง dependency (stage `deps`, ใช้ `yarn --frozen-lockfile` เพราะมี `yarn.lock`) และ build `.next` เองข้างใน image อยู่แล้ว ไม่ต้องใช้ของเครื่อง local (ถ้าไม่ตัด `COPY . .` จะเอา `node_modules` ของ macOS ไปทับของ Linux)
+
 ## เอกสารเฉพาะหน้า/feature
 
 โฟลเดอร์ [`docs/`](docs/README.md) จัดโครงสร้าง**ตรงกับ `app/page/` เป๊ะๆ** — หน้า `app/page/<path>` คู่กับ `docs/page/<path>/README.md` ชื่อ/path เดียวกัน (สารบัญเต็มอยู่ที่ [`docs/README.md`](docs/README.md))
@@ -52,7 +54,7 @@ npm run start
 
 ### ปุ่มถ่ายรูป (กล้อง) ใช้ไม่ได้บน production — "เบราว์เซอร์นี้ไม่รองรับกล้อง..." (แก้แล้ว 2026-09-08)
 
-**สาเหตุ:** `navigator.mediaDevices.getUserMedia` (ใช้ใน `bill-detail-image-form.tsx` ทั้งของ `check/` และ `pack/`) เป็น browser API ที่เบราว์เซอร์จะซ่อนไว้ (`undefined`) เสมอถ้าเปิดหน้าเว็บผ่าน HTTP ธรรมดา (ยกเว้น `localhost`) — เป็นข้อบังคับ security ของเบราว์เซอร์เอง ไม่ใช่บั๊กโค้ด โดเมน production เดิมคือ `http://sangthongadmin.com` (ไม่มี HTTPS) จึงชนเงื่อนไขนี้ทุกครั้ง
+**สาเหตุ:** `navigator.mediaDevices.getUserMedia` (ใช้ใน `bill-detail-image-form.tsx` ทั้งของ `check/` และ `pack/` และในตัวสแกนบาร์โค้ด `app/page/bill-mobile/components/barcode-scanner-modal.tsx`) เป็น browser API ที่เบราว์เซอร์จะซ่อนไว้ (`undefined`) เสมอถ้าเปิดหน้าเว็บผ่าน HTTP ธรรมดา (ยกเว้น `localhost`) — เป็นข้อบังคับ security ของเบราว์เซอร์เอง ไม่ใช่บั๊กโค้ด โดเมน production เดิมคือ `http://sangthongadmin.com` (ไม่มี HTTPS) จึงชนเงื่อนไขนี้ทุกครั้ง
 
 **แก้แล้ว:** เพิ่ม HTTPS ให้ `sangthongadmin.com` ผ่าน **Cloudflare** (nameserver ย้ายมาจาก GoDaddy, DNS record เดิมยกมาเหมือนเดิม, proxy สถานะสีส้ม) ตั้ง SSL/TLS mode เป็น **"Flexible"** — origin server (nginx, `/etc/nginx/conf.d/sangthongadmin.com.conf`) **ไม่ต้องแก้อะไรเลย** ยังฟัง HTTP port 80 เหมือนเดิมทุกอย่าง เพราะ Cloudflare เป็นคนทำ TLS termination แทน (`browser ⇄ HTTPS ⇄ Cloudflare ⇄ HTTP ⇄ nginx เดิม`)
 
@@ -76,3 +78,9 @@ npm run start
 **สาเหตุเดิม:** `app/lib/axios/hooks/userAxiosAuth.ts` มี interceptor ที่เรียก `Promise.reject(error)` โดย**ไม่มี `return`** ทั้งใน request และ response interceptor — ทำให้ error ทุกตัว (ที่ไม่ใช่ 401) ถูกกลืนหายกลายเป็น resolve ด้วยค่า `undefined` แทนที่จะ reject จริง จากนั้นโค้ดที่เขียนแบบ `.then((res) => res.data)` จะโยน `TypeError` (อ่าน `.data` ของ `undefined`) แล้ว catch block ทุกที่ในแอปจะเห็นแค่ error ทั่วไปแทนข้อความจริงจาก backend เสมอ
 
 **แก้แล้ว:** เพิ่ม `return` หน้า `Promise.reject(error)` ทั้ง 2 จุด — ถ้าเจอ pattern เดียวกัน (error handler ของ interceptor ไม่ `return`) ที่ไฟล์อื่นในอนาคต ให้แก้แบบเดียวกัน
+
+### ใส่คลาส Tailwind `border-*` แล้วขอบไม่ขึ้น
+
+**สาเหตุ:** `tailwind.config.ts` ตั้ง `corePlugins.preflight: false` (กันไม่ให้ชนกับ style ของ antd) ทำให้ไม่มี reset `border-style: solid` ให้ทุก element — `border-2 border-red-500` เลยได้แค่ความหนา/สี แต่ style ยังเป็น `none`
+
+**วิธีแก้:** ใส่ `border-solid` เพิ่มทุกครั้งที่ใช้ `border` / `border-*` ของ Tailwind (เช่นกรอบเล็งใน `app/page/bill-mobile/components/barcode-scanner-modal.tsx`)

@@ -6,11 +6,14 @@ import {
   Input,
   Select,
   Tag,
+  message,
 } from "antd";
-import React from "react";
+import React, { useState } from "react";
+import { CameraOutlined } from "@ant-design/icons";
 import { TbillFilter } from "../common";
 import { optionsDateFilter, TypeDateFilter } from "@/app/common";
 import { getRangeDate } from "@/utils";
+import { BarcodeScannerModal } from "./barcode-scanner-modal";
 
 type Props = {
   formFilter: FormInstance;
@@ -18,6 +21,7 @@ type Props = {
 };
 
 export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
+  const [scannerOpen, setScannerOpen] = useState(false);
   const onChangTypeDateFilter = async (event: TypeDateFilter) => {
     const range = getRangeDate(event);
     if (range) {
@@ -75,8 +79,27 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
             className="m-0"
             label="เลขที่บิล"
           >
-            <Input placeholder="เลขที่บิล" allowClear autoFocus />
+            <Input
+              placeholder="เลขที่บิล"
+              allowClear
+              autoFocus
+              addonAfter={
+                <CameraOutlined
+                  className="cursor-pointer"
+                  onClick={() => setScannerOpen(true)}
+                />
+              }
+            />
           </Form.Item>
+          <BarcodeScannerModal
+            open={scannerOpen}
+            onClose={() => setScannerOpen(false)}
+            onScan={(value) => {
+              formFilter.setFieldValue("billId", value);
+              setScannerOpen(false);
+              message.success(`สแกนได้เลขที่บิล ${value}`);
+            }}
+          />
         </div>
         <div className="w-full flex justify-start items-end sm:hidden  md:flex  lg:hidden xl:hidden">
           <Form.Item className="m-0 pt-1">

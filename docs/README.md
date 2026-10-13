@@ -15,6 +15,7 @@
 
 กลุ่ม bill-mobile (ฟอร์มแนบรูปสำหรับพนักงาน/คนขับใช้งานบนมือถือ):
 
+- [page/bill-mobile](page/bill-mobile/README.md) — list บิล + ปุ่มเปิดกล้องสแกนบาร์โค้ดเลขที่บิล
 - [page/bill-mobile/[billid]/check](<page/bill-mobile/[billid]/check/README.md>) — แนบรูปขั้นตอนเช็คบิล, 3 ปุ่มถ่าย/อัปโหลดรูป
 - [page/bill-mobile/[billid]/pack](<page/bill-mobile/[billid]/pack/README.md>) — แนบรูปขั้นตอนแพ็คบิล (หน้าคู่แฝดของ check) + จำนวนลัง auto-save + พิมพ์ป้ายหลายใบตามจำนวนลัง
 
