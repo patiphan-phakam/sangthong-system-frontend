@@ -10,6 +10,7 @@
 
 กลุ่ม Frame:
 
+- [page/frame/create](page/frame/create/README.md) — สร้างโครง: ค้นหาบิลตามสายขนส่ง/ช่วงวันที่ (วันที่บิล ถ้าไม่มีใช้วันที่สร้าง) แล้วผูกเข้าโครง
 - [page/frame/list](page/frame/list/README.md) — list โครง, ปุ่มลบ, filter default วันนี้
 - [page/frame/check](page/frame/check/README.md) — list โครงที่ยืนยันเข้าสายขนส่งแล้ว, filter default วันนี้
 

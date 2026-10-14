@@ -9,6 +9,7 @@ import {
   Select,
   Skeleton,
   Table,
+  TablePaginationConfig,
   Transfer,
   TransferProps,
   Upload,
@@ -38,6 +39,8 @@ type Props = {
   selectedKeys: TransferProps["targetKeys"];
   loadingTranfer: boolean;
   onSearchValue: () => void;
+  pagination: TablePaginationConfig;
+  onTableChange: (pagination: TablePaginationConfig) => void;
 };
 
 export const CreateFrameForm: React.FC<Props> = ({
@@ -45,6 +48,9 @@ export const CreateFrameForm: React.FC<Props> = ({
   onChangSelectLise,
   dataBills,
   onSearchValue,
+  loadingTranfer,
+  pagination,
+  onTableChange,
 }) => {
   const billColumns: ColumnsType = [
     {
@@ -71,6 +77,13 @@ export const CreateFrameForm: React.FC<Props> = ({
       key: "create_at",
       width: 160,
       render: (value: string) => formatDateTime(value),
+    },
+    {
+      title: "บิลวันที่",
+      dataIndex: "bill_date",
+      key: "bill_date",
+      width: 160,
+      render: (value: string | null) => (value ? formatDateTime(value) : "-"),
     },
   ];
 
@@ -125,7 +138,13 @@ export const CreateFrameForm: React.FC<Props> = ({
           </Button>
         </Form.Item>
       </div>
-      <Table columns={billColumns} dataSource={dataBills} />
+      <Table
+        columns={billColumns}
+        dataSource={dataBills}
+        loading={loadingTranfer}
+        pagination={pagination}
+        onChange={onTableChange}
+      />
     </>
   );
 };

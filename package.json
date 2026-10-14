@@ -9,7 +9,7 @@
     "lint": "next lint",
     "docker:buildx": "docker build --no-cache --platform linux/amd64 -t sangthong-frontend:v1.0.0 -f Dockerfile .",
     "docker:image": "docker save -o  sangthong-frontend.tar sangthong-frontend:v1.0.0",
-    "docker:all": "docker system prune -a && docker build --no-cache --platform linux/amd64 -t sangthong-frontend:v1.1.10 -f Dockerfile . && docker save -o sangthong-frontend_v1.1.10.tar sangthong-frontend:v1.1.10"
+    "docker:all": "docker system prune -a && docker build --no-cache --platform linux/amd64 -t sangthong-frontend:v1.1.11 -f Dockerfile . && docker save -o sangthong-frontend_v1.1.11.tar sangthong-frontend:v1.1.11"
   },
   "dependencies": {
     "@ant-design/icons": "^5.2.6",

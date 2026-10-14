@@ -48,6 +48,7 @@ export default function CreateUserPage() {
       title: string;
       description: string;
       create_at: string;
+      bill_date: string | null;
       cus_id_membersoft: string;
     }[]
   >([]);
@@ -56,6 +57,20 @@ export default function CreateUserPage() {
     []
   );
   const [loadingTranfer, setLoadingTranfer] = useState<boolean>(false);
+  const [pagination, setPagination] = useState<TablePaginationConfig>({
+    current: 1,
+    pageSize: 10,
+    total: 0,
+    showSizeChanger: true,
+    pageSizeOptions: [10, 20, 50, 100],
+    showTotal: (total) => `ทั้งหมด ${total} รายการ`,
+  });
+  // เงื่อนไขของการค้นหาล่าสุด ใช้ตอนเปลี่ยนหน้า และตอน "ยืนยัน" ดึงบิลทั้งหมดไปผูกกับโครง
+  const [searchParams, setSearchParams] = useState<{
+    tptlId: string;
+    date: Dayjs[];
+    deliveryType?: string[];
+  } | null>(null);
 
   useEffect(() => {
     getConfig();
@@ -99,11 +114,19 @@ export default function CreateUserPage() {
       frameStatus: "COMPLETE",
       userId: session?.user.userId,
     };
+    // ตารางโหลดมาแค่ทีละหน้า — ดึงบิลทั้งหมดตามการค้นหาล่าสุดมาผูกกับโครง
+    const allBills: TBillsTranfer[] = searchParams
+      ? await transportationServices.findListBillByTptlId(
+          searchParams.tptlId,
+          searchParams.date,
+          searchParams.deliveryType
+        )
+      : [];
     const response = await frameServices.create(form);
     if (response.frameId) {
       const frameId = response.frameId;
-      const billIdList = dataBills.map((data) => ({
-        billId: data.key,
+      const billIdList = allBills.map((data) => ({
+        billId: data.bill_id,
         cusIdMembersoft: data.cus_id_membersoft,
       }));
       await frameServices.createFrameDetailAll(frameId, billIdList);
@@ -128,6 +151,7 @@ export default function CreateUserPage() {
         title: item.store_name,
         description: item.store_name,
         create_at: item.create_at,
+        bill_date: item.bill_date,
         cus_id_membersoft: item.cus_id_membersoft,
       })
     );
@@ -155,25 +179,58 @@ export default function CreateUserPage() {
     const date = [dayjs(startDate).startOf("day"), dayjs(endDate).endOf("day")];
     const deliveryType = createForm.getFieldValue("deliveryType");
     if (tptlId && date) {
-      const resBillList = await transportationServices.findListBillByTptlId(
-        tptlId,
-        date,
-        deliveryType
+      const params = { tptlId, date, deliveryType };
+      setSearchParams(params);
+      await fetchBillPage(params, 1, pagination.pageSize ?? 10);
+    } else {
+      message.warning("กรุณา เลือกสายขนส่ง และ วันที่ บิล");
+    }
+  };
+
+  const fetchBillPage = async (
+    params: { tptlId: string; date: Dayjs[]; deliveryType?: string[] },
+    page: number,
+    pageSize: number
+  ) => {
+    setLoadingTranfer(true);
+    try {
+      const skip = (page - 1) * pageSize;
+      const res = await transportationServices.findListBillByTptlId(
+        params.tptlId,
+        params.date,
+        params.deliveryType,
+        { take: pageSize, skip }
       );
-      const formattedBills = resBillList.map(
+      const formattedBills = res.data.map(
         (item: TBillsTranfer, index: number) => ({
-          no: index + 1,
+          no: skip + index + 1,
           key: item.bill_id,
           title: item.store_name,
           description: item.store_name,
           create_at: item.create_at,
+          bill_date: item.bill_date,
           cus_id_membersoft: item.cus_id_membersoft,
         })
       );
       setDataBills(formattedBills);
-    } else {
-      message.warning("กรุณา เลือกสายขนส่ง และ วันที่ บิล");
+      setPagination((prev) => ({
+        ...prev,
+        current: page,
+        pageSize,
+        total: res.total,
+      }));
+    } finally {
+      setLoadingTranfer(false);
     }
+  };
+
+  const onTableChange = (newPagination: TablePaginationConfig) => {
+    if (!searchParams) return;
+    fetchBillPage(
+      searchParams,
+      newPagination.current ?? 1,
+      newPagination.pageSize ?? 10
+    );
   };
 
   return (
@@ -197,6 +254,8 @@ export default function CreateUserPage() {
             selectedKeys={selectedKeys}
             loadingTranfer={loadingTranfer}
             onSearchValue={onSearchValue}
+            pagination={pagination}
+            onTableChange={onTableChange}
           />
           <Form.Item className=" flex justify-end m-2">
             <Button htmlType="submit" type="primary">

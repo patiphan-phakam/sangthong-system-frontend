@@ -140,6 +140,7 @@ export type TBillsTranfer = {
   bill_id: string;
   store_name: string;
   create_at: string | Date;
+  bill_date: string | Date | null;
   cus_id_membersoft: string;
 };
 
