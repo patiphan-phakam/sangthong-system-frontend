@@ -1,0 +1,109 @@
+"use client";
+// งบเงินสด: รวม / รายบริษัท · วัน / สัปดาห์ / เดือน — ยอดใช้ = เจ้าหนี้ที่ครบกำหนดในรอบนั้น
+import { PlusOutlined } from "@ant-design/icons";
+import { Button, DatePicker, Form, InputNumber, Modal, Progress, Radio, Space, Table, Tag } from "antd";
+import dayjs from "dayjs";
+import { useState } from "react";
+import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
+import { dateTime, day, isoDay, money, PERIOD } from "@/app/lib/pif/labels";
+import { PageCard } from "@/app/lib/pif/page-card";
+import { SupplierSelect, useSuppliers } from "@/app/lib/pif/pickers";
+
+export default function BudgetsPage() {
+  const api = usePif();
+  const { has } = useRoles("finance");
+  const { byId } = useSuppliers();
+  const [at, setAt] = useState<any>(dayjs());
+  const usage = useLoad<any[]>(() => (api.ready ? api.finance.get("/budgets/usage", { params: { at: isoDay(at) } }) : null), [api, at]);
+  const history = useLoad<any[]>(() => (api.ready ? api.finance.get("/budgets") : null), [api]);
+  const [open, setOpen] = useState(false);
+  const [form] = Form.useForm();
+  const scope = Form.useWatch("scope", form);
+
+  const save = async () => {
+    const v = await form.validateFields().catch(() => null);
+    if (!v) return;
+    if (await run(api.finance.put("/budgets", { ...v, effectiveFrom: isoDay(v.effectiveFrom) }), "ตั้งงบแล้ว")) {
+      setOpen(false);
+      usage.reload();
+      history.reload();
+    }
+  };
+  const who = (b: any) => (b.scope === "all" ? "ทุกบริษัท" : byId[b.supplierId]?.name || "บริษัท");
+
+  return (
+    <div>
+      <PageCard
+        title="งบเงินสด"
+        extra={has("approver") && <Button type="primary" icon={<PlusOutlined />} onClick={() => { form.setFieldsValue({ scope: "all", period: "month", effectiveFrom: dayjs() }); setOpen(true); }}>ตั้งงบ</Button>}
+      >
+        <Space>
+          ดูรอบที่มีวันที่ <DatePicker format="DD/MM/YYYY" value={at} onChange={(v) => setAt(v || dayjs())} allowClear={false} />
+        </Space>
+      </PageCard>
+      <PageCard title="การใช้งบ">
+        <Table
+          rowKey="id"
+          loading={usage.loading}
+          dataSource={usage.data || []}
+          pagination={false}
+          columns={[
+            { title: "งบของ", render: (_, b: any) => who(b) },
+            { title: "รอบ", render: (_, b: any) => `${PERIOD[b.period]} ${day(b.from)} – ${day(b.to)}` },
+            { title: "งบ", dataIndex: "amount", align: "right", render: money },
+            { title: "ใช้ (ครบกำหนดในรอบ)", dataIndex: "used", align: "right", render: money },
+            { title: "เหลือ", dataIndex: "left", align: "right", render: (v, b: any) => <span style={{ color: b.over ? "#cf1322" : undefined }}>{money(v)}</span> },
+            {
+              title: "",
+              width: 220,
+              render: (_, b: any) => {
+                const pct = Number(b.amount) ? Math.round((b.used / Number(b.amount)) * 100) : 0;
+                return <Progress percent={Math.min(100, pct)} status={b.over ? "exception" : "normal"} format={() => `${pct}%`} />;
+              },
+            },
+            { title: "", render: (_, b: any) => b.over && <Tag color="red">เกินงบ</Tag> },
+          ]}
+        />
+      </PageCard>
+      <PageCard title="ประวัติการตั้งงบ">
+        <Table
+          rowKey="id"
+          size="small"
+          loading={history.loading}
+          dataSource={history.data || []}
+          columns={[
+            { title: "งบของ", render: (_, b: any) => who(b) },
+            { title: "รอบ", dataIndex: "period", render: (v) => PERIOD[v] },
+            { title: "งบ", dataIndex: "amount", align: "right", render: money },
+            { title: "เริ่มใช้", dataIndex: "effectiveFrom", render: day },
+            { title: "ตั้งโดย", render: (_, b: any) => `${b.updatedBy} · ${dateTime(b.updatedAt)}` },
+          ]}
+        />
+      </PageCard>
+
+      <Modal title="ตั้งงบเงินสด" open={open} okText="บันทึก" cancelText="ยกเลิก" onOk={save} onCancel={() => setOpen(false)} destroyOnClose>
+        <Form form={form} layout="vertical">
+          <Form.Item name="scope" label="งบของ">
+            <Radio.Group optionType="button" options={[{ value: "all", label: "ทุกบริษัทรวมกัน" }, { value: "supplier", label: "รายบริษัท" }]} />
+          </Form.Item>
+          {scope === "supplier" && (
+            <Form.Item name="supplierId" label="บริษัท" rules={[{ required: true, message: "เลือกบริษัท" }]}>
+              <SupplierSelect activeOnly={false} />
+            </Form.Item>
+          )}
+          <Form.Item name="period" label="รอบ">
+            <Radio.Group optionType="button" options={Object.entries(PERIOD).map(([k, v]) => ({ value: k, label: v }))} />
+          </Form.Item>
+          <Space>
+            <Form.Item name="amount" label="งบ (บาท)" rules={[{ required: true, message: "ใส่งบ" }]}>
+              <InputNumber min={0} style={{ width: 200 }} />
+            </Form.Item>
+            <Form.Item name="effectiveFrom" label="เริ่มใช้">
+              <DatePicker format="DD/MM/YYYY" />
+            </Form.Item>
+          </Space>
+        </Form>
+      </Modal>
+    </div>
+  );
+}

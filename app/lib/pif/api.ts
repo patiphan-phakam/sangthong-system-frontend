@@ -1,0 +1,87 @@
+"use client";
+// API ของ service จัดซื้อ (purchasing) / คลัง (inventory) / การเงิน (finance)
+// เรียกผ่าน /svc/<ชื่อ> (rewrite ใน next.config.js) แนบ token ของ core จาก session
+import axios, { AxiosInstance } from "axios";
+import { message } from "antd";
+import { useSession } from "next-auth/react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import config from "@/config";
+
+export type ServiceName = "purchasing" | "inventory" | "finance";
+
+function errorText(e: any): string {
+  const m = e?.response?.data?.message;
+  if (Array.isArray(m)) return m.join(", ");
+  if (m) return String(m);
+  if (e?.response?.status === 401) return "หมดเวลาเข้าสู่ระบบ — กรุณาเข้าสู่ระบบใหม่";
+  if (e?.response?.status === 403) return "ไม่มีสิทธิ์ทำรายการนี้";
+  return e?.message || "เกิดข้อผิดพลาด";
+}
+
+function make(baseURL: string, token?: string): AxiosInstance {
+  const inst = axios.create({ baseURL, headers: { "Content-Type": "application/json" } });
+  inst.interceptors.request.use((c) => {
+    if (token) c.headers["Authorization"] = `Bearer ${token}`;
+    return c;
+  });
+  return inst;
+}
+
+export function usePif() {
+  const { data: session } = useSession();
+  const token = (session?.user as any)?.accessToken as string | undefined;
+  return useMemo(
+    () => ({
+      purchasing: make("/svc/purchasing", token),
+      inventory: make("/svc/inventory", token),
+      finance: make("/svc/finance", token),
+      core: make(config.backendUrl, token),
+      ready: !!token,
+    }),
+    [token]
+  );
+}
+
+// เรียก API แล้วแสดง error เป็นข้อความไทย — คืน undefined ถ้าไม่สำเร็จ
+export async function run<T>(p: Promise<{ data: T }>, ok?: string): Promise<T | undefined> {
+  try {
+    const r = await p;
+    if (ok) message.success(ok);
+    return r.data;
+  } catch (e) {
+    message.error(errorText(e));
+    return undefined;
+  }
+}
+
+// โหลดข้อมูลครั้งแรก + reload()
+export function useLoad<T>(fn: () => Promise<{ data: T }> | null, deps: any[] = []) {
+  const [data, setData] = useState<T | undefined>(undefined);
+  const [loading, setLoading] = useState(true);
+  const reload = useCallback(async () => {
+    const p = fn();
+    if (!p) return;
+    setLoading(true);
+    setData(await run(p));
+    setLoading(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+  useEffect(() => {
+    reload();
+  }, [reload]);
+  return { data, loading, reload, setData };
+}
+
+// บทบาทของผู้ใช้ในแต่ละ service (ใช้ซ่อนปุ่ม — API ยังตรวจสิทธิ์เองทุกครั้ง)
+export function useRoles(service: ServiceName) {
+  const api = usePif();
+  const [roles, setRoles] = useState<string[]>([]);
+  useEffect(() => {
+    if (!api.ready) return;
+    api[service]
+      .get("/me")
+      .then((r) => setRoles(r.data.roles || []))
+      .catch(() => setRoles([]));
+  }, [api, service]);
+  return { roles, has: (...r: string[]) => r.some((x) => roles.includes(x)) };
+}

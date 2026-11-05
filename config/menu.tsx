@@ -1,5 +1,13 @@
 import {
+  AuditOutlined,
+  BarcodeOutlined,
   CarOutlined,
+  DatabaseOutlined,
+  DollarOutlined,
+  EnvironmentOutlined,
+  InboxOutlined,
+  ShopOutlined,
+  ShoppingCartOutlined,
   ContainerOutlined,
   ControlOutlined,
   DashboardOutlined,
@@ -73,6 +81,20 @@ export const groupRolesConfig = {
   orderList: "or-l",
   bill: "b",
   billMobile: "b-m",
+  // จัดซื้อ / คลัง / การเงิน (service purchasing / inventory / finance) — ต้องเพิ่ม module เหล่านี้ใน core ก่อนให้ผู้ใช้ที่ไม่ใช่ admin เห็นเมนู
+  purchasing: "pc",
+  purchasingSupplier: "pc-s",
+  purchasingPo: "pc-po",
+  purchasingApproval: "pc-ap",
+  purchasingReceipt: "pc-rc",
+  inventory: "iv",
+  inventoryStock: "iv-s",
+  inventoryBarcode: "iv-b",
+  inventoryLocation: "iv-l",
+  finance: "fn",
+  financePayable: "fn-p",
+  financeCredit: "fn-c",
+  financeBudget: "fn-b",
 };
 
 export const MenuSider = [
@@ -220,6 +242,40 @@ export const MenuSider = [
     roles: [groupRolesConfig.bill, groupRolesConfig.admin],
   },
   {
+    key: `purchasing`,
+    icon: <ShoppingCartOutlined />,
+    label: `จัดซื้อ`,
+    roles: [groupRolesConfig.purchasing, groupRolesConfig.admin],
+    children: [
+      { key: `purchasing/pos`, icon: <FileTextOutlined />, label: "ใบสั่งซื้อ (PO)", roles: [groupRolesConfig.purchasingPo, groupRolesConfig.admin] },
+      { key: `purchasing/approvals`, icon: <AuditOutlined />, label: "อนุมัติรับไม่ตรง", roles: [groupRolesConfig.purchasingApproval, groupRolesConfig.admin] },
+      { key: `purchasing/receipts`, icon: <InboxOutlined />, label: "ประวัติรับ / ตีกลับ", roles: [groupRolesConfig.purchasingReceipt, groupRolesConfig.admin] },
+      { key: `purchasing/suppliers`, icon: <ShopOutlined />, label: "ผู้ขาย", roles: [groupRolesConfig.purchasingSupplier, groupRolesConfig.admin] },
+    ],
+  },
+  {
+    key: `inventory`,
+    icon: <DatabaseOutlined />,
+    label: `คลังสินค้า`,
+    roles: [groupRolesConfig.inventory, groupRolesConfig.admin],
+    children: [
+      { key: `inventory/stock`, icon: <DatabaseOutlined />, label: "สต๊อก", roles: [groupRolesConfig.inventoryStock, groupRolesConfig.admin] },
+      { key: `inventory/barcodes`, icon: <BarcodeOutlined />, label: "บาร์โค้ด", roles: [groupRolesConfig.inventoryBarcode, groupRolesConfig.admin] },
+      { key: `inventory/locations`, icon: <EnvironmentOutlined />, label: "จุดวาง", roles: [groupRolesConfig.inventoryLocation, groupRolesConfig.admin] },
+    ],
+  },
+  {
+    key: `finance`,
+    icon: <DollarOutlined />,
+    label: `การเงิน`,
+    roles: [groupRolesConfig.finance, groupRolesConfig.admin],
+    children: [
+      { key: `finance/payables`, icon: <DollarOutlined />, label: "เจ้าหนี้ / จ่ายเงิน", roles: [groupRolesConfig.financePayable, groupRolesConfig.admin] },
+      { key: `finance/credits`, icon: <FileTextOutlined />, label: "CN บริษัท", roles: [groupRolesConfig.financeCredit, groupRolesConfig.admin] },
+      { key: `finance/budgets`, icon: <ControlOutlined />, label: "งบเงินสด", roles: [groupRolesConfig.financeBudget, groupRolesConfig.admin] },
+    ],
+  },
+  {
     key: `bill-mobile`,
     icon: <ContainerOutlined />,
     label: `Bill Mobile`,
@@ -269,8 +325,11 @@ export const itemBreadcrumbMenu = (pathname: string) => {
     (item: any) => {
       if (item.children && item.children.length > 1) {
         const currentPath = pathname.split("/")[3];
+        const childKey = pathname.split("/").slice(2, 4).join("/");
         const childPath = item?.children.find(
-          (x: any) => x.label.toLowerCase() === currentPath.toLocaleLowerCase()
+          (x: any) =>
+            x.key === childKey ||
+            x.label.toLowerCase() === (currentPath ?? "").toLocaleLowerCase()
         );
         return [
           { title: <Link href={"/page"}>Home</Link> },

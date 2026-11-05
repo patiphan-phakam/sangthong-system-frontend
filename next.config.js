@@ -1,13 +1,25 @@
+// ค่าทั้งหมดอ่านจาก env ได้ — ไม่ตั้ง = ค่า production เดิม
+// เครื่อง dev: ตั้งใน .env.local (ห้าม commit) เช่น BACKEND_URL=http://localhost:4000, NEXTAUTH_URL=http://localhost:3000
+const env = (key, fallback) => process.env[key] || fallback;
+
+// service จัดซื้อ/คลัง/การเงิน — เบราว์เซอร์เรียก /svc/<ชื่อ>/... แล้ว Next ส่งต่อให้ (ไม่ต้องเปิด CORS ที่ service)
+const SERVICES = {
+  purchasing: env("PURCHASING_URL", "http://127.0.0.1:4200"),
+  inventory: env("INVENTORY_URL", "http://127.0.0.1:4300"),
+  finance: env("FINANCE_URL", "http://127.0.0.1:4400"),
+};
+
 const nextConfig = {
   env: {
-    // dev
-    // BACKEND_URL: "http://localhost:4000",
-    // NEXTAUTH_URL: "http://localhost:3000",
-    // AUTH_SECRET_KEY: "secretkeyveryverystrong",
-    // production
-    BACKEND_URL: "http://sangthongadmin.com/public",
-    NEXTAUTH_URL: "http://sangthongadmin.com",
-    AUTH_SECRET_KEY: "secretkeyveryverystrong",
+    BACKEND_URL: env("BACKEND_URL", "http://sangthongadmin.com/public"),
+    NEXTAUTH_URL: env("NEXTAUTH_URL", "http://sangthongadmin.com"),
+    AUTH_SECRET_KEY: env("AUTH_SECRET_KEY", "secretkeyveryverystrong"),
+  },
+  async rewrites() {
+    return Object.entries(SERVICES).map(([name, base]) => ({
+      source: `/svc/${name}/:path*`,
+      destination: `${base}/api/${name}/:path*`,
+    }));
   },
   webpack: (config) => {
     config.externals = [...config.externals, "jsdom"];

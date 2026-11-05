@@ -1,2 +1,24 @@
 # sangthong-system-frontend
 frontend for sangthong
+
+## รันในเครื่อง dev (ไม่ชี้ production)
+
+ค่า URL ทั้งหมดอ่านจาก env — ไม่ตั้ง = ค่า production ใน `next.config.js` ดังนั้น **บนเครื่อง dev ต้องมี `.env.local`** (git-ignored):
+
+```bash
+BACKEND_URL=http://localhost:4000        # core
+NEXTAUTH_URL=http://localhost:3000
+AUTH_SECRET_KEY=<สุ่มเอง>
+PURCHASING_URL=http://127.0.0.1:4200     # service จัดซื้อ
+INVENTORY_URL=http://127.0.0.1:4300      # service คลัง
+FINANCE_URL=http://127.0.0.1:4400        # service การเงิน
+```
+
+เบราว์เซอร์เรียก service ใหม่ผ่าน `/svc/<purchasing|inventory|finance>/...` ซึ่ง Next ส่งต่อให้ (rewrites ใน `next.config.js`) — ไม่ต้องเปิด CORS ที่ service
+
+## เมนูจัดซื้อ / คลังสินค้า / การเงิน
+
+หน้าอยู่ที่ `app/page/{purchasing,inventory,finance}` ใช้ helper ร่วมใน `app/lib/pif/` (API + token, ชื่อสินค้า/หน่วยจาก core, ผู้ขาย, ข้อความไทย)
+
+- เมนูแสดงตาม module ของ core: `pc*` (จัดซื้อ), `iv*` (คลัง), `fn*` (การเงิน) — ดู `groupRolesConfig` ใน `config/menu.tsx`; ผู้ใช้ที่มี module `admin` เห็นทั้งหมด **ก่อนเปิดให้คนอื่นใช้ ต้องเพิ่ม module เหล่านี้ในตาราง `module` ของ core**
+- ปุ่มแต่ละปุ่มซ่อน/แสดงตามบทบาทจาก `GET /svc/<service>/me` — API ตรวจสิทธิ์ซ้ำเองทุกครั้ง
