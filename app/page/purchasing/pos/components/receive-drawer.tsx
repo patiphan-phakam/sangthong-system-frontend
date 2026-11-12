@@ -103,7 +103,7 @@ export function ReceiveDrawer({
   return (
     <Drawer
       title={`รับสินค้า ${po?.no || ""}`}
-      width={1250}
+      width="min(1250px, 100vw)"
       open={open}
       onClose={onClose}
       destroyOnClose

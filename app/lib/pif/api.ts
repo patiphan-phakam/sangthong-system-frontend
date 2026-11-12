@@ -7,7 +7,7 @@ import { useSession } from "next-auth/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import config from "@/config";
 
-export type ServiceName = "purchasing" | "inventory" | "finance";
+export type ServiceName = "purchasing" | "inventory" | "finance" | "returns";
 
 function errorText(e: any): string {
   const m = e?.response?.data?.message;
@@ -35,6 +35,7 @@ export function usePif() {
       purchasing: make("/svc/purchasing", token),
       inventory: make("/svc/inventory", token),
       finance: make("/svc/finance", token),
+      returns: make("/svc/returns", token),
       core: make(config.backendUrl, token),
       ready: !!token,
     }),

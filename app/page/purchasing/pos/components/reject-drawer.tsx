@@ -60,7 +60,7 @@ export function RejectDrawer({
   return (
     <Drawer
       title={`ไม่รับ / ตีกลับ ${po?.no || ""}`}
-      width={1000}
+      width="min(1000px, 100vw)"
       open={open}
       onClose={onClose}
       destroyOnClose

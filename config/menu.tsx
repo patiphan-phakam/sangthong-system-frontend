@@ -7,6 +7,7 @@ import {
   DollarOutlined,
   EnvironmentOutlined,
   InboxOutlined,
+  RollbackOutlined,
   ShopOutlined,
   ShoppingCartOutlined,
   TagsOutlined,
@@ -92,6 +93,13 @@ export const groupRolesConfig = {
   purchasingPo: "pc-po",
   purchasingApproval: "pc-ap",
   purchasingReceipt: "pc-rc",
+  returns: "rt",
+  returnsOverview: "rt-ov",
+  returnsDriver: "rt-dr",
+  returnsInspect: "rt-in",
+  returnsSupplier: "rt-sr",
+  returnsCredit: "rt-cn",
+  returnsSearch: "rt-cs",
   inventory: "iv",
   inventoryStock: "iv-s",
   inventoryBarcode: "iv-b",
@@ -262,6 +270,20 @@ export const MenuSider = [
     ],
   },
   {
+    key: `returns`,
+    icon: <RollbackOutlined />,
+    label: `คืนสินค้า`,
+    roles: [groupRolesConfig.returns, groupRolesConfig.admin],
+    children: [
+      { key: `returns/overview`, icon: <DashboardOutlined />, label: "ภาพรวม", roles: [groupRolesConfig.returnsOverview, groupRolesConfig.admin] },
+      { key: `returns/driver`, icon: <CarOutlined />, label: "คนขับ: รับ/ส่งคืน", roles: [groupRolesConfig.returnsDriver, groupRolesConfig.admin] },
+      { key: `returns/inspect`, icon: <AuditOutlined />, label: "รับเข้าและตรวจ", roles: [groupRolesConfig.returnsInspect, groupRolesConfig.admin] },
+      { key: `returns/supplier`, icon: <ShopOutlined />, label: "ส่งคืนบริษัท", roles: [groupRolesConfig.returnsSupplier, groupRolesConfig.admin] },
+      { key: `returns/credits`, icon: <DollarOutlined />, label: "CN ลูกค้า", roles: [groupRolesConfig.returnsCredit, groupRolesConfig.admin] },
+      { key: `returns/search`, icon: <FileTextOutlined />, label: "ค้นหาเรื่องคืน", roles: [groupRolesConfig.returnsSearch, groupRolesConfig.admin] },
+    ],
+  },
+  {
     key: `inventory`,
     icon: <DatabaseOutlined />,
     label: `คลังสินค้า`,
@@ -321,7 +343,7 @@ export const menuSider = (user: any) => {
   }
 
   // กลุ่มจัดซื้อ/คลัง/การเงิน กรองเมนูย่อยตาม module ด้วย (เมนูเดิมของระบบคงพฤติกรรมเดิม)
-  const filterChildren = ["purchasing", "inventory", "finance"];
+  const filterChildren = ["purchasing", "inventory", "finance", "returns"];
   return mapMenu
     .filter((item) => {
       if (user.module) {

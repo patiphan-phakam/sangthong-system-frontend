@@ -7,6 +7,7 @@ const SERVICES = {
   purchasing: env("PURCHASING_URL", "http://127.0.0.1:4200"),
   inventory: env("INVENTORY_URL", "http://127.0.0.1:4300"),
   finance: env("FINANCE_URL", "http://127.0.0.1:4400"),
+  returns: env("RETURNS_URL", "http://127.0.0.1:4500"),
 };
 
 const nextConfig = {
