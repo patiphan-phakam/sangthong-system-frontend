@@ -312,11 +312,24 @@ export const menuSider = (user: any) => {
     return mapMenu;
   }
 
-  return mapMenu.filter((item) => {
-    if (user.module) {
-      return item.roles.some((role: any) => user.module?.includes(role));
-    }
-  });
+  // กลุ่มจัดซื้อ/คลัง/การเงิน กรองเมนูย่อยตาม module ด้วย (เมนูเดิมของระบบคงพฤติกรรมเดิม)
+  const filterChildren = ["purchasing", "inventory", "finance"];
+  return mapMenu
+    .filter((item) => {
+      if (user.module) {
+        return item.roles.some((role: any) => user.module?.includes(role));
+      }
+    })
+    .map((item: any) =>
+      filterChildren.includes(item.key) && item.children
+        ? {
+            ...item,
+            children: item.children.filter((c: IMenuChild) =>
+              c.roles.some((role) => user.module?.includes(role))
+            ),
+          }
+        : item
+    );
 };
 
 export const itemBreadcrumbMenu = (pathname: string) => {
