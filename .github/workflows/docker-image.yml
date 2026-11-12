@@ -1,10 +1,13 @@
 name: Docker Image CI and Deploy
 
+# push / PR = build อย่างเดียว (ตรวจว่า build ผ่าน) — ไม่ส่งขึ้น server
+# deploy ขึ้น production ต้องกดเองที่ Actions → "Run workflow" (workflow_dispatch) หลัง service หลังบ้านพร้อมแล้ว
 on:
   push:
     branches: ["main"]
   pull_request:
     branches: ["main"]
+  workflow_dispatch:
 
 jobs:
   build-and-deploy:
@@ -24,6 +27,7 @@ jobs:
 
       # Step 3: Deploy the image to the server via SFTP
       - name: Upload Docker image to server
+        if: github.event_name == 'workflow_dispatch'
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.SERVER_HOST }}
@@ -35,6 +39,7 @@ jobs:
 
       # Step 4: Run commands on the server
       - name: Run deployment commands on the server
+        if: github.event_name == 'workflow_dispatch'
         uses: appleboy/ssh-action@v0.1.7
         with:
           host: ${{ secrets.SERVER_HOST }}
