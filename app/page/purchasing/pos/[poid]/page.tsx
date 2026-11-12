@@ -7,10 +7,11 @@ import { useState } from "react";
 import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
 import { dateTime, day, money, PO_STATUS, qty } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
-import { useProductNames } from "@/app/lib/pif/pickers";
+import { useProductNames, useSuppliers } from "@/app/lib/pif/pickers";
 import { fromApiLines, LinesEditor, toApiLines } from "../components/lines-editor";
 import { ReceiveDrawer, remaining } from "../components/receive-drawer";
 import { RejectDrawer } from "../components/reject-drawer";
+import { RepRounds } from "../components/rep-rounds";
 
 const RECEIVABLE = ["sent", "replied", "agreed", "partially_received"];
 const EDITABLE = ["draft", "pending_approval"];
@@ -39,6 +40,8 @@ export default function PoDetailPage() {
   const { has } = useRoles("purchasing");
   const { data: po, loading, reload } = useLoad<any>(() => (api.ready ? api.purchasing.get(`/pos/${poid}`) : null), [api, poid]);
   const names = useProductNames((po?.lines || []).map((l: any) => l.proId));
+  const { byId: supById } = useSuppliers();
+  const reps = (supById[po?.supplierId]?.departments || []).filter((d) => !po?.departmentId || d.id === po.departmentId).flatMap((d) => d.reps);
   const [receiveOpen, setReceiveOpen] = useState(false);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -71,7 +74,7 @@ export default function PoDetailPage() {
       <Button key="send" type="primary" onClick={() => act("send", "บันทึกส่งผู้แทนแล้ว")}>ส่งผู้แทนแล้ว</Button>
     ),
     ["sent", "replied"].includes(st) && has("rep_confirm", "approver") && (
-      <Button key="agree" onClick={() => act("agree", "ยืนยันข้อตกลงแล้ว")}>ยืนยันข้อตกลงกับผู้แทน</Button>
+      <Button key="agree" onClick={() => run<any>(api.purchasing.post(`/pos/${poid}/agree`), "ยืนยันข้อตกลงแล้ว").then((r) => { if (r?.warning) Modal.warning({ title: "ยอดหลังตกลงสูงกว่าที่อนุมัติ", content: r.warning }); if (r) reload(); })}>ยืนยันข้อตกลงกับผู้แทน</Button>
     ),
     RECEIVABLE.includes(st) && has("receiver", "approver") && (
       <Button key="receive" type="primary" onClick={() => setReceiveOpen(true)}>รับสินค้า</Button>
@@ -147,6 +150,11 @@ export default function PoDetailPage() {
             { title: "ราคา/หน่วย", align: "right", render: (_, l: any) => money(Number(l.netPrice) * l.unitNum) },
             { title: "รับแล้ว", align: "right", render: (_, l: any) => qty(Number(l.receivedBase) / l.unitNum) },
             { title: "ค้าง", align: "right", render: (_, l: any) => (l.closed ? <Tag>ปิดแล้ว</Tag> : qty(remaining(l) / l.unitNum)) },
+            {
+              title: "ดีล",
+              render: (_, l: any) =>
+                l.freeOfLineId ? <Tag color="gold">ของแถมจากดีล</Tag> : l.dealSnapshot ? <Tag color="green">{l.dealSnapshot.name}{l.dealSnapshot.discPct ? ` ลด ${Number(l.dealSnapshot.discPct).toFixed(1)}%` : ""}</Tag> : l.dealSel === "none" ? <Typography.Text type="secondary">ไม่ใช้</Typography.Text> : null,
+            },
             { title: "วันส่ง", dataIndex: "eta", render: day },
             {
               title: "",
@@ -226,6 +234,11 @@ export default function PoDetailPage() {
                   ]}
                 />
               ),
+            },
+            {
+              key: "rounds",
+              label: `ต่อรองกับผู้แทน (${po.rounds?.length || 0} รอบ)`,
+              children: <RepRounds po={po} names={names} reps={reps} canEdit={has("buyer", "approver", "rep_confirm")} onChanged={reload} />,
             },
             {
               key: "history",

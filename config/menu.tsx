@@ -1,4 +1,5 @@
 import {
+  AlertOutlined,
   AuditOutlined,
   BarcodeOutlined,
   CarOutlined,
@@ -8,6 +9,7 @@ import {
   InboxOutlined,
   ShopOutlined,
   ShoppingCartOutlined,
+  TagsOutlined,
   ContainerOutlined,
   ControlOutlined,
   DashboardOutlined,
@@ -83,6 +85,9 @@ export const groupRolesConfig = {
   billMobile: "b-m",
   // จัดซื้อ / คลัง / การเงิน (service purchasing / inventory / finance) — ต้องเพิ่ม module เหล่านี้ใน core ก่อนให้ผู้ใช้ที่ไม่ใช่ admin เห็นเมนู
   purchasing: "pc",
+  purchasingOverview: "pc-ov",
+  purchasingReorder: "pc-ro",
+  purchasingDeal: "pc-dl",
   purchasingSupplier: "pc-s",
   purchasingPo: "pc-po",
   purchasingApproval: "pc-ap",
@@ -247,7 +252,10 @@ export const MenuSider = [
     label: `จัดซื้อ`,
     roles: [groupRolesConfig.purchasing, groupRolesConfig.admin],
     children: [
+      { key: `purchasing/overview`, icon: <DashboardOutlined />, label: "ภาพรวม", roles: [groupRolesConfig.purchasingOverview, groupRolesConfig.admin] },
+      { key: `purchasing/reorder`, icon: <AlertOutlined />, label: "ถึงจุดสั่งซื้อ", roles: [groupRolesConfig.purchasingReorder, groupRolesConfig.admin] },
       { key: `purchasing/pos`, icon: <FileTextOutlined />, label: "ใบสั่งซื้อ (PO)", roles: [groupRolesConfig.purchasingPo, groupRolesConfig.admin] },
+      { key: `purchasing/deals`, icon: <TagsOutlined />, label: "ดีลและเงื่อนไข", roles: [groupRolesConfig.purchasingDeal, groupRolesConfig.admin] },
       { key: `purchasing/approvals`, icon: <AuditOutlined />, label: "อนุมัติรับไม่ตรง", roles: [groupRolesConfig.purchasingApproval, groupRolesConfig.admin] },
       { key: `purchasing/receipts`, icon: <InboxOutlined />, label: "ประวัติรับ / ตีกลับ", roles: [groupRolesConfig.purchasingReceipt, groupRolesConfig.admin] },
       { key: `purchasing/suppliers`, icon: <ShopOutlined />, label: "ผู้ขาย", roles: [groupRolesConfig.purchasingSupplier, groupRolesConfig.admin] },

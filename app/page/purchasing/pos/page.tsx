@@ -2,7 +2,7 @@
 import { PlusOutlined } from "@ant-design/icons";
 import { Button, Form, Modal, Select, Space, Table, Tag } from "antd";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
 import { dateTime, money, PO_STATUS } from "@/app/lib/pif/labels";
@@ -15,7 +15,8 @@ export default function PoListPage() {
   const router = useRouter();
   const { has } = useRoles("purchasing");
   const { byId } = useSuppliers();
-  const [status, setStatus] = useState<string>();
+  const sp = useSearchParams();
+  const [status, setStatus] = useState<string | undefined>(sp.get("status") || undefined);
   const [supplierId, setSupplierId] = useState<string>();
   const { data, loading } = useLoad<any[]>(
     () => (api.ready ? api.purchasing.get("/pos", { params: { status, supplierId } }) : null),

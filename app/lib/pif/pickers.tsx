@@ -78,7 +78,7 @@ export function useProductUnits(proId?: string) {
   const api = usePif();
   const [units, setUnits] = useState<{ unitName: string; unitNum: number }[]>([]);
   useEffect(() => {
-    if (!proId || !api.ready) return setUnits([]);
+    if (!proId) return setUnits([]); // ข้อมูลสินค้าของ core เปิดอ่านได้ไม่ต้อง login (หน้าผู้แทนใช้ด้วย)
     api.core
       .get(`/api/product-unit/products/${encodeURIComponent(proId)}`)
       .then((r) => setUnits((r.data || []).map((u: any) => ({ unitName: u.unitName, unitNum: Number(u.unitNum) || 1 }))))
@@ -94,7 +94,7 @@ export function useProductNames(proIds: string[]) {
   const key = Array.from(new Set(proIds.filter(Boolean))).sort().join("|");
   const [names, setNames] = useState<Record<string, string>>({});
   useEffect(() => {
-    if (!key || !api.ready) return;
+    if (!key) return;
     const ids = key.split("|");
     const missing = ids.filter((id) => !(id in nameCache));
     Promise.all(
