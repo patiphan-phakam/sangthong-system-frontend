@@ -1,12 +1,13 @@
 "use client";
-import { ArrowLeftOutlined } from "@ant-design/icons";
+import { ArrowLeftOutlined, PrinterOutlined } from "@ant-design/icons";
 import { Alert, Button, Descriptions, Form, Input, InputNumber, message, Modal, Space, Spin, Switch, Table, Tabs, Tag, Timeline, Typography } from "antd";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
 import { dateTime, day, money, PO_STATUS, qty } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
+import { Photos } from "@/app/lib/pif/returns-ui";
 import { useProductNames, useSuppliers } from "@/app/lib/pif/pickers";
 import { fromApiLines, LinesEditor, toApiLines } from "../components/lines-editor";
 import { ReceiveDrawer, remaining } from "../components/receive-drawer";
@@ -34,6 +35,8 @@ function askReason(title: string, onOk: (reason: string) => Promise<any>) {
   });
 }
 
+const PHOTO_KIND: Record<string, string> = { invoice: "Invoice / ใบส่งของ", product: "สินค้า", location: "จุดวาง", reject: "ของที่ไม่รับ", other: "อื่น ๆ" };
+
 export default function PoDetailPage() {
   const { poid } = useParams() as { poid: string };
   const api = usePif();
@@ -42,7 +45,8 @@ export default function PoDetailPage() {
   const names = useProductNames((po?.lines || []).map((l: any) => l.proId));
   const { byId: supById } = useSuppliers();
   const reps = (supById[po?.supplierId]?.departments || []).filter((d) => !po?.departmentId || d.id === po.departmentId).flatMap((d) => d.reps);
-  const [receiveOpen, setReceiveOpen] = useState(false);
+  const sp = useSearchParams();
+  const [receiveOpen, setReceiveOpen] = useState(sp.get("receive") === "1"); // มาจากรับของไม่มี PO
   const [rejectOpen, setRejectOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [editForm] = Form.useForm();
@@ -108,9 +112,10 @@ export default function PoDetailPage() {
             <Link href="/page/purchasing/pos"><ArrowLeftOutlined /></Link>
             {po.no}
             <Tag color={PO_STATUS[st]?.color}>{PO_STATUS[st]?.label || st}</Tag>
+            {po.isRetro && <Tag color="volcano">ไม่มี PO</Tag>}
           </Space>
         }
-        extra={<Space wrap>{buttons}</Space>}
+        extra={<Space wrap>{buttons}<Link href={`/print/po/${po.id}`} target="_blank"><Button icon={<PrinterOutlined />}>พิมพ์ / PDF</Button></Link></Space>}
       >
         <Descriptions size="small" column={{ xs: 1, md: 3 }}>
           <Descriptions.Item label="ผู้ขาย">{po.supplier ? `${po.supplier.code} · ${po.supplier.name}` : po.supplierId}</Descriptions.Item>
@@ -130,6 +135,7 @@ export default function PoDetailPage() {
           <Descriptions.Item label="ยอดสุทธิ (ก่อน VAT)"><b>{money(po.totals?.total)}</b></Descriptions.Item>
           {po.approvedBy && <Descriptions.Item label="อนุมัติโดย">{po.approvedBy} · {dateTime(po.approvedAt)}</Descriptions.Item>}
           {po.closeReason && <Descriptions.Item label="เหตุผลปิด/ยกเลิก">{po.closeReason}</Descriptions.Item>}
+          {po.isRetro && <Descriptions.Item label="รับของไม่มี PO">{po.retroReason}{po.retroNote ? ` — ${po.retroNote}` : ""}</Descriptions.Item>}
         </Descriptions>
         {st === "pending_approval" && !has("approver") && <Alert type="info" showIcon message="รอผู้อนุมัติ" style={{ marginTop: 8 }} />}
       </PageCard>
@@ -239,6 +245,18 @@ export default function PoDetailPage() {
               key: "rounds",
               label: `ต่อรองกับผู้แทน (${po.rounds?.length || 0} รอบ)`,
               children: <RepRounds po={po} names={names} reps={reps} canEdit={has("buyer", "approver", "rep_confirm")} onChanged={reload} />,
+            },
+            {
+              key: "photos",
+              label: `รูปแนบ (${po.attachments?.length || 0})`,
+              children: po.attachments?.length ? (
+                <Space direction="vertical">
+                  {Object.entries(PHOTO_KIND).map(([k, label]) => {
+                    const ids = po.attachments.filter((x: any) => x.kind === k).map((x: any) => x.storageKey);
+                    return ids.length ? <div key={k}><Typography.Text strong>{label}</Typography.Text><Photos ids={ids} size={80} service="purchasing" /></div> : null;
+                  })}
+                </Space>
+              ) : <Typography.Text type="secondary">ยังไม่มีรูป — แนบได้ตอนรับสินค้า / ไม่รับ</Typography.Text>,
             },
             {
               key: "history",

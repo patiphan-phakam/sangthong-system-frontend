@@ -6,6 +6,7 @@ import dayjs from "dayjs";
 import { useMemo, useState } from "react";
 import { run, useLoad, usePif } from "@/app/lib/pif/api";
 import { money, qty } from "@/app/lib/pif/labels";
+import { PhotoUpload } from "@/app/lib/pif/returns-ui";
 
 export function remaining(l: any) {
   return l.closed ? 0 : Math.max(0, Number(l.qtyBase) + Number(l.freeBase) - Number(l.receivedBase));
@@ -84,6 +85,11 @@ export function ReceiveDrawer({
           };
         })
         .filter((x: any) => x.qtyBase > 0 || x.closeRest),
+      photos: [
+        ...(v.photoInvoice || []).map((fileId: string) => ({ fileId, kind: "invoice" })),
+        ...(v.photoProduct || []).map((fileId: string) => ({ fileId, kind: "product" })),
+        ...(v.photoLocation || []).map((fileId: string) => ({ fileId, kind: "location" })),
+      ],
     };
     if (!body.lines.length) return;
     setSaving(true);
@@ -215,6 +221,11 @@ export function ReceiveDrawer({
             },
           ]}
         />
+        <Space wrap align="start" style={{ marginTop: 12 }}>
+          <Form.Item name="photoInvoice" label="รูป Invoice / ใบส่งของ"><PhotoUpload service="purchasing" /></Form.Item>
+          <Form.Item name="photoProduct" label="รูปสินค้า"><PhotoUpload service="purchasing" /></Form.Item>
+          <Form.Item name="photoLocation" label="รูปจุดวาง"><PhotoUpload service="purchasing" /></Form.Item>
+        </Space>
       </Form>
     </Drawer>
   );

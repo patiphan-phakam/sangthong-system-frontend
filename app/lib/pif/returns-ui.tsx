@@ -56,34 +56,35 @@ export const WHY: Record<string, string> = { cn_pct: "CN หัก %", over_limi
 
 export const tag = (map: Record<string, [string, string]>, k: string) => <Tag color={map[k]?.[1]}>{map[k]?.[0] || k}</Tag>;
 
-// รูปจาก service returns ต้องแนบ token — โหลดเป็น blob แล้วแสดง
-export function AuthImage({ id, size = 64 }: { id: string; size?: number }) {
+// รูปจาก service (returns / purchasing) ต้องแนบ token — โหลดเป็น blob แล้วแสดง
+type FileService = "returns" | "purchasing";
+export function AuthImage({ id, size = 64, service = "returns" }: { id: string; size?: number; service?: FileService }) {
   const api = usePif();
   const [src, setSrc] = useState<string>();
   useEffect(() => {
     if (!api.ready || !id) return;
     let url: string | undefined;
-    api.returns.get(`/files/${id}`, { responseType: "blob" }).then((r) => {
+    api[service].get(`/files/${id}`, { responseType: "blob" }).then((r) => {
       url = URL.createObjectURL(r.data);
       setSrc(url);
     }).catch(() => setSrc(undefined));
     return () => { if (url) URL.revokeObjectURL(url); };
-  }, [id, api]);
+  }, [id, api, service]);
   if (!src) return <div style={{ width: size, height: size, background: "#f5f5f5", display: "inline-flex", alignItems: "center", justifyContent: "center" }}><Spin size="small" /></div>;
   return <Image src={src} width={size} height={size} style={{ objectFit: "cover", borderRadius: 4 }} alt="" />;
 }
 
-export function Photos({ ids, size }: { ids?: string[]; size?: number }) {
+export function Photos({ ids, size, service }: { ids?: string[]; size?: number; service?: FileService }) {
   if (!ids?.length) return null;
   return (
     <Image.PreviewGroup>
-      <Space size={4} wrap>{ids.map((i) => <AuthImage key={i} id={i} size={size} />)}</Space>
+      <Space size={4} wrap>{ids.map((i) => <AuthImage key={i} id={i} size={size} service={service} />)}</Space>
     </Image.PreviewGroup>
   );
 }
 
 // เลือก/ถ่ายรูปหลายรูป → อัปโหลดทันที คืน id
-export function PhotoUpload({ value = [], onChange, label = "ถ่ายรูป / เลือกรูป" }: { value?: string[]; onChange?: (ids: string[]) => void; label?: string }) {
+export function PhotoUpload({ value = [], onChange, label = "ถ่ายรูป / เลือกรูป", service = "returns" }: { value?: string[]; onChange?: (ids: string[]) => void; label?: string; service?: FileService }) {
   const api = usePif();
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -95,7 +96,7 @@ export function PhotoUpload({ value = [], onChange, label = "ถ่ายรู�
       const fd = new FormData();
       fd.append("file", f);
       try {
-        const r = await api.returns.post("/files", fd, { headers: { "Content-Type": "multipart/form-data" } });
+        const r = await api[service].post("/files", fd, { headers: { "Content-Type": "multipart/form-data" } });
         out.push(r.data.id);
       } catch (e: any) {
         message.error(e?.response?.data?.message || "อัปโหลดรูปไม่ได้");
@@ -109,7 +110,7 @@ export function PhotoUpload({ value = [], onChange, label = "ถ่ายรู�
     <Space wrap align="start">
       {value.map((id) => (
         <div key={id} style={{ position: "relative" }}>
-          <AuthImage id={id} size={64} />
+          <AuthImage id={id} size={64} service={service} />
           <Button size="small" danger type="primary" shape="circle" icon={<DeleteOutlined />} style={{ position: "absolute", top: -8, right: -8 }} onClick={() => onChange?.(value.filter((x) => x !== id))} />
         </div>
       ))}

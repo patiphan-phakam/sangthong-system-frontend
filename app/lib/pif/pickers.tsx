@@ -73,6 +73,37 @@ export function ProductPicker({
   );
 }
 
+// เลือกสินค้าหลายตัว (เช่น สินค้าในโปร)
+export function ProductMultiPicker({ value = [], onChange, style }: { value?: string[]; onChange?: (ids: string[]) => void; style?: React.CSSProperties }) {
+  const api = usePif();
+  const [opts, setOpts] = useState<ProductOption[]>([]);
+  const [busy, setBusy] = useState(false);
+  const timer = useRef<any>(null);
+  const names = useProductNames(value);
+  const onSearch = (text: string) => {
+    clearTimeout(timer.current);
+    if (!text || text.trim().length < 2) return;
+    timer.current = setTimeout(async () => {
+      setBusy(true);
+      try {
+        setOpts(await searchProducts(api.core, text.trim()));
+      } catch {
+        setOpts([]);
+      }
+      setBusy(false);
+    }, 300);
+  };
+  const options = useMemo(() => {
+    const list = opts.map((p) => ({ value: p.proId, label: `${p.proId} · ${p.nameThai}` }));
+    for (const v of value) if (!list.some((o) => o.value === v)) list.push({ value: v, label: `${v} · ${names[v] || ""}` });
+    return list;
+  }, [opts, value, names]);
+  return (
+    <Select mode="multiple" showSearch value={value} filterOption={false} onSearch={onSearch} placeholder="พิมพ์ชื่อ / รหัส / บาร์โค้ดสินค้า"
+      notFoundContent={busy ? <Spin size="small" /> : "พิมพ์อย่างน้อย 2 ตัวอักษร"} options={options} style={style || { width: "100%" }} onChange={(v) => onChange?.(v)} />
+  );
+}
+
 // หน่วยของสินค้า (จาก core) — ใช้เลือกหน่วยซื้อ + ตัวคูณเป็นหน่วยย่อย
 export function useProductUnits(proId?: string) {
   const api = usePif();

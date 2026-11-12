@@ -1,5 +1,5 @@
 "use client";
-import { PlusOutlined } from "@ant-design/icons";
+import { InboxOutlined, PlusOutlined } from "@ant-design/icons";
 import { Button, Form, Modal, Select, Space, Table, Tag } from "antd";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -9,6 +9,7 @@ import { dateTime, money, PO_STATUS } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { SupplierSelect, useSuppliers } from "@/app/lib/pif/pickers";
 import { LinesEditor, toApiLines } from "./components/lines-editor";
+import { RetroModal } from "./components/retro-modal";
 
 export default function PoListPage() {
   const api = usePif();
@@ -24,6 +25,7 @@ export default function PoListPage() {
   );
 
   const [open, setOpen] = useState(false);
+  const [retroOpen, setRetroOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form] = Form.useForm();
   const formSupplier = Form.useWatch("supplierId", form);
@@ -48,11 +50,14 @@ export default function PoListPage() {
       <PageCard
         title="ใบสั่งซื้อ (PO)"
         extra={
-          has("buyer", "approver") && (
-            <Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>
-              สร้าง PO
-            </Button>
-          )
+          <Space wrap>
+            {has("receiver", "buyer", "approver") && <Button icon={<InboxOutlined />} onClick={() => setRetroOpen(true)}>รับของที่ไม่มี PO</Button>}
+            {has("buyer", "approver") && (
+              <Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>
+                สร้าง PO
+              </Button>
+            )}
+          </Space>
         }
       >
         <Space wrap>
@@ -74,7 +79,7 @@ export default function PoListPage() {
           dataSource={data || []}
           pagination={{ pageSize: 20 }}
           columns={[
-            { title: "เลขที่", dataIndex: "no", render: (v, r: any) => <Link href={`/page/purchasing/pos/${r.id}`}>{v}</Link> },
+            { title: "เลขที่", dataIndex: "no", render: (v, r: any) => <><Link href={`/page/purchasing/pos/${r.id}`}>{v}</Link>{r.isRetro && <Tag color="volcano" style={{ marginLeft: 4 }}>ไม่มี PO</Tag>}</> },
             { title: "ผู้ขาย", render: (_, r: any) => (r.supplier ? `${r.supplier.code} · ${r.supplier.name}` : byId[r.supplierId]?.name) },
             { title: "สถานะ", dataIndex: "status", render: (v) => <Tag color={PO_STATUS[v]?.color}>{PO_STATUS[v]?.label || v}</Tag> },
             { title: "รายการ", render: (_, r: any) => r.lines?.length ?? 0, align: "right" },
@@ -85,6 +90,7 @@ export default function PoListPage() {
         />
       </PageCard>
 
+      <RetroModal open={retroOpen} onClose={() => setRetroOpen(false)} />
       <Modal
         title="สร้างใบสั่งซื้อ"
         open={open}

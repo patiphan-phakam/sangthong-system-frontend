@@ -2,6 +2,7 @@
 // ไม่รับ / ตีกลับ ตอนของมาส่ง — ไม่เข้าสต๊อก ไม่ตั้งหนี้; เลือกให้ผู้แทนส่งใหม่ หรือปิดยอดค้าง
 import { Button, Drawer, Form, Input, InputNumber, Radio, Select, Space, Switch, Table, Typography } from "antd";
 import { useMemo, useState } from "react";
+import { PhotoUpload } from "@/app/lib/pif/returns-ui";
 import { run, useLoad, usePif } from "@/app/lib/pif/api";
 import { qty } from "@/app/lib/pif/labels";
 import { remaining } from "./receive-drawer";
@@ -32,6 +33,7 @@ export function RejectDrawer({
     const body = {
       whole: !!v.whole,
       invoiceNo: v.invoiceNo,
+      photos: (v.photos || []).map((fileId: string) => ({ fileId, kind: "reject" })),
       lines: lines
         .map((l: any) => {
           const x = v.lines?.[l.id] || {};
@@ -144,6 +146,7 @@ export function RejectDrawer({
             ]}
           />
         )}
+        <Form.Item name="photos" label="รูปของที่ไม่รับ / ใบส่งของ" style={{ marginTop: 12 }}><PhotoUpload service="purchasing" /></Form.Item>
       </Form>
     </Drawer>
   );
