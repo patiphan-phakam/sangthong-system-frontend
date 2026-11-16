@@ -1,0 +1,10 @@
+# กันไฟล์เครื่อง dev หลุดเข้า image — โดยเฉพาะ .env.local (ชี้ localhost) ซึ่ง Next อ่านตอน build แล้วฝังลงในโค้ดฝั่งเบราว์เซอร์
+.env
+.env.*
+node_modules
+.next
+.git
+.gitignore
+.DS_Store
+**/.DS_Store
+npm-debug.log
