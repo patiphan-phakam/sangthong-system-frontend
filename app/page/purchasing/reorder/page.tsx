@@ -156,11 +156,9 @@ export default function ReorderPage() {
           size="small"
           pagination={{ pageSize: 50 }}
           rowSelection={has("buyer", "approver") ? { selectedRowKeys: selected, onChange: (k) => setSelected(k as string[]) } : undefined}
-          scroll={{ x: 1250 }}
           columns={[
             {
               title: "สินค้า",
-              width: 230,
               render: (_, r: any) => (
                 <>
                   <div>{r.atRop && <Tag color={r.alert === "follow_up" ? "volcano" : r.alert === "paused" ? "gold" : "red"}>{r.alert === "follow_up" ? "ตามผู้แทน" : r.alert === "paused" ? "รอของ (มี PO)" : "ถึงจุดสั่ง"}</Tag>}{names[r.proId] || r.proId}</div>
@@ -170,22 +168,29 @@ export default function ReorderPage() {
                 </>
               ),
             },
-            { title: "ขาย/เดือน", width: 90, align: "right", render: (_, r: any) => qty(r.avgMonthly) },
             {
-              title: "12 เดือน",
-              width: 110,
+              title: "ยอดขาย",
               render: (_, r: any) => (
-                <Space size={4}>
-                  <Bars months={r.months12} />
-                  {r.trend === "up" ? <Tooltip title={`+${r.trendPct}% เทียบปีก่อน`}><RiseOutlined style={{ color: "#389e0d" }} /></Tooltip> : r.trend === "down" ? <Tooltip title={`${r.trendPct}% เทียบปีก่อน`}><FallOutlined style={{ color: "#cf1322" }} /></Tooltip> : r.trend === "flat" ? <Typography.Text type="secondary">≈</Typography.Text> : null}
-                </Space>
+                <>
+                  <div><b>{qty(r.avgMonthly)}</b> /เดือน</div>
+                  <Space size={4}>
+                    <Bars months={r.months12} />
+                    {r.trend === "up" ? <Tooltip title={`+${r.trendPct}% เทียบปีก่อน`}><RiseOutlined style={{ color: "#389e0d" }} /></Tooltip> : r.trend === "down" ? <Tooltip title={`${r.trendPct}% เทียบปีก่อน`}><FallOutlined style={{ color: "#cf1322" }} /></Tooltip> : r.trend === "flat" ? <Typography.Text type="secondary">≈</Typography.Text> : null}
+                  </Space>
+                </>
               ),
             },
-            { title: "ขายได้ / ROP", width: 110, align: "right", render: (_, r: any) => <><b style={{ color: r.atRop ? "#cf1322" : undefined }}>{qty(r.sellable)}</b> / {qty(r.rop)}</> },
-            { title: "หมดใน", width: 100, render: (_, r: any) => (r.daysLeft === null ? "-" : <>{r.daysLeft} วัน<div style={{ fontSize: 12, color: "#888" }}>{day(r.runOutDate)}</div></>) },
+            {
+              title: "สต๊อก",
+              render: (_, r: any) => (
+                <>
+                  <div>ขายได้ <b style={{ color: r.atRop ? "#cf1322" : undefined }}>{qty(r.sellable)}</b> / ROP {qty(r.rop)}</div>
+                  <div style={{ fontSize: 12, color: "#888" }}>{r.daysLeft === null ? "หมดใน -" : `หมดใน ${r.daysLeft} วัน (${day(r.runOutDate)})`}</div>
+                </>
+              ),
+            },
             {
               title: "ค้างรับ",
-              width: 110,
               render: (_, r: any) =>
                 r.onOrder ? (
                   <>
@@ -195,29 +200,22 @@ export default function ReorderPage() {
                 ) : "-",
             },
             {
-              title: "สั่ง (หน่วยซื้อ)",
-              width: 150,
+              title: "สั่ง (หน่วยซื้อ) / ราคา",
               render: (_, r: any) => (
-                <InputNumber min={0} size="small" value={val(r).qty} onChange={(v) => setEdits((e) => ({ ...e, [r.proId]: { ...e[r.proId], qty: v ?? 0 } }))} addonAfter={r.purchaseUnit?.name || "?"} style={{ width: 140 }} />
-              ),
-            },
-            {
-              title: "ราคา/หน่วยซื้อ",
-              width: 120,
-              render: (_, r: any) => (
-                <Tooltip title={r.lastPrice ? `ซื้อล่าสุด ${money(r.lastPrice.price)}/${r.lastPrice.unitName} (${day(r.lastPrice.at)})` : "ยังไม่มีราคาซื้อล่าสุด"}>
-                  <InputNumber min={0} size="small" value={val(r).price} onChange={(v) => setEdits((e) => ({ ...e, [r.proId]: { ...e[r.proId], price: v ?? 0 } }))} style={{ width: 110 }} />
-                </Tooltip>
+                <Space direction="vertical" size={4} style={{ width: "100%" }}>
+                  <InputNumber min={0} size="small" value={val(r).qty} onChange={(v) => setEdits((e) => ({ ...e, [r.proId]: { ...e[r.proId], qty: v ?? 0 } }))} addonAfter={r.purchaseUnit?.name || "?"} style={{ width: "100%", minWidth: 120 }} />
+                  <Tooltip title={r.lastPrice ? `ซื้อล่าสุด ${money(r.lastPrice.price)}/${r.lastPrice.unitName} (${day(r.lastPrice.at)})` : "ยังไม่มีราคาซื้อล่าสุด"}>
+                    <InputNumber min={0} size="small" value={val(r).price} onChange={(v) => setEdits((e) => ({ ...e, [r.proId]: { ...e[r.proId], price: v ?? 0 } }))} addonBefore="ราคา" style={{ width: "100%", minWidth: 120 }} />
+                  </Tooltip>
+                </Space>
               ),
             },
             {
               title: "ดีล",
-              width: 90,
               render: (_, r: any) => (r.deals ? <Tag color="green">{r.deals} ดีล</Tag> : <Typography.Text type="secondary">-</Typography.Text>),
             },
             {
               title: "",
-              width: 80,
               render: (_, r: any) => (
                 <Space size={0}>
                   <Tooltip title="ดูรายเดือน"><Button type="text" size="small" icon={<LineChartOutlined />} onClick={() => setDetail({ ...r, name: names[r.proId] })} /></Tooltip>

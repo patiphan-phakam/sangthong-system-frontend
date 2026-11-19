@@ -7,6 +7,7 @@ import { useState } from "react";
 import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
 import { dateTime, day, money, PO_STATUS, qty } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
+import { MonthBars } from "@/app/lib/pif/month-bars";
 import { Photos } from "@/app/lib/pif/returns-ui";
 import { useProductNames, useSuppliers } from "@/app/lib/pif/pickers";
 import { fromApiLines, LinesEditor, toApiLines } from "../components/lines-editor";
@@ -53,9 +54,22 @@ export default function PoDetailPage() {
   const [cashOpen, setCashOpen] = useState(false);
   const [cashForm] = Form.useForm();
 
+  const { data: settings } = useLoad<any>(() => (api.ready ? api.purchasing.get("/settings") : null), [api]);
+  // ข้อมูลประกอบการตัดสินใจ: ยอดขายเฉลี่ย/เดือน + สต๊อก + ค้างรับ ของสินค้าในใบนี้ (ใช้ข้อมูลเดียวกับหน้าถึงจุดสั่งซื้อ)
+  const proIdsKey = Array.from(new Set((po?.lines || []).map((l: any) => l.proId))).join(",");
+  const { data: ctx } = useLoad<any>(() => (api.ready && proIdsKey ? api.purchasing.get("/reorder", { params: { proIds: proIdsKey } }) : null), [api, proIdsKey]);
+
   if (!po) return <Spin spinning={loading} size="large"><div style={{ height: 300 }} /></Spin>;
 
   const st = po.status as string;
+  const repFlow = (settings?.rep_flow as string) || "merged";
+  const approvalMode = (settings?.approval_mode as string) || "self";
+  const receivable = repFlow === "skip" ? ["approved", ...RECEIVABLE] : RECEIVABLE;
+  const poTotal = Number(po.totals?.total || 0);
+  const autoOnSubmit =
+    approvalMode === "none" ||
+    ((approvalMode === "self" || approvalMode === "limit") && has("approver")) ||
+    (approvalMode === "limit" && settings?.auto_approve_limit && poTotal <= Number(settings.auto_approve_limit));
   const anyReceived = po.lines.some((l: any) => Number(l.receivedBase) > 0);
   const act = (path: string, ok: string, body?: any) => run(api.purchasing.post(`/pos/${poid}/${path}`, body), ok).then((r) => r && reload());
 
@@ -66,7 +80,13 @@ export default function PoDetailPage() {
       </Button>
     ),
     st === "draft" && has("buyer", "approver") && (
-      <Button key="submit" type="primary" onClick={() => act("submit", "ส่งอนุมัติแล้ว")}>ส่งอนุมัติ</Button>
+      <Button
+        key="submit"
+        type="primary"
+        onClick={() => run<any>(api.purchasing.post(`/pos/${poid}/submit`), "ส่งอนุมัติแล้ว").then((r) => { if (r?.autoApproved) message.success(`อนุมัติให้แล้ว (${r.autoReason})`); if (r) reload(); })}
+      >
+        {autoOnSubmit ? "บันทึกและอนุมัติ" : "ส่งอนุมัติ"}
+      </Button>
     ),
     st === "pending_approval" && has("approver") && (
       <Button key="approve" type="primary" onClick={() => act("approve", "อนุมัติแล้ว")}>อนุมัติ</Button>
@@ -74,16 +94,23 @@ export default function PoDetailPage() {
     st === "pending_approval" && has("approver") && (
       <Button key="back" onClick={() => askReason("ตีกลับเป็นร่าง", (reason) => act("return-to-draft", "ตีกลับเป็นร่างแล้ว", { reason }))}>ตีกลับเป็นร่าง</Button>
     ),
-    st === "approved" && has("buyer", "approver") && (
-      <Button key="send" type="primary" onClick={() => act("send", "บันทึกส่งผู้แทนแล้ว")}>ส่งผู้แทนแล้ว</Button>
+    st === "approved" && repFlow === "merged" && has("approver") && (
+      <Button key="send-agree" type="primary" onClick={() => run<any>(api.purchasing.post(`/pos/${poid}/send-agree`), "ส่งผู้แทนและยืนยันข้อตกลงแล้ว").then((r) => { if (r?.warning) Modal.warning({ title: "ยอดหลังตกลงสูงกว่าที่อนุมัติ", content: r.warning }); if (r) reload(); })}>
+        ส่งผู้แทนและยืนยันข้อตกลง
+      </Button>
+    ),
+    st === "approved" && repFlow !== "skip" && has("buyer", "approver") && (
+      <Button key="send" type={repFlow === "merged" ? "default" : "primary"} onClick={() => act("send", "บันทึกส่งผู้แทนแล้ว")}>
+        {repFlow === "merged" ? "ส่งผู้แทน (รอผู้แทนตอบ)" : "ส่งผู้แทนแล้ว"}
+      </Button>
     ),
     ["sent", "replied"].includes(st) && has("rep_confirm", "approver") && (
       <Button key="agree" onClick={() => run<any>(api.purchasing.post(`/pos/${poid}/agree`), "ยืนยันข้อตกลงแล้ว").then((r) => { if (r?.warning) Modal.warning({ title: "ยอดหลังตกลงสูงกว่าที่อนุมัติ", content: r.warning }); if (r) reload(); })}>ยืนยันข้อตกลงกับผู้แทน</Button>
     ),
-    RECEIVABLE.includes(st) && has("receiver", "approver") && (
+    receivable.includes(st) && has("receiver", "approver") && (
       <Button key="receive" type="primary" onClick={() => setReceiveOpen(true)}>รับสินค้า</Button>
     ),
-    RECEIVABLE.includes(st) && has("receiver", "approver") && (
+    receivable.includes(st) && has("receiver", "approver") && (
       <Button key="reject" danger onClick={() => setRejectOpen(true)}>ไม่รับ / ตีกลับ</Button>
     ),
     !["partially_received", "fully_received", "closed", "cancelled"].includes(st) && !anyReceived && has("buyer", "approver") && (
@@ -140,6 +167,10 @@ export default function PoDetailPage() {
         {st === "pending_approval" && !has("approver") && <Alert type="info" showIcon message="รอผู้อนุมัติ" style={{ marginTop: 8 }} />}
       </PageCard>
 
+      <PageCard title="ข้อมูลประกอบการตัดสินใจ">
+        <DecisionPanel po={po} ctx={ctx} names={names} st={st} />
+      </PageCard>
+
       <PageCard title="รายการสินค้า">
         <Table
           rowKey="id"
@@ -165,7 +196,7 @@ export default function PoDetailPage() {
             {
               title: "",
               render: (_, l: any) =>
-                RECEIVABLE.includes(st) && !l.closed && remaining(l) > 0 && has("buyer", "approver") ? (
+                receivable.includes(st) && !l.closed && remaining(l) > 0 && has("buyer", "approver") ? (
                   <Button size="small" type="link" danger onClick={() => askReason(`ปิดยอดค้าง ${names[l.proId] || l.proId}`, (reason) => act(`lines/${l.id}/close`, "ปิดยอดค้างแล้ว", { reason }))}>
                     ปิดยอดค้าง
                   </Button>
@@ -297,6 +328,61 @@ export default function PoDetailPage() {
           </Form.Item>
         </Form>
       </Modal>
+    </div>
+  );
+}
+
+// ยอดขายเฉลี่ย/เดือน (เฉลี่ย 6 เดือนเต็มล่าสุด) เทียบจำนวนที่สั่งในใบนี้ — ให้ผู้อนุมัติเห็นว่าควรอนุมัติหรือไม่
+function DecisionPanel({ po, ctx, names, st }: { po: any; ctx: any; names: Record<string, string>; st: string }) {
+  const rows: any[] = ctx?.rows || [];
+  if (!ctx) return <Typography.Text type="secondary">กำลังโหลดข้อมูลยอดขาย…</Typography.Text>;
+  const thisOpen = !["draft", "pending_approval", "cancelled", "closed", "fully_received"].includes(st);
+  const data = (po.lines as any[]).map((l) => {
+    const r = rows.find((x) => x.proId === l.proId);
+    const orderBase = Number(l.qtyBase) + Number(l.freeBase);
+    const thisRemain = l.closed ? 0 : Math.max(0, orderBase - Number(l.receivedBase));
+    const otherOnOrder = r ? Math.max(0, r.onOrder - (thisOpen ? thisRemain : 0)) : 0;
+    const avg = r?.avgMonthly || 0;
+    const coverAfter = avg > 0 ? Math.round((((r?.sellable || 0) + otherOnOrder + thisRemain) / avg) * 10) / 10 : null;
+    return { l, r, orderBase, avg, coverAfter, otherOnOrder };
+  });
+  const noSales = data.every((d) => !d.avg);
+  return (
+    <div>
+      {noSales && (
+        <Alert type="warning" showIcon style={{ marginBottom: 8 }} message="ยังไม่เห็นยอดขายของสินค้าในใบนี้" description={`ยอดขายซิงก์จาก core ล่าสุด: ${ctx.syncedAt ? dateTime(ctx.syncedAt) : "ยังไม่เคยซิงก์"} — ถ้ายังไม่เคยซิงก์ ให้กด "ดึงยอดขายใหม่" ที่หน้าถึงจุดสั่งซื้อ`} />
+      )}
+      <Table
+        rowKey={(d: any) => d.l.id}
+        size="small"
+        pagination={false}
+        dataSource={data}
+        columns={[
+          { title: "สินค้า", render: (_, d: any) => <><div>{names[d.l.proId] || "…"}</div><Typography.Text type="secondary">{d.l.proId}</Typography.Text></> },
+          {
+            title: "ขายเฉลี่ย/เดือน (6 เดือน)",
+            align: "right",
+            render: (_, d: any) => (d.r ? <><b>{qty(d.avg / d.l.unitNum)}</b> {d.l.unitName}<div><Typography.Text type="secondary">{qty(d.avg)} หน่วยย่อย{d.r.trend === "up" ? " ▲" : d.r.trend === "down" ? " ▼" : ""}</Typography.Text></div></> : "-"),
+          },
+          {
+            title: "6 เดือนล่าสุด",
+            width: 220,
+            render: (_, d: any) => (d.r ? <MonthBars height={64} data={(d.r.months12 as any[]).slice(-6).map((m) => ({ month: m.month, total: m.qtyBase / d.l.unitNum, tip: `${m.month}: ${qty(m.qtyBase / d.l.unitNum)} ${d.l.unitName}` }))} /> : "-"),
+          },
+          { title: "สต๊อกขายได้", align: "right", render: (_, d: any) => (d.r ? <>{qty(d.r.sellable / d.l.unitNum)} {d.l.unitName}</> : "-") },
+          { title: "ค้างรับจาก PO อื่น", align: "right", render: (_, d: any) => (d.r ? <>{qty(d.otherOnOrder / d.l.unitNum)} {d.l.unitName}</> : "-") },
+          { title: "พอขายอีก", align: "right", render: (_, d: any) => (d.r?.daysLeft != null ? `${d.r.daysLeft} วัน` : "-") },
+          { title: "สั่งใบนี้ (รวมแถม)", align: "right", render: (_, d: any) => <>{qty(d.orderBase / d.l.unitNum)} {d.l.unitName}</> },
+          {
+            title: "ถ้ารับครบ จะพอขาย",
+            align: "right",
+            render: (_, d: any) => (d.coverAfter === null ? "-" : <Tag color={d.coverAfter > 6 ? "red" : d.coverAfter > 3 ? "gold" : "green"}>{d.coverAfter} เดือน</Tag>),
+          },
+        ]}
+      />
+      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+        ค่าเฉลี่ยคิดจาก 6 เดือนเต็มล่าสุด (ไม่นับเดือนปัจจุบัน) · พอขาย &gt; 6 เดือน (แดง) = สั่งเกินที่ควร · ยอดขายซิงก์ล่าสุด {ctx.syncedAt ? dateTime(ctx.syncedAt) : "-"}
+      </Typography.Text>
     </div>
   );
 }

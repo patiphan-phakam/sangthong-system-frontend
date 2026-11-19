@@ -1,6 +1,6 @@
 "use client";
 // ตั้งค่าระบบจัดซื้อ (พี่แจ็ค) — ผู้ขาย/แผนก/หน่วยซื้อ อยู่ที่หน้าผู้ขาย; บทบาทผู้ใช้ตอนนี้ตั้งที่ env ของ service (รอเชื่อม Role/Module ของ core)
-import { Alert, Button, Card, Form, InputNumber, Modal, Radio, Space, Switch, Table, Typography } from "antd";
+import { Alert, Button, Card, Form, InputNumber, Modal, Radio, Select, Space, Switch, Table, Typography } from "antd";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
@@ -14,6 +14,7 @@ export default function PurchasingSettingsPage() {
   const [form] = Form.useForm();
   const [busy, setBusy] = useState(false);
   const autoOn = Form.useWatch("autoOn", form);
+  const approvalMode = Form.useWatch("approval_mode", form);
   const can = has("approver");
 
   useEffect(() => {
@@ -23,7 +24,7 @@ export default function PurchasingSettingsPage() {
   const save = async () => {
     const v = await form.validateFields().catch(() => null);
     if (!v) return;
-    const body = { po_auto_cancel_days: v.autoOn ? v.po_auto_cancel_days : null, reapprove_on_increase: !!v.reapprove_on_increase, promo_growth_pct: v.promo_growth_pct, promo_baseline_months: v.promo_baseline_months };
+    const body = { po_auto_cancel_days: v.autoOn ? v.po_auto_cancel_days : null, reapprove_on_increase: !!v.reapprove_on_increase, approval_mode: v.approval_mode, auto_approve_limit: v.approval_mode === "limit" ? v.auto_approve_limit : null, rep_flow: v.rep_flow, promo_growth_pct: v.promo_growth_pct, promo_baseline_months: v.promo_baseline_months };
     if (await run(api.purchasing.put("/settings", body), "บันทึกค่าตั้งแล้ว")) s.reload();
   };
   const runNow = async () => {
@@ -50,6 +51,37 @@ export default function PurchasingSettingsPage() {
             <Form.Item name="reapprove_on_increase" label="ยอดหลังตกลงกับผู้แทนสูงกว่าที่อนุมัติ" valuePropName="checked" extra="เปิด = ต้องให้ผู้อนุมัติเป็นคนยืนยันข้อตกลงเท่านั้น · ปิด = ผู้ยืนยันกดได้ ระบบเตือนและบันทึกประวัติ">
               <Switch checkedChildren="ต้องอนุมัติใหม่" unCheckedChildren="แค่เตือน" />
             </Form.Item>
+          </Card>
+          <Card size="small" title="ขั้นตอนอนุมัติและส่งต่อ" style={{ marginBottom: 12 }}>
+            <Form.Item name="approval_mode" label="การอนุมัติใบสั่งซื้อ">
+              <Select
+                style={{ maxWidth: 520 }}
+                options={[
+                  { value: "self", label: "ผู้อนุมัติสร้าง/ส่งเอง = อนุมัติในตัว (คนอื่นยังต้องรออนุมัติ)" },
+                  { value: "limit", label: "เหมือนข้างบน + ใบที่ยอดไม่เกินวงเงิน อนุมัติอัตโนมัติ" },
+                  { value: "always", label: "ทุกใบต้องรออนุมัติ (แบบเดิม)" },
+                  { value: "none", label: "ไม่ต้องอนุมัติ (ส่งแล้วถือว่าอนุมัติเลย)" },
+                ]}
+              />
+            </Form.Item>
+            {approvalMode === "limit" && (
+              <Form.Item name="auto_approve_limit" label="วงเงินอนุมัติอัตโนมัติ (บาท ก่อน VAT ต่อใบ)" rules={[{ required: true, type: "number", min: 1, message: "ใส่วงเงินมากกว่า 0" }]}>
+                <InputNumber min={1} style={{ width: 200 }} />
+              </Form.Item>
+            )}
+            <Form.Item name="rep_flow" label="การส่งผู้แทนและยืนยันข้อตกลง">
+              <Select
+                style={{ maxWidth: 520 }}
+                options={[
+                  { value: "merged", label: "ปุ่มเดียว: ส่งผู้แทนและยืนยันข้อตกลง (ยังมีปุ่มส่งอย่างเดียวถ้าต้องรอผู้แทนตอบ)" },
+                  { value: "full", label: "แยก 2 ปุ่ม: ส่งผู้แทน แล้วค่อยยืนยันข้อตกลง (แบบเดิม)" },
+                  { value: "skip", label: "ข้ามทั้งสองขั้น: อนุมัติแล้วรับของได้เลย" },
+                ]}
+              />
+            </Form.Item>
+            <Typography.Paragraph type="secondary" style={{ fontSize: 12, marginBottom: 0 }}>
+              ทุกการอนุมัติอัตโนมัติถูกบันทึกในประวัติการทำงานพร้อมเหตุผล (เช่น "ผู้อนุมัติสร้างเอง") · เปลี่ยนค่านี้มีผลกับใบที่ส่งหลังจากบันทึก
+            </Typography.Paragraph>
           </Card>
           <Card size="small" title="วิเคราะห์โปรโมชั่น" style={{ marginBottom: 12 }}>
             <Space wrap>
