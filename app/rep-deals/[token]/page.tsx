@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { dealBody, dealForm, DealFormFields, dealText } from "@/app/lib/pif/deal-form";
 import { dateTime } from "@/app/lib/pif/labels";
 import { useProductNames } from "@/app/lib/pif/pickers";
+import { RepProposalCard } from "@/app/lib/pif/rep-proposals";
 
 const api = axios.create({ baseURL: "/svc/purchasing/public" });
 const err = (e: any) => e?.response?.data?.message || "เกิดข้อผิดพลาด";
@@ -109,6 +110,7 @@ export default function RepDealsPage() {
           ]}
         />
       </Card>
+      <RepProposalCard token={token} proIds={data.proIds} names={names} />
       <Modal title={`${editing?.action === "edit" ? "ขอแก้ดีล" : "เสนอดีลใหม่"} · ${editing ? names[editing.proId] || editing.proId : ""}`} open={!!editing} width={860} okText="ส่งให้ร้านตรวจ" cancelText="ยกเลิก" onOk={save} onCancel={() => setEditing(null)} destroyOnClose>
         {editing && (
           <Form form={form} layout="vertical">

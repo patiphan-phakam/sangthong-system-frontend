@@ -8,6 +8,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { dateTime, money, PO_STATUS, qty } from "@/app/lib/pif/labels";
 import { ProductPicker, useProductNames } from "@/app/lib/pif/pickers";
+import { RepProposalCard } from "@/app/lib/pif/rep-proposals";
 
 const api = axios.create({ baseURL: "/svc/purchasing/public" });
 const err = (e: any) => e?.response?.data?.message || "เกิดข้อผิดพลาด";
@@ -138,6 +139,9 @@ export default function RepPage() {
           }))}
         />
       )}
+      <div style={{ marginTop: 12 }}>
+        <RepProposalCard token={token} poOptions={data.pos.map((p: any) => ({ id: p.id, no: p.no }))} proIds={Array.from(new Set(data.pos.flatMap((p: any) => p.lines.map((l: any) => l.proId)))) as string[]} names={names} />
+      </div>
     </div>
     </div>
   );

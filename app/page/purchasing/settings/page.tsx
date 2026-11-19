@@ -24,7 +24,7 @@ export default function PurchasingSettingsPage() {
   const save = async () => {
     const v = await form.validateFields().catch(() => null);
     if (!v) return;
-    const body = { po_auto_cancel_days: v.autoOn ? v.po_auto_cancel_days : null, reapprove_on_increase: !!v.reapprove_on_increase, approval_mode: v.approval_mode, auto_approve_limit: v.approval_mode === "limit" ? v.auto_approve_limit : null, rep_flow: v.rep_flow, promo_growth_pct: v.promo_growth_pct, promo_baseline_months: v.promo_baseline_months };
+    const body = { po_auto_cancel_days: v.autoOn ? v.po_auto_cancel_days : null, reapprove_on_increase: !!v.reapprove_on_increase, approval_mode: v.approval_mode, auto_approve_limit: v.approval_mode === "limit" ? v.auto_approve_limit : null, rep_flow: v.rep_flow, rep_stock_link_hours: v.rep_stock_link_hours, promo_growth_pct: v.promo_growth_pct, promo_baseline_months: v.promo_baseline_months };
     if (await run(api.purchasing.put("/settings", body), "บันทึกค่าตั้งแล้ว")) s.reload();
   };
   const runNow = async () => {
@@ -82,6 +82,11 @@ export default function PurchasingSettingsPage() {
             <Typography.Paragraph type="secondary" style={{ fontSize: 12, marginBottom: 0 }}>
               ทุกการอนุมัติอัตโนมัติถูกบันทึกในประวัติการทำงานพร้อมเหตุผล (เช่น "ผู้อนุมัติสร้างเอง") · เปลี่ยนค่านี้มีผลกับใบที่ส่งหลังจากบันทึก
             </Typography.Paragraph>
+          </Card>
+          <Card size="small" title="ลิงก์ให้ผู้แทน" style={{ marginBottom: 12 }}>
+            <Form.Item name="rep_stock_link_hours" label="อายุลิงก์ดูสต๊อก/ยอดขาย (ชั่วโมง)" extra="ค่าเริ่มต้นตอนออกลิงก์ (ตั้งเองรายลิงก์ได้ที่หน้าดีล) — ผู้แทนเห็นเฉพาะสถานะสต๊อกและยอดขายเฉลี่ยของสินค้าแผนกตัวเอง" rules={[{ required: true, type: "number", min: 1, max: 168 }]}>
+              <InputNumber min={1} max={168} style={{ width: 120 }} />
+            </Form.Item>
           </Card>
           <Card size="small" title="วิเคราะห์โปรโมชั่น" style={{ marginBottom: 12 }}>
             <Space wrap>

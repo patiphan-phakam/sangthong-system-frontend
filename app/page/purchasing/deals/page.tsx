@@ -1,13 +1,14 @@
 "use client";
 // ดีลและเงื่อนไขการค้า (spec 3.8): ดีลรายสินค้า · ดีลจากผู้แทน (ร้านตรวจก่อนใช้) · rebate
 import { CopyOutlined, EditOutlined, LinkOutlined, PlusOutlined } from "@ant-design/icons";
-import { Alert, Badge, Button, Card, DatePicker, Empty, Form, Input, InputNumber, message, Modal, Progress, Select, Space, Switch, Table, Tabs, Tag, Typography } from "antd";
+import { Alert, Badge, Button, Card, DatePicker, Empty, Form, Input, InputNumber, message, Modal, Progress, Radio, Select, Space, Switch, Table, Tabs, Tag, Typography } from "antd";
 import dayjs from "dayjs";
 import { useMemo, useState } from "react";
 import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
 import { dealBody, dealForm, DealFormFields, dealText } from "@/app/lib/pif/deal-form";
 import { dateTime, day, money } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
+import { AttachmentBox, AttachmentList, FilePicker, FileTags } from "@/app/lib/pif/attachments";
 import { ProductPicker, SupplierSelect, useProductNames, useSuppliers } from "@/app/lib/pif/pickers";
 
 const ACTION: Record<string, string> = { add: "เสนอดีลใหม่", edit: "ขอแก้ดีล", remove: "ขอยกเลิกดีล" };
@@ -22,9 +23,15 @@ export default function DealsPage() {
   const deals = useLoad<any[]>(() => (api.ready ? api.purchasing.get("/deals", { params: { all: 1, supplierId, proId } }) : null), [api, supplierId, proId]);
   const subs = useLoad<any[]>(() => (api.ready ? api.purchasing.get("/deal-submissions", { params: { status: "all" } }) : null), [api]);
   const rebates = useLoad<any[]>(() => (api.ready ? api.purchasing.get("/rebates") : null), [api]);
+  const proposals = useLoad<any[]>(() => (api.ready ? api.purchasing.get("/proposals") : null), [api]);
+  const pendingProposals = (proposals.data || []).filter((p) => p.status === "pending");
+  const [linkKind, setLinkKind] = useState<"deals" | "stock">("deals");
+  const [linkHours, setLinkHours] = useState<number | null>(null);
+  const [rbFiles, setRbFiles] = useState<{ id: string; mime: string; name: string }[]>([]);
   const names = useProductNames([
     ...(deals.data || []).flatMap((d) => [d.proId, ...d.frees.map((f: any) => f.proId)]),
     ...(subs.data || []).map((s) => s.proId),
+    ...(proposals.data || []).flatMap((p) => (Array.isArray(p.proIds) ? p.proIds : [])),
     ...(proId ? [proId] : []),
   ]);
 
@@ -75,16 +82,31 @@ export default function DealsPage() {
       },
     });
   };
+  const rejectProposal = (r: any) => {
+    let reason = "";
+    Modal.confirm({
+      title: "ไม่รับข้อเสนอนี้",
+      content: <Input.TextArea rows={3} placeholder="เหตุผล (บังคับ — ผู้แทนเห็น)" onChange={(e) => (reason = e.target.value)} />,
+      okText: "ไม่รับ",
+      okButtonProps: { danger: true },
+      cancelText: "ยกเลิก",
+      onOk: async () => {
+        if (!reason.trim()) throw new Error("ใส่เหตุผล");
+        (await run(api.purchasing.post(`/proposals/${r.id}/decide`, { action: "reject", reason: reason.trim() }), "บันทึกแล้ว")) && proposals.reload();
+      },
+    });
+  };
   const makeLink = async () => {
-    const r = await run<any>(api.purchasing.post("/rep-links", { repId: linkRep, purpose: "deals" }), "ออกลิงก์แล้ว");
+    const r = await run<any>(api.purchasing.post("/rep-links", { repId: linkRep, purpose: linkKind, ...(linkKind === "stock" && linkHours ? { hours: linkHours } : {}) }), "ออกลิงก์แล้ว");
     if (r) setLinkUrl(`${window.location.origin}${r.path}`);
   };
   const saveRebate = async () => {
     const v = await rbForm.validateFields().catch(() => null);
     if (!v) return;
-    const body = { supplierId: v.supplierId, target: v.target, pct: v.pct, note: v.note, fromDate: dayjs(v.range[0]).format("YYYY-MM-DD"), toDate: dayjs(v.range[1]).format("YYYY-MM-DD") };
+    const body = { supplierId: v.supplierId, target: v.target, pct: v.pct, note: v.note, fromDate: dayjs(v.range[0]).format("YYYY-MM-DD"), toDate: dayjs(v.range[1]).format("YYYY-MM-DD"), photos: rbFiles.map((f) => ({ fileId: f.id, kind: "rebate" })) };
     if (await run(api.purchasing.post("/rebates", body), "ตั้ง rebate แล้ว")) {
       setRbOpen(false);
+      setRbFiles([]);
       rebates.reload();
     }
   };
@@ -93,7 +115,7 @@ export default function DealsPage() {
     <div>
       <PageCard
         title="ดีลและเงื่อนไขการค้า"
-        extra={canEdit && <Button icon={<LinkOutlined />} onClick={() => { setLinkUrl(undefined); setLinkOpen(true); }}>ลิงก์ให้ผู้แทนกรอกดีล</Button>}
+        extra={canEdit && <Button icon={<LinkOutlined />} onClick={() => { setLinkUrl(undefined); setLinkOpen(true); }}>ลิงก์ให้ผู้แทน (กรอกดีล / ดูสต๊อก)</Button>}
       >
         <Space wrap>
           <SupplierSelect allowClear activeOnly={false} value={supplierId} onChange={(v) => { setSupplierId(v); setProId(undefined); }} style={{ width: 300 }} />
@@ -191,11 +213,56 @@ export default function DealsPage() {
               ),
             },
             {
+              key: "proposals",
+              label: <Badge count={pendingProposals.length} offset={[12, -2]}>โปร/กิมมิกจากผู้แทน</Badge>,
+              children: (
+                <Table
+                  rowKey="id"
+                  loading={proposals.loading}
+                  dataSource={proposals.data || []}
+                  pagination={{ pageSize: 10 }}
+                  columns={[
+                    { title: "เมื่อ", dataIndex: "createdAt", render: (v) => day(v) },
+                    { title: "ผู้แทน", render: (_, r: any) => (r.rep ? <><div>{r.rep.name}</div><Typography.Text type="secondary">{r.rep.supplier} · {r.rep.department}</Typography.Text></> : "-") },
+                    { title: "ประเภท", dataIndex: "kindLabel" },
+                    {
+                      title: "ข้อเสนอ",
+                      render: (_, r: any) => (
+                        <>
+                          <b>{r.title}</b>
+                          {r.poNo && <Tag style={{ marginLeft: 6 }}>ผ่าน {r.poNo}</Tag>}
+                          {r.detail && <div style={{ whiteSpace: "pre-wrap" }}>{r.detail}</div>}
+                          {(r.startDate || r.endDate) && <div style={{ color: "#888" }}>ช่วง {day(r.startDate)} – {day(r.endDate)}</div>}
+                          {Array.isArray(r.proIds) && r.proIds.length > 0 && <div style={{ color: "#888" }}>สินค้า: {(r.proIds as string[]).map((p) => names[p] || p).join(", ")}</div>}
+                        </>
+                      ),
+                    },
+                    { title: "รูป/เอกสาร", width: 200, render: (_, r: any) => <AttachmentList items={r.attachments} /> },
+                    {
+                      title: "ผล",
+                      width: 200,
+                      render: (_, r: any) =>
+                        r.status === "pending" ? (
+                          canEdit ? (
+                            <Space>
+                              <Button size="small" type="primary" onClick={() => run(api.purchasing.post(`/proposals/${r.id}/decide`, { action: "accept" }), "รับไว้พิจารณาแล้ว").then((x) => x && proposals.reload())}>รับไว้</Button>
+                              <Button size="small" danger onClick={() => rejectProposal(r)}>ไม่รับ</Button>
+                            </Space>
+                          ) : <Tag color="orange">รอร้านตรวจ</Tag>
+                        ) : (
+                          <><Tag color={r.status === "approved" ? "green" : "red"}>{r.status === "approved" ? "รับไว้แล้ว" : "ไม่รับ"}</Tag>{r.reason && <div style={{ color: "#888" }}>{r.reason}</div>}<div style={{ color: "#aaa", fontSize: 12 }}>{r.decidedBy}</div></>
+                        ),
+                    },
+                  ]}
+                />
+              ),
+            },
+            {
               key: "rebates",
               label: `Rebate (${rebates.data?.length ?? 0})`,
               children: (
                 <>
-                  {canEdit && <Button icon={<PlusOutlined />} style={{ marginBottom: 12 }} onClick={() => { rbForm.resetFields(); setRbOpen(true); }}>ตั้งเป้า rebate</Button>}
+                  {canEdit && <Button icon={<PlusOutlined />} style={{ marginBottom: 12 }} onClick={() => { rbForm.resetFields(); setRbFiles([]); setRbOpen(true); }}>ตั้งเป้า rebate</Button>}
                   <Table
                     rowKey="id"
                     loading={rebates.loading}
@@ -208,6 +275,7 @@ export default function DealsPage() {
                       { title: "ซื้อแล้ว (ก่อน VAT)", dataIndex: "bought", align: "right", render: money },
                       { title: "", width: 200, render: (_, r: any) => <Progress percent={Math.min(100, r.pctOfTarget)} format={() => `${r.pctOfTarget}%`} status={r.pctOfTarget >= 100 ? "success" : "active"} /> },
                       { title: "หมายเหตุ", dataIndex: "note" },
+                      { title: "รูป/เอกสาร", width: 220, render: (_, r: any) => <AttachmentBox entityType="rebate" entityId={r.id} items={r.attachments} kind="rebate" canEdit={canEdit} onChanged={rebates.reload} /> },
                     ]}
                   />
                 </>
@@ -225,11 +293,19 @@ export default function DealsPage() {
         )}
       </Modal>
 
-      <Modal title="ลิงก์ให้ผู้แทนกรอกดีล (ไม่ต้อง login)" open={linkOpen} onCancel={() => setLinkOpen(false)} footer={null} destroyOnClose>
+      <Modal title="ลิงก์ให้ผู้แทน (ไม่ต้อง login)" open={linkOpen} onCancel={() => setLinkOpen(false)} footer={null} destroyOnClose>
         <Space direction="vertical" style={{ width: "100%" }}>
+          <Radio.Group optionType="button" value={linkKind} onChange={(e) => { setLinkKind(e.target.value); setLinkUrl(undefined); }} options={[{ value: "deals", label: "กรอกดีล (30 วัน)" }, { value: "stock", label: "ดูสต๊อก/ยอดขาย (อายุสั้น)" }]} />
+          {linkKind === "stock" && (
+            <Space>
+              <span>อายุลิงก์ (ชั่วโมง):</span>
+              <InputNumber min={1} max={168} placeholder="ค่าเริ่ม 3" value={linkHours ?? undefined} onChange={(v) => setLinkHours(v)} />
+              <span style={{ color: "#888" }}>ว่าง = ตามค่าตั้ง (ปกติ 3 ชั่วโมง)</span>
+            </Space>
+          )}
           <Select showSearch optionFilterProp="label" placeholder="เลือกเซลล์" value={linkRep} onChange={setLinkRep} style={{ width: "100%" }} options={allReps.map((r) => ({ value: r.id, label: r.label }))} />
           <Alert type="info" showIcon message="ผู้แทนเห็นเฉพาะสินค้าที่ตั้งแผนกไว้ตรงกับแผนกของเซลล์คนนี้ (หน้าถึงจุดสั่งซื้อ → ตั้งค่าสินค้า)" />
-          <Button type="primary" disabled={!linkRep} onClick={makeLink}>ออกลิงก์ (อายุ 30 วัน)</Button>
+          <Button type="primary" disabled={!linkRep} onClick={makeLink}>{linkKind === "stock" ? `ออกลิงก์ดูสต๊อก (อายุ ${linkHours || "ตามค่าตั้ง"} ชั่วโมง)` : "ออกลิงก์ (อายุ 30 วัน)"}</Button>
           {linkUrl && (
             <>
               <Input.TextArea value={linkUrl} autoSize readOnly />
@@ -256,6 +332,12 @@ export default function DealsPage() {
             </Form.Item>
           </Space>
           <Form.Item name="note" label="หมายเหตุ"><Input /></Form.Item>
+          <Form.Item label="รูปถ่าย / เอกสารข้อตกลง rebate">
+            <Space wrap>
+              <FilePicker onUploaded={(f) => setRbFiles((x) => [...x, ...f])} />
+              <FileTags files={rbFiles} />
+            </Space>
+          </Form.Item>
         </Form>
       </Modal>
     </div>

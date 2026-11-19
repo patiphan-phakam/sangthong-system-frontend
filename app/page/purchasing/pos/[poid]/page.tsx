@@ -7,9 +7,9 @@ import { useState } from "react";
 import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
 import { dateTime, day, money, PO_STATUS, qty } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
-import { MonthBars } from "@/app/lib/pif/month-bars";
 import { Photos } from "@/app/lib/pif/returns-ui";
 import { useProductNames, useSuppliers } from "@/app/lib/pif/pickers";
+import { DecisionPanel } from "../components/decision-panel";
 import { fromApiLines, LinesEditor, toApiLines } from "../components/lines-editor";
 import { ReceiveDrawer, remaining } from "../components/receive-drawer";
 import { RejectDrawer } from "../components/reject-drawer";
@@ -55,9 +55,6 @@ export default function PoDetailPage() {
   const [cashForm] = Form.useForm();
 
   const { data: settings } = useLoad<any>(() => (api.ready ? api.purchasing.get("/settings") : null), [api]);
-  // ข้อมูลประกอบการตัดสินใจ: ยอดขายเฉลี่ย/เดือน + สต๊อก + ค้างรับ ของสินค้าในใบนี้ (ใช้ข้อมูลเดียวกับหน้าถึงจุดสั่งซื้อ)
-  const proIdsKey = Array.from(new Set((po?.lines || []).map((l: any) => l.proId))).join(",");
-  const { data: ctx } = useLoad<any>(() => (api.ready && proIdsKey ? api.purchasing.get("/reorder", { params: { proIds: proIdsKey } }) : null), [api, proIdsKey]);
 
   if (!po) return <Spin spinning={loading} size="large"><div style={{ height: 300 }} /></Spin>;
 
@@ -72,6 +69,14 @@ export default function PoDetailPage() {
     (approvalMode === "limit" && settings?.auto_approve_limit && poTotal <= Number(settings.auto_approve_limit));
   const anyReceived = po.lines.some((l: any) => Number(l.receivedBase) > 0);
   const act = (path: string, ok: string, body?: any) => run(api.purchasing.post(`/pos/${poid}/${path}`, body), ok).then((r) => r && reload());
+
+  // เพิ่มสินค้าจากแผงข้อมูล (สินค้าในแผนก) ลงใบนี้ — ใช้จำนวนแนะนำ + หน่วยซื้อหลัก + ราคาซื้อล่าสุด (ระบบคิดดีลให้เองตอนบันทึก)
+  const addLine = async (r: any) => {
+    const unitNum = r.purchaseUnit.num || 1;
+    const price = r.lastPrice ? Math.round((r.lastPrice.perBase * unitNum) * 100) / 100 : 0;
+    const next = [...fromApiLines(po.lines), { proId: r.proId, unitName: r.purchaseUnit.name, unitNum, qty: r.suggestedUnits || 1, free: 0, price, dealSel: "auto" }];
+    if (await run(api.purchasing.put(`/pos/${poid}/lines`, { lines: toApiLines(next as any) }), `เพิ่มรายการแล้ว (จำนวน ${r.suggestedUnits || 1} ${r.purchaseUnit.name} — แก้ได้ที่ "แก้รายการ")`)) reload();
+  };
 
   const buttons = [
     EDITABLE.includes(st) && has("buyer", "approver") && (
@@ -168,7 +173,7 @@ export default function PoDetailPage() {
       </PageCard>
 
       <PageCard title="ข้อมูลประกอบการตัดสินใจ">
-        <DecisionPanel po={po} ctx={ctx} names={names} st={st} />
+        <DecisionPanel po={po} st={st} onAddLine={addLine} />
       </PageCard>
 
       <PageCard title="รายการสินค้า">
@@ -332,57 +337,3 @@ export default function PoDetailPage() {
   );
 }
 
-// ยอดขายเฉลี่ย/เดือน (เฉลี่ย 6 เดือนเต็มล่าสุด) เทียบจำนวนที่สั่งในใบนี้ — ให้ผู้อนุมัติเห็นว่าควรอนุมัติหรือไม่
-function DecisionPanel({ po, ctx, names, st }: { po: any; ctx: any; names: Record<string, string>; st: string }) {
-  const rows: any[] = ctx?.rows || [];
-  if (!ctx) return <Typography.Text type="secondary">กำลังโหลดข้อมูลยอดขาย…</Typography.Text>;
-  const thisOpen = !["draft", "pending_approval", "cancelled", "closed", "fully_received"].includes(st);
-  const data = (po.lines as any[]).map((l) => {
-    const r = rows.find((x) => x.proId === l.proId);
-    const orderBase = Number(l.qtyBase) + Number(l.freeBase);
-    const thisRemain = l.closed ? 0 : Math.max(0, orderBase - Number(l.receivedBase));
-    const otherOnOrder = r ? Math.max(0, r.onOrder - (thisOpen ? thisRemain : 0)) : 0;
-    const avg = r?.avgMonthly || 0;
-    const coverAfter = avg > 0 ? Math.round((((r?.sellable || 0) + otherOnOrder + thisRemain) / avg) * 10) / 10 : null;
-    return { l, r, orderBase, avg, coverAfter, otherOnOrder };
-  });
-  const noSales = data.every((d) => !d.avg);
-  return (
-    <div>
-      {noSales && (
-        <Alert type="warning" showIcon style={{ marginBottom: 8 }} message="ยังไม่เห็นยอดขายของสินค้าในใบนี้" description={`ยอดขายซิงก์จาก core ล่าสุด: ${ctx.syncedAt ? dateTime(ctx.syncedAt) : "ยังไม่เคยซิงก์"} — ถ้ายังไม่เคยซิงก์ ให้กด "ดึงยอดขายใหม่" ที่หน้าถึงจุดสั่งซื้อ`} />
-      )}
-      <Table
-        rowKey={(d: any) => d.l.id}
-        size="small"
-        pagination={false}
-        dataSource={data}
-        columns={[
-          { title: "สินค้า", render: (_, d: any) => <><div>{names[d.l.proId] || "…"}</div><Typography.Text type="secondary">{d.l.proId}</Typography.Text></> },
-          {
-            title: "ขายเฉลี่ย/เดือน (6 เดือน)",
-            align: "right",
-            render: (_, d: any) => (d.r ? <><b>{qty(d.avg / d.l.unitNum)}</b> {d.l.unitName}<div><Typography.Text type="secondary">{qty(d.avg)} หน่วยย่อย{d.r.trend === "up" ? " ▲" : d.r.trend === "down" ? " ▼" : ""}</Typography.Text></div></> : "-"),
-          },
-          {
-            title: "6 เดือนล่าสุด",
-            width: 220,
-            render: (_, d: any) => (d.r ? <MonthBars height={64} data={(d.r.months12 as any[]).slice(-6).map((m) => ({ month: m.month, total: m.qtyBase / d.l.unitNum, tip: `${m.month}: ${qty(m.qtyBase / d.l.unitNum)} ${d.l.unitName}` }))} /> : "-"),
-          },
-          { title: "สต๊อกขายได้", align: "right", render: (_, d: any) => (d.r ? <>{qty(d.r.sellable / d.l.unitNum)} {d.l.unitName}</> : "-") },
-          { title: "ค้างรับจาก PO อื่น", align: "right", render: (_, d: any) => (d.r ? <>{qty(d.otherOnOrder / d.l.unitNum)} {d.l.unitName}</> : "-") },
-          { title: "พอขายอีก", align: "right", render: (_, d: any) => (d.r?.daysLeft != null ? `${d.r.daysLeft} วัน` : "-") },
-          { title: "สั่งใบนี้ (รวมแถม)", align: "right", render: (_, d: any) => <>{qty(d.orderBase / d.l.unitNum)} {d.l.unitName}</> },
-          {
-            title: "ถ้ารับครบ จะพอขาย",
-            align: "right",
-            render: (_, d: any) => (d.coverAfter === null ? "-" : <Tag color={d.coverAfter > 6 ? "red" : d.coverAfter > 3 ? "gold" : "green"}>{d.coverAfter} เดือน</Tag>),
-          },
-        ]}
-      />
-      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-        ค่าเฉลี่ยคิดจาก 6 เดือนเต็มล่าสุด (ไม่นับเดือนปัจจุบัน) · พอขาย &gt; 6 เดือน (แดง) = สั่งเกินที่ควร · ยอดขายซิงก์ล่าสุด {ctx.syncedAt ? dateTime(ctx.syncedAt) : "-"}
-      </Typography.Text>
-    </div>
-  );
-}
