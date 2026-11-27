@@ -8,6 +8,8 @@ import { dateTime } from "@/app/lib/pif/labels";
 import { useProductNames } from "@/app/lib/pif/pickers";
 import { RepProposalCard } from "@/app/lib/pif/rep-proposals";
 
+import { RepReturnsCard } from "@/app/lib/pif/rep-returns";
+
 const api = axios.create({ baseURL: "/svc/purchasing/public" });
 const STATUS: Record<string, [string, string, string]> = {
   out: ["หมด", "red", "ไม่มีสินค้าพร้อมขายในคลังร้านแล้ว"],
@@ -55,6 +57,7 @@ export default function RepStockPage() {
           <Typography.Text type="secondary">{data.rep.name} · {data.supplier.name} · แผนก {data.department}</Typography.Text>
           <div style={{ marginTop: 8 }}><Countdown expiresAt={data.expiresAt} now={data.now} /></div>
         </Card>
+        <RepReturnsCard token={token} />
         <Card title={`สินค้าในแผนกของคุณ (${data.rows.length})`} style={{ marginBottom: 12 }}>
           {!data.rows.length ? (
             <Empty description="ร้านยังไม่ได้ผูกสินค้ากับแผนกนี้" />

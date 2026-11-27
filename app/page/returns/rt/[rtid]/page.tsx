@@ -5,7 +5,7 @@ import { Alert, Button, Card, Checkbox, DatePicker, Descriptions, Form, Input, I
 import dayjs from "dayjs";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
 import { dateTime, day, money, qty } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
@@ -48,6 +48,26 @@ function FillItems({ line, onDone }: { line: any; onDone: () => void }) {
       <Form.Item name="qty" rules={[{ required: true, message: "จำนวน" }]}><InputNumber min={0.001} placeholder="จำนวน" /></Form.Item>
       <Button htmlType="submit" type="primary" size="small">บันทึก</Button>
     </Form>
+  );
+}
+
+// เทียบล็อตกับที่ขายในบิลเดิม — ไม่ตรง/ไม่มีข้อมูล รับคืนได้เมื่อพี่แจ็คอนุมัติเท่านั้น (ระบบตรวจซ้ำตอนบันทึก)
+function LotCheckAlert({ rtid, lineId, form }: { rtid: string; lineId: string; form: any }) {
+  const api = usePif();
+  const lotNo = Form.useWatch("lotNo", form);
+  const [debounced, setDebounced] = useState(lotNo);
+  useEffect(() => { const t = setTimeout(() => setDebounced(lotNo), 500); return () => clearTimeout(t); }, [lotNo]);
+  const { data } = useLoad<any>(() => (api.ready && debounced ? api.returns.get(`/rts/${rtid}/lines/${lineId}/lot-check`, { params: { lotNo: debounced } }) : null), [api, rtid, lineId, debounced]);
+  if (!debounced || !data?.enabled) return null;
+  if (data.check === "match") return <Alert style={{ marginBottom: 8 }} type="success" showIcon message="ล็อตตรงกับที่ขายในบิลเดิม" />;
+  return (
+    <Alert
+      style={{ marginBottom: 8 }}
+      type="error"
+      showIcon
+      message={data.check === "mismatch" ? `ล็อตไม่ตรงกับที่ขาย (ล็อตที่ขาย: ${data.soldLots.join(", ")})` : "ไม่มีข้อมูลล็อตที่ขายของบิลนี้"}
+      description="ปฏิเสธรับคืน: เลือกเส้นทาง “คืนของให้ลูกค้า” — จะรับคืนต้องให้พี่แจ็คเป็นผู้บันทึกผลตรวจ"
+    />
   );
 }
 
@@ -210,6 +230,7 @@ export default function RtPage() {
               <Form.Item name="lotNo" label="ล็อต (บังคับ)" rules={[{ required: true, message: "ใส่ล็อต" }]}><Input style={{ width: 160 }} /></Form.Item>
               <Form.Item name="expDate" label="วันหมดอายุ"><DatePicker format="DD/MM/YYYY" /></Form.Item>
             </Space>
+            <LotCheckAlert rtid={String(rtid)} lineId={inspecting.id} form={form} />
             <Form.Item name="route" label={`เส้นทาง (ระบบเสนอ: ${ROUTE[R(inspecting.reason)?.defaultRoute] || "-"})`} rules={[{ required: true }]}>
               <Radio.Group options={Object.entries(ROUTE).map(([k, v]) => ({ value: k, label: v }))} />
             </Form.Item>

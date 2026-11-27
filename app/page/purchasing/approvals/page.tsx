@@ -1,14 +1,26 @@
 "use client";
-// อนุมัติรับไม่ตรง: ของเกิน / ราคาสูงกว่า PO / อายุสั้น ที่ผู้รับส่งมา
-import { Button, Card, Empty, Input, Modal, Segmented, Space, Spin, Table, Tag, Typography } from "antd";
+// อนุมัติการรับสินค้า: ตรวจ/อนุมัติราคาตามหลัง และอนุมัติก่อนเข้าสต๊อก (ของเกิน / อายุสั้น / ไม่มี PO)
+import { Button, Card, Empty, Input, Modal, Segmented, Space, Spin, Table, Tabs, Tag, Typography } from "antd";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
 import { dateTime, day, money, qty } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { useProductNames } from "@/app/lib/pif/pickers";
+import { ReceiptReviews } from "./receipt-reviews";
 
 export default function ApprovalsPage() {
+  return (
+    <Tabs
+      items={[
+        { key: "review", label: "ตรวจใบรับ / อนุมัติราคา (เข้าสต๊อกแล้ว)", children: <ReceiptReviews /> },
+        { key: "held", label: "อนุมัติก่อนเข้าสต๊อก", children: <HeldApprovals /> },
+      ]}
+    />
+  );
+}
+
+function HeldApprovals() {
   const api = usePif();
   const { has } = useRoles("purchasing");
   const [status, setStatus] = useState<string>("pending");
@@ -53,7 +65,7 @@ export default function ApprovalsPage() {
   return (
     <div>
       <PageCard
-        title="อนุมัติรับไม่ตรง"
+        title="อนุมัติก่อนเข้าสต๊อก (พี่แจ็ค / พี่สุ)"
         extra={
           <Segmented
             value={status}
@@ -85,7 +97,7 @@ export default function ApprovalsPage() {
                 </Space>
               }
               extra={
-                r.status === "pending" && has("approver") ? (
+                r.status === "pending" && has("approver", "receipt_approver") ? (
                   <Space>
                     <Button type="primary" onClick={() => approve(r)}>อนุมัติ</Button>
                     <Button danger onClick={() => reject(r)}>ไม่อนุมัติ</Button>

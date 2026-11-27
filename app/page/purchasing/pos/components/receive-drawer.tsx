@@ -1,6 +1,6 @@
 "use client";
 // รับสินค้าตาม PO — กรอกตามหน่วยซื้อ ส่ง API เป็นหน่วยย่อย
-// รายการที่ต่างจาก PO ต้องใส่เหตุผล; ของเกิน/ราคาสูงกว่า/อายุสั้น ระบบพักไว้รอผู้อนุมัติ
+// รายการที่ต่างจาก PO ต้องใส่เหตุผล; ของเกิน/อายุสั้น/ไม่มี PO พักรอพี่แจ็คหรือพี่สุ; ราคาสูงกว่าเข้าสต๊อกเลย ตรวจ+อนุมัติตามหลัง
 import { AutoComplete, Button, Checkbox, DatePicker, Drawer, Form, Input, InputNumber, message, Space, Switch, Table, Tag, Typography } from "antd";
 import dayjs from "dayjs";
 import { useMemo, useState } from "react";
@@ -30,6 +30,33 @@ export function ReceiveDrawer({
   const [saving, setSaving] = useState(false);
   const { data: locations } = useLoad<any[]>(() => (api.ready && open ? api.inventory.get("/locations") : null), [api, open]);
   const lines = useMemo(() => (po?.lines || []).filter((l: any) => !l.closed && remaining(l) > 0), [po]);
+  const { data: lastPrices } = useLoad<Record<string, { pricePerBase: number; at: string }>>(() => (api.ready && open && po?.id ? api.purchasing.get(`/pos/${po.id}/last-prices`) : null), [api, open, po?.id]);
+  // ยิงบาร์โค้ด = ยืนยันว่าเป็นสินค้าใน PO; ไม่มีบาร์โค้ด = พิมพ์ชื่อ/รหัสค้นหาแถว แล้วกรอกจำนวนเอง
+  const [scans, setScans] = useState<Record<string, number>>({});
+  const [found, setFound] = useState<string>();
+  const [code, setCode] = useState("");
+  const find = async (text: string) => {
+    const t = text.trim();
+    if (!t) return;
+    let hit: any;
+    let scanned = false;
+    try {
+      const b = await api.inventory.get(`/barcodes/${encodeURIComponent(t)}`);
+      hit = lines.find((l: any) => l.proId === b.data.proId);
+      if (!hit) return void message.error(`สินค้าของบาร์โค้ดนี้ (${names[b.data.proId] || b.data.proId}) ไม่มีใน PO หรือรับครบแล้ว`);
+      scanned = true;
+    } catch (e: any) {
+      if (e?.response?.status !== 404) return void message.error("ตรวจบาร์โค้ดไม่ได้ ลองใหม่");
+      const m = lines.filter((l: any) => `${names[l.proId] || ""} ${l.proId}`.toLowerCase().includes(t.toLowerCase()));
+      if (!m.length) return void message.error("ไม่พบบาร์โค้ด/ชื่อสินค้านี้ใน PO");
+      if (m.length > 1) message.info(`พบ ${m.length} รายการ — ไปที่รายการแรก พิมพ์ชื่อให้ละเอียดขึ้นได้`);
+      hit = m[0];
+    }
+    if (scanned) setScans((s) => ({ ...s, [hit.id]: (s[hit.id] || 0) + 1 }));
+    setFound(hit.id);
+    setCode("");
+    document.getElementById(`rcv-${hit.id}`)?.scrollIntoView({ block: "center" });
+  };
   const values = Form.useWatch("lines", form) || {};
   const minExp = po?.supplier?.minExpiryMonths ?? 0;
 
@@ -52,13 +79,14 @@ export function ReceiveDrawer({
     const unitNum = Number(l.unitNum) || 1;
     const q = (Number(v.qty) || 0) * unitNum;
     if (!q) return [];
-    const out: { t: string; approve: boolean }[] = [];
+    const out: { t: string; approve: boolean; later?: boolean }[] = [];
     const rem = remaining(l);
     if (q < rem) out.push({ t: v.closeRest ? "ของขาด (ปิดยอดค้าง)" : "ของขาด", approve: false });
     if (q > rem) out.push({ t: "ของเกิน", approve: true });
     const p = (Number(v.price) || 0) / unitNum;
-    if (p < Number(l.netPrice) - 0.005) out.push({ t: "ราคาต่ำกว่า PO", approve: false });
-    if (p > Number(l.netPrice) + 0.005) out.push({ t: "ราคาสูงกว่า PO", approve: true });
+    const tol = Number(l.netPrice) * 0.0005 + 1e-6; // ต่างไม่เกิน 0.05% ถือว่าตรง
+    if (p < Number(l.netPrice) - tol) out.push({ t: "ราคาต่ำกว่า PO", approve: false });
+    if (p > Number(l.netPrice) + tol) out.push({ t: "ราคาสูงกว่า PO", approve: false, later: true });
     if (v.exp && minExp && dayjs(v.exp).diff(dayjs(), "month", true) < minExp) out.push({ t: `อายุสั้นกว่า ${minExp} เดือน`, approve: true });
     return out;
   };
@@ -82,6 +110,8 @@ export function ReceiveDrawer({
             locationCode: x.location,
             reason: x.reason,
             closeRest: !!x.closeRest,
+            scanCount: scans[l.id] || 0,
+            scanChecked: !!scans[l.id],
           };
         })
         .filter((x: any) => x.qtyBase > 0 || x.closeRest),
@@ -92,6 +122,10 @@ export function ReceiveDrawer({
       ],
     };
     if (!body.lines.length) return;
+    if (body.lines.some((x: any) => x.qtyBase > 0) && !(v.photoInvoice?.length && v.photoProduct?.length)) {
+      message.warning("ถ่ายรูปบิล/ใบส่งของ และรูปสินค้าที่รับเข้า ก่อนยืนยัน");
+      return;
+    }
     setSaving(true);
     const r = await run<any>(api.purchasing.post(`/pos/${po.id}/receipts`, body));
     setSaving(false);
@@ -101,6 +135,8 @@ export function ReceiveDrawer({
     if (r.held) parts.push(`${r.held} รายการพักรอผู้อนุมัติ`);
     message.success(parts.join(" · ") || "บันทึกแล้ว");
     form.resetFields();
+    setScans({});
+    setFound(undefined);
     onDone();
   };
 
@@ -129,8 +165,18 @@ export function ReceiveDrawer({
           </Form.Item>
           <Typography.Text type="secondary">อายุสินค้าขั้นต่ำของผู้ขายนี้ {minExp} เดือน</Typography.Text>
         </Space>
+        <Input.Search
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          onSearch={find}
+          enterButton="ค้นหา"
+          placeholder="ยิงบาร์โค้ด หรือพิมพ์ชื่อ/รหัสสินค้า แล้วกด Enter"
+          style={{ maxWidth: 520, marginBottom: 8 }}
+          autoFocus
+        />
         <Table
           rowKey="id"
+          onRow={(l: any) => ({ style: l.id === found ? { background: "#fffbe6" } : undefined })}
           size="small"
           pagination={false}
           dataSource={lines}
@@ -140,12 +186,13 @@ export function ReceiveDrawer({
               title: "สินค้า",
               width: 220,
               render: (_, l: any) => (
-                <>
+                <div id={`rcv-${l.id}`}>
                   <div>{names[l.proId] || l.proId}</div>
+                  {scans[l.id] ? <Tag color="green">ยิงบาร์โค้ดแล้ว ×{scans[l.id]}</Tag> : null}
                   <Typography.Text type="secondary">
                     ค้าง {qty(remaining(l) / (Number(l.unitNum) || 1))} {l.unitName} · PO {money(Number(l.netPrice) * Number(l.unitNum))}
                   </Typography.Text>
-                </>
+                </div>
               ),
             },
             {
@@ -203,10 +250,16 @@ export function ReceiveDrawer({
                 const d = diff(l);
                 return (
                   <>
+                    {(() => {
+                      const last = lastPrices?.[l.proId]?.pricePerBase;
+                      const p = (Number(values[l.id]?.price) || 0) / (Number(l.unitNum) || 1);
+                      if (!last || !p || !(Number(values[l.id]?.qty) > 0) || Math.abs(p - last) / last <= 0.0005) return null;
+                      return <Tag color="gold">ราคา{p > last ? "สูง" : "ต่ำ"}กว่าซื้อครั้งก่อน ({money(last * (Number(l.unitNum) || 1))}) · เตือน</Tag>;
+                    })()}
                     {d.map((x) => (
                       <Tag key={x.t} color={x.approve ? "red" : "orange"}>
                         {x.t}
-                        {x.approve ? " · รออนุมัติ" : ""}
+                        {x.approve ? " · รอพี่แจ็ค/พี่สุ ก่อนเข้าสต๊อก" : x.later ? " · เข้าสต๊อกเลย รออนุมัติราคาตามหลัง" : ""}
                       </Tag>
                     ))}
                     <Form.Item name={["lines", l.id, "reason"]} rules={[{ required: d.length > 0, message: "ต่างจาก PO ต้องใส่เหตุผล" }]} style={{ margin: "4px 0 0" }}>
@@ -222,9 +275,9 @@ export function ReceiveDrawer({
           ]}
         />
         <Space wrap align="start" style={{ marginTop: 12 }}>
-          <Form.Item name="photoInvoice" label="รูป Invoice / ใบส่งของ"><PhotoUpload service="purchasing" /></Form.Item>
-          <Form.Item name="photoProduct" label="รูปสินค้า"><PhotoUpload service="purchasing" /></Form.Item>
-          <Form.Item name="photoLocation" label="รูปจุดวาง"><PhotoUpload service="purchasing" /></Form.Item>
+          <Form.Item name="photoInvoice" label="รูป Invoice / ใบส่งของ (บังคับ)"><PhotoUpload service="purchasing" /></Form.Item>
+          <Form.Item name="photoProduct" label="รูปสินค้า (บังคับ)"><PhotoUpload service="purchasing" /></Form.Item>
+          <Form.Item name="photoLocation" label="รูปที่จัดเก็บ (ถ้ามี เพิ่มภายหลังได้)"><PhotoUpload service="purchasing" /></Form.Item>
         </Space>
       </Form>
     </Drawer>

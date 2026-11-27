@@ -10,6 +10,8 @@ import { dateTime, money, PO_STATUS, qty } from "@/app/lib/pif/labels";
 import { ProductPicker, useProductNames } from "@/app/lib/pif/pickers";
 import { RepProposalCard } from "@/app/lib/pif/rep-proposals";
 
+import { RepReturnsCard } from "@/app/lib/pif/rep-returns";
+
 const api = axios.create({ baseURL: "/svc/purchasing/public" });
 const err = (e: any) => e?.response?.data?.message || "เกิดข้อผิดพลาด";
 
@@ -111,6 +113,7 @@ export default function RepPage() {
           ถึง {data.rep.name} · {data.supplier.name} · แผนก {data.department} · ลิงก์ใช้ได้ถึง {dateTime(data.expiresAt)}
         </Typography.Text>
       </Card>
+      <RepReturnsCard token={token} />
       {!data.pos.length ? (
         <Card><Empty description="ยังไม่มีใบสั่งซื้อที่รอคุณตอบ" /></Card>
       ) : (

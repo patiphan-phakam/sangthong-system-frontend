@@ -1,6 +1,6 @@
 "use client";
 import { InboxOutlined, PlusOutlined } from "@ant-design/icons";
-import { Button, Form, Modal, Select, Space, Table, Tag } from "antd";
+import { Button, Form, Modal, Select, Space, Table, Tabs, Tag } from "antd";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -10,8 +10,26 @@ import { PageCard } from "@/app/lib/pif/page-card";
 import { SupplierSelect, useSuppliers } from "@/app/lib/pif/pickers";
 import { LinesEditor, toApiLines } from "./components/lines-editor";
 import { RetroModal } from "./components/retro-modal";
+import ReorderPage from "../reorder/page";
 
-export default function PoListPage() {
+// หน้าสร้าง PO: แท็บ "ใบสั่งซื้อ" + แท็บ "จุดสั่งซื้อ" (ภาพรวมสินค้าถึงจุดสั่ง สร้างร่าง PO ได้จากแท็บนี้ — พี่แจ็ค 2026-11-21)
+export default function PoPage() {
+  const sp = useSearchParams();
+  const [tab, setTab] = useState(sp.get("tab") === "reorder" ? "reorder" : "pos");
+  return (
+    <Tabs
+      activeKey={tab}
+      onChange={setTab}
+      destroyInactiveTabPane={false}
+      items={[
+        { key: "pos", label: "ใบสั่งซื้อ", children: <PoListPage /> },
+        { key: "reorder", label: "จุดสั่งซื้อ (ภาพรวม)", children: <ReorderPage /> },
+      ]}
+    />
+  );
+}
+
+function PoListPage() {
   const api = usePif();
   const router = useRouter();
   const { has } = useRoles("purchasing");
