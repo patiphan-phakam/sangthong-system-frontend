@@ -3,15 +3,16 @@
 import { EditOutlined, PlusOutlined } from "@ant-design/icons";
 import { Button, Form, Input, InputNumber, List, Modal, Select, Space, Switch, Table, Tag, Typography } from "antd";
 import { useState } from "react";
-import { run, usePif, useRoles } from "@/app/lib/pif/api";
+import { run, usePif, usePerms } from "@/app/lib/pif/api";
 import { PAY_MODE } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { Supplier, useSuppliers } from "@/app/lib/pif/pickers";
 
 export default function SuppliersPage() {
   const api = usePif();
-  const { has } = useRoles("purchasing");
-  const canEdit = has("approver");
+  const { can } = usePerms("purchasing");
+  const canEdit = can("supplier.manage");
+  const canRep = can("supplier.reps");
   const { list, reload } = useSuppliers();
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<Supplier | "new" | null>(null);
@@ -100,7 +101,7 @@ export default function SuppliersPage() {
                   locale={{ emptyText: "ยังไม่มีแผนก" }}
                   renderItem={(d) => (
                     <List.Item
-                      actions={canEdit ? [<a key="rep" onClick={() => addRep(d.id, d.name)}>เพิ่มเซลล์</a>] : []}
+                      actions={canRep ? [<a key="rep" onClick={() => addRep(d.id, d.name)}>เพิ่มเซลล์</a>] : []}
                     >
                       <Space wrap>
                         <b>{d.name}</b>

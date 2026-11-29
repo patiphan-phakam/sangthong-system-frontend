@@ -5,7 +5,7 @@ import { Alert, Button, DatePicker, Modal, Space, Statistic, Table, Tag, Typogra
 import dayjs, { Dayjs } from "dayjs";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
+import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, day, money, qty } from "@/app/lib/pif/labels";
 import { ProductPicker, SupplierSelect, useProductNames, useSuppliers } from "@/app/lib/pif/pickers";
 import { Photos, PhotoUpload } from "@/app/lib/pif/returns-ui";
@@ -16,7 +16,7 @@ const REVIEW: Record<string, [string, string]> = { wait_check: ["รอตรว
 
 export function ReceiptReport() {
   const api = usePif();
-  const { has } = useRoles("purchasing");
+  const { can } = usePerms("purchasing");
   const { byId } = useSuppliers();
   const [range, setRange] = useState<[Dayjs, Dayjs]>([dayjs(), dayjs()]);
   const [supplierId, setSupplierId] = useState<string>();
@@ -112,7 +112,7 @@ export function ReceiptReport() {
                     const ids = r.g.photos.filter((p: any) => p.kind === k).map((p: any) => p.fileId);
                     return <Space key={k} align="start"><Tag color={ids.length ? "green" : "default"}>{label}</Tag>{ids.length ? <Photos ids={ids} size={48} service="purchasing" /> : <Typography.Text type="secondary">ไม่มี</Typography.Text>}</Space>;
                   })}
-                  {has("receiver", "buyer", "approver") && <Button size="small" className="no-print" onClick={() => { setFiles([]); setAdding(r.g); }}>+ รูปที่จัดเก็บ</Button>}
+                  {can("receipt.location_photo") && <Button size="small" className="no-print" onClick={() => { setFiles([]); setAdding(r.g); }}>+ รูปที่จัดเก็บ</Button>}
                 </Space>
               ),
           },

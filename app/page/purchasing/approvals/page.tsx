@@ -3,7 +3,7 @@
 import { Button, Card, Empty, Input, Modal, Segmented, Space, Spin, Table, Tabs, Tag, Typography } from "antd";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
+import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, day, money, qty } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { useProductNames } from "@/app/lib/pif/pickers";
@@ -22,7 +22,7 @@ export default function ApprovalsPage() {
 
 function HeldApprovals() {
   const api = usePif();
-  const { has } = useRoles("purchasing");
+  const { can } = usePerms("purchasing");
   const [status, setStatus] = useState<string>("pending");
   const { data, loading, reload } = useLoad<any[]>(
     () => (api.ready ? api.purchasing.get("/receipt-approvals", { params: { status } }) : null),
@@ -97,7 +97,7 @@ function HeldApprovals() {
                 </Space>
               }
               extra={
-                r.status === "pending" && has("approver", "receipt_approver") ? (
+                r.status === "pending" && can("receipt.over_approve") ? (
                   <Space>
                     <Button type="primary" onClick={() => approve(r)}>อนุมัติ</Button>
                     <Button danger onClick={() => reject(r)}>ไม่อนุมัติ</Button>

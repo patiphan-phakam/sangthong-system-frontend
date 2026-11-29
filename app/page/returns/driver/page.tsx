@@ -4,7 +4,7 @@ import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { Alert, Badge, Button, Card, DatePicker, Empty, Input, InputNumber, List, message, Modal, Segmented, Select, Space, Tabs, Tag, Typography } from "antd";
 import dayjs from "dayjs";
 import { useEffect, useMemo, useState } from "react";
-import { run, useLoad, usePif } from "@/app/lib/pif/api";
+import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { day, qty as fq } from "@/app/lib/pif/labels";
 import { ProductPicker, useProductNames, useProductUnits } from "@/app/lib/pif/pickers";
 import { CustomerPicker, PhotoUpload, SignaturePad } from "@/app/lib/pif/returns-ui";
@@ -35,6 +35,7 @@ function UnitSel({ proId, value, onChange }: { proId?: string; value?: string; o
 
 function ReceiveForm() {
   const api = usePif();
+  const perms = usePerms("returns");
   const reasons = useLoad<any[]>(() => (api.ready ? api.returns.get("/reasons") : null), [api]);
   const [cus, setCus] = useState<{ cusId: string; name: string }>();
   const hist = useLoad<any[]>(() => (api.ready && cus ? api.returns.get(`/customers/${encodeURIComponent(cus.cusId)}/purchases`) : null), [api, cus?.cusId]);
@@ -133,7 +134,8 @@ function ReceiveForm() {
             <Input.TextArea placeholder="หมายเหตุ" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
             <Typography.Text type="secondary">ลายเซ็น (ไม่บังคับตอนรับคืน)</Typography.Text>
             <SignaturePad onSaved={setSignatureId} />
-            <Button type="primary" size="large" block loading={saving} onClick={submit}>บันทึกรับของคืน</Button>
+            <Button type="primary" size="large" block loading={saving} disabled={!perms.can("rt.create")} onClick={submit}>บันทึกรับของคืน</Button>
+            {perms.loaded && !perms.can("rt.create") && <Alert type="warning" showIcon message="คุณไม่มีสิทธิ์เปิดใบรับคืน" />}
           </Space>
         </Card>
       )}
@@ -143,6 +145,7 @@ function ReceiveForm() {
 
 function Deliveries({ onChanged }: { onChanged?: () => void }) {
   const api = usePif();
+  const { can } = usePerms("returns");
   const list = useLoad<any[]>(() => (api.ready ? api.returns.get("/deliveries") : null), [api]);
   const names = useProductNames((list.data || []).flatMap((d) => (d.items as any[]).map((x) => x.proId)));
   const [open, setOpen] = useState<any>(null);
@@ -163,7 +166,7 @@ function Deliveries({ onChanged }: { onChanged?: () => void }) {
       <List
         dataSource={list.data}
         renderItem={(d: any) => (
-          <List.Item actions={[<Button key="go" type="primary" onClick={() => { setOpen(d); setReceiver(""); setSig(undefined); setPhotos([]); }}>ส่งแล้ว</Button>]}>
+          <List.Item actions={can("delivery.deliver") ? [<Button key="go" type="primary" onClick={() => { setOpen(d); setReceiver(""); setSig(undefined); setPhotos([]); }}>ส่งแล้ว</Button>] : []}>
             <List.Item.Meta
               title={<>{d.rt?.cusName} <Tag color={d.kind === "return_goods" ? "orange" : "blue"}>{d.kind === "return_goods" ? "คืนของ" : "ของใหม่"}</Tag></>}
               description={<>{d.rt?.no} · {(d.items as any[]).map((x) => `${names[x.proId] || x.proId} ${fq(x.qtyBase / (x.unitNum || 1))} ${x.unitName || ""}`).join(", ")}</>}

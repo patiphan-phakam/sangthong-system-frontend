@@ -6,7 +6,7 @@ import dayjs from "dayjs";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
-import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
+import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, day, money, qty } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { ProductPicker, SupplierSelect, useProductNames, useProductUnits, useSuppliers } from "@/app/lib/pif/pickers";
@@ -74,7 +74,7 @@ function LotCheckAlert({ rtid, lineId, form }: { rtid: string; lineId: string; f
 export default function RtPage() {
   const { rtid } = useParams() as { rtid: string };
   const api = usePif();
-  const { has } = useRoles("returns");
+  const { can } = usePerms("returns");
   const { list: sups } = useSuppliers();
   const rt = useLoad<any>(() => (api.ready ? api.returns.get(`/rts/${rtid}`) : null), [api, rtid]);
   const reasons = useLoad<any[]>(() => (api.ready ? api.returns.get("/reasons") : null), [api]);
@@ -124,8 +124,8 @@ export default function RtPage() {
         title={<Space><Link href="/page/returns/inspect"><ArrowLeftOutlined /></Link>{d.no}{d.closedAt ? <Tag color="green">ปิดแล้ว</Tag> : <Tag color="blue">กำลังดำเนินการ</Tag>}</Space>}
         extra={
           <Space wrap>
-            {!d.arrivedAt && has("handler", "approver") && <Button type="primary" onClick={() => act(`/rts/${rtid}/arrive`, "บันทึกถึงคลังแล้ว")}>ของถึงคลังแล้ว</Button>}
-            {has("handler", "cn_check", "approver") && <Button disabled={!cnLines.length} onClick={() => { cnForm.resetFields(); cnForm.setFieldsValue({ settle: "next_bill", vatDoc: false }); setCnOpen(true); }}>สร้าง CN จากบรรทัดที่เลือก ({cnLines.length})</Button>}
+            {!d.arrivedAt && can("rt.arrive") && <Button type="primary" onClick={() => act(`/rts/${rtid}/arrive`, "บันทึกถึงคลังแล้ว")}>ของถึงคลังแล้ว</Button>}
+            {can("credit.create") && <Button disabled={!cnLines.length} onClick={() => { cnForm.resetFields(); cnForm.setFieldsValue({ settle: "next_bill", vatDoc: false }); setCnOpen(true); }}>สร้าง CN จากบรรทัดที่เลือก ({cnLines.length})</Button>}
           </Space>
         }
       >
@@ -145,7 +145,7 @@ export default function RtPage() {
           expandable={{ expandedRowRender: (l: any) => (
             <Space direction="vertical" style={{ width: "100%" }}>
               <Photos ids={l.photoIds} />
-              {l.status === "need_items" && has("handler", "approver") && <FillItems line={l} onDone={reload} />}
+              {l.status === "need_items" && can("rt.identify") && <FillItems line={l} onDone={reload} />}
               {l.proId && <Evidence cusId={d.cusId} proId={l.proId} billId={l.billId} />}
               {l.countNote && <Typography.Text>นับจริง: {l.countNote}</Typography.Text>}
               {l.routeNote && <Typography.Text>เหตุผลเส้นทาง: {l.routeNote}</Typography.Text>}
@@ -166,20 +166,20 @@ export default function RtPage() {
               width: 170,
               render: (_, l: any) => (
                 <Space direction="vertical" size={4}>
-                  {l.status === "arrived" && has("handler", "approver") && <Button size="small" type="primary" onClick={() => openInspect(l)}>ตรวจ</Button>}
-                  {["pending_restock", "pending_writeoff"].includes(l.status) && has("approver") && (
+                  {l.status === "arrived" && can("rt.inspect") && <Button size="small" type="primary" onClick={() => openInspect(l)}>ตรวจ</Button>}
+                  {["pending_restock", "pending_writeoff"].includes(l.status) && can("rt.decide") && (
                     <Space size={4}>
                       <Button size="small" type="primary" onClick={() => act(`/rts/${rtid}/lines/${l.id}/decide`, "อนุมัติแล้ว", { approve: true })}>อนุมัติ</Button>
                       <Button size="small" danger onClick={() => ask("ไม่อนุมัติ — ให้ตรวจใหม่", (reason) => act(`/rts/${rtid}/lines/${l.id}/decide`, "บันทึกแล้ว", { approve: false, reason }))}>ไม่อนุมัติ</Button>
                     </Space>
                   )}
-                  {l.status === "wait_customer_choice" && has("cs", "handler", "approver") && (
+                  {l.status === "wait_customer_choice" && can("rt.choice") && (
                     <Space size={4}>
                       <Button size="small" onClick={() => act(`/rts/${rtid}/lines/${l.id}/choice`, "บันทึกแล้ว", { choice: "return" })}>ลูกค้าเอาคืน</Button>
                       <Button size="small" danger onClick={() => act(`/rts/${rtid}/lines/${l.id}/choice`, "บันทึกแล้ว", { choice: "destroy" })}>ให้ทำลาย</Button>
                     </Space>
                   )}
-                  {l.comp === "replace" && l.compStatus === "pending" && !["arrived", "received", "need_items"].includes(l.status) && has("handler", "approver") && (
+                  {l.comp === "replace" && l.compStatus === "pending" && !["arrived", "received", "need_items"].includes(l.status) && can("rt.replace") && (
                     <Button size="small" onClick={() => act(`/rts/${rtid}/lines/${l.id}/replace`, "สร้างงานส่งของใหม่แล้ว")}>ส่งของใหม่</Button>
                   )}
                 </Space>
@@ -214,7 +214,7 @@ export default function RtPage() {
         {inspecting && (
           <Form form={form} layout="vertical" onValuesChange={(ch) => {
             // ไม่ใช่ของเรา → ชดเชยได้แค่คืนของ/ไม่ชดเชย (เว้นพี่แจ็ค) — ตั้งค่าให้เลย
-            if (ch.ours === false && !has("approver")) form.setFieldsValue({ comp: "return_goods", route: "customer" });
+            if (ch.ours === false && !can("rt.decide")) form.setFieldsValue({ comp: "return_goods", route: "customer" });
             if (ch.ours === true) form.setFieldsValue({ route: R(inspecting.reason)?.defaultRoute, comp: R(inspecting.reason)?.defaultComp });
           }}>
             {inspecting.outOfPolicy && <Alert style={{ marginBottom: 8 }} type="warning" showIcon message={`นอกเงื่อนไข: ${inspecting.reasonNote || ""} — ชดเชยลูกค้าต้องพี่แจ็คตัดสิน`} />}
@@ -237,9 +237,9 @@ export default function RtPage() {
             {route === "supplier" && <Form.Item name="supplierId" label="ส่งคืนผู้ขาย" rules={[{ required: true, message: "เลือกผู้ขาย" }]}><SupplierSelect activeOnly={false} /></Form.Item>}
             {route === "restock" && <Form.Item name="locationCode" label="จุดวางที่จะกลับเข้าสต๊อก" rules={[{ required: true, message: "เลือกจุดวาง" }]}><Select showSearch options={(locs.data || []).filter((x) => x.code !== "UNASSIGNED" && x.code !== "RETURNS").map((x) => ({ value: x.code, label: x.code }))} /></Form.Item>}
             {route && route !== R(inspecting.reason)?.defaultRoute && <Form.Item name="routeNote" label="เปลี่ยนจากที่ระบบเสนอ — เหตุผล" rules={[{ required: true, message: "ใส่เหตุผล" }]}><Input /></Form.Item>}
-            <Form.Item name="comp" label="ชดเชยลูกค้า" rules={[{ required: true }]}><Select options={Object.entries(COMP).filter(([k]) => ours !== false || has("approver") || ["return_goods", "none"].includes(k)).map(([k, v]) => ({ value: k, label: v }))} /></Form.Item>
+            <Form.Item name="comp" label="ชดเชยลูกค้า" rules={[{ required: true }]}><Select options={Object.entries(COMP).filter(([k]) => ours !== false || can("rt.decide") || ["return_goods", "none"].includes(k)).map(([k, v]) => ({ value: k, label: v }))} /></Form.Item>
             <Form.Item name="photoIds" label="รูปตอนตรวจ (ถ้ามี)"><PhotoUpload /></Form.Item>
-            {(route === "restock" || route === "writeoff") && !has("approver") && <Alert type="info" showIcon message="กลับสต๊อกขาย / ตัดทิ้ง ต้องพี่แจ็คอนุมัติ" />}
+            {(route === "restock" || route === "writeoff") && !can("rt.decide") && <Alert type="info" showIcon message="กลับสต๊อกขาย / ตัดทิ้ง ต้องพี่แจ็คอนุมัติ" />}
           </Form>
         )}
       </Modal>

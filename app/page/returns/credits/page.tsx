@@ -4,7 +4,7 @@ import { PlusOutlined } from "@ant-design/icons";
 import { Badge, Button, Card, Checkbox, Form, Input, InputNumber, Modal, Select, Space, Table, Tabs, Tag, Typography } from "antd";
 import Link from "next/link";
 import { useState } from "react";
-import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
+import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, money, qty } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { ProductPicker, useProductNames } from "@/app/lib/pif/pickers";
@@ -12,7 +12,7 @@ import { CN_TOPIC_C, CNC_STATUS, CustomerPicker, SETTLE, tag, WHY } from "@/app/
 
 export default function CreditsPage() {
   const api = usePif();
-  const { has } = useRoles("returns");
+  const { can } = usePerms("returns");
   const list = useLoad<any[]>(() => (api.ready ? api.returns.get("/credits") : null), [api]);
   const bal = useLoad<any[]>(() => (api.ready ? api.returns.get("/credit-balances") : null), [api]);
   const rows = list.data || [];
@@ -62,16 +62,16 @@ export default function CreditsPage() {
 
   return (
     <div>
-      <PageCard title="CN ลูกค้า" extra={has("handler", "cn_check", "approver") && <Button icon={<PlusOutlined />} onClick={() => { form.resetFields(); form.setFieldsValue({ topic: "price_fix", settle: "next_bill", lines: [{}] }); setNewOpen(true); }}>CN ไม่มีของคืน</Button>} />
+      <PageCard title="CN ลูกค้า" extra={can("credit.create") && <Button icon={<PlusOutlined />} onClick={() => { form.resetFields(); form.setFieldsValue({ topic: "price_fix", settle: "next_bill", lines: [{}] }); setNewOpen(true); }}>CN ไม่มีของคืน</Button>} />
       <Card>
         <Tabs items={[
-          { key: "check", label: <Badge count={by("pending_check").length} offset={[10, -2]}>รอผู้ตรวจ CN</Badge>, children: <Table rowKey="id" loading={list.loading} dataSource={by("pending_check")} columns={cols((c) => has("cn_check", "approver") && <Space><Button size="small" type="primary" onClick={() => { setEdits({}); setChecking(c); }}>ตรวจ</Button><Button size="small" danger onClick={() => ask("ไม่ผ่าน", `/credits/${c.id}/reject`, "บันทึกแล้ว")}>ไม่ผ่าน</Button></Space>)} /> },
-          { key: "approve", label: <Badge count={by("pending_approval").length} offset={[10, -2]}>รอพี่แจ็คอนุมัติ</Badge>, children: <Table rowKey="id" dataSource={by("pending_approval")} columns={cols((c) => has("approver") && <Space><Button size="small" type="primary" onClick={() => run<any>(api.returns.post(`/credits/${c.id}/approve`), "อนุมัติและออก CN แล้ว").then((r) => r && reload())}>อนุมัติ</Button><Button size="small" danger onClick={() => ask("ไม่อนุมัติ", `/credits/${c.id}/reject`, "บันทึกแล้ว")}>ไม่อนุมัติ</Button></Space>)} /> },
+          { key: "check", label: <Badge count={by("pending_check").length} offset={[10, -2]}>รอผู้ตรวจ CN</Badge>, children: <Table rowKey="id" loading={list.loading} dataSource={by("pending_check")} columns={cols((c) => can("credit.check") && <Space><Button size="small" type="primary" onClick={() => { setEdits({}); setChecking(c); }}>ตรวจ</Button><Button size="small" danger onClick={() => ask("ไม่ผ่าน", `/credits/${c.id}/reject`, "บันทึกแล้ว")}>ไม่ผ่าน</Button></Space>)} /> },
+          { key: "approve", label: <Badge count={by("pending_approval").length} offset={[10, -2]}>รอพี่แจ็คอนุมัติ</Badge>, children: <Table rowKey="id" dataSource={by("pending_approval")} columns={cols((c) => can("credit.approve") && <Space><Button size="small" type="primary" onClick={() => run<any>(api.returns.post(`/credits/${c.id}/approve`), "อนุมัติและออก CN แล้ว").then((r) => r && reload())}>อนุมัติ</Button><Button size="small" danger onClick={() => ask("ไม่อนุมัติ", `/credits/${c.id}/reject`, "บันทึกแล้ว")}>ไม่อนุมัติ</Button></Space>)} /> },
           {
             key: "issued",
             label: `ออกแล้ว (${by("issued").length})`,
             children: <Table rowKey="id" dataSource={by("issued")} expandable={{ rowExpandable: (c: any) => c.allocations.length > 0, expandedRowRender: (c: any) => c.allocations.map((a: any) => <div key={a.id}>หักกับ {a.billRef} · {money(a.amount)} · {a.by} · {dateTime(a.at)}</div>) }}
-              columns={[...cols((c) => <Space>{left(c) > 0 && has("handler", "cs", "finance", "approver") && <Button size="small" onClick={() => { allocForm.resetFields(); allocForm.setFieldsValue({ amount: left(c) }); setAlloc(c); }}>หักบิล</Button>}{!c.allocations.length && has("approver") && <Button size="small" danger onClick={() => ask(`ยกเลิก ${c.no}`, `/credits/${c.id}/cancel`, "ยกเลิกแล้ว")}>ยกเลิก</Button>}</Space>).slice(0, 4), { title: "คงเหลือ", align: "right" as const, render: (_: any, c: any) => <b>{money(left(c))}</b> }, ...cols((c) => <Space>{left(c) > 0 && has("handler", "cs", "finance", "approver") && <Button size="small" onClick={() => { allocForm.resetFields(); allocForm.setFieldsValue({ amount: left(c) }); setAlloc(c); }}>หักบิล</Button>}{!c.allocations.length && has("approver") && <Button size="small" danger onClick={() => ask(`ยกเลิก ${c.no}`, `/credits/${c.id}/cancel`, "ยกเลิกแล้ว")}>ยกเลิก</Button>}</Space>).slice(5)]} />,
+              columns={[...cols((c) => <Space>{left(c) > 0 && can("credit.allocate") && <Button size="small" onClick={() => { allocForm.resetFields(); allocForm.setFieldsValue({ amount: left(c) }); setAlloc(c); }}>หักบิล</Button>}{!c.allocations.length && can("credit.cancel") && <Button size="small" danger onClick={() => ask(`ยกเลิก ${c.no}`, `/credits/${c.id}/cancel`, "ยกเลิกแล้ว")}>ยกเลิก</Button>}</Space>).slice(0, 4), { title: "คงเหลือ", align: "right" as const, render: (_: any, c: any) => <b>{money(left(c))}</b> }, ...cols((c) => <Space>{left(c) > 0 && can("credit.allocate") && <Button size="small" onClick={() => { allocForm.resetFields(); allocForm.setFieldsValue({ amount: left(c) }); setAlloc(c); }}>หักบิล</Button>}{!c.allocations.length && can("credit.cancel") && <Button size="small" danger onClick={() => ask(`ยกเลิก ${c.no}`, `/credits/${c.id}/cancel`, "ยกเลิกแล้ว")}>ยกเลิก</Button>}</Space>).slice(5)]} />,
           },
           { key: "other", label: "ไม่ผ่าน / ยกเลิก", children: <Table rowKey="id" dataSource={rows.filter((c) => ["rejected", "cancelled"].includes(c.status))} columns={cols(() => null)} /> },
           {

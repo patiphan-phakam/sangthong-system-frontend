@@ -73,16 +73,18 @@ export function useLoad<T>(fn: () => Promise<{ data: T }> | null, deps: any[] = 
   return { data, loading, reload, setData };
 }
 
-// บทบาทของผู้ใช้ในแต่ละ service (ใช้ซ่อนปุ่ม — API ยังตรวจสิทธิ์เองทุกครั้ง)
-export function useRoles(service: ServiceName) {
+// สิทธิ์ของผู้ใช้ในแต่ละ service ตามหน้าตั้งค่าสิทธิ์ (ใช้ซ่อนปุ่ม — API ยังตรวจสิทธิ์เองทุกครั้ง)
+// can("po.approve") = ทำขั้นนั้นได้ ; ใส่หลายขั้น = ได้อย่างน้อยหนึ่งขั้น
+export function usePerms(service: ServiceName) {
   const api = usePif();
-  const [roles, setRoles] = useState<string[]>([]);
+  const [me, setMe] = useState<{ roles: string[]; permissions: string[]; loaded: boolean }>({ roles: [], permissions: [], loaded: false });
   useEffect(() => {
     if (!api.ready) return;
     api[service]
       .get("/me")
-      .then((r) => setRoles(r.data.roles || []))
-      .catch(() => setRoles([]));
+      .then((r) => setMe({ roles: r.data.roles || [], permissions: r.data.permissions || [], loaded: true }))
+      .catch(() => setMe({ roles: [], permissions: [], loaded: true }));
   }, [api, service]);
-  return { roles, has: (...r: string[]) => r.some((x) => roles.includes(x)) };
+  const can = useCallback((...keys: string[]) => keys.some((k) => me.permissions.includes(k)), [me]);
+  return { ...me, can };
 }

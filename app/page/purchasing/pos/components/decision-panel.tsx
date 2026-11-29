@@ -5,7 +5,7 @@ import { PlusOutlined } from "@ant-design/icons";
 import { Alert, Button, DatePicker, Form, Input, Modal, Popconfirm, Progress, Space, Table, Tabs, Tag, Typography } from "antd";
 import dayjs from "dayjs";
 import { useState } from "react";
-import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
+import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { AttachmentBox, AttachmentList, FilePicker, FileTags } from "@/app/lib/pif/attachments";
 import { dealText } from "@/app/lib/pif/deal-form";
 import { dateTime, day, money, qty } from "@/app/lib/pif/labels";
@@ -16,7 +16,7 @@ const PAY: Record<string, string> = { per_invoice: "จ่ายรายใบ"
 
 export function DecisionPanel({ po, st, onAddLine }: { po: any; st: string; onAddLine?: (row: any) => Promise<void> }) {
   const api = usePif();
-  const { has } = useRoles("purchasing");
+  const { can } = usePerms("purchasing");
   const poProIds = Array.from(new Set((po.lines || []).map((l: any) => l.proId))) as string[];
   const reorder = useLoad<any>(() => (api.ready ? api.purchasing.get("/reorder", { params: po.departmentId || po.supplierId ? { supplierId: po.supplierId, ...(po.departmentId ? { departmentId: po.departmentId } : {}) } : { proIds: poProIds.join(",") } }) : null), [api, po.id, po.departmentId, po.supplierId]);
   const ctx = useLoad<any>(() => (api.ready ? api.purchasing.get(`/pos/${po.id}/context`) : null), [api, po.id]);
@@ -24,8 +24,9 @@ export function DecisionPanel({ po, st, onAddLine }: { po: any; st: string; onAd
   const lineRows = useLoad<any>(() => (api.ready && poProIds.length ? api.purchasing.get("/reorder", { params: { proIds: poProIds.join(",") } }) : null), [api, poProIds.join(",")]);
   const allIds = Array.from(new Set([...poProIds, ...((reorder.data?.rows || []) as any[]).map((r) => r.proId), ...((ctx.data?.deals || []) as any[]).map((d) => d.proId)]));
   const names = useProductNames(allIds);
-  const editable = ["draft", "pending_approval"].includes(st) && has("buyer", "approver");
-  const canAgree = has("buyer", "approver");
+  const editable = ["draft", "pending_approval"].includes(st) && can("po.edit");
+  const canAgree = can("agreement.edit");
+  const canAttach = can("attachment.manage");
 
   const salesRows: any[] = lineRows.data?.rows || [];
   const thisOpen = !["draft", "pending_approval", "cancelled", "closed", "fully_received"].includes(st);
@@ -190,7 +191,7 @@ export function DecisionPanel({ po, st, onAddLine }: { po: any; st: string; onAd
         locale={{ emptyText: "ยังไม่ได้บันทึกข้อตกลงกับบริษัทนี้" }}
         columns={[
           { title: "ข้อตกลง", render: (_, a: any) => <><b>{a.title}</b>{!a.departmentId ? <Tag style={{ marginLeft: 6 }}>ทั้งบริษัท</Tag> : <Tag style={{ marginLeft: 6 }} color="blue">เฉพาะแผนก</Tag>}{a.detail && <div style={{ whiteSpace: "pre-wrap" }}>{a.detail}</div>}{(a.startDate || a.endDate) && <div style={{ color: "#888" }}>ช่วง {day(a.startDate)} – {day(a.endDate)}</div>}</> },
-          { title: "รูป/เอกสารข้อตกลง", width: 260, render: (_, a: any) => <AttachmentBox entityType="supplier_agreement" entityId={a.id} items={a.attachments} kind="agreement" canEdit={canAgree} onChanged={ctx.reload} /> },
+          { title: "รูป/เอกสารข้อตกลง", width: 260, render: (_, a: any) => <AttachmentBox entityType="supplier_agreement" entityId={a.id} items={a.attachments} kind="agreement" canEdit={canAttach} onChanged={ctx.reload} /> },
           { title: "", width: 140, render: (_, a: any) => canAgree ? <Space size={0}><Button type="link" size="small" onClick={() => openAgr(a)}>แก้</Button><Popconfirm title="เลิกใช้ข้อตกลงนี้?" okText="เลิกใช้" cancelText="ไม่" onConfirm={() => run(api.purchasing.post(`/agreements/${a.id}/active`, { active: false }), "เลิกใช้แล้ว").then((x) => x && ctx.reload())}><Button type="link" size="small" danger>เลิกใช้</Button></Popconfirm></Space> : null },
         ]}
       />
@@ -212,7 +213,7 @@ export function DecisionPanel({ po, st, onAddLine }: { po: any; st: string; onAd
         ]}
       />
       <Typography.Title level={5} style={{ marginTop: 16 }}>เอกสาร/รูปถ่ายแนบกับใบสั่งซื้อใบนี้ (เช่น ข้อตกลงที่คุยกับผู้แทน)</Typography.Title>
-      <AttachmentBox entityType="po" entityId={po.id} items={ctx.data?.attachments} kind="agreement" canEdit={canAgree} onChanged={ctx.reload} />
+      <AttachmentBox entityType="po" entityId={po.id} items={ctx.data?.attachments} kind="agreement" canEdit={canAttach} onChanged={ctx.reload} />
 
       <Modal title={agrOpen?.id ? "แก้ข้อตกลง" : "เพิ่มข้อตกลงกับบริษัท"} open={!!agrOpen} onOk={saveAgr} onCancel={() => setAgrOpen(null)} okText="บันทึก" cancelText="ยกเลิก" destroyOnClose>
         <Form form={agrForm} layout="vertical">

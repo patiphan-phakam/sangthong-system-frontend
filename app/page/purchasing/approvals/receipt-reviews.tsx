@@ -3,13 +3,13 @@
 import { Button, Card, Empty, Input, Modal, Segmented, Space, Spin, Table, Tag, Typography } from "antd";
 import Link from "next/link";
 import { useState } from "react";
-import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
+import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, day, money, qty } from "@/app/lib/pif/labels";
 import { useProductNames } from "@/app/lib/pif/pickers";
 
 export function ReceiptReviews() {
   const api = usePif();
-  const { has } = useRoles("purchasing");
+  const { can } = usePerms("purchasing");
   const [status, setStatus] = useState("wait_check");
   const { data, loading, reload } = useLoad<any[]>(
     () => (api.ready ? api.purchasing.get("/receipt-reviews", { params: { status } }) : null),
@@ -64,13 +64,13 @@ export function ReceiptReviews() {
             }
             extra={
               <Space wrap>
-                {g.reviewStatus === "wait_check" && has("receipt_checker", "approver") && (
+                {g.reviewStatus === "wait_check" && can("receipt.check") && (
                   <>
                     <Button type="primary" onClick={() => send(`/receipts/${g.id}/check`, {}, "ตรวจแล้ว")}>ตรวจแล้ว ถูกต้อง</Button>
                     <Button danger onClick={() => withNote("พบปัญหา — ส่งพี่แจ็ค", (note) => send(`/receipts/${g.id}/check`, { problem: true, note }, "ส่งพี่แจ็คแล้ว"))}>พบปัญหา</Button>
                   </>
                 )}
-                {g.reviewStatus === "wait_approve" && has("approver") && (
+                {g.reviewStatus === "wait_approve" && can("receipt.price_decide") && (
                   <>
                     <Button type="primary" onClick={() => Modal.confirm({ title: "อนุมัติราคา/ผลตรวจใบรับนี้?", okText: "อนุมัติ", cancelText: "ยกเลิก", onOk: () => send(`/receipts/${g.id}/price-decision`, { approve: true }, "อนุมัติแล้ว") })}>อนุมัติ</Button>
                     <Button danger onClick={() => withNote("ไม่อนุมัติ — ยอดเจ้าหนี้ที่ตั้งแล้วต้องให้การเงินแก้", (note) => send(`/receipts/${g.id}/price-decision`, { approve: false, note }, "บันทึกแล้ว — แจ้งการเงินแก้ยอด"))}>ไม่อนุมัติ</Button>

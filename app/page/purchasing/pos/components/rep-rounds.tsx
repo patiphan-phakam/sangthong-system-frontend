@@ -23,7 +23,7 @@ const fmtCell = (x: any) =>
   );
 const same = (a: any, b: any) => !!a && !!b && a.status === b.status && Number(a.qty) === Number(b.qty) && Number(a.price) === Number(b.price) && (a.eta || null) === (b.eta || null) && (a.subProId || null) === (b.subProId || null);
 
-export function RepRounds({ po, names, reps, canEdit, onChanged }: { po: any; names: Record<string, string>; reps: any[]; canEdit: boolean; onChanged: () => void }) {
+export function RepRounds({ po, names, reps, canEdit, canLink, onChanged }: { po: any; names: Record<string, string>; reps: any[]; canEdit: boolean; canLink: boolean; onChanged: () => void }) {
   const api = usePif();
   const rounds: any[] = po.rounds || [];
   const first = rounds[0];
@@ -60,7 +60,7 @@ export function RepRounds({ po, names, reps, canEdit, onChanged }: { po: any; na
   return (
     <div>
       <Space wrap style={{ marginBottom: 12 }}>
-        {canEdit && ["sent", "replied", "agreed", "partially_received"].includes(po.status) && (
+        {canLink && ["sent", "replied", "agreed", "partially_received"].includes(po.status) && (
           <Button icon={<LinkOutlined />} onClick={() => { setUrl(undefined); setRepId(reps[0]?.id); setLinkOpen(true); }}>
             ลิงก์ให้ผู้แทน
           </Button>

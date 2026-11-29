@@ -4,7 +4,7 @@ import { Button, Form, Modal, Select, Space, Table, Tabs, Tag } from "antd";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
+import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, money, PO_STATUS } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { SupplierSelect, useSuppliers } from "@/app/lib/pif/pickers";
@@ -32,7 +32,7 @@ export default function PoPage() {
 function PoListPage() {
   const api = usePif();
   const router = useRouter();
-  const { has } = useRoles("purchasing");
+  const { can } = usePerms("purchasing");
   const { byId } = useSuppliers();
   const sp = useSearchParams();
   const [status, setStatus] = useState<string | undefined>(sp.get("status") || undefined);
@@ -69,8 +69,8 @@ function PoListPage() {
         title="ใบสั่งซื้อ (PO)"
         extra={
           <Space wrap>
-            {has("receiver", "buyer", "approver") && <Button icon={<InboxOutlined />} onClick={() => setRetroOpen(true)}>รับของที่ไม่มี PO</Button>}
-            {has("buyer", "approver") && (
+            {can("po.retro") && <Button icon={<InboxOutlined />} onClick={() => setRetroOpen(true)}>รับของที่ไม่มี PO</Button>}
+            {can("po.create") && (
               <Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>
                 สร้าง PO
               </Button>

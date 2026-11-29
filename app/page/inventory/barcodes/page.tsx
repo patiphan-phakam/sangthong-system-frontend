@@ -3,7 +3,7 @@
 import { DeleteOutlined, EditOutlined, PlusOutlined, ScanOutlined } from "@ant-design/icons";
 import { Alert, AutoComplete, Button, Form, Input, Modal, Select, Space, Table } from "antd";
 import { useState } from "react";
-import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
+import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { ProductPicker, useProductNames, useProductUnits } from "@/app/lib/pif/pickers";
@@ -22,7 +22,7 @@ function UnitSelect({ proId, value, onChange }: { proId?: string; value?: string
 
 export default function BarcodesPage() {
   const api = usePif();
-  const { has } = useRoles("inventory");
+  const { can } = usePerms("inventory");
   const [proId, setProId] = useState<string>();
   const list = useLoad<any[]>(() => (api.ready ? api.inventory.get("/barcodes", { params: { proId } }) : null), [api, proId]);
   const locations = useLoad<any[]>(() => (api.ready ? api.inventory.get("/locations") : null), [api]);
@@ -83,7 +83,7 @@ export default function BarcodesPage() {
     <div>
       <PageCard
         title="บาร์โค้ด"
-        extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => open("new")}>เพิ่มบาร์โค้ด</Button>}
+        extra={can("barcode.add") && <Button type="primary" icon={<PlusOutlined />} onClick={() => open("new")}>เพิ่มบาร์โค้ด</Button>}
       >
         <Space wrap>
           <Input
@@ -105,7 +105,7 @@ export default function BarcodesPage() {
             closable
             onClose={() => setFound(null)}
             message={found.ok ? `${found.code} → ${found.proId} (${found.unitName})` : `${found.code}: ${found.message}`}
-            action={!found.ok && <Button size="small" onClick={() => open("new", found.code)}>เพิ่มบาร์โค้ดนี้</Button>}
+            action={!found.ok && can("barcode.add") && <Button size="small" onClick={() => open("new", found.code)}>เพิ่มบาร์โค้ดนี้</Button>}
           />
         )}
       </PageCard>
@@ -125,8 +125,8 @@ export default function BarcodesPage() {
               title: "",
               render: (_, b: any) => (
                 <Space>
-                  <Button size="small" icon={<EditOutlined />} onClick={() => open(b)} />
-                  {has("barcode_delete") && <Button size="small" danger icon={<DeleteOutlined />} onClick={() => remove(b)} />}
+                  {can("barcode.edit") && <Button size="small" icon={<EditOutlined />} onClick={() => open(b)} />}
+                  {can("barcode.delete") && <Button size="small" danger icon={<DeleteOutlined />} onClick={() => remove(b)} />}
                 </Space>
               ),
             },

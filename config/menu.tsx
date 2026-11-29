@@ -1,6 +1,7 @@
 import {
   GiftOutlined,
   HistoryOutlined,
+  SafetyOutlined,
   LineChartOutlined,
   SettingOutlined,
   AlertOutlined,
@@ -279,6 +280,7 @@ export const MenuSider = [
       { key: `purchasing/promotions`, icon: <GiftOutlined />, label: "โปรโมชั่นของแถม", roles: [groupRolesConfig.purchasingPromo, groupRolesConfig.admin] },
       { key: `purchasing/audit`, icon: <HistoryOutlined />, label: "ประวัติการทำงาน", roles: [groupRolesConfig.purchasingAudit, groupRolesConfig.admin] },
       { key: `purchasing/settings`, icon: <SettingOutlined />, label: "ตั้งค่าจัดซื้อ", roles: [groupRolesConfig.purchasingSetting, groupRolesConfig.admin] },
+      { key: `purchasing/permissions`, icon: <SafetyOutlined />, label: "ตั้งค่าสิทธิ์", roles: [groupRolesConfig.purchasingSetting, groupRolesConfig.admin] },
     ],
   },
   {

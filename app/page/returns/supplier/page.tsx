@@ -5,7 +5,7 @@ import dayjs from "dayjs";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
+import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, day, money, qty } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { SupplierSelect, useProductNames, useSuppliers } from "@/app/lib/pif/pickers";
@@ -13,7 +13,7 @@ import { COMP, LINE_STATUS, PhotoUpload, Photos, SR_STATUS, SUP_COMP, tag } from
 
 function SrDrawer({ id, onClose, onChanged }: { id: string; onClose: () => void; onChanged: () => void }) {
   const api = usePif();
-  const { has } = useRoles("returns");
+  const { can } = usePerms("returns");
   const sr = useLoad<any>(() => (api.ready ? api.returns.get(`/srs/${id}`) : null), [api, id]);
   const d = sr.data;
   const names = useProductNames((d?.lines || []).map((l: any) => l.proId));
@@ -48,20 +48,19 @@ function SrDrawer({ id, onClose, onChanged }: { id: string; onClose: () => void;
     }
     setModal(m);
   };
-  const can = has("handler", "approver");
-  const uq = (l: any, v: any) => `${qty(Number(v) / (l.unitNum || 1))} ${l.unitName || ""}`;
+    const uq = (l: any, v: any) => `${qty(Number(v) / (l.unitNum || 1))} ${l.unitName || ""}`;
   return (
     <Drawer title={d ? <Space>{d.no}{tag(SR_STATUS, d.status)}{d.overdue && <Tag color="red">เกิน SLA</Tag>}</Space> : "…"} width="min(1000px, 100vw)" open onClose={onClose}
       extra={d && (
         <Space wrap>
-          {d.status === "draft" && can && <Button type="primary" onClick={() => open("send")}>ส่งให้ผู้แทน</Button>}
-          {d.status === "draft" && can && <Button danger onClick={() => ask("ยกเลิกใบส่งคืน", "cancel")}>ยกเลิก</Button>}
-          {d.status === "sent" && can && <Button type="primary" onClick={() => open("ack")}>บริษัทรับเรื่อง</Button>}
-          {["sent", "ack", "partial"].includes(d.status) && can && <Button onClick={() => open("result")}>บันทึกผล</Button>}
-          {d.lines.some((l: any) => l.decided && ["same", "other"].includes(l.compType) && Number(l.compReceivedBase) < Number(l.approvedBase)) && can && <Button onClick={() => open("goods")}>รับของชดเชย</Button>}
-          {d.lines.some((l: any) => l.decided && ["cn", "deduct_bill", "deduct_next"].includes(l.compType) && !l.cnNo) && has("finance", "handler", "approver") && <Button onClick={() => open("credit")}>รับ CN บริษัท</Button>}
-          {d.status !== "draft" && can && <Button onClick={() => open("contact")}>บันทึกติดต่อผู้แทน</Button>}
-          {!["draft", "closed", "cancelled"].includes(d.status) && can && <Button onClick={() => ask(d.status === "compensated" ? "ปิดใบส่งคืน" : "ปิดโดยรับชดเชยไม่ครบ (พี่แจ็ค)", "close", d.status !== "compensated")}>ปิดใบ</Button>}
+          {d.status === "draft" && can("sr.send") && <Button type="primary" onClick={() => open("send")}>ส่งให้ผู้แทน</Button>}
+          {d.status === "draft" && can("sr.cancel") && <Button danger onClick={() => ask("ยกเลิกใบส่งคืน", "cancel")}>ยกเลิก</Button>}
+          {d.status === "sent" && can("sr.followup") && <Button type="primary" onClick={() => open("ack")}>บริษัทรับเรื่อง</Button>}
+          {["sent", "ack", "partial"].includes(d.status) && can("sr.result") && <Button onClick={() => open("result")}>บันทึกผล</Button>}
+          {d.lines.some((l: any) => l.decided && ["same", "other"].includes(l.compType) && Number(l.compReceivedBase) < Number(l.approvedBase)) && can("sr.goods") && <Button onClick={() => open("goods")}>รับของชดเชย</Button>}
+          {d.lines.some((l: any) => l.decided && ["cn", "deduct_bill", "deduct_next"].includes(l.compType) && !l.cnNo) && can("sr.credit") && <Button onClick={() => open("credit")}>รับ CN บริษัท</Button>}
+          {d.status !== "draft" && can("sr.followup") && <Button onClick={() => open("contact")}>บันทึกติดต่อผู้แทน</Button>}
+          {!["draft", "closed", "cancelled"].includes(d.status) && can(d.status === "compensated" ? "sr.close" : "sr.close_short") && <Button onClick={() => ask(d.status === "compensated" ? "ปิดใบส่งคืน" : "ปิดโดยรับชดเชยไม่ครบ", "close", d.status !== "compensated")}>ปิดใบ</Button>}
         </Space>
       )}>
       {d && (
@@ -130,7 +129,7 @@ function SrDrawer({ id, onClose, onChanged }: { id: string; onClose: () => void;
 
 function Policies() {
   const api = usePif();
-  const { has } = useRoles("returns");
+  const { can } = usePerms("returns");
   const { byId } = useSuppliers();
   const list = useLoad<any[]>(() => (api.ready ? api.returns.get("/policies") : null), [api]);
   const [open, setOpen] = useState(false);
@@ -147,7 +146,7 @@ function Policies() {
   };
   return (
     <>
-      {has("handler", "approver") && <Button type="primary" style={{ marginBottom: 12 }} onClick={() => edit()}>ตั้ง policy ผู้ขาย</Button>}
+      {can("policy.manage") && <Button type="primary" style={{ marginBottom: 12 }} onClick={() => edit()}>ตั้ง policy ผู้ขาย</Button>}
       <Table rowKey="id" size="small" dataSource={list.data || []} pagination={false} columns={[
         { title: "ผู้ขาย", render: (_, p: any) => byId[p.supplierId]?.name || p.supplierId },
         { title: "version", dataIndex: "version" },
@@ -155,7 +154,7 @@ function Policies() {
         { title: "โหมด", dataIndex: "mode", render: (m) => (m === "all" ? <Tag color="green">รับทุกกรณี</Tag> : "ตรวจละเอียด") },
         { title: "ชดเชย", render: (_, p: any) => `${Number(p.ratePct)}% · ${(p.compTypes as string[]).map((c) => SUP_COMP[c]).join(", ")}` },
         { title: "SLA", dataIndex: "slaDays", render: (x) => `${x} วัน` },
-        { title: "", render: (_, p: any) => <Space>{has("handler", "approver") && <a onClick={() => edit(p)}>แก้ (version ใหม่)</a>}<a onClick={async () => setHist((await run<any[]>(api.returns.get("/policies", { params: { supplierId: p.supplierId } }))) || [])}>ประวัติ</a></Space> },
+        { title: "", render: (_, p: any) => <Space>{can("policy.manage") && <a onClick={() => edit(p)}>แก้ (version ใหม่)</a>}<a onClick={async () => setHist((await run<any[]>(api.returns.get("/policies", { params: { supplierId: p.supplierId } }))) || [])}>ประวัติ</a></Space> },
       ]} />
       <Modal title="Policy คืนสินค้าของผู้ขาย" open={open} width={720} okText="บันทึก" cancelText="ยกเลิก" onOk={save} onCancel={() => setOpen(false)} destroyOnClose>
         <Form form={form} layout="vertical">
@@ -198,7 +197,7 @@ export default function SupplierReturnsPage() {
   const api = usePif();
   const router = useRouter();
   const sp = useSearchParams();
-  const { has } = useRoles("returns");
+  const { can } = usePerms("returns");
   const { byId } = useSuppliers();
   const queue = useLoad<any[]>(() => (api.ready ? api.returns.get("/supplier-queue") : null), [api]);
   const srs = useLoad<any[]>(() => (api.ready ? api.returns.get("/srs") : null), [api]);
@@ -221,7 +220,7 @@ export default function SupplierReturnsPage() {
             label: `คิวรอส่งบริษัท (${(queue.data || []).reduce((s, g) => s + g.lines.length, 0)})`,
             children: !queue.data?.length ? <Empty description="ไม่มีของรอส่งบริษัท" /> : (queue.data || []).map((g) => (
               <Card key={g.supplierId} size="small" style={{ marginBottom: 12 }} title={<Space>{byId[g.supplierId]?.name || g.supplierId}{g.policy ? <Tag>policy v{g.policy.version} · SLA {g.policy.slaDays} วัน</Tag> : <Tag color="orange">ยังไม่ตั้ง policy</Tag>}</Space>}
-                extra={has("handler", "approver") && <Button type="primary" size="small" disabled={!sel[g.supplierId]?.length} onClick={() => create(g.supplierId)}>สร้างใบส่งคืน ({sel[g.supplierId]?.length || 0})</Button>}>
+                extra={can("sr.create") && <Button type="primary" size="small" disabled={!sel[g.supplierId]?.length} onClick={() => create(g.supplierId)}>สร้างใบส่งคืน ({sel[g.supplierId]?.length || 0})</Button>}>
                 <Table rowKey="id" size="small" pagination={false} dataSource={g.lines}
                   rowSelection={{ selectedRowKeys: sel[g.supplierId] || [], onChange: (k) => setSel((s) => ({ ...s, [g.supplierId]: k as string[] })) }}
                   columns={[

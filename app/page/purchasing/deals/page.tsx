@@ -4,7 +4,7 @@ import { CopyOutlined, EditOutlined, LinkOutlined, PlusOutlined } from "@ant-des
 import { Alert, Badge, Button, Card, DatePicker, Empty, Form, Input, InputNumber, message, Modal, Progress, Radio, Select, Space, Switch, Table, Tabs, Tag, Typography } from "antd";
 import dayjs from "dayjs";
 import { useMemo, useState } from "react";
-import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
+import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dealBody, dealForm, DealFormFields, dealText } from "@/app/lib/pif/deal-form";
 import { dateTime, day, money } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
@@ -15,15 +15,17 @@ const ACTION: Record<string, string> = { add: "เสนอดีลใหม่
 
 export default function DealsPage() {
   const api = usePif();
-  const { has } = useRoles("purchasing");
-  const canEdit = has("buyer", "approver");
+  const { can } = usePerms("purchasing");
+  const canEdit = can("deal.edit");
+  const canLink = can("replink.manage");
+  const canDecide = can("proposal.decide");
   const { list: suppliers, byId } = useSuppliers();
   const [supplierId, setSupplierId] = useState<string>();
   const [proId, setProId] = useState<string>();
   const deals = useLoad<any[]>(() => (api.ready ? api.purchasing.get("/deals", { params: { all: 1, supplierId, proId } }) : null), [api, supplierId, proId]);
   const subs = useLoad<any[]>(() => (api.ready ? api.purchasing.get("/deal-submissions", { params: { status: "all" } }) : null), [api]);
   const rebates = useLoad<any[]>(() => (api.ready ? api.purchasing.get("/rebates") : null), [api]);
-  const proposals = useLoad<any[]>(() => (api.ready ? api.purchasing.get("/proposals") : null), [api]);
+  const proposals = useLoad<any[]>(() => (api.ready && canDecide ? api.purchasing.get("/proposals") : null), [api, canDecide]);
   const pendingProposals = (proposals.data || []).filter((p) => p.status === "pending");
   const [linkKind, setLinkKind] = useState<"deals" | "stock">("deals");
   const [linkHours, setLinkHours] = useState<number | null>(null);
@@ -115,7 +117,7 @@ export default function DealsPage() {
     <div>
       <PageCard
         title="ดีลและเงื่อนไขการค้า"
-        extra={canEdit && <Button icon={<LinkOutlined />} onClick={() => { setLinkUrl(undefined); setLinkOpen(true); }}>ลิงก์ให้ผู้แทน (กรอกดีล / ดูสต๊อก)</Button>}
+        extra={canLink && <Button icon={<LinkOutlined />} onClick={() => { setLinkUrl(undefined); setLinkOpen(true); }}>ลิงก์ให้ผู้แทน (กรอกดีล / ดูสต๊อก)</Button>}
       >
         <Space wrap>
           <SupplierSelect allowClear activeOnly={false} value={supplierId} onChange={(v) => { setSupplierId(v); setProId(undefined); }} style={{ width: 300 }} />
@@ -195,7 +197,7 @@ export default function DealsPage() {
                       width: 190,
                       render: (_, s: any) =>
                         s.status === "pending" ? (
-                          canEdit && (
+                          can("deal.submission") && (
                             <Space>
                               <Button size="small" type="primary" onClick={() => decide(s, true)}>ใช้ดีลนี้</Button>
                               <Button size="small" danger onClick={() => decide(s, false)}>ไม่รับ</Button>
@@ -243,7 +245,7 @@ export default function DealsPage() {
                       width: 200,
                       render: (_, r: any) =>
                         r.status === "pending" ? (
-                          canEdit ? (
+                          canDecide ? (
                             <Space>
                               <Button size="small" type="primary" onClick={() => run(api.purchasing.post(`/proposals/${r.id}/decide`, { action: "accept" }), "รับไว้พิจารณาแล้ว").then((x) => x && proposals.reload())}>รับไว้</Button>
                               <Button size="small" danger onClick={() => rejectProposal(r)}>ไม่รับ</Button>
@@ -262,7 +264,7 @@ export default function DealsPage() {
               label: `Rebate (${rebates.data?.length ?? 0})`,
               children: (
                 <>
-                  {canEdit && <Button icon={<PlusOutlined />} style={{ marginBottom: 12 }} onClick={() => { rbForm.resetFields(); setRbFiles([]); setRbOpen(true); }}>ตั้งเป้า rebate</Button>}
+                  {can("rebate.record") && <Button icon={<PlusOutlined />} style={{ marginBottom: 12 }} onClick={() => { rbForm.resetFields(); setRbFiles([]); setRbOpen(true); }}>ตั้งเป้า rebate</Button>}
                   <Table
                     rowKey="id"
                     loading={rebates.loading}
@@ -275,7 +277,7 @@ export default function DealsPage() {
                       { title: "ซื้อแล้ว (ก่อน VAT)", dataIndex: "bought", align: "right", render: money },
                       { title: "", width: 200, render: (_, r: any) => <Progress percent={Math.min(100, r.pctOfTarget)} format={() => `${r.pctOfTarget}%`} status={r.pctOfTarget >= 100 ? "success" : "active"} /> },
                       { title: "หมายเหตุ", dataIndex: "note" },
-                      { title: "รูป/เอกสาร", width: 220, render: (_, r: any) => <AttachmentBox entityType="rebate" entityId={r.id} items={r.attachments} kind="rebate" canEdit={canEdit} onChanged={rebates.reload} /> },
+                      { title: "รูป/เอกสาร", width: 220, render: (_, r: any) => <AttachmentBox entityType="rebate" entityId={r.id} items={r.attachments} kind="rebate" canEdit={can("attachment.manage")} onChanged={rebates.reload} /> },
                     ]}
                   />
                 </>

@@ -4,7 +4,7 @@ import { Alert, Button, Descriptions, Form, Input, InputNumber, message, Modal, 
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
+import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, day, money, PO_STATUS, qty } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { Photos } from "@/app/lib/pif/returns-ui";
@@ -41,7 +41,7 @@ const PHOTO_KIND: Record<string, string> = { invoice: "Invoice / ใบส่ง
 export default function PoDetailPage() {
   const { poid } = useParams() as { poid: string };
   const api = usePif();
-  const { has } = useRoles("purchasing");
+  const { can } = usePerms("purchasing");
   const { data: po, loading, reload } = useLoad<any>(() => (api.ready ? api.purchasing.get(`/pos/${poid}`) : null), [api, poid]);
   const names = useProductNames((po?.lines || []).map((l: any) => l.proId));
   const { byId: supById } = useSuppliers();
@@ -65,7 +65,7 @@ export default function PoDetailPage() {
   const poTotal = Number(po.totals?.total || 0);
   const autoOnSubmit =
     approvalMode === "none" ||
-    ((approvalMode === "self" || approvalMode === "limit") && has("approver")) ||
+    ((approvalMode === "self" || approvalMode === "limit") && can("po.approve")) ||
     (approvalMode === "limit" && settings?.auto_approve_limit && poTotal <= Number(settings.auto_approve_limit));
   const anyReceived = po.lines.some((l: any) => Number(l.receivedBase) > 0);
   const act = (path: string, ok: string, body?: any) => run(api.purchasing.post(`/pos/${poid}/${path}`, body), ok).then((r) => r && reload());
@@ -79,12 +79,12 @@ export default function PoDetailPage() {
   };
 
   const buttons = [
-    EDITABLE.includes(st) && has("buyer", "approver") && (
+    EDITABLE.includes(st) && can("po.edit") && (
       <Button key="edit" onClick={() => { editForm.setFieldsValue({ lines: fromApiLines(po.lines) }); setEditOpen(true); }}>
         แก้รายการ
       </Button>
     ),
-    st === "draft" && has("buyer", "approver") && (
+    st === "draft" && can("po.submit") && (
       <Button
         key="submit"
         type="primary"
@@ -93,32 +93,32 @@ export default function PoDetailPage() {
         {autoOnSubmit ? "บันทึกและอนุมัติ" : "ส่งอนุมัติ"}
       </Button>
     ),
-    st === "pending_approval" && has("approver") && (
+    st === "pending_approval" && can("po.approve") && (
       <Button key="approve" type="primary" onClick={() => act("approve", "อนุมัติแล้ว")}>อนุมัติ</Button>
     ),
-    st === "pending_approval" && has("approver") && (
+    st === "pending_approval" && can("po.return") && (
       <Button key="back" onClick={() => askReason("ตีกลับเป็นร่าง", (reason) => act("return-to-draft", "ตีกลับเป็นร่างแล้ว", { reason }))}>ตีกลับเป็นร่าง</Button>
     ),
-    st === "approved" && repFlow === "merged" && has("approver") && (
+    st === "approved" && repFlow === "merged" && can("po.agree") && can("po.send") && (
       <Button key="send-agree" type="primary" onClick={() => run<any>(api.purchasing.post(`/pos/${poid}/send-agree`), "ส่งผู้แทนและยืนยันข้อตกลงแล้ว").then((r) => { if (r?.warning) Modal.warning({ title: "ยอดหลังตกลงสูงกว่าที่อนุมัติ", content: r.warning }); if (r) reload(); })}>
         ส่งผู้แทนและยืนยันข้อตกลง
       </Button>
     ),
-    st === "approved" && repFlow !== "skip" && has("buyer", "approver") && (
+    st === "approved" && repFlow !== "skip" && can("po.send") && (
       <Button key="send" type={repFlow === "merged" ? "default" : "primary"} onClick={() => act("send", "บันทึกส่งผู้แทนแล้ว")}>
         {repFlow === "merged" ? "ส่งผู้แทน (รอผู้แทนตอบ)" : "ส่งผู้แทนแล้ว"}
       </Button>
     ),
-    ["sent", "replied"].includes(st) && has("rep_confirm", "approver") && (
+    ["sent", "replied"].includes(st) && can("po.agree") && (
       <Button key="agree" onClick={() => run<any>(api.purchasing.post(`/pos/${poid}/agree`), "ยืนยันข้อตกลงแล้ว").then((r) => { if (r?.warning) Modal.warning({ title: "ยอดหลังตกลงสูงกว่าที่อนุมัติ", content: r.warning }); if (r) reload(); })}>ยืนยันข้อตกลงกับผู้แทน</Button>
     ),
-    receivable.includes(st) && has("receiver", "approver") && (
+    receivable.includes(st) && can("receipt.receive") && (
       <Button key="receive" type="primary" onClick={() => setReceiveOpen(true)}>รับสินค้า</Button>
     ),
-    receivable.includes(st) && has("receiver", "approver") && (
+    receivable.includes(st) && can("receipt.reject") && (
       <Button key="reject" danger onClick={() => setRejectOpen(true)}>ไม่รับ / ตีกลับ</Button>
     ),
-    !["partially_received", "fully_received", "closed", "cancelled"].includes(st) && !anyReceived && has("buyer", "approver") && (
+    !["partially_received", "fully_received", "closed", "cancelled"].includes(st) && !anyReceived && can("po.cancel") && (
       <Button key="cancel" danger type="text" onClick={() => askReason(`ยกเลิก ${po.no}`, (reason) => act("cancel", "ยกเลิกแล้ว", { reason }))}>ยกเลิก PO</Button>
     ),
   ].filter(Boolean);
@@ -157,7 +157,7 @@ export default function PoDetailPage() {
           <Descriptions.Item label="ส่วนลดเงินสด">
             <Space>
               {po.payCash ? `${po.totals?.cashPct}% = ${money(po.totals?.cashDisc)}` : "ไม่จ่ายสด"}
-              {!["partially_received", "fully_received", "closed", "cancelled"].includes(st) && has("buyer", "approver") && (
+              {!["partially_received", "fully_received", "closed", "cancelled"].includes(st) && can("po.edit") && (
                 <Button size="small" type="link" onClick={() => { cashForm.setFieldsValue({ payCash: po.payCash, cashDiscPct: po.cashDiscPct === null ? undefined : Number(po.cashDiscPct) }); setCashOpen(true); }}>
                   แก้
                 </Button>
@@ -169,7 +169,7 @@ export default function PoDetailPage() {
           {po.closeReason && <Descriptions.Item label="เหตุผลปิด/ยกเลิก">{po.closeReason}</Descriptions.Item>}
           {po.isRetro && <Descriptions.Item label="รับของไม่มี PO">{po.retroReason}{po.retroNote ? ` — ${po.retroNote}` : ""}</Descriptions.Item>}
         </Descriptions>
-        {st === "pending_approval" && !has("approver") && <Alert type="info" showIcon message="รอผู้อนุมัติ" style={{ marginTop: 8 }} />}
+        {st === "pending_approval" && !can("po.approve") && <Alert type="info" showIcon message="รอผู้อนุมัติ" style={{ marginTop: 8 }} />}
       </PageCard>
 
       <PageCard title="ข้อมูลประกอบการตัดสินใจ">
@@ -201,7 +201,7 @@ export default function PoDetailPage() {
             {
               title: "",
               render: (_, l: any) =>
-                receivable.includes(st) && !l.closed && remaining(l) > 0 && has("buyer", "approver") ? (
+                receivable.includes(st) && !l.closed && remaining(l) > 0 && can("po.close_line") ? (
                   <Button size="small" type="link" danger onClick={() => askReason(`ปิดยอดค้าง ${names[l.proId] || l.proId}`, (reason) => act(`lines/${l.id}/close`, "ปิดยอดค้างแล้ว", { reason }))}>
                     ปิดยอดค้าง
                   </Button>
@@ -280,7 +280,7 @@ export default function PoDetailPage() {
             {
               key: "rounds",
               label: `ต่อรองกับผู้แทน (${po.rounds?.length || 0} รอบ)`,
-              children: <RepRounds po={po} names={names} reps={reps} canEdit={has("buyer", "approver", "rep_confirm")} onChanged={reload} />,
+              children: <RepRounds po={po} names={names} reps={reps} canLink={can("replink.manage")} canEdit={can("po.rep_round")} onChanged={reload} />,
             },
             {
               key: "photos",

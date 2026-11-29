@@ -4,7 +4,7 @@ import { FallOutlined, LineChartOutlined, RiseOutlined, SettingOutlined, SyncOut
 import { Alert, Button, Form, Input, InputNumber, Modal, Radio, Select, Space, Switch, Table, Tag, Tooltip, Typography } from "antd";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
+import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, day, money, qty } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { searchProducts, SupplierSelect, useProductNames, useProductUnits, useSuppliers } from "@/app/lib/pif/pickers";
@@ -70,7 +70,7 @@ function SettingModal({ row, onClose, onSaved }: { row: any; onClose: () => void
 export default function ReorderPage() {
   const api = usePif();
   const router = useRouter();
-  const { has } = useRoles("purchasing");
+  const { can } = usePerms("purchasing");
   const [supplierId, setSupplierId] = useState<string>();
   const [alertOnly, setAlertOnly] = useState(true);
   const [search, setSearch] = useState("");
@@ -125,7 +125,7 @@ export default function ReorderPage() {
         extra={
           <Space>
             <Typography.Text type="secondary">ยอดขายล่าสุด {dateTime(list.data?.syncedAt)}</Typography.Text>
-            {has("buyer", "approver") && <Button icon={<SyncOutlined />} onClick={() => run<any>(api.purchasing.post("/reorder/sync-sales"), "ดึงยอดขายแล้ว").then((r) => r && list.reload())}>ดึงยอดขายใหม่</Button>}
+            {can("reorder.sync_sales") && <Button icon={<SyncOutlined />} onClick={() => run<any>(api.purchasing.post("/reorder/sync-sales"), "ดึงยอดขายแล้ว").then((r) => r && list.reload())}>ดึงยอดขายใหม่</Button>}
           </Space>
         }
       >
@@ -140,7 +140,7 @@ export default function ReorderPage() {
       <PageCard
         title={`${rows.length} รายการ`}
         extra={
-          has("buyer", "approver") && (
+          can("reorder.create_po") && (
             <Space wrap>
               <Radio.Group size="small" value={split} onChange={(e) => setSplit(e.target.value)} optionType="button" options={[{ value: "combined", label: "รวมหลายตัวในใบเดียว" }, { value: "per_item", label: "1 ใบต่อ 1 ตัว" }]} />
               {split === "combined" && <Radio.Group size="small" value={groupBy} onChange={(e) => setGroupBy(e.target.value)} optionType="button" options={[{ value: "department", label: "แยกตามแผนก" }, { value: "supplier", label: "แยกตามบริษัท" }]} />}
@@ -155,7 +155,7 @@ export default function ReorderPage() {
           dataSource={rows}
           size="small"
           pagination={{ pageSize: 50 }}
-          rowSelection={has("buyer", "approver") ? { selectedRowKeys: selected, onChange: (k) => setSelected(k as string[]) } : undefined}
+          rowSelection={can("reorder.create_po") ? { selectedRowKeys: selected, onChange: (k) => setSelected(k as string[]) } : undefined}
           columns={[
             {
               title: "สินค้า",
@@ -219,7 +219,7 @@ export default function ReorderPage() {
               render: (_, r: any) => (
                 <Space size={0}>
                   <Tooltip title="ดูรายเดือน"><Button type="text" size="small" icon={<LineChartOutlined />} onClick={() => setDetail({ ...r, name: names[r.proId] })} /></Tooltip>
-                  {has("approver") && <Tooltip title="ตั้งค่าผู้ขาย/แผนก/หน่วยซื้อ"><Button type="text" size="small" icon={<SettingOutlined />} onClick={() => setSetting({ ...r, name: names[r.proId] })} /></Tooltip>}
+                  {can("product_setting.manage") && <Tooltip title="ตั้งค่าผู้ขาย/แผนก/หน่วยซื้อ"><Button type="text" size="small" icon={<SettingOutlined />} onClick={() => setSetting({ ...r, name: names[r.proId] })} /></Tooltip>}
                 </Space>
               ),
             },

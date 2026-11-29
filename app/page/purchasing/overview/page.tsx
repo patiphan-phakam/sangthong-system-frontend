@@ -4,7 +4,7 @@ import { Card, Col, Empty, List, Row, Spin, Statistic, Tag, Typography } from "a
 import dayjs from "dayjs";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { usePif, useRoles } from "@/app/lib/pif/api";
+import { usePif, usePerms } from "@/app/lib/pif/api";
 import { money } from "@/app/lib/pif/labels";
 import { useProductNames } from "@/app/lib/pif/pickers";
 
@@ -12,8 +12,8 @@ const PAUSE_DAYS = 3;
 
 export default function OverviewPage() {
   const api = usePif();
-  const pr = useRoles("purchasing");
-  const fr = useRoles("finance");
+  const pr = usePerms("purchasing");
+  const fr = usePerms("finance");
   const [d, setD] = useState<any>(null);
 
   useEffect(() => {
@@ -41,24 +41,24 @@ export default function OverviewPage() {
   const now = dayjs();
 
   const tasks: { text: string; href: string; tag?: string; color?: string }[] = [];
-  if (pr.has("buyer", "approver")) {
-    reorderNoPo.slice(0, 15).forEach((r: any) => tasks.push({ text: `${names[r.proId] || r.proId} ถึงจุดสั่งซื้อ ยังไม่มี PO`, href: "/page/purchasing/reorder", tag: "สั่งซื้อ", color: "red" }));
-    by("draft").forEach((p: any) => tasks.push({ text: `ร่าง ${p.no} — ส่งอนุมัติ`, href: `/page/purchasing/pos/${p.id}`, tag: "ร่าง" }));
-    by("approved").forEach((p: any) => tasks.push({ text: `${p.no} อนุมัติแล้ว — ส่งผู้แทน`, href: `/page/purchasing/pos/${p.id}`, tag: "ส่ง", color: "blue" }));
-    toReceive.filter((p: any) => p.approvedAt && now.diff(dayjs(p.approvedAt), "day") >= PAUSE_DAYS).forEach((p: any) => tasks.push({ text: `${p.no} อนุมัติมา ${now.diff(dayjs(p.approvedAt), "day")} วัน ของยังไม่ครบ — ตามผู้แทน`, href: `/page/purchasing/pos/${p.id}`, tag: "ตาม", color: "volcano" }));
+  {
+    if (pr.can("reorder.create_po")) reorderNoPo.slice(0, 15).forEach((r: any) => tasks.push({ text: `${names[r.proId] || r.proId} ถึงจุดสั่งซื้อ ยังไม่มี PO`, href: "/page/purchasing/reorder", tag: "สั่งซื้อ", color: "red" }));
+    if (pr.can("po.submit")) by("draft").forEach((p: any) => tasks.push({ text: `ร่าง ${p.no} — ส่งอนุมัติ`, href: `/page/purchasing/pos/${p.id}`, tag: "ร่าง" }));
+    if (pr.can("po.send")) by("approved").forEach((p: any) => tasks.push({ text: `${p.no} อนุมัติแล้ว — ส่งผู้แทน`, href: `/page/purchasing/pos/${p.id}`, tag: "ส่ง", color: "blue" }));
+    if (pr.can("po.send")) toReceive.filter((p: any) => p.approvedAt && now.diff(dayjs(p.approvedAt), "day") >= PAUSE_DAYS).forEach((p: any) => tasks.push({ text: `${p.no} อนุมัติมา ${now.diff(dayjs(p.approvedAt), "day")} วัน ของยังไม่ครบ — ตามผู้แทน`, href: `/page/purchasing/pos/${p.id}`, tag: "ตาม", color: "volcano" }));
     // ระบบยกเลิกยอดค้างอัตโนมัติใน 7 วันที่ผ่านมา (แจ้งสุและพี่แจ็ค — spec ข้อ 4)
-    d.pos.filter((p: any) => p.closeReason?.includes("ยกเลิกยอดค้างอัตโนมัติ") && p.closedAt && now.diff(dayjs(p.closedAt), "day") <= 7).forEach((p: any) => tasks.push({ text: `${p.no} ${p.closeReason} (${p.status === "closed" ? "ปิดใบ ส่วนที่รับแล้วเก็บไว้" : "ยกเลิก"}) — สินค้ากลับไปคำนวณจุดสั่งซื้อ`, href: `/page/purchasing/pos/${p.id}`, tag: "ยกเลิกอัตโนมัติ", color: "default" }));
-    (d.dealSubs || []).forEach((s: any) => tasks.push({ text: `ผู้แทน ${s.rep?.name || ""} ${s.action === "add" ? "เสนอดีลใหม่" : s.action === "edit" ? "ขอแก้ดีล" : "ขอยกเลิกดีล"}`, href: "/page/purchasing/deals", tag: "ดีล", color: "purple" }));
+    if (pr.can("po.cancel")) d.pos.filter((p: any) => p.closeReason?.includes("ยกเลิกยอดค้างอัตโนมัติ") && p.closedAt && now.diff(dayjs(p.closedAt), "day") <= 7).forEach((p: any) => tasks.push({ text: `${p.no} ${p.closeReason} (${p.status === "closed" ? "ปิดใบ ส่วนที่รับแล้วเก็บไว้" : "ยกเลิก"}) — สินค้ากลับไปคำนวณจุดสั่งซื้อ`, href: `/page/purchasing/pos/${p.id}`, tag: "ยกเลิกอัตโนมัติ", color: "default" }));
+    if (pr.can("deal.submission")) (d.dealSubs || []).forEach((s: any) => tasks.push({ text: `ผู้แทน ${s.rep?.name || ""} ${s.action === "add" ? "เสนอดีลใหม่" : s.action === "edit" ? "ขอแก้ดีล" : "ขอยกเลิกดีล"}`, href: "/page/purchasing/deals", tag: "ดีล", color: "purple" }));
   }
-  if (pr.has("rep_confirm", "approver")) by("replied").forEach((p: any) => tasks.push({ text: `ผู้แทนแก้ ${p.no} กลับมา — ยืนยันหรือแก้กลับ`, href: `/page/purchasing/pos/${p.id}`, tag: "ผู้แทน", color: "purple" }));
-  if (pr.has("approver")) {
-    by("pending_approval").forEach((p: any) => tasks.push({ text: `อนุมัติ ${p.no} ${money(p.totals?.total)}`, href: `/page/purchasing/pos/${p.id}`, tag: "อนุมัติ", color: "orange" }));
-    (d.promos || []).forEach((p: any) => tasks.push({ text: `อนุมัติโปร ${p.no} ${p.name}`, href: "/page/purchasing/promotions", tag: "โปร", color: "orange" }));
-    d.pos.filter((p: any) => p.isRetro && p.status === "agreed").forEach((p: any) => tasks.push({ text: `รับของไม่มี PO ${p.no} — ตรวจและอนุมัติ`, href: `/page/purchasing/pos/${p.id}`, tag: "ไม่มี PO", color: "volcano" }));
-    (d.approvals || []).forEach((a: any) => tasks.push({ text: `อนุมัติรับไม่ตรง (Invoice ${a.payload?.meta?.invoiceNo || "-"})`, href: "/page/purchasing/approvals", tag: "รับไม่ตรง", color: "orange" }));
+  if (pr.can("po.agree")) by("replied").forEach((p: any) => tasks.push({ text: `ผู้แทนแก้ ${p.no} กลับมา — ยืนยันหรือแก้กลับ`, href: `/page/purchasing/pos/${p.id}`, tag: "ผู้แทน", color: "purple" }));
+  {
+    if (pr.can("po.approve")) by("pending_approval").forEach((p: any) => tasks.push({ text: `อนุมัติ ${p.no} ${money(p.totals?.total)}`, href: `/page/purchasing/pos/${p.id}`, tag: "อนุมัติ", color: "orange" }));
+    if (pr.can("promo.approve")) (d.promos || []).forEach((p: any) => tasks.push({ text: `อนุมัติโปร ${p.no} ${p.name}`, href: "/page/purchasing/promotions", tag: "โปร", color: "orange" }));
+    if (pr.can("receipt.over_approve")) d.pos.filter((p: any) => p.isRetro && p.status === "agreed").forEach((p: any) => tasks.push({ text: `รับของไม่มี PO ${p.no} — ตรวจและอนุมัติ`, href: `/page/purchasing/pos/${p.id}`, tag: "ไม่มี PO", color: "volcano" }));
+    if (pr.can("receipt.over_approve")) (d.approvals || []).forEach((a: any) => tasks.push({ text: `อนุมัติรับไม่ตรง (Invoice ${a.payload?.meta?.invoiceNo || "-"})`, href: "/page/purchasing/approvals", tag: "รับไม่ตรง", color: "orange" }));
   }
-  if (pr.has("receiver")) toReceive.forEach((p: any) => tasks.push({ text: `รับสินค้า ${p.no} — ${p.supplier?.name || ""}`, href: `/page/purchasing/pos/${p.id}`, tag: "รับ", color: "green" }));
-  if (fr.has("payer", "approver")) unpaid.filter((p: any) => dayjs(p.dueDate).diff(now, "day") <= 7).forEach((p: any) => tasks.push({ text: `ครบกำหนดจ่าย ${dayjs(p.dueDate).format("DD/MM")} — Invoice ${p.invoiceNo} ${money(p.remaining)}`, href: "/page/finance/payables", tag: "จ่าย", color: "gold" }));
+  if (pr.can("receipt.receive") && !pr.can("receipt.over_approve")) toReceive.forEach((p: any) => tasks.push({ text: `รับสินค้า ${p.no} — ${p.supplier?.name || ""}`, href: `/page/purchasing/pos/${p.id}`, tag: "รับ", color: "green" }));
+  if (fr.can("payment.create")) unpaid.filter((p: any) => dayjs(p.dueDate).diff(now, "day") <= 7).forEach((p: any) => tasks.push({ text: `ครบกำหนดจ่าย ${dayjs(p.dueDate).format("DD/MM")} — Invoice ${p.invoiceNo} ${money(p.remaining)}`, href: "/page/finance/payables", tag: "จ่าย", color: "gold" }));
 
   const stat = (title: string, value: any, sub: string, href: string, color?: string) => (
     <Col xs={12} md={8} xl={4}>

@@ -5,7 +5,7 @@ import { BarChartOutlined, DeleteOutlined, PlusOutlined } from "@ant-design/icon
 import { Alert, Button, Card, Checkbox, Col, DatePicker, Descriptions, Drawer, Form, Input, InputNumber, Modal, Radio, Row, Segmented, Select, Space, Statistic, Switch, Table, Tag, Timeline, Typography } from "antd";
 import dayjs from "dayjs";
 import { useState } from "react";
-import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
+import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, day, money } from "@/app/lib/pif/labels";
 import { monthLabel, MonthBars } from "@/app/lib/pif/month-bars";
 import { PageCard } from "@/app/lib/pif/page-card";
@@ -167,7 +167,7 @@ function Analysis({ id, onClose }: { id: string; onClose: () => void }) {
 
 export default function PromotionsPage() {
   const api = usePif();
-  const { has } = useRoles("purchasing");
+  const { can } = usePerms("purchasing");
   const { byId } = useSuppliers();
   const [status, setStatus] = useState<string>("");
   const list = useLoad<any[]>(() => (api.ready ? api.purchasing.get("/promotions", { params: { status: status || undefined } }) : null), [api, status]);
@@ -177,7 +177,7 @@ export default function PromotionsPage() {
   const [form] = Form.useForm();
   const detail = useLoad<any>(() => (api.ready && viewing ? api.purchasing.get(`/promotions/${viewing}`) : null), [api, viewing]);
   const names = useProductNames([...(list.data || []).flatMap((p) => [...(p.scopeType === "products" ? p.scopeIds : []), ...p.freeItems.map((f: any) => f.proId)])]);
-  const canEdit = has("promo", "approver");
+  const canEdit = can("promo.edit");
 
   const open = (p?: any) => {
     form.resetFields();
@@ -224,8 +224,8 @@ export default function PromotionsPage() {
             {["approved", "ended"].includes(d.status) && <Button icon={<BarChartOutlined />} onClick={() => { setViewing(undefined); setAnalysis(d.id); }}>วิเคราะห์</Button>}
             {canEdit && d.status !== "ended" && <Button onClick={() => open(d)}>แก้</Button>}
             {canEdit && ["draft", "rejected"].includes(d.status) && <Button type="primary" onClick={() => act(d.id, "submit", "ส่งให้พี่แจ็คแล้ว")}>ส่งอนุมัติ</Button>}
-            {has("approver") && ["pending", "draft"].includes(d.status) && <Button type="primary" onClick={() => act(d.id, "approve", "อนุมัติแล้ว")}>อนุมัติ</Button>}
-            {has("approver") && d.status === "pending" && <Button danger onClick={() => ask("ไม่อนุมัติโปร", (reason) => act(d.id, "reject", "บันทึกแล้ว", { reason }))}>ไม่อนุมัติ</Button>}
+            {can("promo.approve") && ["pending", "draft"].includes(d.status) && <Button type="primary" onClick={() => act(d.id, "approve", "อนุมัติแล้ว")}>อนุมัติ</Button>}
+            {can("promo.approve") && d.status === "pending" && <Button danger onClick={() => ask("ไม่อนุมัติโปร", (reason) => act(d.id, "reject", "บันทึกแล้ว", { reason }))}>ไม่อนุมัติ</Button>}
             {canEdit && d.status === "approved" && <Button danger onClick={() => ask("จบโปรวันนี้ (เช่น ของแถมหมด)", (reason) => act(d.id, "end", "จบโปรแล้ว", { reason }))}>จบโปร</Button>}
           </Space>
         )}>

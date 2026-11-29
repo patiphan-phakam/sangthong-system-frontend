@@ -1,21 +1,21 @@
 "use client";
-// ตั้งค่าระบบจัดซื้อ (พี่แจ็ค) — ผู้ขาย/แผนก/หน่วยซื้อ อยู่ที่หน้าผู้ขาย; บทบาทผู้ใช้ตอนนี้ตั้งที่ env ของ service (รอเชื่อม Role/Module ของ core)
+// ตั้งค่าระบบจัดซื้อ (พี่แจ็ค) — ผู้ขาย/แผนก/หน่วยซื้อ อยู่ที่หน้าผู้ขาย; สิทธิ์ของผู้ใช้ตั้งที่หน้า ตั้งค่าสิทธิ์
 import { Alert, Button, Card, Form, InputNumber, Modal, Radio, Select, Space, Switch, Table, Typography } from "antd";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
+import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { PageCard } from "@/app/lib/pif/page-card";
 
 export default function PurchasingSettingsPage() {
   const api = usePif();
-  const { has } = useRoles("purchasing");
+  const perms = usePerms("purchasing");
   const s = useLoad<any>(() => (api.ready ? api.purchasing.get("/settings") : null), [api]);
   const reasons = useLoad<any[]>(() => (api.ready ? api.purchasing.get("/reject-reasons") : null), [api]);
   const [form] = Form.useForm();
   const [busy, setBusy] = useState(false);
   const autoOn = Form.useWatch("autoOn", form);
   const approvalMode = Form.useWatch("approval_mode", form);
-  const can = has("approver");
+  const can = perms.can("settings.manage");
 
   useEffect(() => {
     if (s.data) form.setFieldsValue({ ...s.data, autoOn: s.data.po_auto_cancel_days !== null, po_auto_cancel_days: s.data.po_auto_cancel_days ?? 30 });
@@ -37,7 +37,7 @@ export default function PurchasingSettingsPage() {
   return (
     <div>
       <PageCard title="ตั้งค่าระบบจัดซื้อ" extra={can && <Button type="primary" onClick={save}>บันทึก</Button>}>
-        {!can && <Alert style={{ marginBottom: 12 }} type="info" showIcon message="ดูได้อย่างเดียว — แก้ได้เฉพาะผู้อนุมัติ (พี่แจ็ค)" />}
+        {!can && <Alert style={{ marginBottom: 12 }} type="info" showIcon message="ดูได้อย่างเดียว — คุณไม่มีสิทธิ์แก้ค่าตั้ง" />}
         <Form form={form} layout="vertical" disabled={!can}>
           <Card size="small" title="ใบสั่งซื้อ" style={{ marginBottom: 12 }}>
             <Space wrap align="end">

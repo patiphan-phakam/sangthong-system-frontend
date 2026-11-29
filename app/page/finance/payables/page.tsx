@@ -4,7 +4,7 @@ import { DollarOutlined } from "@ant-design/icons";
 import { Alert, Button, DatePicker, Form, Input, InputNumber, Modal, Radio, Segmented, Space, Table, Tabs, Tag, Typography } from "antd";
 import dayjs from "dayjs";
 import { useMemo, useState } from "react";
-import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
+import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, day, money, PAY_METHOD, PAYABLE_STATUS } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { SupplierSelect, useSuppliers } from "@/app/lib/pif/pickers";
@@ -13,7 +13,7 @@ const r2 = (v: number) => Math.round(v * 100) / 100;
 
 export default function PayablesPage() {
   const api = usePif();
-  const { has } = useRoles("finance");
+  const { can } = usePerms("finance");
   const { byId } = useSuppliers();
   const [supplierId, setSupplierId] = useState<string>();
   const [status, setStatus] = useState<string>("outstanding");
@@ -64,7 +64,7 @@ export default function PayablesPage() {
       <PageCard
         title="เจ้าหนี้ / จ่ายเงิน"
         extra={
-          has("payer", "approver") && (
+          can("payment.create") && (
             <Button type="primary" icon={<DollarOutlined />} disabled={!chosen.length || !sameSupplier} onClick={openPay}>
               จ่ายเงิน {chosen.length ? `(${chosen.length} ใบ)` : ""}
             </Button>
@@ -102,7 +102,7 @@ export default function PayablesPage() {
                   loading={list.loading}
                   dataSource={rows}
                   pagination={{ pageSize: 30 }}
-                  rowSelection={status === "outstanding" && has("payer", "approver") ? { selectedRowKeys: selected, onChange: (k) => setSelected(k as string[]) } : undefined}
+                  rowSelection={status === "outstanding" && can("payment.create") ? { selectedRowKeys: selected, onChange: (k) => setSelected(k as string[]) } : undefined}
                   columns={[
                     { title: "ผู้ขาย", render: (_, r: any) => byId[r.supplierId] ? `${byId[r.supplierId].code} · ${byId[r.supplierId].name}` : "-" },
                     { title: "Invoice", dataIndex: "invoiceNo" },

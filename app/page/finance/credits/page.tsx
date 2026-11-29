@@ -4,14 +4,14 @@ import { PlusOutlined } from "@ant-design/icons";
 import { Button, DatePicker, Form, Input, InputNumber, Modal, Select, Space, Table, Tag, Typography } from "antd";
 import dayjs from "dayjs";
 import { useState } from "react";
-import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
+import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { CN_STATUS, CN_TOPIC, day, money } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { SupplierSelect, useSuppliers } from "@/app/lib/pif/pickers";
 
 export default function CreditsPage() {
   const api = usePif();
-  const { has } = useRoles("finance");
+  const { can } = usePerms("finance");
   const { byId } = useSuppliers();
   const [supplierId, setSupplierId] = useState<string>();
   const list = useLoad<any[]>(() => (api.ready ? api.finance.get("/supplier-credits", { params: { supplierId } }) : null), [api, supplierId]);
@@ -66,7 +66,7 @@ export default function CreditsPage() {
     <div>
       <PageCard
         title="CN บริษัท"
-        extra={has("finance", "approver") && <Button type="primary" icon={<PlusOutlined />} onClick={() => { addForm.setFieldsValue({ cnDate: dayjs(), topic: "supplier_return" }); setAddOpen(true); }}>บันทึกรับ CN</Button>}
+        extra={can("supplier_credit.create") && <Button type="primary" icon={<PlusOutlined />} onClick={() => { addForm.setFieldsValue({ cnDate: dayjs(), topic: "supplier_return" }); setAddOpen(true); }}>บันทึกรับ CN</Button>}
       >
         <SupplierSelect allowClear activeOnly={false} value={supplierId} onChange={setSupplierId} style={{ width: 320 }} />
       </PageCard>
@@ -93,8 +93,8 @@ export default function CreditsPage() {
               title: "",
               render: (_, c: any) => (
                 <Space>
-                  {c.left > 0 && c.status !== "closed_short" && has("finance", "approver") && <Button size="small" onClick={() => setAllocFor(c)}>หักเจ้าหนี้</Button>}
-                  {c.expected !== null && Number(c.amount) < Number(c.expected) && c.status !== "closed_short" && has("approver") && (
+                  {c.left > 0 && c.status !== "closed_short" && can("supplier_credit.allocate") && <Button size="small" onClick={() => setAllocFor(c)}>หักเจ้าหนี้</Button>}
+                  {c.expected !== null && Number(c.amount) < Number(c.expected) && c.status !== "closed_short" && can("supplier_credit.close_short") && (
                     <Button size="small" danger onClick={() => closeShort(c)}>ปิด (ได้น้อยกว่า)</Button>
                   )}
                 </Space>

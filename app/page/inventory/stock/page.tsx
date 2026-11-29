@@ -2,14 +2,14 @@
 // สต๊อกรายสินค้า: ยอดตามล็อต/จุดวาง (หมดอายุก่อนอยู่บน) + ความเคลื่อนไหว + วิธีคิดต้นทุน
 import { Descriptions, Empty, Select, Space, Table, Tag, Typography } from "antd";
 import { useState } from "react";
-import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
+import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { COST_METHOD, dateTime, day, money, MOVEMENT, qty, STOCK_STATUS } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { ProductPicker, useProductNames } from "@/app/lib/pif/pickers";
 
 export default function StockPage() {
   const api = usePif();
-  const { has } = useRoles("inventory");
+  const { can } = usePerms("inventory");
   const [proId, setProId] = useState<string>();
   const names = useProductNames(proId ? [proId] : []);
   const stock = useLoad<any>(() => (api.ready && proId ? api.inventory.get(`/stock/${encodeURIComponent(proId)}`) : null), [api, proId]);
@@ -35,7 +35,7 @@ export default function StockPage() {
               <Descriptions.Item label="ทั้งหมด">{qty(s?.total)}</Descriptions.Item>
               <Descriptions.Item label="ต้นทุนเฉลี่ย/หน่วยย่อย">{money(s?.avgCost)}</Descriptions.Item>
               <Descriptions.Item label="วิธีคิดต้นทุน">
-                {has("approver") ? (
+                {can("cost.manage") ? (
                   <Select
                     size="small"
                     style={{ width: 220 }}

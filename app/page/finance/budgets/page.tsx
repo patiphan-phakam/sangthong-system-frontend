@@ -4,14 +4,14 @@ import { PlusOutlined } from "@ant-design/icons";
 import { Button, DatePicker, Form, InputNumber, Modal, Progress, Radio, Space, Table, Tag } from "antd";
 import dayjs from "dayjs";
 import { useState } from "react";
-import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
+import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, day, isoDay, money, PERIOD } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { SupplierSelect, useSuppliers } from "@/app/lib/pif/pickers";
 
 export default function BudgetsPage() {
   const api = usePif();
-  const { has } = useRoles("finance");
+  const { can } = usePerms("finance");
   const { byId } = useSuppliers();
   const [at, setAt] = useState<any>(dayjs());
   const usage = useLoad<any[]>(() => (api.ready ? api.finance.get("/budgets/usage", { params: { at: isoDay(at) } }) : null), [api, at]);
@@ -35,7 +35,7 @@ export default function BudgetsPage() {
     <div>
       <PageCard
         title="งบเงินสด"
-        extra={has("approver") && <Button type="primary" icon={<PlusOutlined />} onClick={() => { form.setFieldsValue({ scope: "all", period: "month", effectiveFrom: dayjs() }); setOpen(true); }}>ตั้งงบ</Button>}
+        extra={can("budget.manage") && <Button type="primary" icon={<PlusOutlined />} onClick={() => { form.setFieldsValue({ scope: "all", period: "month", effectiveFrom: dayjs() }); setOpen(true); }}>ตั้งงบ</Button>}
       >
         <Space>
           ดูรอบที่มีวันที่ <DatePicker format="DD/MM/YYYY" value={at} onChange={(v) => setAt(v || dayjs())} allowClear={false} />

@@ -3,12 +3,12 @@
 import { PlusOutlined } from "@ant-design/icons";
 import { Button, Form, Input, Modal, Space, Table } from "antd";
 import { useState } from "react";
-import { run, useLoad, usePif, useRoles } from "@/app/lib/pif/api";
+import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { PageCard } from "@/app/lib/pif/page-card";
 
 export default function LocationsPage() {
   const api = usePif();
-  const { has } = useRoles("inventory");
+  const { can } = usePerms("inventory");
   const list = useLoad<any[]>(() => (api.ready ? api.inventory.get("/locations") : null), [api]);
   const [open, setOpen] = useState(false);
   const [form] = Form.useForm();
@@ -27,7 +27,7 @@ export default function LocationsPage() {
     <div>
       <PageCard
         title="จุดวาง (คลังหลัก)"
-        extra={has("receiver", "approver") && <Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>เพิ่มจุดวาง</Button>}
+        extra={can("location.manage") && <Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>เพิ่มจุดวาง</Button>}
       >
         <Table
           rowKey="id"
