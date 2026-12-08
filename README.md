@@ -13,16 +13,28 @@ PURCHASING_URL=http://127.0.0.1:4200     # service จัดซื้อ
 INVENTORY_URL=http://127.0.0.1:4300      # service คลัง
 FINANCE_URL=http://127.0.0.1:4400        # service การเงิน
 RETURNS_URL=http://127.0.0.1:4500        # service คืนสินค้า / CN ลูกค้า
+MASTER_URL=http://127.0.0.1:4600         # service ข้อมูลหลัก (สินค้า หน่วย บาร์โค้ด ราคา ลูกค้า)
 ```
 
-เบราว์เซอร์เรียก service ใหม่ผ่าน `/svc/<purchasing|inventory|finance|returns>/...` ซึ่ง Next ส่งต่อให้ (rewrites ใน `next.config.js`) — ไม่ต้องเปิด CORS ที่ service
+เบราว์เซอร์เรียก service ใหม่ผ่าน `/svc/<purchasing|inventory|finance|returns|master>/...` ซึ่ง Next ส่งต่อให้ (rewrites ใน `next.config.js`) — ไม่ต้องเปิด CORS ที่ service
 
 ## เมนูจัดซื้อ / คลังสินค้า / การเงิน / คืนสินค้า
 
-หน้าอยู่ที่ `app/page/{purchasing,inventory,finance,returns}` ใช้ helper ร่วมใน `app/lib/pif/` (API + token, ชื่อสินค้า/หน่วยจาก core, ผู้ขาย, ข้อความไทย)
+หน้าอยู่ที่ `app/page/{purchasing,inventory,finance,returns,master}` ใช้ helper ร่วมใน `app/lib/pif/` (API + token, ชื่อสินค้า/หน่วยจาก core, ผู้ขาย, ข้อความไทย)
 
 - เมนูแสดงตาม module ของ core: `pc*` (จัดซื้อ — รวม `pc-sr` รายงานยอดขาย, `pc-pm` โปรโมชั่น, `pc-au` ประวัติการทำงาน, `pc-st` ตั้งค่า), `iv*` (คลัง), `fn*` (การเงิน), `rt*` (คืนสินค้า: `rt-ov` ภาพรวม, `rt-dr` แอปคนขับ, `rt-in` รับเข้าและตรวจ, `rt-sr` ส่งคืนบริษัท, `rt-cn` CN ลูกค้า, `rt-cs` ค้นหา) — ดู `groupRolesConfig` ใน `config/menu.tsx`; ผู้ใช้ที่มี module `admin` เห็นทั้งหมด **ก่อนเปิดให้คนอื่นใช้ ต้องเพิ่ม module เหล่านี้ในตาราง `module` ของ core**
+- ข้อมูลหลัก (`/page/master/*`): สินค้า+หน่วย+บาร์โค้ด+ราคา (`products`, `products/[id]`), ราคาพิเศษลูกค้า (`special-prices`), แจ้งเตือนราคา (`price-alerts`), ลูกค้า (`customers`, `customers/[id]` — ที่อยู่+พิกัด/ผู้ติดต่อ/เครดิต/กลุ่ม), ผู้ขาย (`suppliers`, `suppliers/[id]` — บัญชีธนาคารขอ→อีกคนอนุมัติ, สินค้าของผู้ขาย), ข้อมูลอ้างอิง+หมวดสินค้า (`reference`), แท็บหมวด (`products/[id]/categories-tab.tsx` — หมวดหลัก ☆, ยืนยันหมวดประเภทที่ต้องตรวจ) และแท็บข้อมูลยา (`products/[id]/drug-tab.tsx`) ในหน้าสินค้า; ฟอร์มที่อยู่/ผู้ติดต่อใช้ร่วมใน `app/lib/pif/party.tsx`; เมนูใหม่ใช้ module code `md-c` / `md-s` / `md-r` (บทบาทที่ไม่ใช่ admin ต้องเพิ่มที่หน้า Module ของ core); พิมพ์ป้ายบาร์โค้ดที่ `/print/labels` (ข้อมูลส่งผ่าน sessionStorage `master.labels`, วาด EAN-13 เป็น SVG เองใน `app/lib/pif/master.tsx`, รหัสอื่นเป็น QR)
 - ปุ่มแต่ละปุ่มซ่อน/แสดงตามบทบาทจาก `GET /svc/<service>/me` — API ตรวจสิทธิ์ซ้ำเองทุกครั้ง
 - คืนสินค้า: แอปคนขับ (`/page/returns/driver`) ใช้ในมือถือได้ — ถ่ายรูปผ่าน `PhotoUpload`, ลายเซ็นผ่าน `SignaturePad`, รูปแสดงด้วย `AuthImage` (ดึงพร้อม token) ใน `app/lib/pif/returns-ui.tsx`
 - PDF ใบสั่งซื้อ: `app/print/po/[poid]` (นอก `/page` ไม่มีเมนูติดตอนพิมพ์ ยังต้อง login) — ปุ่ม "พิมพ์ / PDF" ในหน้า PO
 - กราฟรายเดือนใช้ `app/lib/pif/month-bars.tsx` (SVG ไม่ใช้ library)
+
+## ระบบ 2 ภาษา (ไทย / อังกฤษ) — หน้าจัดซื้อ คลัง การเงิน คืนสินค้า ลิงก์ผู้แทน
+
+- ข้อความในหน้าเหล่านี้เขียนเป็นภาษาไทยแล้วห่อด้วย `tr("…")` (`app/lib/pif/i18n.ts`); ค่าแทนที่ใช้ `{0}`, `{1}` เช่น `tr("พบ {0} รายการ", n)`
+- คำแปลอังกฤษอยู่ที่ `app/lib/pif/i18n-en.json` (key = ข้อความไทย) — ยังไม่มีคำแปล = แสดงภาษาไทย
+- ข้อความผิดพลาด/ป้ายที่มาจาก backend แปลตอนแสดงด้วย `trMsg(…)` (ใช้พจนานุกรมเดียวกัน + รูปแบบ "X ต้องกรอก" ฯลฯ)
+- ปุ่มสลับภาษาอยู่ที่แถบบน และหัวหน้าลิงก์ผู้แทน; เก็บใน localStorage (`sangthong.lang`) ต่อเครื่อง, สลับแล้วโหลดหน้าใหม่
+- **ห้ามห่อค่าที่ส่งให้ backend** (เช่น ช่องทางโปร, เหตุผลที่เป็นรหัส) — ส่งค่าไทยเดิม แปลเฉพาะ label
+- เพิ่มข้อความใหม่: เขียน `tr("…")` แล้วรัน `node scripts/i18n-wrap.mjs --extract-only app config` เพื่อเพิ่ม key ว่างลงพจนานุกรม จากนั้นใส่คำแปล (หรือรัน `node scripts/i18n-wrap.mjs <ไฟล์>` เพื่อห่อข้อความไทยในไฟล์ให้อัตโนมัติ แล้วตรวจ diff)
+- หน้าเดิมของระบบ (บิล รถ คนขับ ลูกค้า ฯลฯ) ยังเป็นภาษาเดิม
