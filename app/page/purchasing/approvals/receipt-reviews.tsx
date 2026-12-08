@@ -1,5 +1,6 @@
 "use client";
 // ของเข้าสต๊อก+ตั้งหนี้แล้ว: เกดตรวจ → ราคาสูงกว่า PO หรือพบปัญหา ส่งพี่แจ็คอนุมัติ
+import { tr, trMsg } from "@/app/lib/pif/i18n";
 import { Button, Card, Empty, Input, Modal, Segmented, Space, Spin, Table, Tag, Typography } from "antd";
 import Link from "next/link";
 import { useState } from "react";
@@ -24,11 +25,11 @@ export function ReceiptReviews() {
     let note = "";
     Modal.confirm({
       title,
-      content: <Input.TextArea rows={3} placeholder="รายละเอียด (บังคับ)" onChange={(e) => (note = e.target.value)} />,
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
+      content: <Input.TextArea rows={3} placeholder={tr("รายละเอียด (บังคับ)")} onChange={(e) => (note = e.target.value)} />,
+      okText: tr("ยืนยัน"),
+      cancelText: tr("ยกเลิก"),
       onOk: async () => {
-        if (!note.trim()) throw new Error("ใส่รายละเอียด");
+        if (!note.trim()) throw new Error(tr("ใส่รายละเอียด"));
         await fn(note.trim());
       },
     });
@@ -41,15 +42,15 @@ export function ReceiptReviews() {
         value={status}
         onChange={(v) => setStatus(String(v))}
         options={[
-          { value: "wait_check", label: "รอเกดตรวจ" },
-          { value: "wait_approve", label: "รอพี่แจ็คอนุมัติ" },
-          { value: "checked", label: "ตรวจแล้ว" },
-          { value: "approved", label: "อนุมัติแล้ว" },
-          { value: "rejected", label: "ไม่อนุมัติ" },
+          { value: "wait_check", label: tr("รอเกดตรวจ") },
+          { value: "wait_approve", label: tr("รอพี่แจ็คอนุมัติ") },
+          { value: "checked", label: tr("ตรวจแล้ว") },
+          { value: "approved", label: tr("อนุมัติแล้ว") },
+          { value: "rejected", label: tr("ไม่อนุมัติ") },
         ]}
       />
       <Spin spinning={loading}>
-        {!data?.length && <Card><Empty description="ไม่มีรายการ" /></Card>}
+        {!data?.length && <Card><Empty description={tr("ไม่มีรายการ")} /></Card>}
         {(data || []).map((g) => (
           <Card
             key={g.id}
@@ -59,21 +60,21 @@ export function ReceiptReviews() {
                 <Link href={`/page/purchasing/pos/${g.poId}`}>{g.poNo}</Link>
                 <span>{g.no}</span>
                 <span>{g.supplierName}</span>
-                <Typography.Text type="secondary">รับโดย {g.receivedBy} · {dateTime(g.receivedAt)} · Invoice {g.invoiceNo || "-"}</Typography.Text>
+                <Typography.Text type="secondary">{tr("รับโดย")}{" "}{g.receivedBy} · {dateTime(g.receivedAt)} · Invoice {g.invoiceNo || "-"}</Typography.Text>
               </Space>
             }
             extra={
               <Space wrap>
                 {g.reviewStatus === "wait_check" && can("receipt.check") && (
                   <>
-                    <Button type="primary" onClick={() => send(`/receipts/${g.id}/check`, {}, "ตรวจแล้ว")}>ตรวจแล้ว ถูกต้อง</Button>
-                    <Button danger onClick={() => withNote("พบปัญหา — ส่งพี่แจ็ค", (note) => send(`/receipts/${g.id}/check`, { problem: true, note }, "ส่งพี่แจ็คแล้ว"))}>พบปัญหา</Button>
+                    <Button type="primary" onClick={() => send(`/receipts/${g.id}/check`, {}, tr("ตรวจแล้ว"))}>{tr("ตรวจแล้ว ถูกต้อง")}</Button>
+                    <Button danger onClick={() => withNote(tr("พบปัญหา — ส่งพี่แจ็ค"), (note) => send(`/receipts/${g.id}/check`, { problem: true, note }, tr("ส่งพี่แจ็คแล้ว")))}>{tr("พบปัญหา")}</Button>
                   </>
                 )}
                 {g.reviewStatus === "wait_approve" && can("receipt.price_decide") && (
                   <>
-                    <Button type="primary" onClick={() => Modal.confirm({ title: "อนุมัติราคา/ผลตรวจใบรับนี้?", okText: "อนุมัติ", cancelText: "ยกเลิก", onOk: () => send(`/receipts/${g.id}/price-decision`, { approve: true }, "อนุมัติแล้ว") })}>อนุมัติ</Button>
-                    <Button danger onClick={() => withNote("ไม่อนุมัติ — ยอดเจ้าหนี้ที่ตั้งแล้วต้องให้การเงินแก้", (note) => send(`/receipts/${g.id}/price-decision`, { approve: false, note }, "บันทึกแล้ว — แจ้งการเงินแก้ยอด"))}>ไม่อนุมัติ</Button>
+                    <Button type="primary" onClick={() => Modal.confirm({ title: tr("อนุมัติราคา/ผลตรวจใบรับนี้?"), okText: tr("อนุมัติ"), cancelText: tr("ยกเลิก"), onOk: () => send(`/receipts/${g.id}/price-decision`, { approve: true }, tr("อนุมัติแล้ว")) })}>{tr("อนุมัติ")}</Button>
+                    <Button danger onClick={() => withNote(tr("ไม่อนุมัติ — ยอดเจ้าหนี้ที่ตั้งแล้วต้องให้การเงินแก้"), (note) => send(`/receipts/${g.id}/price-decision`, { approve: false, note }, tr("บันทึกแล้ว — แจ้งการเงินแก้ยอด")))}>{tr("ไม่อนุมัติ")}</Button>
                   </>
                 )}
               </Space>
@@ -86,18 +87,18 @@ export function ReceiptReviews() {
               scroll={{ x: 800 }}
               dataSource={g.lines}
               columns={[
-                { title: "สินค้า", render: (_, l: any) => names[l.proId] || l.proId },
-                { title: "จำนวน", align: "right", render: (_, l: any) => `${qty(Number(l.qtyBase) / (l.unitNum || 1))} ${l.unitName || ""}` },
-                { title: "ราคา Invoice / PO (ต่อหน่วยซื้อ)", align: "right", render: (_, l: any) => `${money(Number(l.unitPrice) * (l.unitNum || 1))} / ${money(l.poPrice * (l.unitNum || 1))}` },
-                { title: "ล็อต · หมดอายุ · จุดวาง", render: (_, l: any) => `${l.lotNo} · ${day(l.expDate)} · ${l.locationCode}` },
-                { title: "ความต่าง", render: (_, l: any) => (l.exceptions || []).map((x: string) => <Tag key={x} color="orange">{x}</Tag>) },
-                { title: "เหตุผลผู้รับ", dataIndex: "reason" },
+                { title: tr("สินค้า"), render: (_, l: any) => names[l.proId] || l.proId },
+                { title: tr("จำนวน"), align: "right", render: (_, l: any) => `${qty(Number(l.qtyBase) / (l.unitNum || 1))} ${l.unitName || ""}` },
+                { title: tr("ราคา Invoice / PO (ต่อหน่วยซื้อ)"), align: "right", render: (_, l: any) => `${money(Number(l.unitPrice) * (l.unitNum || 1))} / ${money(l.poPrice * (l.unitNum || 1))}` },
+                { title: tr("ล็อต · หมดอายุ · จุดวาง"), render: (_, l: any) => `${l.lotNo} · ${day(l.expDate)} · ${l.locationCode}` },
+                { title: tr("ความต่าง"), render: (_, l: any) => (l.exceptions || []).map((x: string) => <Tag key={x} color="orange">{trMsg(x)}</Tag>) },
+                { title: tr("เหตุผลผู้รับ"), dataIndex: "reason" },
               ]}
             />
             {(g.checkedBy || g.priceDecidedBy) && (
               <Typography.Paragraph type="secondary" style={{ margin: "8px 0 0" }}>
-                {g.checkedBy && <>ตรวจโดย {g.checkedBy} · {dateTime(g.checkedAt)}{g.checkNote ? ` · ${g.checkNote}` : ""}<br /></>}
-                {g.priceDecidedBy && <>ตัดสินราคาโดย {g.priceDecidedBy} · {dateTime(g.priceDecidedAt)}{g.priceNote ? ` · ${g.priceNote}` : ""}</>}
+                {g.checkedBy && <>{tr("ตรวจโดย")}{" "}{g.checkedBy} · {dateTime(g.checkedAt)}{g.checkNote ? ` · ${g.checkNote}` : ""}<br /></>}
+                {g.priceDecidedBy && <>{tr("ตัดสินราคาโดย")}{" "}{g.priceDecidedBy} · {dateTime(g.priceDecidedAt)}{g.priceNote ? ` · ${g.priceNote}` : ""}</>}
               </Typography.Paragraph>
             )}
           </Card>

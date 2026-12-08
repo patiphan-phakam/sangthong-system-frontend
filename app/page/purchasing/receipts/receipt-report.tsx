@@ -1,5 +1,6 @@
 "use client";
 // สรุปรับสินค้ารายวัน + ค้นย้อนหลังตามสินค้า/บริษัท พร้อมรูป (กดดูเป็นป๊อปอัป) และพิมพ์ได้ — พี่แจ็ค 2026-11-21/26
+import { tr } from "@/app/lib/pif/i18n";
 import { PrinterOutlined } from "@ant-design/icons";
 import { Alert, Button, DatePicker, Modal, Space, Statistic, Table, Tag, Typography } from "antd";
 import dayjs, { Dayjs } from "dayjs";
@@ -10,9 +11,9 @@ import { dateTime, day, money, qty } from "@/app/lib/pif/labels";
 import { ProductPicker, SupplierSelect, useProductNames, useSuppliers } from "@/app/lib/pif/pickers";
 import { Photos, PhotoUpload } from "@/app/lib/pif/returns-ui";
 
-const KINDS: [string, string][] = [["product", "ของที่รับ"], ["invoice", "บิล"], ["location", "ที่เก็บ"]];
+const KINDS: [string, string][] = [["product", tr("ของที่รับ")], ["invoice", tr("บิล")], ["location", tr("ที่เก็บ")]];
 
-const REVIEW: Record<string, [string, string]> = { wait_check: ["รอตรวจ", "orange"], wait_approve: ["รออนุมัติราคา", "gold"], checked: ["ตรวจแล้ว", "green"], approved: ["อนุมัติแล้ว", "green"], rejected: ["ไม่อนุมัติ", "red"] };
+const REVIEW: Record<string, [string, string]> = { wait_check: [tr("รอตรวจ"), "orange"], wait_approve: [tr("รออนุมัติราคา"), "gold"], checked: [tr("ตรวจแล้ว"), "green"], approved: [tr("อนุมัติแล้ว"), "green"], rejected: [tr("ไม่อนุมัติ"), "red"] };
 
 export function ReceiptReport() {
   const api = usePif();
@@ -48,7 +49,7 @@ export function ReceiptReport() {
 
   const saveFiles = async () => {
     if (!files.length) return;
-    if (await run(api.purchasing.post(`/receipts/${adding.id}/location-photos`, { fileIds: files }), "แนบรูปที่จัดเก็บแล้ว")) {
+    if (await run(api.purchasing.post(`/receipts/${adding.id}/location-photos`, { fileIds: files }), tr("แนบรูปที่จัดเก็บแล้ว"))) {
       setAdding(null);
       setFiles([]);
       list.reload();
@@ -65,26 +66,25 @@ export function ReceiptReport() {
           value={range}
           onChange={(v) => v && v[0] && v[1] && setRange([v[0], v[1]])}
           presets={[
-            { label: "วันนี้", value: [dayjs(), dayjs()] },
-            { label: "เมื่อวาน", value: [dayjs().subtract(1, "day"), dayjs().subtract(1, "day")] },
-            { label: "30 วัน", value: [dayjs().subtract(30, "day"), dayjs()] },
-            { label: "1 ปี", value: [dayjs().subtract(1, "year"), dayjs()] },
-            { label: "2 ปี", value: [dayjs().subtract(2, "year"), dayjs()] },
+            { label: tr("วันนี้"), value: [dayjs(), dayjs()] },
+            { label: tr("เมื่อวาน"), value: [dayjs().subtract(1, "day"), dayjs().subtract(1, "day")] },
+            { label: tr("30 วัน"), value: [dayjs().subtract(30, "day"), dayjs()] },
+            { label: tr("1 ปี"), value: [dayjs().subtract(1, "year"), dayjs()] },
+            { label: tr("2 ปี"), value: [dayjs().subtract(2, "year"), dayjs()] },
           ]}
         />
         <SupplierSelect allowClear activeOnly={false} value={supplierId} onChange={setSupplierId} style={{ width: 300 }} />
-        <ProductPicker value={proId} onChange={setProId} style={{ width: 340 }} placeholder="ค้นตามสินค้า" />
-        {proId && <a onClick={() => setProId(undefined)}>ล้างสินค้า</a>}
-        <Button icon={<PrinterOutlined />} loading={printing} onClick={() => setPrinting(true)}>พิมพ์ / PDF</Button>
+        <ProductPicker value={proId} onChange={setProId} style={{ width: 340 }} placeholder={tr("ค้นตามสินค้า")} />
+        {proId && <a onClick={() => setProId(undefined)}>{tr("ล้างสินค้า")}</a>}
+        <Button icon={<PrinterOutlined />} loading={printing} onClick={() => setPrinting(true)}>{tr("พิมพ์ / PDF")}</Button>
       </Space>
-      <Typography.Title level={5} style={{ marginTop: 0 }}>
-        รายงานรับสินค้าเข้าคลัง {day(from)}{from === to ? "" : ` – ${day(to)}`}{supplierId ? ` · ${byId[supplierId]?.name || ""}` : ""}
+      <Typography.Title level={5} style={{ marginTop: 0 }}>{tr("รายงานรับสินค้าเข้าคลัง")}{" "}{day(from)}{from === to ? "" : ` – ${day(to)}`}{supplierId ? ` · ${byId[supplierId]?.name || ""}` : ""}
       </Typography.Title>
-      {(list.data?.length || 0) >= 1000 && <Alert type="warning" showIcon style={{ marginBottom: 8 }} message="แสดงได้สูงสุด 1,000 ใบรับ — เลือกช่วงวันที่ให้แคบลง หรือกรองบริษัท/สินค้า" />}
+      {(list.data?.length || 0) >= 1000 && <Alert type="warning" showIcon style={{ marginBottom: 8 }} message={tr("แสดงได้สูงสุด 1,000 ใบรับ — เลือกช่วงวันที่ให้แคบลง หรือกรองบริษัท/สินค้า")} />}
       <Space size={32} style={{ marginBottom: 8 }}>
-        <Statistic title="ใบรับ" value={list.data?.length || 0} />
-        <Statistic title="รายการ" value={rows.length} />
-        <Statistic title="มูลค่าตาม Invoice (ก่อน VAT)" value={total} precision={2} />
+        <Statistic title={tr("ใบรับ")} value={list.data?.length || 0} />
+        <Statistic title={tr("รายการ")} value={rows.length} />
+        <Statistic title={tr("มูลค่าตาม Invoice (ก่อน VAT)")} value={total} precision={2} />
       </Space>
       <Table
         rowKey="id"
@@ -94,31 +94,31 @@ export function ReceiptReport() {
         scroll={printing ? undefined : { x: 1500 }}
         pagination={printing ? false : { pageSize: 30 }}
         columns={[
-          { title: "เวลา / ใบรับ", width: 150, render: (_, r: any) => <>{dateTime(r.g.receivedAt)}<div>{r.g.no}</div></> },
-          { title: "บริษัท", width: 180, render: (_, r: any) => byId[r.g.supplierId]?.name || "-" },
-          { title: "PO / บิล", width: 140, render: (_, r: any) => <><Link href={`/page/purchasing/pos/${r.g.poId}`}>{r.g.po?.no}</Link><div>{r.g.invoiceNo || "-"}</div></> },
-          { title: "สินค้า", width: 220, render: (_, r: any) => <>{names[r.proId] || r.proId}<div style={{ fontSize: 12, color: "#888" }}>ล็อต {r.lotNo} · หมดอายุ {day(r.expDate)}</div></> },
-          { title: "จำนวน", width: 110, align: "right", render: (_, r: any) => <>{qty(Number(r.qtyBase) / (r.unitNum || 1))} {r.unitName}{r.unitNum > 1 && <div style={{ fontSize: 12, color: "#888" }}>{qty(r.qtyBase)} ชิ้น</div>}</> },
-          { title: "มูลค่า", width: 100, align: "right", render: (_, r: any) => money(r.amount) },
-          { title: "ที่จัดเก็บ", width: 90, dataIndex: "locationCode" },
-          { title: "ผู้รับ / อนุมัติ", width: 120, render: (_, r: any) => <>{r.g.receivedBy}{r.g.approvedBy && <div style={{ fontSize: 12, color: "#888" }}>อนุมัติ {r.g.approvedBy}</div>}{r.g.checkedBy && <div style={{ fontSize: 12, color: "#888" }}>ตรวจ {r.g.checkedBy}</div>}{REVIEW[r.g.reviewStatus] && <Tag color={REVIEW[r.g.reviewStatus][1]}>{REVIEW[r.g.reviewStatus][0]}</Tag>}</> },
+          { title: tr("เวลา / ใบรับ"), width: 150, render: (_, r: any) => <>{dateTime(r.g.receivedAt)}<div>{r.g.no}</div></> },
+          { title: tr("บริษัท"), width: 180, render: (_, r: any) => byId[r.g.supplierId]?.name || "-" },
+          { title: tr("PO / บิล"), width: 140, render: (_, r: any) => <><Link href={`/page/purchasing/pos/${r.g.poId}`}>{r.g.po?.no}</Link><div>{r.g.invoiceNo || "-"}</div></> },
+          { title: tr("สินค้า"), width: 220, render: (_, r: any) => <>{names[r.proId] || r.proId}<div style={{ fontSize: 12, color: "#888" }}>{tr("ล็อต")}{" "}{r.lotNo}{" "}{tr("· หมดอายุ")}{" "}{day(r.expDate)}</div></> },
+          { title: tr("จำนวน"), width: 110, align: "right", render: (_, r: any) => <>{qty(Number(r.qtyBase) / (r.unitNum || 1))} {r.unitName}{r.unitNum > 1 && <div style={{ fontSize: 12, color: "#888" }}>{qty(r.qtyBase)}{" "}{tr("ชิ้น")}</div>}</> },
+          { title: tr("มูลค่า"), width: 100, align: "right", render: (_, r: any) => money(r.amount) },
+          { title: tr("ที่จัดเก็บ"), width: 90, dataIndex: "locationCode" },
+          { title: tr("ผู้รับ / อนุมัติ"), width: 120, render: (_, r: any) => <>{r.g.receivedBy}{r.g.approvedBy && <div style={{ fontSize: 12, color: "#888" }}>{tr("อนุมัติ")}{" "}{r.g.approvedBy}</div>}{r.g.checkedBy && <div style={{ fontSize: 12, color: "#888" }}>{tr("ตรวจ")}{" "}{r.g.checkedBy}</div>}{REVIEW[r.g.reviewStatus] && <Tag color={REVIEW[r.g.reviewStatus][1]}>{REVIEW[r.g.reviewStatus][0]}</Tag>}</> },
           {
-            title: "รูป (กดเพื่อขยาย)",
+            title: tr("รูป (กดเพื่อขยาย)"),
             width: 330,
             render: (_, r: any) =>
-              !r.first ? <Typography.Text type="secondary">ใบเดียวกัน</Typography.Text> : (
+              !r.first ? <Typography.Text type="secondary">{tr("ใบเดียวกัน")}</Typography.Text> : (
                 <Space direction="vertical" size={4}>
                   {KINDS.map(([k, label]) => {
                     const ids = r.g.photos.filter((p: any) => p.kind === k).map((p: any) => p.fileId);
-                    return <Space key={k} align="start"><Tag color={ids.length ? "green" : "default"}>{label}</Tag>{ids.length ? <Photos ids={ids} size={48} service="purchasing" /> : <Typography.Text type="secondary">ไม่มี</Typography.Text>}</Space>;
+                    return <Space key={k} align="start"><Tag color={ids.length ? "green" : "default"}>{label}</Tag>{ids.length ? <Photos ids={ids} size={48} service="purchasing" /> : <Typography.Text type="secondary">{tr("ไม่มี")}</Typography.Text>}</Space>;
                   })}
-                  {can("receipt.location_photo") && <Button size="small" className="no-print" onClick={() => { setFiles([]); setAdding(r.g); }}>+ รูปที่จัดเก็บ</Button>}
+                  {can("receipt.location_photo") && <Button size="small" className="no-print" onClick={() => { setFiles([]); setAdding(r.g); }}>{tr("+ รูปที่จัดเก็บ")}</Button>}
                 </Space>
               ),
           },
         ]}
       />
-      <Modal title={`แนบรูปที่จัดเก็บ ${adding?.no || ""}`} open={!!adding} onCancel={() => setAdding(null)} onOk={saveFiles} okText="บันทึก" cancelText="ยกเลิก" okButtonProps={{ disabled: !files.length }} destroyOnClose>
+      <Modal title={tr("แนบรูปที่จัดเก็บ {0}", adding?.no || "")} open={!!adding} onCancel={() => setAdding(null)} onOk={saveFiles} okText={tr("บันทึก")} cancelText={tr("ยกเลิก")} okButtonProps={{ disabled: !files.length }} destroyOnClose>
         <PhotoUpload service="purchasing" value={files} onChange={setFiles} />
       </Modal>
     </>

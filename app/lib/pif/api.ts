@@ -1,21 +1,21 @@
 "use client";
 // API ของ service จัดซื้อ (purchasing) / คลัง (inventory) / การเงิน (finance)
 // เรียกผ่าน /svc/<ชื่อ> (rewrite ใน next.config.js) แนบ token ของ core จาก session
+import { tr, trMsg } from "@/app/lib/pif/i18n";
 import axios, { AxiosInstance } from "axios";
 import { message } from "antd";
 import { useSession } from "next-auth/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import config from "@/config";
 
-export type ServiceName = "purchasing" | "inventory" | "finance" | "returns";
+export type ServiceName = "purchasing" | "inventory" | "finance" | "returns" | "master";
 
 function errorText(e: any): string {
   const m = e?.response?.data?.message;
-  if (Array.isArray(m)) return m.join(", ");
-  if (m) return String(m);
-  if (e?.response?.status === 401) return "หมดเวลาเข้าสู่ระบบ — กรุณาเข้าสู่ระบบใหม่";
-  if (e?.response?.status === 403) return "ไม่มีสิทธิ์ทำรายการนี้";
-  return e?.message || "เกิดข้อผิดพลาด";
+  if (m) return trMsg(m);
+  if (e?.response?.status === 401) return tr("หมดเวลาเข้าสู่ระบบ — กรุณาเข้าสู่ระบบใหม่");
+  if (e?.response?.status === 403) return tr("ไม่มีสิทธิ์ทำรายการนี้");
+  return e?.message || tr("เกิดข้อผิดพลาด");
 }
 
 function make(baseURL: string, token?: string): AxiosInstance {
@@ -36,6 +36,7 @@ export function usePif() {
       inventory: make("/svc/inventory", token),
       finance: make("/svc/finance", token),
       returns: make("/svc/returns", token),
+      master: make("/svc/master", token),
       core: make(config.backendUrl, token),
       ready: !!token,
     }),

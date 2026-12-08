@@ -1,5 +1,6 @@
 "use client";
 // กราฟแท่งรายเดือน (SVG ไม่ใช้ library) — ส่วนสีส้ม = ยอดของสินค้าที่มีโปรเดือนนั้น, เส้นประ = ยอดปกติของสินค้าเหล่านั้น
+import { getLang, tr } from "@/app/lib/pif/i18n";
 import { Tooltip } from "antd";
 
 export interface MonthBar {
@@ -11,8 +12,8 @@ export interface MonthBar {
   tip?: string;
 }
 
-const TH_MONTH = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
-export const monthLabel = (m: string) => `${TH_MONTH[Number(m.slice(5, 7)) - 1]} ${String(Number(m.slice(0, 4)) + 543).slice(2)}`;
+const TH_MONTH = [tr("ม.ค."), tr("ก.พ."), tr("มี.ค."), tr("เม.ย."), tr("พ.ค."), tr("มิ.ย."), tr("ก.ค."), tr("ส.ค."), tr("ก.ย."), tr("ต.ค."), tr("พ.ย."), tr("ธ.ค.")];
+export const monthLabel = (m: string) => `${TH_MONTH[Number(m.slice(5, 7)) - 1]} ${String(Number(m.slice(0, 4)) + (getLang() === "en" ? 0 : 543)).slice(2)}`;
 const money = (v: number) => Number(v || 0).toLocaleString("th-TH", { maximumFractionDigits: 0 });
 
 export function MonthBars({ data, height = 220, line }: { data: MonthBar[]; height?: number; line?: { value: number; label: string } }) {
@@ -39,7 +40,7 @@ export function MonthBars({ data, height = 220, line }: { data: MonthBar[]; heig
       {/* ชั้น tooltip + ป้ายเดือน (HTML ให้ตัวอักษรไม่ถูกยืด) */}
       <div style={{ position: "absolute", inset: 0, display: "flex" }}>
         {data.map((d) => (
-          <Tooltip key={d.month} title={<div>{monthLabel(d.month)}: {money(d.total)} บาท{d.promo ? <div>สินค้าที่มีโปร {money(d.promo)}{d.normal ? ` (ปกติ ~${money(d.normal)})` : ""}</div> : null}{d.tip ? <div>{d.tip}</div> : null}</div>}>
+          <Tooltip key={d.month} title={<div>{monthLabel(d.month)}: {money(d.total)}{" "}{tr("บาท")}{d.promo ? <div>{tr("สินค้าที่มีโปร")}{" "}{money(d.promo)}{d.normal ? tr(" (ปกติ ~{0})", money(d.normal)) : ""}</div> : null}{d.tip ? <div>{d.tip}</div> : null}</div>}>
             <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "flex-end", alignItems: "center", cursor: "default" }}>
               <div style={{ fontSize: 10, color: "#8c8c8c", whiteSpace: "nowrap", height: 30, paddingTop: 4 }}>{monthLabel(d.month)}</div>
             </div>

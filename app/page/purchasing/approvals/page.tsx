@@ -1,5 +1,6 @@
 "use client";
 // อนุมัติการรับสินค้า: ตรวจ/อนุมัติราคาตามหลัง และอนุมัติก่อนเข้าสต๊อก (ของเกิน / อายุสั้น / ไม่มี PO)
+import { tr, trMsg } from "@/app/lib/pif/i18n";
 import { Button, Card, Empty, Input, Modal, Segmented, Space, Spin, Table, Tabs, Tag, Typography } from "antd";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -13,8 +14,8 @@ export default function ApprovalsPage() {
   return (
     <Tabs
       items={[
-        { key: "review", label: "ตรวจใบรับ / อนุมัติราคา (เข้าสต๊อกแล้ว)", children: <ReceiptReviews /> },
-        { key: "held", label: "อนุมัติก่อนเข้าสต๊อก", children: <HeldApprovals /> },
+        { key: "review", label: tr("ตรวจใบรับ / อนุมัติราคา (เข้าสต๊อกแล้ว)"), children: <ReceiptReviews /> },
+        { key: "held", label: tr("อนุมัติก่อนเข้าสต๊อก"), children: <HeldApprovals /> },
       ]}
     />
   );
@@ -41,23 +42,23 @@ function HeldApprovals() {
 
   const approve = (r: any) =>
     Modal.confirm({
-      title: "อนุมัติรับสินค้าตามที่ผู้รับบันทึก?",
-      content: "สินค้าจะเข้าสต๊อกและตั้งหนี้ตามจำนวน/ราคานี้",
-      okText: "อนุมัติ",
-      cancelText: "ยกเลิก",
-      onOk: async () => (await run(api.purchasing.post(`/receipt-approvals/${r.id}/approve`), "อนุมัติแล้ว")) && reload(),
+      title: tr("อนุมัติรับสินค้าตามที่ผู้รับบันทึก?"),
+      content: tr("สินค้าจะเข้าสต๊อกและตั้งหนี้ตามจำนวน/ราคานี้"),
+      okText: tr("อนุมัติ"),
+      cancelText: tr("ยกเลิก"),
+      onOk: async () => (await run(api.purchasing.post(`/receipt-approvals/${r.id}/approve`), tr("อนุมัติแล้ว"))) && reload(),
     });
   const reject = (r: any) => {
     let reason = "";
     Modal.confirm({
-      title: "ไม่อนุมัติ",
-      content: <Input.TextArea rows={3} placeholder="เหตุผล (บังคับ)" onChange={(e) => (reason = e.target.value)} />,
-      okText: "ไม่อนุมัติ",
+      title: tr("ไม่อนุมัติ"),
+      content: <Input.TextArea rows={3} placeholder={tr("เหตุผล (บังคับ)")} onChange={(e) => (reason = e.target.value)} />,
+      okText: tr("ไม่อนุมัติ"),
       okButtonProps: { danger: true },
-      cancelText: "ยกเลิก",
+      cancelText: tr("ยกเลิก"),
       onOk: async () => {
-        if (!reason.trim()) throw new Error("ใส่เหตุผล");
-        (await run(api.purchasing.post(`/receipt-approvals/${r.id}/reject`, { reason: reason.trim() }), "บันทึกไม่อนุมัติแล้ว")) && reload();
+        if (!reason.trim()) throw new Error(tr("ใส่เหตุผล"));
+        (await run(api.purchasing.post(`/receipt-approvals/${r.id}/reject`, { reason: reason.trim() }), tr("บันทึกไม่อนุมัติแล้ว"))) && reload();
       },
     });
   };
@@ -65,21 +66,21 @@ function HeldApprovals() {
   return (
     <div>
       <PageCard
-        title="อนุมัติก่อนเข้าสต๊อก (พี่แจ็ค / พี่สุ)"
+        title={tr("อนุมัติก่อนเข้าสต๊อก (พี่แจ็ค / พี่สุ)")}
         extra={
           <Segmented
             value={status}
             onChange={(v) => setStatus(String(v))}
             options={[
-              { value: "pending", label: "รออนุมัติ" },
-              { value: "approved", label: "อนุมัติแล้ว" },
-              { value: "rejected", label: "ไม่อนุมัติ" },
+              { value: "pending", label: tr("รออนุมัติ") },
+              { value: "approved", label: tr("อนุมัติแล้ว") },
+              { value: "rejected", label: tr("ไม่อนุมัติ") },
             ]}
           />
         }
       />
       <Spin spinning={loading}>
-        {!data?.length && <Card><Empty description="ไม่มีรายการ" /></Card>}
+        {!data?.length && <Card><Empty description={tr("ไม่มีรายการ")} /></Card>}
         {(data || []).map((r) => {
           const po = pos[r.poId];
           const line = (id: string) => po?.lines?.find((l: any) => l.id === id);
@@ -91,20 +92,19 @@ function HeldApprovals() {
                 <Space wrap>
                   <Link href={`/page/purchasing/pos/${r.poId}`}>{po?.no || "PO"}</Link>
                   <span>{po?.supplier?.name}</span>
-                  <Typography.Text type="secondary">
-                    ส่งโดย {r.requestedBy} · {dateTime(r.requestedAt)} · Invoice {r.payload?.meta?.invoiceNo || "-"}
+                  <Typography.Text type="secondary">{tr("ส่งโดย")}{" "}{r.requestedBy} · {dateTime(r.requestedAt)} · Invoice {r.payload?.meta?.invoiceNo || "-"}
                   </Typography.Text>
                 </Space>
               }
               extra={
                 r.status === "pending" && can("receipt.over_approve") ? (
                   <Space>
-                    <Button type="primary" onClick={() => approve(r)}>อนุมัติ</Button>
-                    <Button danger onClick={() => reject(r)}>ไม่อนุมัติ</Button>
+                    <Button type="primary" onClick={() => approve(r)}>{tr("อนุมัติ")}</Button>
+                    <Button danger onClick={() => reject(r)}>{tr("ไม่อนุมัติ")}</Button>
                   </Space>
                 ) : (
                   <Typography.Text type="secondary">
-                    {r.status === "approved" ? "อนุมัติ" : r.status === "rejected" ? "ไม่อนุมัติ" : r.status} {r.decidedBy ? `โดย ${r.decidedBy} · ${dateTime(r.decidedAt)}` : ""}
+                    {r.status === "approved" ? tr("อนุมัติ") : r.status === "rejected" ? tr("ไม่อนุมัติ") : r.status} {r.decidedBy ? tr("โดย {0} · {1}", r.decidedBy, dateTime(r.decidedAt)) : ""}
                     {r.reason ? ` · ${r.reason}` : ""}
                   </Typography.Text>
                 )
@@ -116,9 +116,9 @@ function HeldApprovals() {
                 pagination={false}
                 dataSource={r.payload?.entries || []}
                 columns={[
-                  { title: "สินค้า", render: (_, e: any) => names[line(e.poLineId)?.proId] || line(e.poLineId)?.proId || "…" },
+                  { title: tr("สินค้า"), render: (_, e: any) => names[line(e.poLineId)?.proId] || line(e.poLineId)?.proId || "…" },
                   {
-                    title: "รับ / ค้างตาม PO",
+                    title: tr("รับ / ค้างตาม PO"),
                     align: "right",
                     render: (_, e: any) => {
                       const l = line(e.poLineId);
@@ -127,7 +127,7 @@ function HeldApprovals() {
                     },
                   },
                   {
-                    title: "ราคา Invoice / PO (ต่อหน่วยซื้อ)",
+                    title: tr("ราคา Invoice / PO (ต่อหน่วยซื้อ)"),
                     align: "right",
                     render: (_, e: any) => {
                       const l = line(e.poLineId);
@@ -135,9 +135,9 @@ function HeldApprovals() {
                       return `${money(e.unitPrice * u)} / ${l ? money(Number(l.netPrice) * u) : "-"}`;
                     },
                   },
-                  { title: "ล็อต · หมดอายุ · จุดวาง", render: (_, e: any) => `${e.lotNo || "-"} · ${day(e.expDate)} · ${e.locationCode || "-"}` },
-                  { title: "ความต่าง", render: (_, e: any) => (e.exceptions || []).map((x: string) => <Tag key={x} color="red">{x}</Tag>) },
-                  { title: "เหตุผลผู้รับ", dataIndex: "reason" },
+                  { title: tr("ล็อต · หมดอายุ · จุดวาง"), render: (_, e: any) => `${e.lotNo || "-"} · ${day(e.expDate)} · ${e.locationCode || "-"}` },
+                  { title: tr("ความต่าง"), render: (_, e: any) => (e.exceptions || []).map((x: string) => <Tag key={x} color="red">{trMsg(x)}</Tag>) },
+                  { title: tr("เหตุผลผู้รับ"), dataIndex: "reason" },
                 ]}
               />
             </Card>

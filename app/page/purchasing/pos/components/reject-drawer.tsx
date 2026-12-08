@@ -1,5 +1,6 @@
 "use client";
 // ไม่รับ / ตีกลับ ตอนของมาส่ง — ไม่เข้าสต๊อก ไม่ตั้งหนี้; เลือกให้ผู้แทนส่งใหม่ หรือปิดยอดค้าง
+import { tr, trMsg } from "@/app/lib/pif/i18n";
 import { Button, Drawer, Form, Input, InputNumber, Radio, Select, Space, Switch, Table, Typography } from "antd";
 import { useMemo, useState } from "react";
 import { PhotoUpload } from "@/app/lib/pif/returns-ui";
@@ -45,7 +46,7 @@ export function RejectDrawer({
     };
     if (!body.lines.length) return;
     setSaving(true);
-    const r = await run<any>(api.purchasing.post(`/pos/${po.id}/rejections`, body), "บันทึกไม่รับ/ตีกลับแล้ว");
+    const r = await run<any>(api.purchasing.post(`/pos/${po.id}/rejections`, body), tr("บันทึกไม่รับ/ตีกลับแล้ว"));
     setSaving(false);
     if (r) {
       form.resetFields();
@@ -53,43 +54,41 @@ export function RejectDrawer({
     }
   };
 
-  const reasonOptions = (reasons || []).map((r) => ({ value: r.code, label: r.label }));
+  const reasonOptions = (reasons || []).map((r) => ({ value: r.code, label: trMsg(r.label) }));
   const afterOptions = [
-    { value: "redeliver", label: "ให้ส่งใหม่" },
-    { value: "close", label: "ปิดยอดค้าง" },
+    { value: "redeliver", label: tr("ให้ส่งใหม่") },
+    { value: "close", label: tr("ปิดยอดค้าง") },
   ];
 
   return (
     <Drawer
-      title={`ไม่รับ / ตีกลับ ${po?.no || ""}`}
+      title={tr("ไม่รับ / ตีกลับ {0}", po?.no || "")}
       width="min(1000px, 100vw)"
       open={open}
       onClose={onClose}
       destroyOnClose
       extra={
-        <Button danger type="primary" loading={saving} onClick={submit}>
-          บันทึกไม่รับ
-        </Button>
+        <Button danger type="primary" loading={saving} onClick={submit}>{tr("บันทึกไม่รับ")}</Button>
       }
     >
       <Form form={form} layout="vertical" initialValues={{ whole: false, after: "redeliver" }} preserve={false}>
         <Space wrap align="end">
-          <Form.Item name="whole" label="ไม่รับทั้งใบ" valuePropName="checked">
+          <Form.Item name="whole" label={tr("ไม่รับทั้งใบ")} valuePropName="checked">
             <Switch />
           </Form.Item>
-          <Form.Item name="invoiceNo" label="เลขที่ใบส่งของ (ถ้ามี)">
+          <Form.Item name="invoiceNo" label={tr("เลขที่ใบส่งของ (ถ้ามี)")}>
             <Input style={{ width: 220 }} />
           </Form.Item>
         </Space>
         {whole ? (
           <Space wrap>
-            <Form.Item name="reasonCode" label="เหตุผล" rules={[{ required: true, message: "เลือกเหตุผล" }]}>
+            <Form.Item name="reasonCode" label={tr("เหตุผล")} rules={[{ required: true, message: tr("เลือกเหตุผล") }]}>
               <Select style={{ width: 200 }} options={reasonOptions} />
             </Form.Item>
-            <Form.Item name="after" label="หลังจากนี้">
+            <Form.Item name="after" label={tr("หลังจากนี้")}>
               <Radio.Group options={afterOptions} optionType="button" />
             </Form.Item>
-            <Form.Item name="note" label="หมายเหตุ">
+            <Form.Item name="note" label={tr("หมายเหตุ")}>
               <Input style={{ width: 300 }} />
             </Form.Item>
           </Space>
@@ -101,18 +100,17 @@ export function RejectDrawer({
             dataSource={lines}
             columns={[
               {
-                title: "สินค้า",
+                title: tr("สินค้า"),
                 render: (_, l: any) => (
                   <>
                     <div>{names[l.proId] || l.proId}</div>
-                    <Typography.Text type="secondary">
-                      ค้าง {qty(remaining(l) / (Number(l.unitNum) || 1))} {l.unitName}
+                    <Typography.Text type="secondary">{tr("ค้าง")}{" "}{qty(remaining(l) / (Number(l.unitNum) || 1))} {l.unitName}
                     </Typography.Text>
                   </>
                 ),
               },
               {
-                title: "ไม่รับ (หน่วยซื้อ)",
+                title: tr("ไม่รับ (หน่วยซื้อ)"),
                 render: (_, l: any) => (
                   <Form.Item name={["lines", l.id, "qty"]} style={{ margin: 0 }}>
                     <InputNumber min={0} style={{ width: 100 }} />
@@ -120,15 +118,15 @@ export function RejectDrawer({
                 ),
               },
               {
-                title: "เหตุผล",
+                title: tr("เหตุผล"),
                 render: (_, l: any) => (
                   <Form.Item name={["lines", l.id, "reasonCode"]} style={{ margin: 0 }}>
-                    <Select style={{ width: 160 }} options={reasonOptions} placeholder="เลือก" />
+                    <Select style={{ width: 160 }} options={reasonOptions} placeholder={tr("เลือก")} />
                   </Form.Item>
                 ),
               },
               {
-                title: "หลังจากนี้",
+                title: tr("หลังจากนี้"),
                 render: (_, l: any) => (
                   <Form.Item name={["lines", l.id, "after"]} initialValue="redeliver" style={{ margin: 0 }}>
                     <Radio.Group options={afterOptions} optionType="button" size="small" />
@@ -136,7 +134,7 @@ export function RejectDrawer({
                 ),
               },
               {
-                title: "หมายเหตุ",
+                title: tr("หมายเหตุ"),
                 render: (_, l: any) => (
                   <Form.Item name={["lines", l.id, "note"]} style={{ margin: 0 }}>
                     <Input />
@@ -146,7 +144,7 @@ export function RejectDrawer({
             ]}
           />
         )}
-        <Form.Item name="photos" label="รูปของที่ไม่รับ / ใบส่งของ" style={{ marginTop: 12 }}><PhotoUpload service="purchasing" /></Form.Item>
+        <Form.Item name="photos" label={tr("รูปของที่ไม่รับ / ใบส่งของ")} style={{ marginTop: 12 }}><PhotoUpload service="purchasing" /></Form.Item>
       </Form>
     </Drawer>
   );

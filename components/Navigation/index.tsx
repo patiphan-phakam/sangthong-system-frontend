@@ -1,4 +1,5 @@
 "use client";
+import { LangSwitch } from "@/app/lib/pif/lang-switch";
 import Image from "next/image";
 import { Button, Drawer, Dropdown, Menu, Space } from "antd";
 import { Header } from "antd/es/layout/layout";
@@ -67,7 +68,8 @@ const Navigation: React.FC<Prop> = ({
         </div>
 
         {user && (
-          <div className="pr-8">
+          <div className="pr-8 flex items-center gap-4">
+            <LangSwitch />
             <Dropdown
               menu={{ items: MenuNav }}
               className="text-white hover:text-zinc-300"

@@ -1,5 +1,6 @@
 "use client";
 // ตัวเลือกสินค้า (จาก core) และผู้ขาย (จาก purchasing) ที่ใช้ร่วมกันหลายหน้า
+import { tr } from "@/app/lib/pif/i18n";
 import { Select, Spin } from "antd";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePif } from "./api";
@@ -24,7 +25,7 @@ export async function searchProducts(core: any, text: string): Promise<ProductOp
 export function ProductPicker({
   value,
   onChange,
-  placeholder = "พิมพ์ชื่อ / รหัส / บาร์โค้ดสินค้า",
+  placeholder = tr("พิมพ์ชื่อ / รหัส / บาร์โค้ดสินค้า"),
   style,
 }: {
   value?: string;
@@ -65,7 +66,7 @@ export function ProductPicker({
       placeholder={placeholder}
       filterOption={false}
       onSearch={onSearch}
-      notFoundContent={busy ? <Spin size="small" /> : "พิมพ์อย่างน้อย 2 ตัวอักษร"}
+      notFoundContent={busy ? <Spin size="small" /> : tr("พิมพ์อย่างน้อย 2 ตัวอักษร")}
       options={options}
       style={style || { width: "100%" }}
       onChange={(v) => onChange?.(v, opts.find((p) => p.proId === v))}
@@ -99,8 +100,8 @@ export function ProductMultiPicker({ value = [], onChange, style }: { value?: st
     return list;
   }, [opts, value, names]);
   return (
-    <Select mode="multiple" showSearch value={value} filterOption={false} onSearch={onSearch} placeholder="พิมพ์ชื่อ / รหัส / บาร์โค้ดสินค้า"
-      notFoundContent={busy ? <Spin size="small" /> : "พิมพ์อย่างน้อย 2 ตัวอักษร"} options={options} style={style || { width: "100%" }} onChange={(v) => onChange?.(v)} />
+    <Select mode="multiple" showSearch value={value} filterOption={false} onSearch={onSearch} placeholder={tr("พิมพ์ชื่อ / รหัส / บาร์โค้ดสินค้า")}
+      notFoundContent={busy ? <Spin size="small" /> : tr("พิมพ์อย่างน้อย 2 ตัวอักษร")} options={options} style={style || { width: "100%" }} onChange={(v) => onChange?.(v)} />
   );
 }
 
@@ -120,6 +121,7 @@ export function useProductUnits(proId?: string) {
 
 // ชื่อสินค้าตามรหัส (cache ทั้งหน้า)
 const nameCache: Record<string, string> = {};
+const groupCache: Record<string, string> = {}; // หมวดสินค้า (product.group ของ core) — โหลดพร้อมชื่อ
 export function useProductNames(proIds: string[]) {
   const api = usePif();
   const key = Array.from(new Set(proIds.filter(Boolean))).sort().join("|");
@@ -132,7 +134,7 @@ export function useProductNames(proIds: string[]) {
       missing.map((id) =>
         api.core
           .get(`/api/product/${encodeURIComponent(id)}`)
-          .then((r) => (nameCache[id] = r.data?.nameThai || ""))
+          .then((r) => { groupCache[id] = r.data?.group || ""; return (nameCache[id] = r.data?.nameThai || ""); })
           .catch(() => (nameCache[id] = ""))
       )
     ).then(() => setNames(Object.fromEntries(ids.map((id) => [id, nameCache[id] || ""]))));
@@ -190,11 +192,16 @@ export function SupplierSelect({
       showSearch
       allowClear={allowClear}
       value={value}
-      placeholder="เลือกผู้ขาย"
+      placeholder={tr("เลือกผู้ขาย")}
       optionFilterProp="label"
       style={style || { width: "100%" }}
       options={list.filter((s) => !activeOnly || s.active).map((s) => ({ value: s.id, label: `${s.code} · ${s.name}` }))}
       onChange={(v) => onChange?.(v)}
     />
   );
+}
+
+// หมวดสินค้าของ core (ใช้จัดกลุ่มในหน้าจุดสั่งซื้อ) — อ่านจาก cache ที่ useProductNames โหลดไว้
+export function productGroupOf(proId: string): string {
+  return groupCache[proId] || "";
 }

@@ -1,6 +1,7 @@
 "use client";
 // รับสินค้าตาม PO — กรอกตามหน่วยซื้อ ส่ง API เป็นหน่วยย่อย
 // รายการที่ต่างจาก PO ต้องใส่เหตุผล; ของเกิน/อายุสั้น/ไม่มี PO พักรอพี่แจ็คหรือพี่สุ; ราคาสูงกว่าเข้าสต๊อกเลย ตรวจ+อนุมัติตามหลัง
+import { tr } from "@/app/lib/pif/i18n";
 import { AutoComplete, Button, Checkbox, DatePicker, Drawer, Form, Input, InputNumber, message, Space, Switch, Table, Tag, Typography } from "antd";
 import dayjs from "dayjs";
 import { useMemo, useState } from "react";
@@ -43,13 +44,13 @@ export function ReceiveDrawer({
     try {
       const b = await api.inventory.get(`/barcodes/${encodeURIComponent(t)}`);
       hit = lines.find((l: any) => l.proId === b.data.proId);
-      if (!hit) return void message.error(`สินค้าของบาร์โค้ดนี้ (${names[b.data.proId] || b.data.proId}) ไม่มีใน PO หรือรับครบแล้ว`);
+      if (!hit) return void message.error(tr("สินค้าของบาร์โค้ดนี้ ({0}) ไม่มีใน PO หรือรับครบแล้ว", names[b.data.proId] || b.data.proId));
       scanned = true;
     } catch (e: any) {
-      if (e?.response?.status !== 404) return void message.error("ตรวจบาร์โค้ดไม่ได้ ลองใหม่");
+      if (e?.response?.status !== 404) return void message.error(tr("ตรวจบาร์โค้ดไม่ได้ ลองใหม่"));
       const m = lines.filter((l: any) => `${names[l.proId] || ""} ${l.proId}`.toLowerCase().includes(t.toLowerCase()));
-      if (!m.length) return void message.error("ไม่พบบาร์โค้ด/ชื่อสินค้านี้ใน PO");
-      if (m.length > 1) message.info(`พบ ${m.length} รายการ — ไปที่รายการแรก พิมพ์ชื่อให้ละเอียดขึ้นได้`);
+      if (!m.length) return void message.error(tr("ไม่พบบาร์โค้ด/ชื่อสินค้านี้ใน PO"));
+      if (m.length > 1) message.info(tr("พบ {0} รายการ — ไปที่รายการแรก พิมพ์ชื่อให้ละเอียดขึ้นได้", m.length));
       hit = m[0];
     }
     if (scanned) setScans((s) => ({ ...s, [hit.id]: (s[hit.id] || 0) + 1 }));
@@ -63,6 +64,8 @@ export function ReceiveDrawer({
   const initial = useMemo(
     () => ({
       vat: po?.supplier?.vat !== false,
+      // ผู้แทนแจ้งจัดส่งล่าสุด → เติมเลขบิลให้ (แก้ได้)
+      invoiceNo: po?.shipments?.[0]?.invoiceNo,
       lines: Object.fromEntries(
         lines.map((l: any) => [
           l.id,
@@ -81,13 +84,13 @@ export function ReceiveDrawer({
     if (!q) return [];
     const out: { t: string; approve: boolean; later?: boolean }[] = [];
     const rem = remaining(l);
-    if (q < rem) out.push({ t: v.closeRest ? "ของขาด (ปิดยอดค้าง)" : "ของขาด", approve: false });
-    if (q > rem) out.push({ t: "ของเกิน", approve: true });
+    if (q < rem) out.push({ t: v.closeRest ? tr("ของขาด (ปิดยอดค้าง)") : tr("ของขาด"), approve: false });
+    if (q > rem) out.push({ t: tr("ของเกิน"), approve: true });
     const p = (Number(v.price) || 0) / unitNum;
     const tol = Number(l.netPrice) * 0.0005 + 1e-6; // ต่างไม่เกิน 0.05% ถือว่าตรง
-    if (p < Number(l.netPrice) - tol) out.push({ t: "ราคาต่ำกว่า PO", approve: false });
-    if (p > Number(l.netPrice) + tol) out.push({ t: "ราคาสูงกว่า PO", approve: false, later: true });
-    if (v.exp && minExp && dayjs(v.exp).diff(dayjs(), "month", true) < minExp) out.push({ t: `อายุสั้นกว่า ${minExp} เดือน`, approve: true });
+    if (p < Number(l.netPrice) - tol) out.push({ t: tr("ราคาต่ำกว่า PO"), approve: false });
+    if (p > Number(l.netPrice) + tol) out.push({ t: tr("ราคาสูงกว่า PO"), approve: false, later: true });
+    if (v.exp && minExp && dayjs(v.exp).diff(dayjs(), "month", true) < minExp) out.push({ t: tr("อายุสั้นกว่า {0} เดือน", minExp), approve: true });
     return out;
   };
 
@@ -123,7 +126,7 @@ export function ReceiveDrawer({
     };
     if (!body.lines.length) return;
     if (body.lines.some((x: any) => x.qtyBase > 0) && !(v.photoInvoice?.length && v.photoProduct?.length)) {
-      message.warning("ถ่ายรูปบิล/ใบส่งของ และรูปสินค้าที่รับเข้า ก่อนยืนยัน");
+      message.warning(tr("ถ่ายรูปบิล/ใบส่งของ และรูปสินค้าที่รับเข้า ก่อนยืนยัน"));
       return;
     }
     setSaving(true);
@@ -131,9 +134,9 @@ export function ReceiveDrawer({
     setSaving(false);
     if (!r) return;
     const parts = [];
-    if (r.receipt) parts.push(`รับเข้าแล้ว ${r.receipt.no}`);
-    if (r.held) parts.push(`${r.held} รายการพักรอผู้อนุมัติ`);
-    message.success(parts.join(" · ") || "บันทึกแล้ว");
+    if (r.receipt) parts.push(tr("รับเข้าแล้ว {0}", r.receipt.no));
+    if (r.held) parts.push(tr("{0} รายการพักรอผู้อนุมัติ", r.held));
+    message.success(parts.join(" · ") || tr("บันทึกแล้ว"));
     form.resetFields();
     setScans({});
     setFound(undefined);
@@ -144,33 +147,36 @@ export function ReceiveDrawer({
 
   return (
     <Drawer
-      title={`รับสินค้า ${po?.no || ""}`}
+      title={tr("รับสินค้า {0}", po?.no || "")}
       width="min(1250px, 100vw)"
       open={open}
       onClose={onClose}
       destroyOnClose
       extra={
-        <Button type="primary" loading={saving} onClick={submit}>
-          ยืนยันรับสินค้า
-        </Button>
+        <Button type="primary" loading={saving} onClick={submit}>{tr("ยืนยันรับสินค้า")}</Button>
       }
     >
       <Form form={form} layout="vertical" initialValues={initial} preserve={false}>
         <Space wrap>
-          <Form.Item name="invoiceNo" label="เลขที่ Invoice / ใบส่งของ" rules={[{ required: true, message: "ใส่เลขที่ Invoice" }]}>
+          <Form.Item
+            name="invoiceNo"
+            label={tr("เลขที่ Invoice / ใบส่งของ")}
+            rules={[{ required: true, message: tr("ใส่เลขที่ Invoice") }]}
+            extra={po?.shipments?.length ? tr("ผู้แทนแจ้ง: {0}", po.shipments.map((s: any) => s.invoiceNo).join(", ")) : undefined}
+          >
             <Input style={{ width: 260 }} />
           </Form.Item>
-          <Form.Item name="vat" label="มี VAT" valuePropName="checked">
+          <Form.Item name="vat" label={tr("มี VAT")} valuePropName="checked">
             <Switch />
           </Form.Item>
-          <Typography.Text type="secondary">อายุสินค้าขั้นต่ำของผู้ขายนี้ {minExp} เดือน</Typography.Text>
+          <Typography.Text type="secondary">{tr("อายุสินค้าขั้นต่ำของผู้ขายนี้")}{" "}{minExp}{" "}{tr("เดือน")}</Typography.Text>
         </Space>
         <Input.Search
           value={code}
           onChange={(e) => setCode(e.target.value)}
           onSearch={find}
-          enterButton="ค้นหา"
-          placeholder="ยิงบาร์โค้ด หรือพิมพ์ชื่อ/รหัสสินค้า แล้วกด Enter"
+          enterButton={tr("ค้นหา")}
+          placeholder={tr("ยิงบาร์โค้ด หรือพิมพ์ชื่อ/รหัสสินค้า แล้วกด Enter")}
           style={{ maxWidth: 520, marginBottom: 8 }}
           autoFocus
         />
@@ -183,20 +189,19 @@ export function ReceiveDrawer({
           scroll={{ x: 1150 }}
           columns={[
             {
-              title: "สินค้า",
+              title: tr("สินค้า"),
               width: 220,
               render: (_, l: any) => (
                 <div id={`rcv-${l.id}`}>
                   <div>{names[l.proId] || l.proId}</div>
-                  {scans[l.id] ? <Tag color="green">ยิงบาร์โค้ดแล้ว ×{scans[l.id]}</Tag> : null}
-                  <Typography.Text type="secondary">
-                    ค้าง {qty(remaining(l) / (Number(l.unitNum) || 1))} {l.unitName} · PO {money(Number(l.netPrice) * Number(l.unitNum))}
+                  {scans[l.id] ? <Tag color="green">{tr("ยิงบาร์โค้ดแล้ว ×")}{scans[l.id]}</Tag> : null}
+                  <Typography.Text type="secondary">{tr("ค้าง")}{" "}{qty(remaining(l) / (Number(l.unitNum) || 1))} {l.unitName} · PO {money(Number(l.netPrice) * Number(l.unitNum))}
                   </Typography.Text>
                 </div>
               ),
             },
             {
-              title: "รับ (หน่วยซื้อ)",
+              title: tr("รับ (หน่วยซื้อ)"),
               width: 110,
               render: (_, l: any) => (
                 <Form.Item name={["lines", l.id, "qty"]} style={{ margin: 0 }}>
@@ -205,7 +210,7 @@ export function ReceiveDrawer({
               ),
             },
             {
-              title: "ราคา/หน่วย ตาม Invoice",
+              title: tr("ราคา/หน่วย ตาม Invoice"),
               width: 130,
               render: (_, l: any) => (
                 <Form.Item name={["lines", l.id, "price"]} style={{ margin: 0 }}>
@@ -214,28 +219,28 @@ export function ReceiveDrawer({
               ),
             },
             {
-              title: "ล็อต",
+              title: tr("ล็อต"),
               width: 120,
               render: (_, l: any) => (
-                <Form.Item name={["lines", l.id, "lot"]} rules={[{ required: need(l), message: "ใส่ล็อต" }]} style={{ margin: 0 }}>
+                <Form.Item name={["lines", l.id, "lot"]} rules={[{ required: need(l), message: tr("ใส่ล็อต") }]} style={{ margin: 0 }}>
                   <Input style={{ width: 105 }} />
                 </Form.Item>
               ),
             },
             {
-              title: "วันหมดอายุ",
+              title: tr("วันหมดอายุ"),
               width: 140,
               render: (_, l: any) => (
-                <Form.Item name={["lines", l.id, "exp"]} rules={[{ required: need(l), message: "ใส่วันหมดอายุ" }]} style={{ margin: 0 }}>
+                <Form.Item name={["lines", l.id, "exp"]} rules={[{ required: need(l), message: tr("ใส่วันหมดอายุ") }]} style={{ margin: 0 }}>
                   <DatePicker format="DD/MM/YYYY" style={{ width: 130 }} />
                 </Form.Item>
               ),
             },
             {
-              title: "จุดวาง",
+              title: tr("จุดวาง"),
               width: 130,
               render: (_, l: any) => (
-                <Form.Item name={["lines", l.id, "location"]} rules={[{ required: need(l), message: "ใส่จุดวาง" }]} style={{ margin: 0 }}>
+                <Form.Item name={["lines", l.id, "location"]} rules={[{ required: need(l), message: tr("ใส่จุดวาง") }]} style={{ margin: 0 }}>
                   <AutoComplete
                     style={{ width: 115 }}
                     options={(locations || []).filter((x) => x.code !== "UNASSIGNED").map((x) => ({ value: x.code }))}
@@ -245,7 +250,7 @@ export function ReceiveDrawer({
               ),
             },
             {
-              title: "ความต่าง / เหตุผล",
+              title: tr("ความต่าง / เหตุผล"),
               render: (_, l: any) => {
                 const d = diff(l);
                 return (
@@ -254,19 +259,19 @@ export function ReceiveDrawer({
                       const last = lastPrices?.[l.proId]?.pricePerBase;
                       const p = (Number(values[l.id]?.price) || 0) / (Number(l.unitNum) || 1);
                       if (!last || !p || !(Number(values[l.id]?.qty) > 0) || Math.abs(p - last) / last <= 0.0005) return null;
-                      return <Tag color="gold">ราคา{p > last ? "สูง" : "ต่ำ"}กว่าซื้อครั้งก่อน ({money(last * (Number(l.unitNum) || 1))}) · เตือน</Tag>;
+                      return <Tag color="gold">{tr("ราคา")}{p > last ? tr("สูง") : tr("ต่ำ")}{tr("กว่าซื้อครั้งก่อน (")}{money(last * (Number(l.unitNum) || 1))}{tr(") · เตือน")}</Tag>;
                     })()}
                     {d.map((x) => (
                       <Tag key={x.t} color={x.approve ? "red" : "orange"}>
                         {x.t}
-                        {x.approve ? " · รอพี่แจ็ค/พี่สุ ก่อนเข้าสต๊อก" : x.later ? " · เข้าสต๊อกเลย รออนุมัติราคาตามหลัง" : ""}
+                        {x.approve ? tr(" · รอพี่แจ็ค/พี่สุ ก่อนเข้าสต๊อก") : x.later ? tr(" · เข้าสต๊อกเลย รออนุมัติราคาตามหลัง") : ""}
                       </Tag>
                     ))}
-                    <Form.Item name={["lines", l.id, "reason"]} rules={[{ required: d.length > 0, message: "ต่างจาก PO ต้องใส่เหตุผล" }]} style={{ margin: "4px 0 0" }}>
-                      <Input placeholder={d.length ? "เหตุผล (บังคับ)" : "เหตุผล"} />
+                    <Form.Item name={["lines", l.id, "reason"]} rules={[{ required: d.length > 0, message: tr("ต่างจาก PO ต้องใส่เหตุผล") }]} style={{ margin: "4px 0 0" }}>
+                      <Input placeholder={d.length ? tr("เหตุผล (บังคับ)") : tr("เหตุผล")} />
                     </Form.Item>
                     <Form.Item name={["lines", l.id, "closeRest"]} valuePropName="checked" style={{ margin: 0 }}>
-                      <Checkbox>ผู้แทนไม่ส่งส่วนที่ขาดแล้ว (ปิดยอดค้าง)</Checkbox>
+                      <Checkbox>{tr("ผู้แทนไม่ส่งส่วนที่ขาดแล้ว (ปิดยอดค้าง)")}</Checkbox>
                     </Form.Item>
                   </>
                 );
@@ -275,9 +280,9 @@ export function ReceiveDrawer({
           ]}
         />
         <Space wrap align="start" style={{ marginTop: 12 }}>
-          <Form.Item name="photoInvoice" label="รูป Invoice / ใบส่งของ (บังคับ)"><PhotoUpload service="purchasing" /></Form.Item>
-          <Form.Item name="photoProduct" label="รูปสินค้า (บังคับ)"><PhotoUpload service="purchasing" /></Form.Item>
-          <Form.Item name="photoLocation" label="รูปที่จัดเก็บ (ถ้ามี เพิ่มภายหลังได้)"><PhotoUpload service="purchasing" /></Form.Item>
+          <Form.Item name="photoInvoice" label={tr("รูป Invoice / ใบส่งของ (บังคับ)")}><PhotoUpload service="purchasing" /></Form.Item>
+          <Form.Item name="photoProduct" label={tr("รูปสินค้า (บังคับ)")}><PhotoUpload service="purchasing" /></Form.Item>
+          <Form.Item name="photoLocation" label={tr("รูปที่จัดเก็บ (ถ้ามี เพิ่มภายหลังได้)")}><PhotoUpload service="purchasing" /></Form.Item>
         </Space>
       </Form>
     </Drawer>

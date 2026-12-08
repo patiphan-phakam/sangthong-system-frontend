@@ -1,5 +1,6 @@
 "use client";
 // ไฟล์แนบ (รูป / PDF): แสดง, อัปโหลด, ผูกกับเอกสาร (ข้อตกลง, rebate, PO) — ใช้ endpoint กลาง /attachments ของ purchasing
+import { tr } from "@/app/lib/pif/i18n";
 import { DeleteOutlined, FilePdfOutlined, LoadingOutlined, PaperClipOutlined } from "@ant-design/icons";
 import { Button, Image, message, Popconfirm, Space, Tag } from "antd";
 import axios from "axios";
@@ -18,16 +19,16 @@ export function FileThumb({ item, size = 64 }: { item: AttachmentItem; size?: nu
         const r = await api.purchasing.get(`/files/${item.fileId}`, { responseType: "blob" });
         window.open(URL.createObjectURL(r.data), "_blank");
       } catch {
-        message.error("เปิดไฟล์ไม่ได้");
+        message.error(tr("เปิดไฟล์ไม่ได้"));
       }
     };
-    return <Button size="small" icon={<FilePdfOutlined />} onClick={open}>{item.name || "เอกสาร PDF"}</Button>;
+    return <Button size="small" icon={<FilePdfOutlined />} onClick={open}>{item.name || tr("เอกสาร PDF")}</Button>;
   }
   return <AuthImage id={item.fileId} size={size} service="purchasing" />;
 }
 
 export function AttachmentList({ items, onRemove, size = 64 }: { items?: AttachmentItem[]; onRemove?: (a: AttachmentItem) => void; size?: number }) {
-  if (!items?.length) return <span style={{ color: "#999" }}>ยังไม่มีไฟล์แนบ</span>;
+  if (!items?.length) return <span style={{ color: "#999" }}>{tr("ยังไม่มีไฟล์แนบ")}</span>;
   return (
     <Image.PreviewGroup>
       <Space size={8} wrap align="start">
@@ -35,7 +36,7 @@ export function AttachmentList({ items, onRemove, size = 64 }: { items?: Attachm
           <div key={a.id || a.fileId} style={{ position: "relative" }}>
             <FileThumb item={a} size={size} />
             {onRemove && (
-              <Popconfirm title="ลบไฟล์แนบนี้?" okText="ลบ" cancelText="ไม่ลบ" onConfirm={() => onRemove(a)}>
+              <Popconfirm title={tr("ลบไฟล์แนบนี้?")} okText={tr("ลบ")} cancelText={tr("ไม่ลบ")} onConfirm={() => onRemove(a)}>
                 <Button size="small" danger type="primary" shape="circle" icon={<DeleteOutlined />} style={{ position: "absolute", top: -8, right: -8 }} />
               </Popconfirm>
             )}
@@ -47,7 +48,7 @@ export function AttachmentList({ items, onRemove, size = 64 }: { items?: Attachm
 }
 
 // เลือกไฟล์ → อัปโหลด → เรียก onUploaded(ไฟล์ที่ได้) ; mode "public" = ผู้แทนผ่านลิงก์ (ไม่ต้อง login)
-export function FilePicker({ onUploaded, label = "แนบรูป / เอกสาร", publicToken, disabled }: { onUploaded: (files: { id: string; mime: string; name: string }[]) => void | Promise<void>; label?: string; publicToken?: string; disabled?: boolean }) {
+export function FilePicker({ onUploaded, label = tr("แนบรูป / เอกสาร"), publicToken, disabled }: { onUploaded: (files: { id: string; mime: string; name: string }[]) => void | Promise<void>; label?: string; publicToken?: string; disabled?: boolean }) {
   const api = usePif();
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -64,7 +65,7 @@ export function FilePicker({ onUploaded, label = "แนบรูป / เอก
           : await api.purchasing.post("/files", fd, { headers: { "Content-Type": "multipart/form-data" } });
         out.push({ id: r.data.id, mime: r.data.mime, name: f.name });
       } catch (e: any) {
-        message.error(e?.response?.data?.message || "อัปโหลดไม่ได้");
+        message.error(e?.response?.data?.message || tr("อัปโหลดไม่ได้"));
       }
     }
     if (out.length) await onUploaded(out);
@@ -83,11 +84,11 @@ export function FilePicker({ onUploaded, label = "แนบรูป / เอก
 export function AttachmentBox({ entityType, entityId, items, kind = "other", canEdit, onChanged }: { entityType: "po" | "supplier_agreement" | "rebate"; entityId: string; items?: AttachmentItem[]; kind?: string; canEdit?: boolean; onChanged: () => void }) {
   const api = usePif();
   const add = async (files: { id: string }[]) => {
-    const r = await run(api.purchasing.post("/attachments", { entityType, entityId, photos: files.map((f) => ({ fileId: f.id, kind })) }), "แนบไฟล์แล้ว");
+    const r = await run(api.purchasing.post("/attachments", { entityType, entityId, photos: files.map((f) => ({ fileId: f.id, kind })) }), tr("แนบไฟล์แล้ว"));
     if (r) onChanged();
   };
   const remove = async (a: AttachmentItem) => {
-    if (a.id && (await run(api.purchasing.delete(`/attachments/${a.id}`), "ลบไฟล์แนบแล้ว"))) onChanged();
+    if (a.id && (await run(api.purchasing.delete(`/attachments/${a.id}`), tr("ลบไฟล์แนบแล้ว")))) onChanged();
   };
   return (
     <Space direction="vertical" size={6}>

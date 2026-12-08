@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import { DatePicker, Space, Table, Tabs, Tag } from "antd";
 import Link from "next/link";
 import { useState } from "react";
@@ -21,13 +22,13 @@ export default function ReceiptsPage() {
   ]);
 
   return (
-    <PageCard title="ประวัติรับสินค้า / ไม่รับ-ตีกลับ">
+    <PageCard title={tr("ประวัติรับสินค้า / ไม่รับ-ตีกลับ")}>
       <Tabs
         items={[
-          { key: "receipts", label: "สรุปรับสินค้า / ค้นย้อนหลัง", children: <ReceiptReport /> },
+          { key: "receipts", label: tr("สรุปรับสินค้า / ค้นย้อนหลัง"), children: <ReceiptReport /> },
           {
             key: "rejections",
-            label: "ไม่รับ / ตีกลับ",
+            label: tr("ไม่รับ / ตีกลับ"),
             children: (
               <>
                 <Space style={{ marginBottom: 12 }}>
@@ -38,16 +39,16 @@ export default function ReceiptsPage() {
                   loading={rejections.loading}
                   dataSource={(rejections.data || []).flatMap((r) => r.lines.map((x: any) => ({ ...x, rj: r })))}
                   columns={[
-                    { title: "เลขที่", render: (_, x: any) => x.rj.no },
+                    { title: tr("เลขที่"), render: (_, x: any) => x.rj.no },
                     { title: "PO", render: (_, x: any) => <Link href={`/page/purchasing/pos/${x.rj.poId}`}>{x.rj.po?.no}</Link> },
-                    { title: "ผู้ขาย", render: (_, x: any) => byId[x.rj.po?.supplierId]?.name || "-" },
-                    { title: "สินค้า", render: (_, x: any) => names[x.proId] || x.proId },
-                    { title: "จำนวน (หน่วยย่อย)", dataIndex: "qtyBase", align: "right", render: qty },
-                    { title: "เหตุผล", dataIndex: "reasonCode" },
-                    { title: "หลังจากนี้", dataIndex: "after", render: (v) => (v === "close" ? "ปิดยอดค้าง" : "ให้ส่งใหม่") },
-                    { title: "หมายเหตุ", dataIndex: "note" },
-                    { title: "โดย", render: (_, x: any) => x.rj.by },
-                    { title: "เมื่อ", render: (_, x: any) => dateTime(x.rj.at) },
+                    { title: tr("ผู้ขาย"), render: (_, x: any) => byId[x.rj.po?.supplierId]?.name || "-" },
+                    { title: tr("สินค้า"), render: (_, x: any) => names[x.proId] || x.proId },
+                    { title: tr("จำนวน (หน่วยย่อย)"), dataIndex: "qtyBase", align: "right", render: qty },
+                    { title: tr("เหตุผล"), dataIndex: "reasonCode" },
+                    { title: tr("หลังจากนี้"), dataIndex: "after", render: (v) => (v === "close" ? tr("ปิดยอดค้าง") : tr("ให้ส่งใหม่")) },
+                    { title: tr("หมายเหตุ"), dataIndex: "note" },
+                    { title: tr("โดย"), render: (_, x: any) => x.rj.by },
+                    { title: tr("เมื่อ"), render: (_, x: any) => dateTime(x.rj.at) },
                   ]}
                 />
               </>

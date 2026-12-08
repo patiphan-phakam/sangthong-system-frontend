@@ -1,58 +1,59 @@
 "use client";
 // ใช้ร่วมในหน้าระบบคืนสินค้า: ข้อความไทย, รูป (อัปโหลด/แสดงแบบแนบ token), ลายเซ็น, เลือกลูกค้า
+import { tr } from "@/app/lib/pif/i18n";
 import { CameraOutlined, DeleteOutlined, LoadingOutlined } from "@ant-design/icons";
 import { Button, Image, message, Select, Space, Spin, Tag } from "antd";
 import { useEffect, useRef, useState } from "react";
 import { usePif } from "./api";
 
-export const ROUTE: Record<string, string> = { restock: "กลับสต๊อกขาย", supplier: "ส่งคืนบริษัท", customer: "คืนของให้ลูกค้า", writeoff: "ตัดทิ้ง/ทำลาย" };
+export const ROUTE: Record<string, string> = { restock: tr("กลับสต๊อกขาย"), supplier: tr("ส่งคืนบริษัท"), customer: tr("คืนของให้ลูกค้า"), writeoff: tr("ตัดทิ้ง/ทำลาย") };
 export const COMP: Record<string, string> = {
-  cn: "CN ทันที (เต็มราคา)",
-  cn_pct: "CN ทันทีหัก % (พี่แจ็คอนุมัติ)",
-  replace: "ส่งของใหม่",
-  wait: "รอผลบริษัท",
-  return_goods: "คืนของให้ลูกค้า (ไม่มี CN)",
-  none: "ไม่ต้องชดเชย",
+  cn: tr("CN ทันที (เต็มราคา)"),
+  cn_pct: tr("CN ทันทีหัก % (พี่แจ็คอนุมัติ)"),
+  replace: tr("ส่งของใหม่"),
+  wait: tr("รอผลบริษัท"),
+  return_goods: tr("คืนของให้ลูกค้า (ไม่มี CN)"),
+  none: tr("ไม่ต้องชดเชย"),
 };
 export const LINE_STATUS: Record<string, [string, string]> = {
-  need_items: ["รอระบุรายการ", "gold"],
-  received: ["รับจากลูกค้าแล้ว", "blue"],
-  arrived: ["ถึงคลัง/รอตรวจ", "orange"],
-  pending_restock: ["รออนุมัติกลับสต๊อก", "gold"],
-  pending_writeoff: ["รออนุมัติตัดทิ้ง", "gold"],
-  restocked: ["กลับสต๊อกขาย", "green"],
-  wait_supplier: ["รอส่งบริษัท", "orange"],
-  at_supplier: ["ส่งบริษัทแล้ว", "blue"],
-  supplier_ack: ["บริษัทรับเรื่อง", "blue"],
-  supplier_decided: ["บริษัทมีผลแล้ว", "cyan"],
-  wait_customer_choice: ["รอลูกค้าเลือก", "gold"],
-  wait_return_customer: ["รอส่งคืนลูกค้า", "orange"],
-  customer_received: ["ลูกค้าได้รับแล้ว", "green"],
-  written_off: ["ตัดทิ้งแล้ว", "default"],
-  closed: ["ปิด", "green"],
+  need_items: [tr("รอระบุรายการ"), "gold"],
+  received: [tr("รับจากลูกค้าแล้ว"), "blue"],
+  arrived: [tr("ถึงคลัง/รอตรวจ"), "orange"],
+  pending_restock: [tr("รออนุมัติกลับสต๊อก"), "gold"],
+  pending_writeoff: [tr("รออนุมัติตัดทิ้ง"), "gold"],
+  restocked: [tr("กลับสต๊อกขาย"), "green"],
+  wait_supplier: [tr("รอส่งบริษัท"), "orange"],
+  at_supplier: [tr("ส่งบริษัทแล้ว"), "blue"],
+  supplier_ack: [tr("บริษัทรับเรื่อง"), "blue"],
+  supplier_decided: [tr("บริษัทมีผลแล้ว"), "cyan"],
+  wait_customer_choice: [tr("รอลูกค้าเลือก"), "gold"],
+  wait_return_customer: [tr("รอส่งคืนลูกค้า"), "orange"],
+  customer_received: [tr("ลูกค้าได้รับแล้ว"), "green"],
+  written_off: [tr("ตัดทิ้งแล้ว"), "default"],
+  closed: [tr("ปิด"), "green"],
 };
-export const COMP_STATUS: Record<string, [string, string]> = { pending: ["ยังไม่ชดเชย", "gold"], done: ["ชดเชยแล้ว", "green"], na: ["ไม่ต้องชดเชย", "default"] };
+export const COMP_STATUS: Record<string, [string, string]> = { pending: [tr("ยังไม่ชดเชย"), "gold"], done: [tr("ชดเชยแล้ว"), "green"], na: [tr("ไม่ต้องชดเชย"), "default"] };
 export const SR_STATUS: Record<string, [string, string]> = {
-  draft: ["ร่าง", "default"],
-  sent: ["ส่งบริษัทแล้ว", "cyan"],
-  ack: ["บริษัทรับเรื่อง", "blue"],
-  partial: ["มีผลบางส่วน", "gold"],
-  decided: ["มีผลครบ", "orange"],
-  compensated: ["รับชดเชยครบ", "green"],
-  closed: ["ปิด", "green"],
-  cancelled: ["ยกเลิก", "red"],
+  draft: [tr("ร่าง"), "default"],
+  sent: [tr("ส่งบริษัทแล้ว"), "cyan"],
+  ack: [tr("บริษัทรับเรื่อง"), "blue"],
+  partial: [tr("มีผลบางส่วน"), "gold"],
+  decided: [tr("มีผลครบ"), "orange"],
+  compensated: [tr("รับชดเชยครบ"), "green"],
+  closed: [tr("ปิด"), "green"],
+  cancelled: [tr("ยกเลิก"), "red"],
 };
 export const CNC_STATUS: Record<string, [string, string]> = {
-  pending_check: ["รอผู้ตรวจ CN", "gold"],
-  pending_approval: ["รอพี่แจ็คอนุมัติ", "orange"],
-  issued: ["ออกแล้ว", "green"],
-  rejected: ["ไม่ผ่าน", "red"],
-  cancelled: ["ยกเลิก", "default"],
+  pending_check: [tr("รอผู้ตรวจ CN"), "gold"],
+  pending_approval: [tr("รอพี่แจ็คอนุมัติ"), "orange"],
+  issued: [tr("ออกแล้ว"), "green"],
+  rejected: [tr("ไม่ผ่าน"), "red"],
+  cancelled: [tr("ยกเลิก"), "default"],
 };
-export const CN_TOPIC_C: Record<string, string> = { return: "จากของคืน", price_fix: "แก้ราคา (คิดผิด)", retro_discount: "ส่วนลดย้อนหลัง", special_price: "ราคาพิเศษที่ตกลงภายหลัง", other: "อื่น ๆ" };
-export const SETTLE: Record<string, string> = { next_bill: "หักบิลถัดไป", collect: "หักตอนเก็บเงิน (คนขับ/วางบิล)", goods: "ส่งของแทน" };
-export const SUP_COMP: Record<string, string> = { same: "สินค้าตัวเดิม", other: "สินค้าตัวอื่น", cn: "CN", deduct_bill: "หักท้ายบิล", deduct_next: "หักบิลถัดไป" };
-export const WHY: Record<string, string> = { cn_pct: "CN หัก %", over_limit: "ยอดเกินเพดาน", no_return: "ไม่มีของคืน", out_of_policy: "นอกเงื่อนไข" };
+export const CN_TOPIC_C: Record<string, string> = { return: tr("จากของคืน"), price_fix: tr("แก้ราคา (คิดผิด)"), retro_discount: tr("ส่วนลดย้อนหลัง"), special_price: tr("ราคาพิเศษที่ตกลงภายหลัง"), other: tr("อื่น ๆ") };
+export const SETTLE: Record<string, string> = { next_bill: tr("หักบิลถัดไป"), collect: tr("หักตอนเก็บเงิน (คนขับ/วางบิล)"), goods: tr("ส่งของแทน") };
+export const SUP_COMP: Record<string, string> = { same: tr("สินค้าตัวเดิม"), other: tr("สินค้าตัวอื่น"), cn: "CN", deduct_bill: tr("หักท้ายบิล"), deduct_next: tr("หักบิลถัดไป") };
+export const WHY: Record<string, string> = { cn_pct: tr("CN หัก %"), over_limit: tr("ยอดเกินเพดาน"), no_return: tr("ไม่มีของคืน"), out_of_policy: tr("นอกเงื่อนไข") };
 
 export const tag = (map: Record<string, [string, string]>, k: string) => <Tag color={map[k]?.[1]}>{map[k]?.[0] || k}</Tag>;
 
@@ -84,7 +85,7 @@ export function Photos({ ids, size, service }: { ids?: string[]; size?: number; 
 }
 
 // เลือก/ถ่ายรูปหลายรูป → อัปโหลดทันที คืน id
-export function PhotoUpload({ value = [], onChange, label = "ถ่ายรูป / เลือกรูป", service = "returns" }: { value?: string[]; onChange?: (ids: string[]) => void; label?: string; service?: FileService }) {
+export function PhotoUpload({ value = [], onChange, label = tr("ถ่ายรูป / เลือกรูป"), service = "returns" }: { value?: string[]; onChange?: (ids: string[]) => void; label?: string; service?: FileService }) {
   const api = usePif();
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -99,7 +100,7 @@ export function PhotoUpload({ value = [], onChange, label = "ถ่ายรู�
         const r = await api[service].post("/files", fd, { headers: { "Content-Type": "multipart/form-data" } });
         out.push(r.data.id);
       } catch (e: any) {
-        message.error(e?.response?.data?.message || "อัปโหลดรูปไม่ได้");
+        message.error(e?.response?.data?.message || tr("อัปโหลดรูปไม่ได้"));
       }
     }
     setBusy(false);
@@ -149,9 +150,9 @@ export function SignaturePad({ onSaved }: { onSaved: (id: string | undefined) =>
       const r = await api.returns.post("/files", fd, { headers: { "Content-Type": "multipart/form-data" } });
       setSaved(r.data.id);
       onSaved(r.data.id);
-      message.success("บันทึกลายเซ็นแล้ว");
+      message.success(tr("บันทึกลายเซ็นแล้ว"));
     } catch {
-      message.error("บันทึกลายเซ็นไม่ได้");
+      message.error(tr("บันทึกลายเซ็นไม่ได้"));
     }
   }, "image/png");
   return (
@@ -160,8 +161,8 @@ export function SignaturePad({ onSaved }: { onSaved: (id: string | undefined) =>
         onMouseDown={start} onMouseMove={move} onMouseUp={() => (drawing.current = false)} onMouseLeave={() => (drawing.current = false)}
         onTouchStart={start} onTouchMove={move} onTouchEnd={() => (drawing.current = false)} />
       <Space style={{ marginTop: 4 }}>
-        <Button size="small" onClick={clear}>ล้าง</Button>
-        <Button size="small" type="primary" disabled={!dirty || !!saved} onClick={save}>{saved ? "บันทึกลายเซ็นแล้ว ✓" : "บันทึกลายเซ็น"}</Button>
+        <Button size="small" onClick={clear}>{tr("ล้าง")}</Button>
+        <Button size="small" type="primary" disabled={!dirty || !!saved} onClick={save}>{saved ? tr("บันทึกลายเซ็นแล้ว ✓") : tr("บันทึกลายเซ็น")}</Button>
       </Space>
     </div>
   );
@@ -193,8 +194,8 @@ export function CustomerPicker({ value, onChange, style }: { value?: string; onC
     }, 300);
   };
   return (
-    <Select showSearch value={value} filterOption={false} onSearch={search} placeholder="พิมพ์ชื่อร้าน / รหัสลูกค้า" style={style || { width: "100%" }}
-      notFoundContent="พิมพ์อย่างน้อย 2 ตัวอักษร" options={opts.map((c) => ({ value: c.cusId, label: `${c.name} (${c.cusId})` }))}
+    <Select showSearch value={value} filterOption={false} onSearch={search} placeholder={tr("พิมพ์ชื่อร้าน / รหัสลูกค้า")} style={style || { width: "100%" }}
+      notFoundContent={tr("พิมพ์อย่างน้อย 2 ตัวอักษร")} options={opts.map((c) => ({ value: c.cusId, label: `${c.name} (${c.cusId})` }))}
       onChange={(v) => onChange?.(v, opts.find((c) => c.cusId === v))} />
   );
 }

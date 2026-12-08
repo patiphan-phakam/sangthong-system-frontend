@@ -1,5 +1,6 @@
 "use client";
 // แก้รายการ PO: กรอกตามหน่วยซื้อ (เช่น กล่อง) → ส่ง API เป็นหน่วยย่อย (qtyBase, basePrice ต่อหน่วยย่อย)
+import { tr } from "@/app/lib/pif/i18n";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { Button, DatePicker, Form, FormInstance, InputNumber, Select, Space, Tag, Typography } from "antd";
 import dayjs from "dayjs";
@@ -27,7 +28,7 @@ export function toApiLines(lines: LineForm[]) {
       const unitNum = Number(l.unitNum) || 1;
       return {
         proId: l.proId,
-        unitName: l.unitName || "หน่วย",
+        unitName: l.unitName || tr("หน่วย"),
         unitNum,
         qtyBase: (Number(l.qty) || 0) * unitNum,
         freeBase: (Number(l.free) || 0) * unitNum,
@@ -85,22 +86,21 @@ function DealPick({ form, name, proId, qty, unitNum, price }: { form: FormInstan
         <Select
           size="small"
           style={{ width: 170 }}
-          options={[{ value: "auto", label: "ดีล: อัตโนมัติ" }, { value: "none", label: "ไม่ใช้ดีล" }, ...deals.map((d) => ({ value: d.name, label: `ดีล ${d.name}` }))]}
+          options={[{ value: "auto", label: tr("ดีล: อัตโนมัติ") }, { value: "none", label: tr("ไม่ใช้ดีล") }, ...deals.map((d) => ({ value: d.name, label: tr("ดีล {0}", d.name) }))]}
         />
       </Form.Item>
       {info?.hit ? (
         <Tag color="green">
-          {info.hit.name}: สุทธิ {money(info.netUnit * u)}/หน่วย{info.discPct ? ` (ลด ${info.discPct.toFixed(2)}%)` : ""}
-          {info.freeBase ? ` · แถม ${qty_(info.freeBase / u)}` : ""}
-          {info.freeItems?.length ? ` · แถมสินค้าอื่น ${info.freeItems.length} รายการ` : ""}
-          {info.cashPct ? ` · จ่ายสดลดอีก ${info.cashPct}%` : ""}
+          {info.hit.name}{tr(": สุทธิ")}{" "}{money(info.netUnit * u)}{tr("/หน่วย")}{info.discPct ? tr(" (ลด {0}%)", info.discPct.toFixed(2)) : ""}
+          {info.freeBase ? tr(" · แถม {0}", qty_(info.freeBase / u)) : ""}
+          {info.freeItems?.length ? tr(" · แถมสินค้าอื่น {0} รายการ", info.freeItems.length) : ""}
+          {info.cashPct ? tr(" · จ่ายสดลดอีก {0}%", info.cashPct) : ""}
         </Tag>
       ) : (
-        sel !== "none" && <Tag>ยังไม่เข้าดีล</Tag>
+        sel !== "none" && <Tag>{tr("ยังไม่เข้าดีล")}</Tag>
       )}
       {info?.next && info.needMore > 0 && (
-        <Typography.Text type="warning" style={{ fontSize: 12 }}>
-          สั่งเพิ่มอีก {info.needMore} {info.next.unitName} ได้ดีล {info.next.name}
+        <Typography.Text type="warning" style={{ fontSize: 12 }}>{tr("สั่งเพิ่มอีก")}{" "}{info.needMore} {info.next.unitName}{" "}{tr("ได้ดีล")}{" "}{info.next.name}
         </Typography.Text>
       )}
     </Space>
@@ -128,12 +128,12 @@ function LineRow({ form, name, remove }: { form: FormInstance; name: number; rem
   return (
     <div style={{ borderBottom: "1px dashed #eee", marginBottom: 8 }}>
     <Space align="start" wrap style={{ display: "flex", marginBottom: 4 }}>
-      <Form.Item name={[name, "proId"]} rules={[{ required: true, message: "เลือกสินค้า" }]} style={{ width: 320, marginBottom: 8 }}>
+      <Form.Item name={[name, "proId"]} rules={[{ required: true, message: tr("เลือกสินค้า") }]} style={{ width: 320, marginBottom: 8 }}>
         <ProductPicker />
       </Form.Item>
-      <Form.Item name={[name, "unitName"]} rules={[{ required: true, message: "หน่วย" }]} style={{ width: 150, marginBottom: 8 }}>
+      <Form.Item name={[name, "unitName"]} rules={[{ required: true, message: tr("หน่วย") }]} style={{ width: 150, marginBottom: 8 }}>
         <Select
-          placeholder="หน่วย"
+          placeholder={tr("หน่วย")}
           options={(units.length ? units : unitName ? [{ unitName, unitNum: form.getFieldValue(["lines", name, "unitNum"]) || 1 }] : []).map((u) => ({
             value: u.unitName,
             label: `${u.unitName} (×${u.unitNum})`,
@@ -147,17 +147,17 @@ function LineRow({ form, name, remove }: { form: FormInstance; name: number; rem
       <Form.Item name={[name, "unitNum"]} hidden>
         <InputNumber />
       </Form.Item>
-      <Form.Item name={[name, "qty"]} rules={[{ required: true, message: "จำนวน" }]} style={{ marginBottom: 8 }}>
-        <InputNumber min={0} placeholder="จำนวน" style={{ width: 100 }} />
+      <Form.Item name={[name, "qty"]} rules={[{ required: true, message: tr("จำนวน") }]} style={{ marginBottom: 8 }}>
+        <InputNumber min={0} placeholder={tr("จำนวน")} style={{ width: 100 }} />
       </Form.Item>
       <Form.Item name={[name, "free"]} style={{ marginBottom: 8 }}>
-        <InputNumber min={0} placeholder="แถม" style={{ width: 90 }} />
+        <InputNumber min={0} placeholder={tr("แถม")} style={{ width: 90 }} />
       </Form.Item>
-      <Form.Item name={[name, "price"]} rules={[{ required: true, message: "ราคา" }]} style={{ marginBottom: 8 }}>
-        <InputNumber min={0} placeholder="ราคา/หน่วย (ก่อนลด)" style={{ width: 140 }} />
+      <Form.Item name={[name, "price"]} rules={[{ required: true, message: tr("ราคา") }]} style={{ marginBottom: 8 }}>
+        <InputNumber min={0} placeholder={tr("ราคา/หน่วย (ก่อนลด)")} style={{ width: 140 }} />
       </Form.Item>
       <Form.Item name={[name, "eta"]} style={{ marginBottom: 8 }}>
-        <DatePicker placeholder="วันส่ง" format="DD/MM/YYYY" />
+        <DatePicker placeholder={tr("วันส่ง")} format="DD/MM/YYYY" />
       </Form.Item>
       <Typography.Text type="secondary" style={{ lineHeight: "32px", width: 110, textAlign: "right" }}>
         {money((Number(qty) || 0) * (Number(price) || 0))}
@@ -172,18 +172,14 @@ function LineRow({ form, name, remove }: { form: FormInstance; name: number; rem
 export function LinesEditor({ form }: { form: FormInstance }) {
   return (
     <>
-      <Typography.Text type="secondary">
-        สินค้า · หน่วยซื้อ · จำนวน · แถม · ราคาต่อหน่วยซื้อ · วันส่ง · ยอด
-      </Typography.Text>
+      <Typography.Text type="secondary">{tr("สินค้า · หน่วยซื้อ · จำนวน · แถม · ราคาต่อหน่วยซื้อ · วันส่ง · ยอด")}</Typography.Text>
       <Form.List name="lines">
         {(fields, { add, remove }) => (
           <div style={{ marginTop: 8 }}>
             {fields.map((f) => (
               <LineRow key={f.key} form={form} name={f.name} remove={remove} />
             ))}
-            <Button type="dashed" icon={<PlusOutlined />} onClick={() => add({ qty: 1 })} block>
-              เพิ่มรายการ
-            </Button>
+            <Button type="dashed" icon={<PlusOutlined />} onClick={() => add({ qty: 1 })} block>{tr("เพิ่มรายการ")}</Button>
           </div>
         )}
       </Form.List>
