@@ -2,7 +2,7 @@
 // สมาชิกหน้าร้าน (service sales): สมัคร (ชื่อ + เบอร์), ข้อมูลสุขภาพ (แพ้ยา/โรคประจำตัว — เปิดดูลง log), แต้ม, ตั้งค่าโปรแกรม/กฎแต้ม
 import { tr } from "@/app/lib/pif/i18n";
 import { DeleteOutlined, MedicineBoxOutlined, PlusOutlined } from "@ant-design/icons";
-import { Alert, Button, Card, Col, Descriptions, Drawer, Empty, Form, Input, InputNumber, List, Modal, Row, Select, Space, Switch, Table, Tag, Typography, message } from "antd";
+import { Alert, AutoComplete, Button, Card, Col, Descriptions, Drawer, Empty, Form, Input, InputNumber, List, Modal, Row, Select, Space, Switch, Table, Tag, Typography, message } from "antd";
 import { useEffect, useState } from "react";
 import { run, useLoad } from "@/app/lib/pif/api";
 import { dateTime } from "@/app/lib/pif/labels";
@@ -44,14 +44,36 @@ export function MemberSignup({ api, open, onClose, onDone, initial }: { api: any
 }
 
 // ---------- ข้อมูลสุขภาพ ----------
-const ListEdit = ({ name, label, extra }: { name: string; label: string; extra: { key: string; ph: string }[] }) => (
+// picker = รายการตัวยาจาก master-data: เลือกแล้วผูก ingredientId (เตือนแพ้ยาตรงตัวยา ไม่พึ่งชื่อ) — พิมพ์เองได้ (ผูกด้วยชื่อ)
+const ListEdit = ({ name, label, extra, picker }: { name: string; label: string; extra: { key: string; ph: string }[]; picker?: any[] }) => (
   <Form.List name={name}>
     {(fields, { add, remove }) => (
       <Card size="small" title={label} style={{ marginBottom: 12 }} extra={<Button size="small" icon={<PlusOutlined />} onClick={() => add({})}>{tr("เพิ่ม")}</Button>}>
         {!fields.length && <Typography.Text type="secondary">{tr("ไม่มี")}</Typography.Text>}
         {fields.map((f) => (
           <Row key={f.key} gutter={6} style={{ marginBottom: 6 }}>
-            <Col flex="auto"><Form.Item name={[f.name, "name"]} noStyle rules={[{ required: true }]}><Input placeholder={tr("ชื่อ")} /></Form.Item></Col>
+            <Col flex="auto">
+              {picker ? (
+                <Form.Item noStyle shouldUpdate>
+                  {(form) => {
+                    const linked = form.getFieldValue([name, f.name, "ingredientId"]);
+                    return (
+                      <>
+                        <Form.Item name={[f.name, "name"]} noStyle rules={[{ required: true }]}>
+                          <AutoComplete style={{ width: "100%" }} placeholder={tr("ชื่อยา / ตัวยาสามัญ")}
+                            options={picker.map((x: any) => ({ value: x.genericName, label: `${x.genericName}${x.nameTh ? ` (${x.nameTh})` : ""}`, id: x.id }))}
+                            filterOption={(input, o: any) => o.label.toLowerCase().includes(input.toLowerCase())}
+                            onSelect={(_: any, o: any) => form.setFieldValue([name, f.name, "ingredientId"], o.id)}
+                            onChange={() => linked && form.setFieldValue([name, f.name, "ingredientId"], null)} />
+                        </Form.Item>
+                        <Form.Item name={[f.name, "ingredientId"]} hidden><Input /></Form.Item>
+                        {linked && <Typography.Text type="success" style={{ fontSize: 11 }}>{tr("ผูกกับตัวยาในระบบ")}</Typography.Text>}
+                      </>
+                    );
+                  }}
+                </Form.Item>
+              ) : <Form.Item name={[f.name, "name"]} noStyle rules={[{ required: true }]}><Input placeholder={tr("ชื่อ")} /></Form.Item>}
+            </Col>
             {extra.map((x) => <Col key={x.key} span={8}><Form.Item name={[f.name, x.key]} noStyle><Input placeholder={x.ph} /></Form.Item></Col>)}
             <Col><Button type="text" danger icon={<DeleteOutlined />} onClick={() => remove(f.name)} /></Col>
           </Row>
@@ -65,6 +87,7 @@ export function HealthDrawer({ api, customer, open, onClose, canEdit, onSaved }:
   const h = useLoad<any>(() => (open && customer ? api.sales.get(`/members/${customer.id}/health`) : null), [open, customer?.id]);
   const [editing, setEditing] = useState(false);
   const [form] = Form.useForm();
+  const ingredients = useLoad<any[]>(() => (editing ? api.master.get("/ref/active-ingredient") : null), [editing]);
   useEffect(() => { if (!open) setEditing(false); }, [open]);
   const save = async () => {
     const v = await form.validateFields().catch(() => null);
@@ -82,16 +105,16 @@ export function HealthDrawer({ api, customer, open, onClose, canEdit, onSaved }:
       <Alert type="warning" showIcon style={{ marginBottom: 12 }} message={tr("ข้อมูลอ่อนไหว — ทุกครั้งที่เปิดดูและแก้ไขถูกบันทึกชื่อผู้ใช้")} />
       {editing ? (
         <Form form={form} layout="vertical">
-          <ListEdit name="allergies" label={tr("แพ้ยา")} extra={[{ key: "reaction", ph: tr("อาการ") }]} />
+          <ListEdit name="allergies" label={tr("แพ้ยา")} extra={[{ key: "reaction", ph: tr("อาการ") }]} picker={ingredients.data || []} />
           <ListEdit name="conditions" label={tr("โรคประจำตัว")} extra={[{ key: "note", ph: tr("หมายเหตุ") }]} />
           <Form.Item name="note" label={tr("หมายเหตุ")}><Input.TextArea rows={2} maxLength={1000} /></Form.Item>
-          <Typography.Paragraph type="secondary" style={{ fontSize: 12 }}>{tr("ระบบเตือนตอนขายเมื่อชื่อที่แพ้ (3 ตัวอักษรขึ้นไป) ตรงกับชื่อสินค้า/ชื่อตัวยาสามัญ")}</Typography.Paragraph>
+          <Typography.Paragraph type="secondary" style={{ fontSize: 12 }}>{tr("ระบบเตือนตอนขายเมื่อตัวยาที่เลือกจากรายการตรงกับตัวยาในสินค้า หรือชื่อที่พิมพ์เอง (3 ตัวอักษรขึ้นไป) ตรงกับชื่อสินค้า/ชื่อตัวยาสามัญ")}</Typography.Paragraph>
           <Space><Button type="primary" onClick={save}>{tr("บันทึก")}</Button><Button onClick={() => setEditing(false)}>{tr("ยกเลิก")}</Button></Space>
         </Form>
       ) : d ? (
         <>
           <Card size="small" title={tr("แพ้ยา")} style={{ marginBottom: 12 }}>
-            {d.allergies?.length ? d.allergies.map((a: any, i: number) => <Tag key={i} color="red" style={{ marginBottom: 4 }}>{a.name}{a.reaction ? ` — ${a.reaction}` : ""}</Tag>) : <Typography.Text type="secondary">{tr("ไม่มีประวัติ")}</Typography.Text>}
+            {d.allergies?.length ? d.allergies.map((a: any, i: number) => <Tag key={i} color="red" style={{ marginBottom: 4 }}>{a.name}{a.ingredientId ? " ✓" : ""}{a.reaction ? ` — ${a.reaction}` : ""}</Tag>) : <Typography.Text type="secondary">{tr("ไม่มีประวัติ")}</Typography.Text>}
           </Card>
           <Card size="small" title={tr("โรคประจำตัว")} style={{ marginBottom: 12 }}>
             {d.conditions?.length ? d.conditions.map((a: any, i: number) => <Tag key={i} color="orange" style={{ marginBottom: 4 }}>{a.name}{a.note ? ` — ${a.note}` : ""}</Tag>) : <Typography.Text type="secondary">{tr("ไม่มีประวัติ")}</Typography.Text>}
