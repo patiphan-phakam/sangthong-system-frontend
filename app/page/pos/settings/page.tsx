@@ -10,7 +10,7 @@ import { dateTime } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { DOC_TOKEN_HELP, PAY_KIND, SEQ_RESET, SEQ_SCOPE } from "@/app/lib/pif/pos";
 import { KeymapEditor, KeymapSheet, useKeymap } from "@/app/lib/pif/pos-keys";
-import { LoyaltySettings } from "@/app/lib/pif/pos-member";
+import { ConsentSettings, LoyaltySettings } from "@/app/lib/pif/pos-member";
 import { ControlRulesSettings, DrugSetSettings, LabelSettings } from "@/app/lib/pif/pos-pharmacy";
 
 const PRESETS = [
@@ -225,6 +225,10 @@ export default function PosSettingsPage() {
           {
             key: "loyalty", label: tr("แต้มสะสม"),
             children: <LoyaltySettings api={api} canEdit={can("pos.settings")} />,
+          },
+          {
+            key: "consent", label: tr("ความยินยอมข้อมูลสุขภาพ"),
+            children: <ConsentSettings api={api} canEdit={can("pos.settings")} />,
           },
           {
             key: "audit", label: tr("ประวัติ"),
