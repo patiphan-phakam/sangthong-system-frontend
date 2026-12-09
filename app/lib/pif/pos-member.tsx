@@ -219,7 +219,7 @@ export function ConsentSettings({ api, canEdit }: { api: any; canEdit: boolean }
 }
 
 // ---------- แต้มของลูกค้า ----------
-const KIND: Record<string, string> = { earn: "ได้แต้ม", redeem: "ใช้แต้ม", expire: "หมดอายุ", reverse_earn: "ถอนแต้ม (ยกเลิกบิล)", restore_redeem: "คืนแต้ม (ยกเลิกบิล)", adjust: "ปรับมือ" };
+const KIND: Record<string, string> = { earn: "ได้แต้ม", redeem: "ใช้แต้ม", expire: "หมดอายุ", reverse_earn: "ถอนแต้ม (ยกเลิกบิล)", restore_redeem: "คืนแต้ม (ยกเลิกบิล)", void_reverse: "ได้แต้มกลับ (ยกเลิกใบรับคืน)", void_restore: "ตัดแต้มที่เคยคืน (ยกเลิกใบรับคืน)", adjust: "ปรับมือ" };
 export function PointsDrawer({ api, customer, open, onClose, canAdjust, onChanged }: { api: any; customer: { id: string; code: string; name: string } | null; open: boolean; onClose: () => void; canAdjust: boolean; onChanged?: () => void }) {
   const p = useLoad<any>(() => (open && customer ? api.sales.get(`/members/${customer.id}/points`) : null), [open, customer?.id]);
   const [form] = Form.useForm();
