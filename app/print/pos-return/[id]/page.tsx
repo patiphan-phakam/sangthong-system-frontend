@@ -32,6 +32,7 @@ export default function PosReturnPrint() {
         {b.address && <div className="c">{b.address}</div>}
         {b.taxId && <div className="c">{tr("เลขประจำตัวผู้เสียภาษี")} {b.taxId}{b.branchNo ? ` ${b.branchNo === "00000" ? tr("สำนักงานใหญ่") : tr("สาขา {0}", b.branchNo)}` : ""}</div>}
         <div className="c title">{vatMode === "none" ? tr("ใบรับคืนสินค้า") : tr("ใบลดหนี้ / ใบรับคืนสินค้า")}</div>
+        {r.voided && <div className="c title">*** {tr("ยกเลิกแล้ว")} ***<div style={{ fontSize: 12, fontWeight: "normal" }}>{dateTime(r.voided.voidedAt)} · {r.voided.voidedBy} — {r.voided.reason}</div></div>}
         <div className="row"><span>{tr("เลขที่")} {r.docNo}</span><span>{r.terminal?.code}</span></div>
         <div className="row"><span>{dateTime(r.createdAt)}</span><span>{tr("พนักงาน")} {r.createdBy}</span></div>
         <div>{tr("อ้างอิงบิล")} {r.saleDocNo} ({dateTime(r.sale?.paidAt)})</div>

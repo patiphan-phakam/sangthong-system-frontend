@@ -14,7 +14,7 @@ const q3 = (v: number) => Math.round(v * 1000) / 1000;
 // จำนวนที่คืนไปแล้วต่อบรรทัด
 export function returnedQty(sale: any): Record<string, number> {
   const out: Record<string, number> = {};
-  for (const r of sale?.returns || []) for (const l of r.lines || []) out[l.saleLineId] = q3((out[l.saleLineId] || 0) + Number(l.qty));
+  for (const r of sale?.returns || []) if (!r.voided) for (const l of r.lines || []) out[l.saleLineId] = q3((out[l.saleLineId] || 0) + Number(l.qty));
   return out;
 }
 
@@ -127,17 +127,41 @@ export function ReturnModal({ api, sale, setup, open, onClose, onDone }: { api: 
 }
 
 // รายการใบรับคืนของบิล (ใน drawer บิล)
-export function ReturnList({ sale }: { sale: any }) {
+export const activeReturns = (sale: any) => (sale?.returns || []).filter((r: any) => !r.voided);
+
+// ยกเลิกใบรับคืน (สิทธิ์ sale.void): ได้เฉพาะใบล่าสุดที่ยังไม่ยกเลิก และกะที่รับคืนยังเปิดอยู่ (ตรวจที่ service)
+function voidReturn(api: any, r: any, onDone: () => void) {
+  let reason = "";
+  Modal.confirm({
+    title: tr("ยกเลิกใบรับคืน {0}", r.docNo),
+    content: (
+      <div>
+        <Typography.Paragraph>{tr("เหมือนไม่เคยคืน: ลูกค้าต้องคืนเงิน {0} บาทให้ร้าน, ตัดสต๊อกที่รับคืนกลับ และแต้มกลับเป็นเหมือนเดิม", baht(r.total))}</Typography.Paragraph>
+        <Input.TextArea autoFocus placeholder={tr("เหตุผล (ต้องกรอก)")} onChange={(e) => (reason = e.target.value)} />
+      </div>
+    ),
+    okText: tr("ยกเลิกใบรับคืน"),
+    okButtonProps: { danger: true },
+    onOk: async () => {
+      if (!(await run(api.sales.post(`/sale-returns/${r.id}/void`, { reason }), tr("ยกเลิกใบรับคืนแล้ว")))) throw new Error("x");
+      onDone();
+    },
+  });
+}
+
+export function ReturnList({ sale, api, canVoid, onChanged }: { sale: any; api?: any; canVoid?: boolean; onChanged?: () => void }) {
   if (!sale?.returns?.length) return <Typography.Text type="secondary">{tr("ยังไม่มีการรับคืน")}</Typography.Text>;
+  const act = activeReturns(sale);
+  const lastId = act[act.length - 1]?.id;
   return (
     <Table size="small" rowKey="id" pagination={false} dataSource={sale.returns}
       columns={[
-        { title: tr("เลขที่"), dataIndex: "docNo", render: (v) => <b>{v}</b> },
+        { title: tr("เลขที่"), dataIndex: "docNo", render: (v, r: any) => <><b style={r.voided ? { textDecoration: "line-through" } : undefined}>{v}</b>{r.voided && <div><Tag color="red">{tr("ยกเลิกแล้ว")}</Tag><Typography.Text type="secondary" style={{ fontSize: 12 }}>{dateTime(r.voided.voidedAt)} · {r.voided.voidedBy} — {r.voided.reason}</Typography.Text></div>}</> },
         { title: tr("เวลา"), render: (_, r: any) => `${dateTime(r.createdAt)} · ${r.createdBy}` },
         { title: tr("รายการ"), render: (_, r: any) => r.lines.map((l: any) => <div key={l.id}>{l.name} × {Number(l.qty)} {l.unitName}{!l.restock && <Tag color="orange" style={{ marginLeft: 4 }}>{tr("พักตรวจ")}</Tag>}</div>) },
         { title: tr("เหตุผล"), dataIndex: "reason" },
         { title: tr("คืนเงิน"), align: "right", render: (_, r: any) => <><b>{baht(r.total)}</b>{r.refunds.map((p: any) => <div key={p.id} style={{ fontSize: 12 }}>{p.methodName}{p.ref ? ` (${p.ref})` : ""}</div>)}</> },
-        { title: "", render: (_, r: any) => <Button size="small" icon={<PrinterOutlined />} onClick={() => openReturnPrint(r.id)} /> },
+        { title: "", render: (_, r: any) => <Space size={4}><Button size="small" icon={<PrinterOutlined />} onClick={() => openReturnPrint(r.id)} />{canVoid && api && sale.status === "paid" && r.id === lastId && <Button size="small" danger onClick={() => voidReturn(api, r, () => onChanged?.())}>{tr("ยกเลิก")}</Button>}</Space> },
       ]}
     />
   );

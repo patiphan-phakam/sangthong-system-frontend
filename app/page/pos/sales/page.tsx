@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { TaxInvoiceList } from "@/app/lib/pif/pos-tax";
-import { hasReturnable, openReturnPrint, ReturnList, ReturnModal } from "@/app/lib/pif/pos-return";
+import { activeReturns, hasReturnable, openReturnPrint, ReturnList, ReturnModal } from "@/app/lib/pif/pos-return";
 import { dateTime } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { baht, SaleStatusTag, VAT_MODE } from "@/app/lib/pif/pos";
@@ -105,7 +105,7 @@ export default function PosSalesPage() {
         <Space>
           <Button icon={<PrinterOutlined />} onClick={() => window.open(`/print/pos-receipt/${open.id}`, "_blank", "width=420,height=700")}>{tr("พิมพ์ซ้ำ")}</Button>
           {open.status === "paid" && can("sale.return") && hasReturnable(open) && <Button onClick={() => setRetOpen(true)}>{tr("รับคืนสินค้า")}</Button>}
-          {open.status === "paid" && can("sale.void") && !open.returns?.length && <Button danger onClick={() => voidSale(open)}>{tr("ยกเลิกบิล")}</Button>}
+          {open.status === "paid" && can("sale.void") && !activeReturns(open).length && <Button danger onClick={() => voidSale(open)}>{tr("ยกเลิกบิล")}</Button>}
         </Space>
       )}>
         {open && (
@@ -142,7 +142,7 @@ export default function PosSalesPage() {
             <Typography.Title level={5} style={{ marginTop: 16 }}>{tr("ใบกำกับภาษีเต็มรูป")}</Typography.Title>
             <TaxInvoiceList api={api} sale={open} canVoid={can("sale.void")} onChanged={async () => setOpen(await run(api.sales.get(`/sales/${open.id}`)))} />
             <Typography.Title level={5} style={{ marginTop: 16 }}>{tr("รับคืนสินค้า / ใบลดหนี้")}</Typography.Title>
-            <ReturnList sale={open} />
+            <ReturnList sale={open} api={api} canVoid={can("sale.void")} onChanged={async () => { setOpen(await run(api.sales.get(`/sales/${open.id}`))); list.reload(); }} />
           </>
         )}
       </Drawer>

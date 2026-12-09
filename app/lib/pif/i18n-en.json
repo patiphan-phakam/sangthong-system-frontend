@@ -1196,6 +1196,9 @@
  "ยกเลิกแล้ว": "Cancelled",
  "ยกเลิกใบกำกับ": "Void invoice",
  "ยกเลิกใบกำกับภาษี {0}": "Void tax invoice {0}",
+ "ยกเลิกใบรับคืน": "Cancel return",
+ "ยกเลิกใบรับคืน {0}": "Cancel return {0}",
+ "ยกเลิกใบรับคืนแล้ว": "Return cancelled",
  "ยกเลิกใบส่งคืน": "Cancel return slip",
  "ยกเลิกได้เฉพาะ CN ที่ออกแล้ว": "Only issued CNs can be cancelled",
  "ยกเลิกได้เฉพาะใบร่าง (ส่งแล้วให้ปิดพร้อมเหตุผล)": "Only drafts can be cancelled (sent slips must be closed with a reason)",
@@ -1444,6 +1447,7 @@
  "รับคืน / คืนเงิน ({0} ใบ)": "Returns / refunds ({0} notes)",
  "รับคืนก่อนหมดอายุ (เดือน)": "Accept returns before expiry (months)",
  "รับคืนสินค้า": "Return items",
+ "รับคืนสินค้า (ยิง/พิมพ์เลขที่บิล)": "Return items (scan/type bill no.)",
  "รับคืนสินค้า / ใบลดหนี้": "Returns / credit notes",
  "รับคืนสินค้า {0} ใบ คืนเงิน {1} บาท (ตามวันที่ออกใบคืน — ยังไม่หักในตาราง)": "{0} return notes, refunded {1} THB (by return date — not deducted in the table)",
  "รับคืนสินค้า — บิล {0}": "Return items — bill {0}",
@@ -2326,6 +2330,7 @@
  "เหตุผลไม่รับ / ตีกลับ": "Rejection / return reason",
  "เหตุผลไม่อนุมัติ": "Rejection reason",
  "เหมือนข้างบน + ใบที่ยอดไม่เกินวงเงิน อนุมัติอัตโนมัติ": "Same as above + POs within the limit are approved automatically",
+ "เหมือนไม่เคยคืน: ลูกค้าต้องคืนเงิน {0} บาทให้ร้าน, ตัดสต๊อกที่รับคืนกลับ และแต้มกลับเป็นเหมือนเดิม": "As if never returned: the customer pays {0} back to the shop, returned stock is deducted again and points go back to before",
  "เหลือ": "Remaining",
  "เหลือใช้": "Left to use",
  "เอกสาร": "Document",
@@ -2731,5 +2736,6 @@
  "🟡 รอตรวจ / รอระบุรายการ": "🟡 Awaiting inspection / identification",
  "🟢 รอของชดเชยจากบริษัท": "🟢 Awaiting compensation from company",
  "🟤 CN รอตรวจ / อนุมัติ": "🟤 CN awaiting check / approval",
- "รับคืนสินค้า (ยิง/พิมพ์เลขที่บิล)": "Return items (scan/type bill no.)"
+ "ได้แต้มกลับ (ยกเลิกใบรับคืน)": "Points given back (return cancelled)",
+ "ตัดแต้มที่เคยคืน (ยกเลิกใบรับคืน)": "Restored points taken back (return cancelled)"
 }
