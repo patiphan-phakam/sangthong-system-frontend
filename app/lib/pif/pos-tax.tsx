@@ -1,19 +1,24 @@
 "use client";
 // ใบกำกับภาษีเต็มรูป (service sales): ฟอร์มข้อมูลผู้ซื้อ (ดึงจากลูกค้าใน master-data ได้) + เปิดหน้าพิมพ์ A4
 import { tr } from "@/app/lib/pif/i18n";
-import { Alert, Button, Form, Input, Modal, Space, Tag, Typography } from "antd";
-import { useEffect, useState } from "react";
+import { Alert, Button, DatePicker, Form, Input, Modal, Space, Table, Tag, Typography } from "antd";
+import dayjs from "dayjs";
+import { useEffect, useMemo, useState } from "react";
 import { run } from "@/app/lib/pif/api";
 import { dateTime } from "@/app/lib/pif/labels";
+import { baht } from "@/app/lib/pif/pos";
 
 export const openTaxInvoice = (id: string) => window.open(`/print/pos-tax-invoice/${id}`, "_blank", "width=900,height=1000");
 
 const addrText = (a: any) => [a.line1, a.line2, a.subdistrict, a.district, a.province, a.postcode].filter(Boolean).join(" ");
 
-// ออกใบกำกับภาษีเต็มรูปจากบิลที่ชำระแล้ว — มีลูกค้าในบิล = เติมชื่อนิติบุคคล/เลขภาษี/สาขา/ที่อยู่ (ใบกำกับ > สำนักงาน > ที่อยู่แรก) ให้
-export function TaxInvoiceModal({ api, sale, open, onClose, onIssued }: { api: any; sale: any; open: boolean; onClose: () => void; onIssued?: (ti: any) => void }) {
+// ออกใบกำกับภาษีเต็มรูปจากบิลที่ชำระแล้ว (1 บิล: sale, หลายบิลรวมใบเดียว: sales) — ลูกค้าคนเดียวกันทุกบิล = เติมชื่อนิติบุคคล/เลขภาษี/สาขา/ที่อยู่ (ใบกำกับ > สำนักงาน > ที่อยู่แรก) ให้
+export function TaxInvoiceModal({ api, sale: one, sales: many, open, onClose, onIssued }: { api: any; sale?: any; sales?: any[]; open: boolean; onClose: () => void; onIssued?: (ti: any) => void }) {
   const [form] = Form.useForm();
   const [busy, setBusy] = useState(false);
+  const bills: any[] = useMemo(() => (many?.length ? many : one ? [one] : []), [many, one]);
+  // ลูกค้าเดียวกันทุกบิล → ใช้ข้อมูลลูกค้า, ไม่งั้นกรอกเอง
+  const sale = useMemo(() => (!bills.length ? null : new Set(bills.map((b) => b.customerId || null)).size === 1 ? bills[0] : { ...bills[0], customerId: null, customerName: "" }), [bills]);
   useEffect(() => {
     if (!open || !sale) return;
     form.resetFields();
@@ -32,7 +37,8 @@ export function TaxInvoiceModal({ api, sale, open, onClose, onIssued }: { api: a
     const v = await form.validateFields().catch(() => null);
     if (!v) return;
     setBusy(true);
-    const r = await run<any>(api.sales.post(`/sales/${sale.id}/tax-invoice`, { ...v, customerId: sale.customerId || undefined }), tr("ออกใบกำกับภาษีแล้ว"));
+    const body = { ...v, customerId: sale.customerId || undefined };
+    const r = await run<any>(bills.length > 1 ? api.sales.post("/tax-invoices", { ...body, saleIds: bills.map((b) => b.id) }) : api.sales.post(`/sales/${sale.id}/tax-invoice`, body), tr("ออกใบกำกับภาษีแล้ว"));
     setBusy(false);
     if (!r) return;
     onIssued?.(r);
@@ -40,8 +46,10 @@ export function TaxInvoiceModal({ api, sale, open, onClose, onIssued }: { api: a
     onClose();
   };
   return (
-    <Modal open={open} onCancel={onClose} onOk={submit} confirmLoading={busy} okText={tr("ออกใบกำกับภาษี")} title={tr("ใบกำกับภาษีเต็มรูป — บิล {0}", sale?.docNo || "")} destroyOnClose>
-      <Alert type="info" showIcon style={{ marginBottom: 12 }} message={tr("ยอด รายการ และ VAT มาจากบิลนี้ · ออกแล้วแก้ไม่ได้ — ถ้าผิดให้ผู้มีสิทธิ์ยกเลิกแล้วออกใหม่ (เลขใหม่)")} />
+    <Modal open={open} onCancel={onClose} onOk={submit} confirmLoading={busy} okText={tr("ออกใบกำกับภาษี")} title={bills.length > 1 ? tr("ใบกำกับภาษีเต็มรูป — รวม {0} บิล", bills.length) : tr("ใบกำกับภาษีเต็มรูป — บิล {0}", sale?.docNo || "")} destroyOnClose>
+      <Alert type="info" showIcon style={{ marginBottom: 12 }} message={bills.length > 1
+        ? tr("รวม {0} บิล ยอด {1} บาท — รายการ/ยอด/VAT มาจากบิลเหล่านี้ · ออกแล้วแก้ไม่ได้ — ถ้าผิดให้ผู้มีสิทธิ์ยกเลิกแล้วออกใหม่ (เลขใหม่)", bills.length, baht(bills.reduce((a, b) => a + Number(b.total), 0)))
+        : tr("ยอด รายการ และ VAT มาจากบิลนี้ · ออกแล้วแก้ไม่ได้ — ถ้าผิดให้ผู้มีสิทธิ์ยกเลิกแล้วออกใหม่ (เลขใหม่)")} />
       <Form form={form} layout="vertical">
         <Form.Item name="buyerName" label={tr("ชื่อผู้ซื้อ (บุคคล/นิติบุคคล)")} rules={[{ required: true, whitespace: true, max: 250 }]}><Input autoFocus /></Form.Item>
         <Space.Compact block>
@@ -74,6 +82,7 @@ export function TaxInvoiceList({ api, sale, canVoid, onChanged }: { api: any; sa
         <div key={t.id} style={{ marginBottom: 6 }}>
           <Space wrap>
             <b>{t.docNo}</b>
+            {t.billCount > 1 && <Tag color="blue">{tr("รวม {0} บิล", t.billCount)}</Tag>}
             {t.status === "voided" ? <Tag color="red">{tr("ยกเลิก")}</Tag> : <Tag color="green">{tr("ใช้อยู่")}</Tag>}
             <span>{t.buyerName}{t.buyerTaxId ? ` · ${t.buyerTaxId}` : ""}</span>
             <Typography.Text type="secondary" style={{ fontSize: 12 }}>{dateTime(t.issuedAt)} · {t.issuedBy}</Typography.Text>
@@ -87,5 +96,46 @@ export function TaxInvoiceList({ api, sale, canVoid, onChanged }: { api: any; sa
       {sale?.vatMode === "none" && <Typography.Text type="secondary">{tr("บิลไม่มี VAT — ออกใบกำกับภาษีไม่ได้")}</Typography.Text>}
       <TaxInvoiceModal api={api} sale={sale} open={issue} onClose={() => setIssue(false)} onIssued={onChanged} />
     </div>
+  );
+}
+
+// ใบกำกับเต็มรูปรวมหลายบิล: เลือกบิลที่ชำระแล้ว มี VAT และยังไม่มีใบเต็มรูป (สาขาเดียวกัน) → กรอกผู้ซื้อ → ออกใบเดียว
+export function MultiTaxInvoiceModal({ api, open, onClose, onIssued }: { api: any; open: boolean; onClose: () => void; onIssued?: (ti: any) => void }) {
+  const [range, setRange] = useState<[dayjs.Dayjs, dayjs.Dayjs]>([dayjs().startOf("month"), dayjs().endOf("day")]);
+  const [q, setQ] = useState("");
+  const [rows, setRows] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [picked, setPicked] = useState<any[]>([]);
+  const [buyer, setBuyer] = useState(false);
+  useEffect(() => { if (open) { setPicked([]); setBuyer(false); } }, [open]);
+  useEffect(() => {
+    if (!open || !api.ready) return;
+    setLoading(true);
+    api.sales.get("/sales", { params: { status: "paid", noTaxInvoice: 1, from: range[0].toISOString(), to: range[1].toISOString(), q: q || undefined, take: 500 } })
+      .then((r: any) => setRows(r.data?.rows || [])).catch(() => setRows([])).finally(() => setLoading(false));
+  }, [open, api, range, q]);
+  const branches = new Set(picked.map((x) => x.branchId));
+  const total = picked.reduce((a, b) => a + Number(b.total), 0);
+  return (
+    <>
+      <Modal open={open && !buyer} onCancel={onClose} width={820} title={tr("ใบกำกับภาษีเต็มรูป — รวมหลายบิล")}
+        okText={tr("ถัดไป: ข้อมูลผู้ซื้อ ({0} บิล)", picked.length)} okButtonProps={{ disabled: !picked.length || branches.size > 1 }} onOk={() => setBuyer(true)}>
+        <Space wrap style={{ marginBottom: 8 }}>
+          <DatePicker.RangePicker value={range} onChange={(v) => v && v[0] && v[1] && setRange([v[0].startOf("day"), v[1].endOf("day")])} format="DD/MM/YYYY" />
+          <Input.Search allowClear placeholder={tr("เลขที่ / ลูกค้า")} onSearch={(v) => setQ(v.trim())} style={{ width: 240 }} />
+        </Space>
+        <Typography.Paragraph type="secondary" style={{ margin: "0 0 8px" }}>{tr("แสดงเฉพาะบิลที่ชำระแล้ว มี VAT และยังไม่มีใบกำกับเต็มรูป · เลือก {0} บิล รวม {1} บาท", picked.length, baht(total))}</Typography.Paragraph>
+        {branches.size > 1 && <Alert type="error" showIcon style={{ marginBottom: 8 }} message={tr("รวมได้เฉพาะบิลสาขาเดียวกัน")} />}
+        <Table size="small" rowKey="id" loading={loading} dataSource={rows} pagination={{ pageSize: 10 }}
+          rowSelection={{ selectedRowKeys: picked.map((x) => x.id), preserveSelectedRowKeys: true, onChange: (_, sel) => setPicked(sel) }}
+          columns={[
+            { title: tr("เลขที่"), dataIndex: "docNo" },
+            { title: tr("เวลา"), dataIndex: "paidAt", render: dateTime },
+            { title: tr("ลูกค้า"), dataIndex: "customerName", render: (v) => v || tr("ลูกค้าทั่วไป") },
+            { title: tr("ยอด"), dataIndex: "total", align: "right", render: baht },
+          ]} />
+      </Modal>
+      <TaxInvoiceModal api={api} sales={picked} open={open && buyer} onClose={() => setBuyer(false)} onIssued={(t) => { onIssued?.(t); onClose(); }} />
+    </>
   );
 }
