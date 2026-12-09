@@ -3,7 +3,7 @@
 // ใช้แป้นพิมพ์ล้วนได้: ปุ่มลัดตั้งได้รายคน (app/lib/pif/pos-keys.tsx, F1 = ดู/ตั้ง) · ยิงบาร์โค้ดได้ตลอด · "5*รหัส" = จำนวน 5
 // ↑↓ เลือกรายการ → Alt+Q/U/P/L แก้จำนวน/หน่วย/ราคา/ส่วนลด → Enter กลับช่องค้น · หน้าต่างเลือกหน่วย/บิลที่พัก กดเลข 1–9
 import { tr } from "@/app/lib/pif/i18n";
-import { DeleteOutlined, GiftOutlined, MedicineBoxOutlined, PauseCircleOutlined, PlusOutlined, PrinterOutlined, SettingOutlined, ThunderboltOutlined, UnorderedListOutlined, UserAddOutlined, UserOutlined, WalletOutlined, WarningOutlined } from "@ant-design/icons";
+import { DeleteOutlined, DesktopOutlined, GiftOutlined, MedicineBoxOutlined, PauseCircleOutlined, PlusOutlined, PrinterOutlined, SettingOutlined, ThunderboltOutlined, UnorderedListOutlined, UserAddOutlined, UserOutlined, WalletOutlined, WarningOutlined } from "@ant-design/icons";
 import { Alert, AutoComplete, Badge, Button, Card, Col, Descriptions, Drawer, Empty, Form, Input, InputNumber, List, Modal, Row, Select, Space, Table, Tabs, Tag, Tooltip, Typography, message } from "antd";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -13,9 +13,10 @@ import { PageCard } from "@/app/lib/pif/page-card";
 import { baht, useTerminalId, VAT_MODE } from "@/app/lib/pif/pos";
 import { chordOf, isSoft, KeymapEditor, KeymapSheet, matchAction, niceChord, useKeymap } from "@/app/lib/pif/pos-keys";
 import { HealthDrawer, MemberSignup, PointsDrawer, pts } from "@/app/lib/pif/pos-member";
+import { ControlForm, controlMissing, DrugSetPicker, LEGAL_CLASS_TAG, openLabels, useCustomerDisplay } from "@/app/lib/pif/pos-pharmacy";
 
 interface Unit { id: string; name: string; factor: number }
-interface Line { key: string; productId: string; name: string; code: string; units: Unit[]; productUnitId: string; qty: number; unitPrice?: number | null; discountPerUnit: number; lotNo?: string | null; expDate?: string | null }
+interface Line { key: string; productId: string; name: string; code: string; units: Unit[]; productUnitId: string; qty: number; unitPrice?: number | null; discountPerUnit: number; lotNo?: string | null; expDate?: string | null; labelUsage?: string | null }
 interface Bill { key: string; saleId?: string; heldLabel?: string; customer?: { id: string; code: string; name: string } | null; priceLevel?: string | null; vatMode?: string | null; billDiscount: number; redeemPoints?: number; lines: Line[] }
 
 let seq = 0;
@@ -67,7 +68,7 @@ export default function PosPage() {
       vatMode: bill.vatMode || null,
       billDiscount: bill.billDiscount || 0,
       redeemPoints: bill.redeemPoints || 0,
-      lines: bill.lines.map((l) => ({ productUnitId: l.productUnitId, qty: l.qty, unitPrice: l.unitPrice ?? null, discountPerUnit: l.discountPerUnit || 0, lotNo: l.lotNo || null, expDate: l.expDate || null })),
+      lines: bill.lines.map((l) => ({ productUnitId: l.productUnitId, qty: l.qty, unitPrice: l.unitPrice ?? null, discountPerUnit: l.discountPerUnit || 0, lotNo: l.lotNo || null, expDate: l.expDate || null, labelUsage: l.labelUsage ?? null })),
     }),
     [bill, terminalId]
   );
@@ -99,6 +100,45 @@ export default function PosPage() {
   const [custText, setCustText] = useState("");
   const setCustomer = (c: { id: string; code: string; name: string } | null) => patch({ customer: c, redeemPoints: 0 });
   const requote = () => patch((b) => ({ lines: [...b.lines] })); // คำนวณใหม่ (หลังแก้ข้อมูลสุขภาพ/แต้ม)
+  // ---------- ร้านยา ----------
+  const [setOpen, setSetOpen] = useState(false);
+  const [ctl, setCtl] = useState<any>({}); // ข้อมูลยาควบคุมของบิล (กรอกตอนชำระ)
+  const [labelEdit, setLabelEdit] = useState<{ key: string; name: string; value: string } | null>(null);
+  const display = useCustomerDisplay(terminalId);
+  const drugLines = () => bill.lines.map((l, i) => ({ l, q: qLine(i) })).filter((x) => x.q?.drug);
+  const printBillLabels = () => {
+    const items = drugLines().map(({ l, q }) => ({ name: l.name, strength: q.drug.strength, qty: l.qty, unitName: q.unitName, usage: q.labelUsage, indication: q.drug.indication, caution: q.drug.caution, storage: q.drug.storageCondition, lotNo: l.lotNo, expDate: l.expDate }));
+    if (!items.length) return message.info(tr("บิลนี้ไม่มีรายการที่เป็นยา"));
+    openLabels({ shop: setup.data?.branches?.[0]?.legalName || setup.data?.branches?.[0]?.name || "", customerName: bill.customer?.name || null, items });
+  };
+  const editLabel = (l?: Line) => {
+    const i = l ? bill.lines.indexOf(l) : -1;
+    const q = i >= 0 ? qLine(i) : null;
+    if (!l || !q?.drug) return message.info(tr("เลือกรายการที่เป็นยาก่อน (↑↓)"));
+    setLabelEdit({ key: l.key, name: l.name, value: q.labelUsage || "" });
+  };
+  // ชุดยา: ใส่ทุกรายการ (โหลดหน่วยของสินค้าให้เปลี่ยนหน่วยได้)
+  const addSet = async (s: any) => {
+    setSetOpen(false);
+    const ps = await Promise.all(Array.from(new Set(s.items.map((x: any) => x.productId))).map((id) => api.master.get(`/products/${id}`).then((r) => r.data).catch(() => null)));
+    const lines: Line[] = s.items.map((x: any) => {
+      const p = ps.find((y) => y?.id === x.productId);
+      return { key: newKey(), productId: x.productId, name: p?.nameTh || x.name, code: x.productCode, units: p ? unitsOf(p.units) : [{ id: x.productUnitId, name: x.unitName, factor: 1 }], productUnitId: x.productUnitId, qty: Number(x.qty), discountPerUnit: 0, labelUsage: x.labelUsage || null };
+    });
+    patch((b) => ({ lines: [...b.lines, ...lines] }));
+    setSel(lines[lines.length - 1]?.key || null);
+    message.success(tr("ใส่ชุดยา {0} ({1} รายการ)", s.name, lines.length));
+    backToSearch();
+  };
+  // จอลูกค้า: ส่งรายการ/ยอดทุกครั้งที่คำนวณใหม่
+  useEffect(() => {
+    if (!eff.customer_display) return;
+    display.post({
+      shop: setup.data?.branches?.[0]?.name, customer: bill.customer?.name || null, points: quote?.loyalty?.eligible ? quote.loyalty.balance : null,
+      lines: bill.lines.map((l, i) => ({ name: l.name, qty: l.qty, unit: qLine(i)?.unitName || "", price: (qLine(i)?.unitPrice ?? 0) - (l.discountPerUnit || 0), total: qLine(i)?.lineTotal ?? 0 })),
+      total: totals?.total || 0, discount: (quote?.manualDiscount || 0) + (quote?.loyalty?.redeem?.discount || 0),
+    });
+  }, [quote, eff.customer_display]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- เพิ่มสินค้า ----------
   const searchRef = useRef<any>(null);
@@ -237,7 +277,7 @@ export default function PosPage() {
       billDiscount: Number(s.billDiscount) || 0,
       lines: s.lines.map((l: any) => ({
         key: newKey(), productId: l.productId, name: l.name, code: l.productCode, units: [{ id: l.unitId, name: l.unitName, factor: Number(l.factorToBase) }], productUnitId: l.unitId, qty: Number(l.qty),
-        unitPrice: l.priceSource === "MANUAL" ? Number(l.unitPrice) : null, discountPerUnit: Number(l.discountPerUnit) || 0, lotNo: l.lotNo, expDate: l.expDate ? String(l.expDate).slice(0, 10) : null,
+        unitPrice: l.priceSource === "MANUAL" ? Number(l.unitPrice) : null, discountPerUnit: Number(l.discountPerUnit) || 0, lotNo: l.lotNo, expDate: l.expDate ? String(l.expDate).slice(0, 10) : null, labelUsage: l.labelUsage ?? null,
       })),
     };
     // โหลดหน่วยทั้งหมดของสินค้ากลับมาให้เปลี่ยนหน่วยได้
@@ -274,6 +314,7 @@ export default function PosPage() {
   };
   const startPay = (split: boolean) => {
     if (!totals) return;
+    setCtl({});
     setPays(split ? [{ method: "CASH", amount: null }, { method: "TRANSFER", amount: null }] : [{ method: "CASH", amount: totals.total }]);
     setSeller(username || "");
     setPaying(true);
@@ -285,9 +326,14 @@ export default function PosPage() {
       api.sales.post("/sales/checkout", {
         ...body, saleId: bill.saleId, customerCode: bill.customer?.code, customerName: bill.customer?.name, seller: seller || undefined,
         payments: pays.filter((p) => Number(p.amount) > 0).map((p) => ({ method: p.method, amount: Number(p.amount), ref: p.ref || null })),
+        control: quote?.control ? ctl : undefined,
       })
     );
     if (!r) return;
+    const hadDrugs = drugLines().length > 0;
+    if (eff.customer_display) display.post({ shop: setup.data?.branches?.[0]?.name, done: { total: Number(r.total), received: Number(r.received), change: Number(r.change), pointsEarned: Number(r.pointsEarned) || 0 } });
+    if (hadDrugs && eff.label_auto) openLabels({ saleId: r.id });
+    r.hadDrugs = hadDrugs;
     setPaying(false);
     setLastSaleId(r.id);
     resetActive();
@@ -349,6 +395,11 @@ export default function PosPage() {
         return true;
       case "customer.focus": if (bill.customer) message.info(tr("บิลนี้มีลูกค้าแล้ว — {0} = ลูกค้าทั่วไป", hk("customer.general") || "-")); else custRef.current?.focus(); return true;
       case "customer.general": setCustomer(null); backToSearch(); return true;
+      case "drugset.open": setSetOpen(true); return true;
+      case "label.edit": editLabel(L); return true;
+      case "label.print": printBillLabels(); return true;
+      case "label.last": if (lastSaleId) openLabels({ saleId: lastSaleId }); else message.info(tr("ยังไม่มีบิลที่ขายในหน้านี้")); return true;
+      case "display.open": display.open(); return true;
       case "member.new": if (bill.customer) message.info(tr("บิลนี้มีลูกค้าแล้ว")); else setSignupOpen(true); return true;
       case "points.redeem": if (quote?.loyalty?.eligible) focusEl("pos-redeem"); else message.info(bill.customer ? tr("ลูกค้านี้ไม่อยู่ในโปรแกรมแต้ม") : tr("ยังไม่ได้เลือกลูกค้า")); return true;
       case "points.open": if (bill.customer) setPointsOpen(true); else message.info(tr("ยังไม่ได้เลือกลูกค้า")); return true;
@@ -402,7 +453,10 @@ export default function PosPage() {
       case "shift.cash": if (shift.data) setShiftModal("cash"); return true;
       case "shift.close": if (shift.data) { form.resetFields(); setShiftModal("close"); } return true;
       // หน้าชำระ
-      case "pay.confirm": if (remain <= 0.004) checkout(); else message.warning(tr("รับเงินยังไม่ครบ")); return true;
+      case "pay.confirm":
+        if (controlMissing(quote?.control, ctl)) message.warning(tr("ยาควบคุม: กรอกช่องที่บังคับก่อน"));
+        else if (remain <= 0.004) checkout(); else message.warning(tr("รับเงินยังไม่ครบ"));
+        return true;
       case "pay.exact": setPays([{ method: "CASH", amount: totals?.total || 0 }]); return true;
       case "pay.cash100": cashAmount(100); return true;
       case "pay.cash500": cashAmount(500); return true;
@@ -440,7 +494,7 @@ export default function PosPage() {
       if (e.key === "Escape" && !typing) { e.preventDefault(); setHealthOpen(false); setPointsOpen(false); backToSearch(); }
       return;
     }
-    if (shiftModal || keysOpen || signupOpen || document.querySelector(".ant-modal-confirm")) return;
+    if (shiftModal || keysOpen || signupOpen || setOpen || labelEdit || document.querySelector(".ant-modal-confirm")) return;
     const scope = done ? "done" : paying ? "pay" : "main";
     const id = matchAction(e, scope, km.actions, km.map);
     if (!id) return;
@@ -485,6 +539,8 @@ export default function PosPage() {
           <div>
             <b>{l.name}</b> <Typography.Text type="secondary" style={{ fontSize: 12 }}>{l.code}</Typography.Text>
             {l.lotNo && <Tag style={{ marginLeft: 6 }}>{tr("ล็อต")} {l.lotNo}{l.expDate ? ` · ${l.expDate}` : ""}</Tag>}
+            {q?.drug?.legalClass && LEGAL_CLASS_TAG[q.drug.legalClass] && <Tag color={LEGAL_CLASS_TAG[q.drug.legalClass]} style={{ marginLeft: 6 }}>{q.drug.legalClassName || q.drug.legalClass}</Tag>}
+            {q?.drug && <div style={{ fontSize: 12, color: "#3a9b8b", cursor: "pointer" }} onClick={() => editLabel(l)}>🏷 {q.labelUsage || tr("(ยังไม่มีวิธีใช้ — กดเพื่อใส่)")}</div>}
             <div>
               {(q?.warnings || []).map((w: string) => <Tag key={w} color={w === "ขายต่ำกว่าทุน" ? "orange" : "gold"} icon={<WarningOutlined />}>{tr(w)}</Tag>)}
               {(q?.errors || []).map((w: string) => <Tag key={w} color="red">{w}</Tag>)}
@@ -544,7 +600,11 @@ export default function PosPage() {
           <Space wrap>
             <Badge count={held.data?.length || 0}><Button icon={<PauseCircleOutlined />} onClick={() => { held.reload(); setHeldOpen(true); }}>{withKey(tr("บิลที่พัก"), "held.open")}</Button></Badge>
             <Button icon={<ThunderboltOutlined />} onClick={() => setKeysOpen(true)}>{withKey(tr("ปุ่มลัด"), "help")}</Button>
+            <Button icon={<MedicineBoxOutlined />} onClick={() => setSetOpen(true)}>{withKey(tr("ชุดยา"), "drugset.open")}</Button>
+            <Button icon={<PrinterOutlined />} onClick={printBillLabels}>{withKey(tr("ฉลากยา"), "label.print")}</Button>
+            {eff.customer_display && <Button icon={<DesktopOutlined />} onClick={display.open}>{withKey(tr("จอลูกค้า"), "display.open")}</Button>}
             <Link href="/page/pos/sales"><Button icon={<UnorderedListOutlined />}>{tr("บิลขาย / กะ")}</Button></Link>
+            {can("control.report") && <Link href="/page/pos/controlled"><Button>{tr("บัญชียาควบคุม")}</Button></Link>}
             {can("pos.settings") && <Link href="/page/pos/settings"><Button icon={<SettingOutlined />}>{tr("ตั้งค่า")}</Button></Link>}
             <Button type="link" size="small" onClick={() => { localStorage.removeItem("pos.terminalId"); location.reload(); }}>{tr("เปลี่ยนเครื่อง")}</Button>
           </Space>
@@ -666,7 +726,8 @@ export default function PosPage() {
       </Modal>
 
       {/* ชำระเงิน */}
-      <Modal open={paying} onCancel={() => setPaying(false)} title={tr("รับชำระ {0} บาท", baht(totals?.total))} width={620} okText={tr("ยืนยันรับชำระ")} onOk={checkout} okButtonProps={{ disabled: remain > 0.004 }}>
+      <Modal open={paying} onCancel={() => setPaying(false)} title={tr("รับชำระ {0} บาท", baht(totals?.total))} width={620} okText={tr("ยืนยันรับชำระ")} onOk={checkout} okButtonProps={{ disabled: remain > 0.004 || controlMissing(quote?.control, ctl) }}>
+        <ControlForm control={quote?.control} lines={bill.lines} value={ctl} onChange={setCtl} />
         <Space wrap style={{ marginBottom: 8 }}>
           {methods.map((m: any) => (
             <Button key={m.code} tabIndex={-1} onClick={() => addMethod(m.code)}>{withKey(m.name, `pay.method:${m.code}`)}</Button>
@@ -698,6 +759,7 @@ export default function PosPage() {
       {/* หลังชำระ */}
       <Modal open={!!done} onCancel={() => { setDone(null); backToSearch(); }} title={tr("ชำระแล้ว")} footer={[
         <Button key="p" type="primary" icon={<PrinterOutlined />} onClick={() => { printReceipt(done.id); setDone(null); backToSearch(); }}>{withKey(tr("พิมพ์ใบเสร็จ"), "done.print")}</Button>,
+        ...(done?.hadDrugs ? [<Button key="l" onClick={() => openLabels({ saleId: done.id })}>{tr("พิมพ์ฉลากยา")}</Button>] : []),
         <Button key="c" onClick={() => { setDone(null); backToSearch(); }}>{withKey(tr("ไม่พิมพ์"), "done.skip")}</Button>,
       ]}>
         {done && (
@@ -723,6 +785,16 @@ export default function PosPage() {
         <KeymapSheet km={km} />
       </Modal>
       <KeymapEditor open={editKeys} onClose={() => setEditKeys(false)} mode="me" km={km} />
+
+      {/* ร้านยา */}
+      <DrugSetPicker api={api} open={setOpen} terminalId={terminalId} onClose={() => { setSetOpen(false); backToSearch(); }} onPick={addSet} />
+      <Modal open={!!labelEdit} title={tr("วิธีใช้บนฉลาก — {0}", labelEdit?.name || "")} okText={tr("บันทึก")} destroyOnClose
+        onCancel={() => { setLabelEdit(null); backToSearch(); }}
+        onOk={() => { if (labelEdit) setLine(labelEdit.key, { labelUsage: labelEdit.value.trim() || null }); setLabelEdit(null); backToSearch(); }}>
+        <Input.TextArea autoFocus rows={3} maxLength={500} value={labelEdit?.value} onChange={(e) => setLabelEdit((x) => (x ? { ...x, value: e.target.value } : x))}
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (labelEdit) setLine(labelEdit.key, { labelUsage: labelEdit.value.trim() || null }); setLabelEdit(null); backToSearch(); } }} />
+        <Typography.Text type="secondary" style={{ fontSize: 12 }}>{tr("Enter = บันทึก · Shift+Enter = ขึ้นบรรทัดใหม่ · ว่าง = ใช้วิธีใช้จากข้อมูลยา")}</Typography.Text>
+      </Modal>
 
       {/* สมาชิก */}
       <MemberSignup api={api} open={signupOpen} initial={custText} onClose={() => { setSignupOpen(false); backToSearch(); }}

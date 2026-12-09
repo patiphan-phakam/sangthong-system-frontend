@@ -11,6 +11,7 @@ import { PageCard } from "@/app/lib/pif/page-card";
 import { DOC_TOKEN_HELP, PAY_KIND, SEQ_RESET, SEQ_SCOPE } from "@/app/lib/pif/pos";
 import { KeymapEditor, KeymapSheet, useKeymap } from "@/app/lib/pif/pos-keys";
 import { LoyaltySettings } from "@/app/lib/pif/pos-member";
+import { ControlRulesSettings, DrugSetSettings, LabelSettings } from "@/app/lib/pif/pos-pharmacy";
 
 const PRESETS = [
   { label: "TV6912-00001", pattern: "TV{BB}{MM}-{SEQ:5}", scope: "branch", reset: "month" },
@@ -208,6 +209,18 @@ export default function PosSettingsPage() {
                 <KeymapEditor open={editKeys} onClose={() => setEditKeys(false)} mode="store" km={km} />
               </div>
             ),
+          },
+          {
+            key: "drugsets", label: tr("ชุดยา"),
+            children: <DrugSetSettings api={api} canEdit={can("drugset.manage")} />,
+          },
+          {
+            key: "labels", label: tr("ฉลากยา"),
+            children: <LabelSettings api={api} canEdit={can("pos.settings")} />,
+          },
+          {
+            key: "control", label: tr("ยาควบคุม"),
+            children: <ControlRulesSettings api={api} canEdit={can("pos.settings")} />,
           },
           {
             key: "loyalty", label: tr("แต้มสะสม"),
