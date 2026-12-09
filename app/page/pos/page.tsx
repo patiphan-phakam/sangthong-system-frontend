@@ -13,6 +13,7 @@ import { PageCard } from "@/app/lib/pif/page-card";
 import { baht, useTerminalId, VAT_MODE } from "@/app/lib/pif/pos";
 import { chordOf, isSoft, KeymapEditor, KeymapSheet, matchAction, niceChord, useKeymap } from "@/app/lib/pif/pos-keys";
 import { HealthDrawer, MemberSignup, PointsDrawer, pts } from "@/app/lib/pif/pos-member";
+import { TaxInvoiceModal } from "@/app/lib/pif/pos-tax";
 import { ControlForm, controlMissing, DrugSetPicker, LEGAL_CLASS_TAG, openLabels, useCustomerDisplay } from "@/app/lib/pif/pos-pharmacy";
 
 interface Unit { id: string; name: string; factor: number }
@@ -102,6 +103,7 @@ export default function PosPage() {
   const requote = () => patch((b) => ({ lines: [...b.lines] })); // คำนวณใหม่ (หลังแก้ข้อมูลสุขภาพ/แต้ม)
   // ---------- ร้านยา ----------
   const [setOpen, setSetOpen] = useState(false);
+  const [taxFor, setTaxFor] = useState<any>(null); // บิลที่จะออกใบกำกับภาษีเต็มรูป
   const [ctl, setCtl] = useState<any>({}); // ข้อมูลยาควบคุมของบิล (กรอกตอนชำระ)
   const [labelEdit, setLabelEdit] = useState<{ key: string; name: string; value: string } | null>(null);
   const display = useCustomerDisplay(terminalId);
@@ -315,12 +317,16 @@ export default function PosPage() {
   const startPay = (split: boolean) => {
     if (!totals) return;
     setCtl({});
-    setPays(split ? [{ method: "CASH", amount: null }, { method: "TRANSFER", amount: null }] : [{ method: "CASH", amount: totals.total }]);
+    setPays(split ? [{ method: "CASH", amount: null }, { method: "TRANSFER", amount: null }] : [{ method: "CASH", amount: quote?.cashPayable ?? totals.total }]);
     setSeller(username || "");
     setPaying(true);
   };
   const received = pays.reduce((s, p) => s + (Number(p.amount) || 0), 0);
-  const remain = Math.round(((totals?.total || 0) - received) * 100) / 100;
+  // ปัดเศษเงินสด (ค่าตั้ง cash_rounding): จ่ายเงินสดล้วน = รับตามยอดที่ปัด, มีช่องทางอื่น = ยอดเต็ม
+  const allCash = pays.length > 0 && pays.every((p) => methodOf(p.method)?.kind === "cash");
+  const payable = allCash && quote?.cashPayable !== undefined ? quote.cashPayable : totals?.total || 0;
+  const rounding = Math.round((payable - (totals?.total || 0)) * 100) / 100;
+  const remain = Math.round((payable - received) * 100) / 100;
   const checkout = async () => {
     const r = await run<any>(
       api.sales.post("/sales/checkout", {
@@ -349,7 +355,7 @@ export default function PosPage() {
   // ช่องทางชำระจากปุ่มลัด/ปุ่มบนจอ: แถวเดียวที่ยังไม่กรอกอ้างอิง = เปลี่ยนช่องทาง, ไม่งั้นเพิ่มแถวยอดที่เหลือ
   const addMethod = (code: string) => {
     const i = pays.length === 1 && !pays[0].ref ? 0 : pays.length;
-    setPays((p) => (i === 0 ? [{ method: code, amount: totals?.total ?? null }] : [...p, { method: code, amount: remain > 0 ? remain : null }]));
+    setPays((p) => (i === 0 ? [{ method: code, amount: (methodOf(code)?.kind === "cash" ? quote?.cashPayable : null) ?? totals?.total ?? null }] : [...p, { method: code, amount: remain > 0 ? remain : null }]));
     focusEl(`pay-amt-${i}`);
   };
   const cashAmount = (v: number) => {
@@ -461,7 +467,7 @@ export default function PosPage() {
         if (controlMissing(quote?.control, ctl)) message.warning(tr("ยาควบคุม: กรอกช่องที่บังคับก่อน"));
         else if (remain <= 0.004) checkout(); else message.warning(tr("รับเงินยังไม่ครบ"));
         return true;
-      case "pay.exact": setPays([{ method: "CASH", amount: totals?.total || 0 }]); return true;
+      case "pay.exact": setPays([{ method: "CASH", amount: quote?.cashPayable ?? totals?.total ?? 0 }]); return true;
       case "pay.cash100": cashAmount(100); return true;
       case "pay.cash500": cashAmount(500); return true;
       case "pay.cash1000": cashAmount(1000); return true;
@@ -498,7 +504,7 @@ export default function PosPage() {
       if (e.key === "Escape" && !typing) { e.preventDefault(); setHealthOpen(false); setPointsOpen(false); backToSearch(); }
       return;
     }
-    if (shiftModal || keysOpen || signupOpen || setOpen || labelEdit || document.querySelector(".ant-modal-confirm")) return;
+    if (shiftModal || keysOpen || signupOpen || setOpen || labelEdit || taxFor || document.querySelector(".ant-modal-confirm")) return;
     const scope = done ? "done" : paying ? "pay" : "main";
     const id = matchAction(e, scope, km.actions, km.map);
     if (!id) return;
@@ -751,6 +757,7 @@ export default function PosPage() {
           );
         })}
         <Descriptions size="small" column={1} bordered style={{ marginTop: 8 }}>
+          {rounding !== 0 && <Descriptions.Item label={tr("ปัดเศษเงินสด")}>{rounding > 0 ? "+" : ""}{baht(rounding)} → {tr("รับ {0}", baht(payable))}</Descriptions.Item>}
           <Descriptions.Item label={tr("รับมา")}>{baht(received)}</Descriptions.Item>
           <Descriptions.Item label={remain > 0 ? tr("ขาดอีก") : tr("เงินทอน")}><b style={{ fontSize: 22, color: remain > 0 ? "#cf1322" : "#389e0d" }}>{baht(Math.abs(remain))}</b></Descriptions.Item>
         </Descriptions>
@@ -764,12 +771,14 @@ export default function PosPage() {
       <Modal open={!!done} onCancel={() => { setDone(null); backToSearch(); }} title={tr("ชำระแล้ว")} footer={[
         <Button key="p" type="primary" icon={<PrinterOutlined />} onClick={() => { printReceipt(done.id); setDone(null); backToSearch(); }}>{withKey(tr("พิมพ์ใบเสร็จ"), "done.print")}</Button>,
         ...(done?.hadDrugs ? [<Button key="l" onClick={() => openLabels({ saleId: done.id })}>{tr("พิมพ์ฉลากยา")}</Button>] : []),
+        ...(done && done.vatMode !== "none" ? [<Button key="t" onClick={() => setTaxFor(done)}>{tr("ใบกำกับภาษีเต็มรูป")}</Button>] : []),
         <Button key="c" onClick={() => { setDone(null); backToSearch(); }}>{withKey(tr("ไม่พิมพ์"), "done.skip")}</Button>,
       ]}>
         {done && (
           <Descriptions column={1} size="small">
             <Descriptions.Item label={tr("เลขที่")}><b>{done.docNo}</b></Descriptions.Item>
             <Descriptions.Item label={tr("ยอด")}>{baht(done.total)}</Descriptions.Item>
+            {Number(done.rounding) !== 0 && <Descriptions.Item label={tr("ปัดเศษเงินสด")}>{baht(done.rounding)}</Descriptions.Item>}
             <Descriptions.Item label={tr("เงินทอน")}><b style={{ fontSize: 28, color: "#389e0d" }}>{baht(done.change)}</b></Descriptions.Item>
             {(Number(done.pointsEarned) > 0 || Number(done.pointsRedeemed) > 0) && <Descriptions.Item label={tr("แต้ม")}>{[Number(done.pointsEarned) > 0 && tr("ได้ {0}", pts(done.pointsEarned)), Number(done.pointsRedeemed) > 0 && tr("ใช้ {0}", pts(done.pointsRedeemed))].filter(Boolean).join(" · ")}</Descriptions.Item>}
           </Descriptions>
@@ -789,6 +798,8 @@ export default function PosPage() {
         <KeymapSheet km={km} />
       </Modal>
       <KeymapEditor open={editKeys} onClose={() => setEditKeys(false)} mode="me" km={km} />
+
+      <TaxInvoiceModal api={api} sale={taxFor} open={!!taxFor} onClose={() => { setTaxFor(null); backToSearch(); }} />
 
       {/* ร้านยา */}
       <DrugSetPicker api={api} open={setOpen} terminalId={terminalId} onClose={() => { setSetOpen(false); backToSearch(); }} onPick={addSet} />

@@ -7,6 +7,7 @@ import dayjs from "dayjs";
 import Link from "next/link";
 import { useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
+import { TaxInvoiceList } from "@/app/lib/pif/pos-tax";
 import { dateTime } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { baht, SaleStatusTag, VAT_MODE } from "@/app/lib/pif/pos";
@@ -132,8 +133,11 @@ export default function PosSalesPage() {
               <Descriptions.Item label={tr("VAT")}>{baht(open.vatAmount)}</Descriptions.Item>
               <Descriptions.Item label={tr("ยอดสุทธิ")}><b>{baht(open.total)}</b></Descriptions.Item>
               {open.payments.map((p: any) => <Descriptions.Item key={p.id} label={p.methodName}>{baht(p.amount)}{p.ref ? ` (${p.ref})` : ""}</Descriptions.Item>)}
+              {Number(open.rounding) !== 0 && <Descriptions.Item label={tr("ปัดเศษเงินสด")}>{baht(open.rounding)}</Descriptions.Item>}
               <Descriptions.Item label={tr("รับมา / ทอน")}>{baht(open.received)} / {baht(open.change)}</Descriptions.Item>
             </Descriptions>
+            <Typography.Title level={5} style={{ marginTop: 16 }}>{tr("ใบกำกับภาษีเต็มรูป")}</Typography.Title>
+            <TaxInvoiceList api={api} sale={open} canVoid={can("sale.void")} onChanged={async () => setOpen(await run(api.sales.get(`/sales/${open.id}`)))} />
           </>
         )}
       </Drawer>

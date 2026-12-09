@@ -75,7 +75,7 @@ function SeriesEditor({ api, setup, docType, onSaved }: any) {
 
 function SettingValue({ def, value, onChange, disabled }: any) {
   if (def.type === "bool") return <Switch checked={!!value} onChange={onChange} disabled={disabled} />;
-  if (def.type === "enum") return <Select style={{ width: 260 }} value={value} onChange={onChange} disabled={disabled} options={def.options} />;
+  if (def.type === "enum") return <Select style={{ width: 260 }} value={value} onChange={onChange} disabled={disabled} options={def.options.map((o: any) => ({ ...o, label: tr(o.label) }))} />;
   return <Input style={{ width: 200 }} defaultValue={value} disabled={disabled} onBlur={(e) => e.target.value !== value && onChange(e.target.value)} />;
 }
 
