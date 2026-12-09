@@ -30,8 +30,8 @@ export default function PosSalesPage() {
   const tName = (id: string) => setup.data?.terminals.find((t: any) => t.id === id)?.code || "";
   const [open, setOpen] = useState<any>(null);
   const [shiftOpen, setShiftOpen] = useState<any>(null);
-  const [retOpen, setRetOpen] = useState(false);
   const [multiTi, setMultiTi] = useState(false);
+  const [retOpen, setRetOpen] = useState(false);
 
   const show = async (id: string) => setOpen(await run(api.sales.get(`/sales/${id}`)));
   const voidSale = (s: any) => {

@@ -1,8 +1,8 @@
 "use client";
 // สมาชิกหน้าร้าน (service sales): สมัคร (ชื่อ + เบอร์), ข้อมูลสุขภาพ (แพ้ยา/โรคประจำตัว — เปิดดูลง log), แต้ม, ตั้งค่าโปรแกรม/กฎแต้ม
 import { tr } from "@/app/lib/pif/i18n";
-import { DeleteOutlined, MedicineBoxOutlined, PlusOutlined } from "@ant-design/icons";
-import { Alert, Button, Card, Col, Descriptions, Drawer, Empty, Form, Input, InputNumber, List, Modal, Row, Select, Space, Switch, Table, Tag, Typography, message } from "antd";
+import { DeleteOutlined, MedicineBoxOutlined, PlusOutlined, PrinterOutlined } from "@ant-design/icons";
+import { Alert, AutoComplete, Button, Card, Checkbox, Col, Descriptions, Drawer, Empty, Form, Input, InputNumber, List, Modal, Radio, Row, Select, Space, Switch, Table, Tag, Typography, message } from "antd";
 import { useEffect, useState } from "react";
 import { run, useLoad } from "@/app/lib/pif/api";
 import { dateTime } from "@/app/lib/pif/labels";
@@ -44,14 +44,36 @@ export function MemberSignup({ api, open, onClose, onDone, initial }: { api: any
 }
 
 // ---------- ข้อมูลสุขภาพ ----------
-const ListEdit = ({ name, label, extra }: { name: string; label: string; extra: { key: string; ph: string }[] }) => (
+// picker = รายการตัวยาจาก master-data: เลือกแล้วผูก ingredientId (เตือนแพ้ยาตรงตัวยา ไม่พึ่งชื่อ) — พิมพ์เองได้ (ผูกด้วยชื่อ)
+const ListEdit = ({ name, label, extra, picker }: { name: string; label: string; extra: { key: string; ph: string }[]; picker?: any[] }) => (
   <Form.List name={name}>
     {(fields, { add, remove }) => (
       <Card size="small" title={label} style={{ marginBottom: 12 }} extra={<Button size="small" icon={<PlusOutlined />} onClick={() => add({})}>{tr("เพิ่ม")}</Button>}>
         {!fields.length && <Typography.Text type="secondary">{tr("ไม่มี")}</Typography.Text>}
         {fields.map((f) => (
           <Row key={f.key} gutter={6} style={{ marginBottom: 6 }}>
-            <Col flex="auto"><Form.Item name={[f.name, "name"]} noStyle rules={[{ required: true }]}><Input placeholder={tr("ชื่อ")} /></Form.Item></Col>
+            <Col flex="auto">
+              {picker ? (
+                <Form.Item noStyle shouldUpdate>
+                  {(form) => {
+                    const linked = form.getFieldValue([name, f.name, "ingredientId"]);
+                    return (
+                      <>
+                        <Form.Item name={[f.name, "name"]} noStyle rules={[{ required: true }]}>
+                          <AutoComplete style={{ width: "100%" }} placeholder={tr("ชื่อยา / ตัวยาสามัญ")}
+                            options={picker.map((x: any) => ({ value: x.genericName, label: `${x.genericName}${x.nameTh ? ` (${x.nameTh})` : ""}`, id: x.id }))}
+                            filterOption={(input, o: any) => o.label.toLowerCase().includes(input.toLowerCase())}
+                            onSelect={(_: any, o: any) => form.setFieldValue([name, f.name, "ingredientId"], o.id)}
+                            onChange={() => linked && form.setFieldValue([name, f.name, "ingredientId"], null)} />
+                        </Form.Item>
+                        <Form.Item name={[f.name, "ingredientId"]} hidden><Input /></Form.Item>
+                        {linked && <Typography.Text type="success" style={{ fontSize: 11 }}>{tr("ผูกกับตัวยาในระบบ")}</Typography.Text>}
+                      </>
+                    );
+                  }}
+                </Form.Item>
+              ) : <Form.Item name={[f.name, "name"]} noStyle rules={[{ required: true }]}><Input placeholder={tr("ชื่อ")} /></Form.Item>}
+            </Col>
             {extra.map((x) => <Col key={x.key} span={8}><Form.Item name={[f.name, x.key]} noStyle><Input placeholder={x.ph} /></Form.Item></Col>)}
             <Col><Button type="text" danger icon={<DeleteOutlined />} onClick={() => remove(f.name)} /></Col>
           </Row>
@@ -61,37 +83,109 @@ const ListEdit = ({ name, label, extra }: { name: string; label: string; extra: 
   </Form.List>
 );
 
+// ---------- ความยินยอม (PDPA: ข้อมูลสุขภาพต้องได้รับความยินยอมโดยชัดแจ้งก่อนบันทึก) ----------
+const CONSENT_METHOD: Record<string, string> = { verbal: "ยินยอมด้วยวาจา (อ่านให้ฟัง)", signed: "ลงนามในแบบฟอร์ม" };
+
+// แบบฟอร์มให้ลูกค้าลงนาม — ส่งข้อมูลทาง sessionStorage (ไม่ใส่ชื่อลูกค้าใน URL)
+export const openConsentForm = (customer: { code: string; name: string } | null, consent: { version: number; text: string }) => {
+  sessionStorage.setItem("pos.consent", JSON.stringify({ customer, consent }));
+  window.open("/print/pos-consent", "_blank", "width=820,height=900");
+};
+
+function ConsentInput({ consent, method, setMethod, agreed, setAgreed }: { consent: any; method: string; setMethod: (v: string) => void; agreed: boolean; setAgreed: (v: boolean) => void }) {
+  return (
+    <Card size="small" title={tr("ขอความยินยอมจากลูกค้า (ฉบับที่ {0})", consent?.version ?? "-")} style={{ marginBottom: 12 }}>
+      <Typography.Paragraph style={{ whiteSpace: "pre-wrap", fontSize: 13, maxHeight: 180, overflow: "auto" }}>{consent?.text}</Typography.Paragraph>
+      <Radio.Group value={method} onChange={(e) => setMethod(e.target.value)} options={Object.entries(CONSENT_METHOD).map(([value, label]) => ({ value, label: tr(label) }))} />
+      <div style={{ marginTop: 8 }}><Checkbox checked={agreed} onChange={(e) => setAgreed(e.target.checked)}>{tr("แจ้งข้อความข้างต้นแล้ว และลูกค้ายินยอม")}</Checkbox></div>
+    </Card>
+  );
+}
+
 export function HealthDrawer({ api, customer, open, onClose, canEdit, onSaved }: { api: any; customer: { id: string; code: string; name: string } | null; open: boolean; onClose: () => void; canEdit: boolean; onSaved?: () => void }) {
   const h = useLoad<any>(() => (open && customer ? api.sales.get(`/members/${customer.id}/health`) : null), [open, customer?.id]);
+  const consent = useLoad<any>(() => (open ? api.sales.get("/health-consent") : null), [open]);
   const [editing, setEditing] = useState(false);
+  const [reconsent, setReconsent] = useState(false);
+  const [method, setMethod] = useState("verbal");
+  const [agreed, setAgreed] = useState(false);
   const [form] = Form.useForm();
-  useEffect(() => { if (!open) setEditing(false); }, [open]);
+  const ingredients = useLoad<any[]>(() => (editing ? api.master.get("/ref/active-ingredient") : null), [editing]);
+  useEffect(() => { if (!open) { setEditing(false); setReconsent(false); } setAgreed(false); setMethod("verbal"); }, [open, editing, reconsent]);
+  const d = h.data;
+  const C = consent.data;
+  const hasConsent = !!d?.consentAt;
+  const after = () => { setEditing(false); setReconsent(false); h.reload(); onSaved?.(); };
   const save = async () => {
     const v = await form.validateFields().catch(() => null);
     if (!v || !customer) return;
-    if (await run(api.sales.put(`/members/${customer.id}/health`, { allergies: v.allergies || [], conditions: v.conditions || [], note: v.note || null }), tr("บันทึกแล้ว"))) {
-      setEditing(false);
-      h.reload();
-      onSaved?.();
-    }
+    if (!hasConsent && !agreed) return message.warning(tr("ต้องได้รับความยินยอมจากลูกค้าก่อนบันทึก"));
+    const body: any = { allergies: v.allergies || [], conditions: v.conditions || [], note: v.note || null };
+    if (!hasConsent) body.consent = { method, version: C?.version };
+    if (await run(api.sales.put(`/members/${customer.id}/health`, body), tr("บันทึกแล้ว"))) after();
   };
-  const d = h.data;
+  const giveConsent = async () => {
+    if (!customer || !agreed) return message.warning(tr("ติ๊กยืนยันว่าลูกค้ายินยอมก่อน"));
+    if (await run(api.sales.post(`/members/${customer.id}/health/consent`, { method, version: C?.version }), tr("บันทึกความยินยอมแล้ว"))) after();
+  };
+  const withdraw = () => {
+    let reason = "";
+    Modal.confirm({
+      title: tr("ถอนความยินยอม — ลบข้อมูลสุขภาพ"),
+      content: (
+        <div>
+          <Typography.Paragraph>{tr("ประวัติแพ้ยา โรคประจำตัว และหมายเหตุของลูกค้ารายนี้จะถูกลบทันที (กู้คืนไม่ได้) ระบบจะไม่เตือนแพ้ยาอีกจนกว่าลูกค้าให้ความยินยอมและบันทึกใหม่")}</Typography.Paragraph>
+          <Input placeholder={tr("เหตุผล / หมายเหตุ (ไม่บังคับ)")} onChange={(e) => (reason = e.target.value)} />
+        </div>
+      ),
+      okText: tr("ถอนความยินยอมและลบข้อมูล"),
+      okButtonProps: { danger: true },
+      onOk: async () => { if (customer && (await run(api.sales.post(`/members/${customer.id}/health/withdraw`, { reason }), tr("ลบข้อมูลสุขภาพแล้ว")))) after(); },
+    });
+  };
   return (
-    <Drawer open={open} onClose={onClose} width={520} title={<span><MedicineBoxOutlined /> {tr("ข้อมูลสุขภาพ")} — {customer?.code} {customer?.name}</span>}
-      extra={canEdit && !editing && d && <Button type="primary" onClick={() => { form.setFieldsValue({ allergies: d.allergies, conditions: d.conditions, note: d.note }); setEditing(true); }}>{tr("แก้ไข")}</Button>}>
+    <Drawer open={open} onClose={onClose} width={560} title={<span><MedicineBoxOutlined /> {tr("ข้อมูลสุขภาพ")} — {customer?.code} {customer?.name}</span>}
+      extra={canEdit && !editing && !reconsent && d && <Button type="primary" onClick={() => { form.setFieldsValue({ allergies: d.allergies, conditions: d.conditions, note: d.note }); setEditing(true); }}>{hasConsent ? tr("แก้ไข") : tr("ขอความยินยอม + บันทึก")}</Button>}>
       <Alert type="warning" showIcon style={{ marginBottom: 12 }} message={tr("ข้อมูลอ่อนไหว — ทุกครั้งที่เปิดดูและแก้ไขถูกบันทึกชื่อผู้ใช้")} />
-      {editing ? (
+      {d && (
+        <Card size="small" style={{ marginBottom: 12 }}>
+          {hasConsent ? (
+            <Space direction="vertical" size={4} style={{ width: "100%" }}>
+              <span><Tag color="green">{tr("ยินยอมแล้ว")}</Tag>{dateTime(d.consentAt)} · {tr(CONSENT_METHOD[d.consentMethod] || d.consentMethod || "-")} · {tr("ฉบับที่ {0}", d.consentVersion ?? "-")} · {d.consentBy}</span>
+              {d.consentVersion != null && d.consentCurrentVersion > d.consentVersion && <Typography.Text type="warning" style={{ fontSize: 12 }}>{tr("ข้อความขอความยินยอมเปลี่ยนเป็นฉบับที่ {0} แล้ว — ขอความยินยอมใหม่ได้", d.consentCurrentVersion)}</Typography.Text>}
+              <Space wrap>
+                {C && <Button size="small" icon={<PrinterOutlined />} onClick={() => openConsentForm(customer, C)}>{tr("พิมพ์แบบฟอร์มให้ลงนาม")}</Button>}
+                {canEdit && !editing && !reconsent && <Button size="small" onClick={() => setReconsent(true)}>{tr("ขอความยินยอมใหม่")}</Button>}
+                {canEdit && !editing && <Button size="small" danger onClick={withdraw}>{tr("ถอนความยินยอม")}</Button>}
+              </Space>
+            </Space>
+          ) : (
+            <Space direction="vertical" size={4}>
+              <span><Tag>{tr("ยังไม่ได้รับความยินยอม")}</Tag>{d.withdrawnAt && <Typography.Text type="secondary" style={{ fontSize: 12 }}>{tr("ถอนความยินยอมเมื่อ {0} ({1})", dateTime(d.withdrawnAt), d.withdrawnBy)}</Typography.Text>}</span>
+              <Typography.Text type="secondary" style={{ fontSize: 12 }}>{tr("บันทึกแพ้ยา/โรคประจำตัวได้หลังลูกค้ายินยอม — กด \"ขอความยินยอม + บันทึก\"")}</Typography.Text>
+              {C && <Button size="small" icon={<PrinterOutlined />} onClick={() => openConsentForm(customer, C)}>{tr("พิมพ์แบบฟอร์มให้ลงนาม")}</Button>}
+            </Space>
+          )}
+        </Card>
+      )}
+      {reconsent ? (
+        <>
+          <ConsentInput consent={C} method={method} setMethod={setMethod} agreed={agreed} setAgreed={setAgreed} />
+          <Space><Button type="primary" onClick={giveConsent}>{tr("บันทึกความยินยอม")}</Button><Button onClick={() => setReconsent(false)}>{tr("ยกเลิก")}</Button></Space>
+        </>
+      ) : editing ? (
         <Form form={form} layout="vertical">
-          <ListEdit name="allergies" label={tr("แพ้ยา")} extra={[{ key: "reaction", ph: tr("อาการ") }]} />
+          {!hasConsent && <ConsentInput consent={C} method={method} setMethod={setMethod} agreed={agreed} setAgreed={setAgreed} />}
+          <ListEdit name="allergies" label={tr("แพ้ยา")} extra={[{ key: "reaction", ph: tr("อาการ") }]} picker={ingredients.data || []} />
           <ListEdit name="conditions" label={tr("โรคประจำตัว")} extra={[{ key: "note", ph: tr("หมายเหตุ") }]} />
           <Form.Item name="note" label={tr("หมายเหตุ")}><Input.TextArea rows={2} maxLength={1000} /></Form.Item>
-          <Typography.Paragraph type="secondary" style={{ fontSize: 12 }}>{tr("ระบบเตือนตอนขายเมื่อชื่อที่แพ้ (3 ตัวอักษรขึ้นไป) ตรงกับชื่อสินค้า/ชื่อตัวยาสามัญ")}</Typography.Paragraph>
-          <Space><Button type="primary" onClick={save}>{tr("บันทึก")}</Button><Button onClick={() => setEditing(false)}>{tr("ยกเลิก")}</Button></Space>
+          <Typography.Paragraph type="secondary" style={{ fontSize: 12 }}>{tr("ระบบเตือนตอนขายเมื่อตัวยาที่เลือกจากรายการตรงกับตัวยาในสินค้า หรือชื่อที่พิมพ์เอง (3 ตัวอักษรขึ้นไป) ตรงกับชื่อสินค้า/ชื่อตัวยาสามัญ")}</Typography.Paragraph>
+          <Space><Button type="primary" onClick={save} disabled={!hasConsent && !agreed}>{tr("บันทึก")}</Button><Button onClick={() => setEditing(false)}>{tr("ยกเลิก")}</Button></Space>
         </Form>
       ) : d ? (
         <>
           <Card size="small" title={tr("แพ้ยา")} style={{ marginBottom: 12 }}>
-            {d.allergies?.length ? d.allergies.map((a: any, i: number) => <Tag key={i} color="red" style={{ marginBottom: 4 }}>{a.name}{a.reaction ? ` — ${a.reaction}` : ""}</Tag>) : <Typography.Text type="secondary">{tr("ไม่มีประวัติ")}</Typography.Text>}
+            {d.allergies?.length ? d.allergies.map((a: any, i: number) => <Tag key={i} color="red" style={{ marginBottom: 4 }}>{a.name}{a.ingredientId ? " ✓" : ""}{a.reaction ? ` — ${a.reaction}` : ""}</Tag>) : <Typography.Text type="secondary">{tr("ไม่มีประวัติ")}</Typography.Text>}
           </Card>
           <Card size="small" title={tr("โรคประจำตัว")} style={{ marginBottom: 12 }}>
             {d.conditions?.length ? d.conditions.map((a: any, i: number) => <Tag key={i} color="orange" style={{ marginBottom: 4 }}>{a.name}{a.note ? ` — ${a.note}` : ""}</Tag>) : <Typography.Text type="secondary">{tr("ไม่มีประวัติ")}</Typography.Text>}
@@ -101,6 +195,26 @@ export function HealthDrawer({ api, customer, open, onClose, canEdit, onSaved }:
         </>
       ) : <Empty />}
     </Drawer>
+  );
+}
+
+// ตั้งค่า: ข้อความขอความยินยอม (แก้ = ฉบับใหม่)
+export function ConsentSettings({ api, canEdit }: { api: any; canEdit: boolean }) {
+  const c = useLoad<any>(() => (api.ready ? api.sales.get("/health-consent") : null), [api]);
+  const [text, setText] = useState("");
+  useEffect(() => { if (c.data) setText(c.data.text); }, [c.data]);
+  const save = async () => { if (await run(api.sales.put("/health-consent", { text }), tr("บันทึกแล้ว"))) c.reload(); };
+  return (
+    <div style={{ maxWidth: 760 }}>
+      <Alert type="warning" showIcon style={{ marginBottom: 12 }} message={tr("ข้อความเริ่มต้นร่างโดยผู้พัฒนา — ให้ร้าน/ผู้ดูแลข้อมูลส่วนบุคคลทวนก่อนใช้จริง")}
+        description={tr("ข้อมูลสุขภาพ (แพ้ยา/โรคประจำตัว) เป็นข้อมูลอ่อนไหว ต้องได้รับความยินยอมโดยชัดแจ้งก่อนบันทึก · แก้ข้อความ = ฉบับใหม่ ความยินยอมเดิมยังใช้ได้แต่จะแสดงว่าเป็นฉบับเก่า")} />
+      <Typography.Paragraph type="secondary">{tr("ฉบับที่ {0}", c.data?.version ?? "-")}{c.data?.updatedBy ? ` · ${tr("แก้ล่าสุด {0} โดย {1}", dateTime(c.data.updatedAt), c.data.updatedBy)}` : ""}</Typography.Paragraph>
+      <Input.TextArea rows={10} value={text} onChange={(e) => setText(e.target.value)} disabled={!canEdit} maxLength={5000} showCount />
+      <Space style={{ marginTop: 8 }}>
+        {canEdit && <Button type="primary" onClick={save} disabled={!c.data || text.trim() === c.data.text}>{tr("บันทึกเป็นฉบับใหม่")}</Button>}
+        {c.data && <Button icon={<PrinterOutlined />} onClick={() => openConsentForm(null, { version: c.data.version, text })}>{tr("ดูแบบฟอร์มให้ลงนาม")}</Button>}
+      </Space>
+    </div>
   );
 }
 
