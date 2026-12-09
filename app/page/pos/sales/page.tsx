@@ -7,7 +7,7 @@ import dayjs from "dayjs";
 import Link from "next/link";
 import { useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
-import { TaxInvoiceList } from "@/app/lib/pif/pos-tax";
+import { MultiTaxInvoiceModal, TaxInvoiceList } from "@/app/lib/pif/pos-tax";
 import { activeReturns, hasReturnable, openReturnPrint, ReturnList, ReturnModal } from "@/app/lib/pif/pos-return";
 import { dateTime } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
@@ -31,6 +31,7 @@ export default function PosSalesPage() {
   const [open, setOpen] = useState<any>(null);
   const [shiftOpen, setShiftOpen] = useState<any>(null);
   const [retOpen, setRetOpen] = useState(false);
+  const [multiTi, setMultiTi] = useState(false);
 
   const show = async (id: string) => setOpen(await run(api.sales.get(`/sales/${id}`)));
   const voidSale = (s: any) => {
@@ -56,7 +57,7 @@ export default function PosSalesPage() {
 
   return (
     <div>
-      <PageCard title={tr("บิลขายหน้าร้าน / กะ")} extra={<Link href="/page/pos"><Button type="primary">{tr("กลับหน้าขาย")}</Button></Link>}>
+      <PageCard title={tr("บิลขายหน้าร้าน / กะ")} extra={<Space><Button onClick={() => setMultiTi(true)}>{tr("ใบกำกับภาษีรวมหลายบิล")}</Button><Link href="/page/pos"><Button type="primary">{tr("กลับหน้าขาย")}</Button></Link></Space>}>
         <Tabs activeKey={tab} onChange={setTab} items={[{ key: "sales", label: tr("บิลขาย") }, { key: "shifts", label: tr("กะ") }]} />
         {tab === "sales" && (
           <>
@@ -100,6 +101,7 @@ export default function PosSalesPage() {
           />
         )}
       </PageCard>
+      <MultiTaxInvoiceModal api={api} open={multiTi} onClose={() => setMultiTi(false)} />
 
       <Drawer open={!!open} onClose={() => setOpen(null)} width={720} title={open ? `${open.docNo} ` : ""} extra={open && (
         <Space>
