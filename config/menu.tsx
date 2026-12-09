@@ -333,6 +333,8 @@ export const MenuSider = [
     children: [
       { key: `pos`, icon: <ShoppingCartOutlined />, label: tr("หน้าขาย (POS)"), roles: [groupRolesConfig.posSell, groupRolesConfig.admin] },
       { key: `pos/sales`, icon: <FileTextOutlined />, label: tr("บิลขาย / กะ"), roles: [groupRolesConfig.posSales, groupRolesConfig.admin] },
+      { key: `pos/reports`, icon: <FileTextOutlined />, label: tr("รายงานขายหน้าร้าน"), roles: [groupRolesConfig.posSales, groupRolesConfig.admin] },
+      { key: `pos/controlled`, icon: <SafetyOutlined />, label: tr("บัญชียาควบคุม"), roles: [groupRolesConfig.posSales, groupRolesConfig.admin] },
       { key: `pos/settings`, icon: <ControlOutlined />, label: tr("ตั้งค่าหน้าร้าน"), roles: [groupRolesConfig.posSettings, groupRolesConfig.admin] },
     ],
   },

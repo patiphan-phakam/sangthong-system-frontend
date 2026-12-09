@@ -138,7 +138,8 @@ export default function PosSalesPage() {
         )}
       </Drawer>
 
-      <Drawer open={!!shiftOpen} onClose={() => setShiftOpen(null)} width={520} title={tr("สรุปกะ")}>
+      <Drawer open={!!shiftOpen} onClose={() => setShiftOpen(null)} width={520} title={tr("สรุปกะ")}
+        extra={shiftOpen && <Button icon={<PrinterOutlined />} onClick={() => window.open(`/print/pos-shift/${shiftOpen.shift.id}`, "_blank", "width=420,height=700")}>{tr("พิมพ์รายงานกะ")}</Button>}>
         {shiftOpen && (
           <Descriptions size="small" column={1} bordered>
             <Descriptions.Item label={tr("เครื่อง")}>{tName(shiftOpen.shift.terminalId)}</Descriptions.Item>
