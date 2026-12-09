@@ -368,7 +368,11 @@ export default function PosPage() {
     let r;
     if (shiftModal === "open") r = await run(api.sales.post("/shifts/open", { terminalId, openingCash: v.openingCash || 0, templateId: v.templateId }), tr("เปิดกะแล้ว"));
     if (shiftModal === "cash") r = await run(api.sales.post(`/shifts/${shift.data.shift.id}/cash`, v), tr("บันทึกแล้ว"));
-    if (shiftModal === "close") r = await run(api.sales.post(`/shifts/${shift.data.shift.id}/close`, { counted: v.counted || {}, note: v.note }), tr("ปิดกะแล้ว"));
+    if (shiftModal === "close") {
+      const sid = shift.data.shift.id;
+      r = await run(api.sales.post(`/shifts/${sid}/close`, { counted: v.counted || {}, note: v.note }), tr("ปิดกะแล้ว"));
+      if (r) window.open(`/print/pos-shift/${sid}`, "_blank", "width=420,height=700"); // รายงานปิดกะ
+    }
     if (r) {
       setShiftModal(null);
       form.resetFields();
