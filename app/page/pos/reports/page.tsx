@@ -129,6 +129,7 @@ export default function PosReports() {
         <Col xs={12} md={4}><Card size="small"><Statistic title={tr("ส่วนลดรวม")} value={(t.discount ?? 0) + (t.pointsDiscount ?? 0)} precision={2} /></Card></Col>
         <Col xs={12} md={4}><Card size="small"><Statistic title={tr("บิลยกเลิก")} value={t.voided ?? 0} suffix={t.voidedTotal ? <span style={{ fontSize: 13 }}>({baht(t.voidedTotal)})</span> : null} /></Card></Col>
       </Row>
+      {t.returns?.count > 0 && <Alert type="warning" showIcon style={{ marginBottom: 8 }} message={tr("รับคืนสินค้า {0} ใบ คืนเงิน {1} บาท (ตามวันที่ออกใบคืน — ยังไม่หักในตาราง)", t.returns.count, baht(t.returns.total))} description={t.totalAfterReturns !== undefined ? tr("ยอดขายหลังหักคืน {0} บาท", baht(t.totalAfterReturns)) + (t.profitAfterReturns !== undefined ? ` · ${tr("กำไรขั้นต้นหลังหักคืน {0} บาท", baht(t.profitAfterReturns))}` : "") : undefined} />}
       {isMethod && <Alert type="info" showIcon style={{ marginBottom: 8 }} message={tr("ยอดตามช่องทางชำระ = เงินที่ตัดบิล (เงินสดไม่รวมเงินทอน) — กำไร/ทุนดูที่มุมมองอื่น")} />}
       {isProduct && <Alert type="info" showIcon style={{ marginBottom: 8 }} message={tr("ยอดรายสินค้า = หลังส่วนลดรายแถว ยังไม่หักส่วนลดท้ายบิล/แต้ม จึงอาจมากกว่ายอดขายรวมเล็กน้อย")} />}
       {isGroupOfProducts && <Typography.Paragraph type="secondary" style={{ fontSize: 12 }}>{groupBy === "category" ? tr("หมวด = หมวดหลักของประเภทที่เลือก (ไม่มีหมวดหลักใช้หมวดแรก) ตามข้อมูลสินค้าปัจจุบัน") : tr("ยี่ห้อตามข้อมูลสินค้าปัจจุบัน")}</Typography.Paragraph>}

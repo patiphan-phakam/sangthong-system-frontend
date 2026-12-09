@@ -1,9 +1,10 @@
 "use client";
 // จอลูกค้า (หน้าต่างที่ 2 ลากไปจอที่หันหาลูกค้า) — รับข้อมูลจากหน้าขายเครื่องเดียวกันผ่าน BroadcastChannel ไม่เรียก API เอง
-// ไม่แสดงข้อมูลสุขภาพ/ทุน/คำเตือนภายใน — แสดงแค่รายการ ยอด แต้ม และเงินทอน
+// ไม่แสดงข้อมูลสุขภาพ/ทุน/คำเตือนภายใน — แสดงแค่รายการ ยอด แต้ม เงินทอน และ QR พร้อมเพย์ตอนรับชำระ
 import { tr } from "@/app/lib/pif/i18n";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { QRCode } from "antd";
 import { baht } from "@/app/lib/pif/pos";
 import { displayChannel } from "@/app/lib/pif/pos-pharmacy";
 
@@ -28,6 +29,13 @@ export default function PosDisplay() {
           <div style={{ fontSize: 28 }}>{tr("รับเงิน {0} บาท", baht(s.done.received))}</div>
           <div style={{ ...big, color: "#389e0d" }}>{tr("ทอน {0}", baht(s.done.change))}</div>
           {s.done.pointsEarned > 0 && <div style={{ fontSize: 24 }}>{tr("ได้แต้ม +{0}", s.done.pointsEarned)}</div>}
+        </div>
+      ) : s?.qr ? (
+        // ตอนรับชำระด้วยพร้อมเพย์: QR ตามยอด
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
+          <div style={{ fontSize: 28 }}>{tr("สแกนจ่ายพร้อมเพย์")}</div>
+          <QRCode value={s.qr.payload} size={320} />
+          <div style={big}>{baht(s.qr.amount)}</div>
         </div>
       ) : (
         <>
