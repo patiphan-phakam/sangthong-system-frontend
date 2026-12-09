@@ -54,6 +54,7 @@ export default function PosReceipt() {
           {Number(s.exemptAmount) > 0 && <div className="row"><span>{tr("ยกเว้น VAT (E)")}</span><span>{baht(s.exemptAmount)}</span></div>}
         </>}
         <div className="row big"><span>{tr("ยอดสุทธิ")}</span><span>{baht(s.total)}</span></div>
+        {Number(s.rounding) !== 0 && <div className="row"><span>{tr("ปัดเศษ")}</span><span>{baht(s.rounding)}</span></div>}
         {s.payments.map((p: any) => <div key={p.id} className="row"><span>{p.methodName}{p.ref ? ` (${p.ref})` : ""}</span><span>{baht(p.amount)}</span></div>)}
         <div className="row"><span>{tr("รับเงิน")}</span><span>{baht(s.received)}</span></div>
         <div className="row"><span>{tr("เงินทอน")}</span><span>{baht(s.change)}</span></div>
