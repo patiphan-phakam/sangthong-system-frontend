@@ -1,5 +1,5 @@
 "use client";
-// บิลขายหน้าร้าน + กะ — ดูบิล พิมพ์ซ้ำ ยกเลิกบิล (สิทธิ์ sale.void: คืนสต๊อก + ออกใบยกเลิก) · พนักงานขายเห็นเฉพาะบิลของตัวเอง
+// บิลขายหน้าร้าน + กะ — ดูบิล พิมพ์ซ้ำ ยกเลิกบิล (สิทธิ์ sale.void: คืนสต๊อก + ออกใบยกเลิก), รับคืนบางรายการ (สิทธิ์ sale.return: ใบลดหนี้ + คืนเงิน) · พนักงานขายเห็นเฉพาะบิลของตัวเอง
 import { tr } from "@/app/lib/pif/i18n";
 import { PrinterOutlined } from "@ant-design/icons";
 import { Button, DatePicker, Descriptions, Drawer, Input, Modal, Segmented, Space, Table, Tabs, Tag, Typography } from "antd";
@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { TaxInvoiceList } from "@/app/lib/pif/pos-tax";
+import { hasReturnable, openReturnPrint, ReturnList, ReturnModal } from "@/app/lib/pif/pos-return";
 import { dateTime } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { baht, SaleStatusTag, VAT_MODE } from "@/app/lib/pif/pos";
@@ -29,6 +30,7 @@ export default function PosSalesPage() {
   const tName = (id: string) => setup.data?.terminals.find((t: any) => t.id === id)?.code || "";
   const [open, setOpen] = useState<any>(null);
   const [shiftOpen, setShiftOpen] = useState<any>(null);
+  const [retOpen, setRetOpen] = useState(false);
 
   const show = async (id: string) => setOpen(await run(api.sales.get(`/sales/${id}`)));
   const voidSale = (s: any) => {
@@ -78,7 +80,7 @@ export default function PosSalesPage() {
                 { title: tr("ชำระ"), dataIndex: "payments", render: (ps: any[]) => ps.map((p) => <Tag key={p.id}>{p.methodName} {baht(p.amount)}</Tag>) },
                 { title: tr("ยอด"), dataIndex: "total", align: "right", render: (v) => <b>{baht(v)}</b> },
                 { title: tr("พนักงาน"), dataIndex: "seller" },
-                { title: tr("สถานะ"), dataIndex: "status", render: (v) => <SaleStatusTag s={v} /> },
+                { title: tr("สถานะ"), dataIndex: "status", render: (v, s: any) => <><SaleStatusTag s={v} />{s.returns?.length > 0 && <Tag color="orange">{tr("คืน {0} บาท", baht(s.returns.reduce((a: number, r: any) => a + Number(r.total), 0)))}</Tag>}</> },
               ]}
             />
           </>
@@ -102,7 +104,8 @@ export default function PosSalesPage() {
       <Drawer open={!!open} onClose={() => setOpen(null)} width={720} title={open ? `${open.docNo} ` : ""} extra={open && (
         <Space>
           <Button icon={<PrinterOutlined />} onClick={() => window.open(`/print/pos-receipt/${open.id}`, "_blank", "width=420,height=700")}>{tr("พิมพ์ซ้ำ")}</Button>
-          {open.status === "paid" && can("sale.void") && <Button danger onClick={() => voidSale(open)}>{tr("ยกเลิกบิล")}</Button>}
+          {open.status === "paid" && can("sale.return") && hasReturnable(open) && <Button onClick={() => setRetOpen(true)}>{tr("รับคืนสินค้า")}</Button>}
+          {open.status === "paid" && can("sale.void") && !open.returns?.length && <Button danger onClick={() => voidSale(open)}>{tr("ยกเลิกบิล")}</Button>}
         </Space>
       )}>
         {open && (
@@ -138,9 +141,13 @@ export default function PosSalesPage() {
             </Descriptions>
             <Typography.Title level={5} style={{ marginTop: 16 }}>{tr("ใบกำกับภาษีเต็มรูป")}</Typography.Title>
             <TaxInvoiceList api={api} sale={open} canVoid={can("sale.void")} onChanged={async () => setOpen(await run(api.sales.get(`/sales/${open.id}`)))} />
+            <Typography.Title level={5} style={{ marginTop: 16 }}>{tr("รับคืนสินค้า / ใบลดหนี้")}</Typography.Title>
+            <ReturnList sale={open} />
           </>
         )}
       </Drawer>
+      {open && <ReturnModal api={api} sale={open} setup={setup.data} open={retOpen} onClose={() => setRetOpen(false)}
+        onDone={async (r) => { setRetOpen(false); openReturnPrint(r.id); setOpen(await run(api.sales.get(`/sales/${open.id}`))); list.reload(); }} />}
 
       <Drawer open={!!shiftOpen} onClose={() => setShiftOpen(null)} width={520} title={tr("สรุปกะ")}
         extra={shiftOpen && <Button icon={<PrinterOutlined />} onClick={() => window.open(`/print/pos-shift/${shiftOpen.shift.id}`, "_blank", "width=420,height=700")}>{tr("พิมพ์รายงานกะ")}</Button>}>
@@ -151,10 +158,11 @@ export default function PosSalesPage() {
             <Descriptions.Item label={tr("ปิด")}>{shiftOpen.shift.closedAt ? `${dateTime(shiftOpen.shift.closedAt)} · ${shiftOpen.shift.closedBy}` : "-"}</Descriptions.Item>
             <Descriptions.Item label={tr("บิล")}>{shiftOpen.bills} ({tr("ยกเลิก {0}", shiftOpen.voided)})</Descriptions.Item>
             <Descriptions.Item label={tr("ยอดขาย / VAT")}>{baht(shiftOpen.total)} / {baht(shiftOpen.vat)}</Descriptions.Item>
+            {shiftOpen.returns?.count > 0 && <Descriptions.Item label={tr("รับคืน / คืนเงิน")}>{tr("{0} ใบ · {1} บาท (VAT {2})", shiftOpen.returns.count, baht(shiftOpen.returns.total), baht(shiftOpen.returns.vat))}</Descriptions.Item>}
             {Object.entries(shiftOpen.byMethod).map(([k, v]: any) => (
-              <Descriptions.Item key={k} label={v.name}>{baht(v.amount)} ({tr("{0} รายการ", v.count)}){shiftOpen.shift.counted?.[k] !== undefined && k !== "CASH" ? ` · ${tr("นับได้")} ${baht(shiftOpen.shift.counted[k])}` : ""}</Descriptions.Item>
+              <Descriptions.Item key={k} label={v.name}>{baht(v.amount)} ({tr("{0} รายการ", v.count)}){v.refund ? ` · ${tr("หักคืนเงิน {0}", baht(v.refund))}` : ""}{shiftOpen.shift.counted?.[k] !== undefined && k !== "CASH" ? ` · ${tr("นับได้")} ${baht(shiftOpen.shift.counted[k])}` : ""}</Descriptions.Item>
             ))}
-            <Descriptions.Item label={tr("เงินสดที่ควรมี")}>{baht(shiftOpen.cash.expected)} ({tr("ตั้งต้น {0} + ขาย {1} + เข้า {2} − ออก {3}", baht(shiftOpen.cash.opening), baht(shiftOpen.cash.sales), baht(shiftOpen.cash.in), baht(shiftOpen.cash.out))})</Descriptions.Item>
+            <Descriptions.Item label={tr("เงินสดที่ควรมี")}>{baht(shiftOpen.cash.expected)} ({tr("ตั้งต้น {0} + ขาย {1} + เข้า {2} − ออก {3}", baht(shiftOpen.cash.opening), baht(shiftOpen.cash.sales), baht(shiftOpen.cash.in), baht(shiftOpen.cash.out))}{shiftOpen.cash.refund ? ` − ${tr("คืนเงิน {0}", baht(shiftOpen.cash.refund))}` : ""})</Descriptions.Item>
             {shiftOpen.shift.counted && <Descriptions.Item label={tr("เงินสดนับได้")}>{baht(shiftOpen.shift.counted.CASH)}</Descriptions.Item>}
             {shiftOpen.shift.diffTotal != null && <Descriptions.Item label={tr("ส่วนต่างรวม")}><b>{baht(shiftOpen.shift.diffTotal)}</b></Descriptions.Item>}
             {shiftOpen.shift.cash?.map((c: any) => <Descriptions.Item key={c.id} label={c.kind === "in" ? tr("เงินเข้า") : tr("เงินออก")}>{baht(c.amount)} · {c.reason} · {c.by}</Descriptions.Item>)}
