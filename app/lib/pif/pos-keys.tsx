@@ -50,6 +50,7 @@ export const ACTIONS: ActionDef[] = [
   { id: "bill.next", scope: "main", group: "บิล", label: "ไปบิลถัดไป", keys: ["Alt+PageDown"] },
   { id: "bill.close", scope: "main", group: "บิล", label: "ปิด/ล้างบิลนี้", keys: ["Alt+X"] },
   { id: "receipt.last", scope: "main", group: "บิล", label: "พิมพ์ใบเสร็จบิลล่าสุดซ้ำ", keys: ["Ctrl+P"] },
+  { id: "return.open", scope: "main", group: "บิล", label: "รับคืนสินค้า (ยิง/พิมพ์เลขที่บิล)", keys: ["Alt+J"] },
 
   { id: "shift.cash", scope: "main", group: "กะ", label: "นำเงินเข้า/ออก", keys: [] },
   { id: "shift.close", scope: "main", group: "กะ", label: "ปิดกะ", keys: [] },

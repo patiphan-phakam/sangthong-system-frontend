@@ -4,7 +4,7 @@
 import { tr } from "@/app/lib/pif/i18n";
 import { PrinterOutlined } from "@ant-design/icons";
 import { Alert, Button, Checkbox, Descriptions, Input, InputNumber, Modal, Select, Space, Table, Tag, Typography } from "antd";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { run } from "@/app/lib/pif/api";
 import { dateTime } from "@/app/lib/pif/labels";
 import { baht, TERMINAL_KEY } from "@/app/lib/pif/pos";
@@ -140,5 +140,44 @@ export function ReturnList({ sale }: { sale: any }) {
         { title: "", render: (_, r: any) => <Button size="small" icon={<PrinterOutlined />} onClick={() => openReturnPrint(r.id)} /> },
       ]}
     />
+  );
+}
+
+// รับคืนจากหน้าขาย: พิมพ์/ยิงเลขที่บิล → เปิดหน้าต่างรับคืน (เครื่องที่รับคืน = เครื่องนี้)
+export function ReturnFromPos({ api, setup, open, onClose, onDone }: { api: any; setup: any; open: boolean; onClose: () => void; onDone: (ret: any) => void }) {
+  const [docNo, setDocNo] = useState("");
+  const [sale, setSale] = useState<any>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const inputRef = useRef<any>(null);
+  useEffect(() => { if (open) { setDocNo(""); setSale(null); setErr(null); } }, [open]);
+  const find = async () => {
+    const no = docNo.trim().toUpperCase();
+    if (!no) return;
+    setBusy(true); setErr(null);
+    try {
+      const r = await api.sales.get("/sales", { params: { q: no, take: 20 } });
+      const hit = (r.data?.rows || []).find((s: any) => String(s.docNo || "").toUpperCase() === no);
+      if (!hit) setErr(tr("ไม่พบบิลเลขที่ {0}", no));
+      else if (hit.status !== "paid") setErr(tr("บิล {0} ยกเลิกไปแล้ว — รับคืนไม่ได้", no));
+      else {
+        const full = (await api.sales.get(`/sales/${hit.id}`)).data;
+        if (!hasReturnable(full)) setErr(tr("บิล {0} คืนครบทุกรายการแล้ว", no));
+        else setSale(full);
+      }
+    } catch (e: any) {
+      setErr(e?.response?.data?.message || String(e));
+    }
+    setBusy(false);
+  };
+  return (
+    <>
+      <Modal open={open && !sale} onCancel={onClose} title={tr("รับคืนสินค้า")} footer={null} destroyOnClose afterOpenChange={(o) => o && inputRef.current?.focus()}>
+        <Typography.Paragraph type="secondary">{tr("พิมพ์หรือยิงเลขที่บิล (ใบเสร็จ) ที่ลูกค้านำมาคืน")}</Typography.Paragraph>
+        <Input.Search ref={inputRef} enterButton={tr("ค้นบิล")} loading={busy} value={docNo} onChange={(e) => setDocNo(e.target.value)} onSearch={find} placeholder={tr("เลขที่บิล เช่น TV6912-00001")} />
+        {err && <Alert type="error" showIcon message={err} style={{ marginTop: 8 }} />}
+      </Modal>
+      {sale && <ReturnModal api={api} sale={sale} setup={setup} open={open && !!sale} onClose={onClose} onDone={onDone} />}
+    </>
   );
 }
