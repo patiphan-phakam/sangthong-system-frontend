@@ -8,6 +8,7 @@ import { useEffect } from "react";
 import { useLoad, usePif } from "@/app/lib/pif/api";
 import { dateTime } from "@/app/lib/pif/labels";
 import { baht, VAT_MODE } from "@/app/lib/pif/pos";
+import { Code128 } from "@/app/lib/pif/barcode";
 
 export default function PosReceipt() {
   const { id } = useParams() as { id: string };
@@ -60,6 +61,7 @@ export default function PosReceipt() {
         <div className="row"><span>{tr("เงินทอน")}</span><span>{baht(s.change)}</span></div>
         {s.customerCode && Number(s.pointsEarned) > 0 && <div className="row"><span>{tr("แต้มที่ได้ ({0})", s.customerCode)}</span><span>+{Number(s.pointsEarned).toLocaleString()}</span></div>}
         <hr />
+        {s.docNo && <div style={{ margin: "4px 0" }}><Code128 value={s.docNo} height={36} module={1.2} /></div>}
         <div className="c">{tr("ขอบคุณที่ใช้บริการ")}</div>
       </div>
     </div>
