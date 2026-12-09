@@ -8,7 +8,7 @@ import { useSession } from "next-auth/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import config from "@/config";
 
-export type ServiceName = "purchasing" | "inventory" | "finance" | "returns" | "master";
+export type ServiceName = "purchasing" | "inventory" | "finance" | "returns" | "master" | "sales";
 
 function errorText(e: any): string {
   const m = e?.response?.data?.message;
@@ -37,6 +37,7 @@ export function usePif() {
       finance: make("/svc/finance", token),
       returns: make("/svc/returns", token),
       master: make("/svc/master", token),
+      sales: make("/svc/sales", token),
       core: make(config.backendUrl, token),
       ready: !!token,
     }),
@@ -78,12 +79,12 @@ export function useLoad<T>(fn: () => Promise<{ data: T }> | null, deps: any[] = 
 // can("po.approve") = ทำขั้นนั้นได้ ; ใส่หลายขั้น = ได้อย่างน้อยหนึ่งขั้น
 export function usePerms(service: ServiceName) {
   const api = usePif();
-  const [me, setMe] = useState<{ roles: string[]; permissions: string[]; loaded: boolean }>({ roles: [], permissions: [], loaded: false });
+  const [me, setMe] = useState<{ username?: string; roles: string[]; permissions: string[]; loaded: boolean }>({ roles: [], permissions: [], loaded: false });
   useEffect(() => {
     if (!api.ready) return;
     api[service]
       .get("/me")
-      .then((r) => setMe({ roles: r.data.roles || [], permissions: r.data.permissions || [], loaded: true }))
+      .then((r) => setMe({ username: r.data.username, roles: r.data.roles || [], permissions: r.data.permissions || [], loaded: true }))
       .catch(() => setMe({ roles: [], permissions: [], loaded: true }));
   }, [api, service]);
   const can = useCallback((...keys: string[]) => keys.some((k) => me.permissions.includes(k)), [me]);

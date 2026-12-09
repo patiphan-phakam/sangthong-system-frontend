@@ -129,6 +129,11 @@ export const groupRolesConfig = {
   masterReference: "md-r",
   masterPins: "md-pin",
   masterAudit: "md-log",
+  // ขายหน้าร้าน (service sales)
+  pos: "pos",
+  posSell: "pos-sell",
+  posSales: "pos-bill",
+  posSettings: "pos-set",
 };
 
 export const MenuSider = [
@@ -318,6 +323,17 @@ export const MenuSider = [
       { key: `inventory/stock`, icon: <DatabaseOutlined />, label: tr("สต๊อก"), roles: [groupRolesConfig.inventoryStock, groupRolesConfig.admin] },
       { key: `inventory/barcodes`, icon: <BarcodeOutlined />, label: tr("บาร์โค้ด"), roles: [groupRolesConfig.inventoryBarcode, groupRolesConfig.admin] },
       { key: `inventory/locations`, icon: <EnvironmentOutlined />, label: tr("จุดวาง"), roles: [groupRolesConfig.inventoryLocation, groupRolesConfig.admin] },
+    ],
+  },
+  {
+    key: `pos-menu`, // กลุ่มเมนู (ห้ามซ้ำกับ key ของหน้า /page/pos)
+    icon: <ShoppingCartOutlined />,
+    label: tr("ขายหน้าร้าน"),
+    roles: [groupRolesConfig.pos, groupRolesConfig.admin],
+    children: [
+      { key: `pos`, icon: <ShoppingCartOutlined />, label: tr("หน้าขาย (POS)"), roles: [groupRolesConfig.posSell, groupRolesConfig.admin] },
+      { key: `pos/sales`, icon: <FileTextOutlined />, label: tr("บิลขาย / กะ"), roles: [groupRolesConfig.posSales, groupRolesConfig.admin] },
+      { key: `pos/settings`, icon: <ControlOutlined />, label: tr("ตั้งค่าหน้าร้าน"), roles: [groupRolesConfig.posSettings, groupRolesConfig.admin] },
     ],
   },
   {
