@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime } from "@/app/lib/pif/labels";
 import { PRODUCT_STATUS, useRefs } from "@/app/lib/pif/master";
+import { AuditHistory } from "@/app/lib/pif/audit-history";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { AddressesContacts, PartyFormFields } from "@/app/lib/pif/party";
 
@@ -140,6 +141,7 @@ export default function MasterCustomerPage() {
           { key: "general", label: tr("ข้อมูลทั่วไป"), children: <GeneralTab c={c} refs={refs} canEdit={canEdit} onSaved={reload} /> },
           { key: "address", label: tr("ที่อยู่ ({0}) & ผู้ติดต่อ ({1})", (c.party?.addresses || []).length, (c.party?.contacts || []).length), children: <AddressesContacts owner="customers" id={c.id} party={c.party || {}} canEdit={canEdit} onChanged={reload} /> },
           { key: "credit", label: tr("เครดิต & กลุ่ม"), children: <CreditTab c={c} refs={refs} canCredit={can("customer_credit.manage")} canEdit={canEdit} onSaved={reload} /> },
+          ...(can("audit.view") ? [{ key: "history", label: tr("ประวัติ"), children: <AuditHistory scope="CUSTOMER" scopeRef={c.id} reloadKey={c} /> }] : []),
         ]}
       />
     </PageCard>

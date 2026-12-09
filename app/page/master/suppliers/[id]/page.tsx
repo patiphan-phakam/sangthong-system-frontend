@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime } from "@/app/lib/pif/labels";
 import { fmtQty, MasterProductPicker, PRODUCT_STATUS, useRefs } from "@/app/lib/pif/master";
+import { AuditHistory } from "@/app/lib/pif/audit-history";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { AddressesContacts, PartyFormFields } from "@/app/lib/pif/party";
 import { SupplierFormFields, supplierBody } from "../supplier-form";
@@ -241,6 +242,7 @@ export default function MasterSupplierPage() {
           { key: "address", label: tr("ที่อยู่ ({0}) & ผู้ติดต่อ ({1})", (s.party?.addresses || []).length, (s.party?.contacts || []).length), children: <AddressesContacts owner="suppliers" id={s.id} party={s.party || {}} canEdit={canEdit} onChanged={reload} /> },
           { key: "bank", label: <>{tr("บัญชีธนาคาร")}{pending > 0 && <Tag color="orange" style={{ marginLeft: 6 }}>{pending}</Tag>}</>, children: <BankTab s={s} canRequest={can("supplier_bank.request")} canApprove={can("supplier_bank.approve")} onChanged={reload} /> },
           { key: "products", label: tr("สินค้าของผู้ขาย ({0})", (s.products || []).length), children: <ProductsTab s={s} canEdit={canEdit} onChanged={reload} /> },
+          ...(can("audit.view") ? [{ key: "history", label: tr("ประวัติ"), children: <AuditHistory scope="SUPPLIER" scopeRef={s.id} reloadKey={s} /> }] : []),
         ]}
       />
     </PageCard>

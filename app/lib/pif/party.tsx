@@ -31,12 +31,21 @@ export function PartyFormFields() {
   );
 }
 
+// อ่านพิกัดจากข้อความ/ลิงก์ Google Maps: "13.75, 100.50", ".../@13.75,100.50,17z", "?q=13.75,100.50", "!3d13.75!4d100.50"
+// (ลิงก์สั้น maps.app.goo.gl อ่านไม่ได้ — ต้องเปิดก่อน)
+export function parseLatLng(text: string): { lat: number; lng: number } | null {
+  const m = text.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/) || text.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+  if (!m) return null;
+  const lat = Number(m[1]), lng = Number(m[2]);
+  return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
+}
+
 // ฟอร์มที่อยู่ — วางพิกัดจาก Google Maps ("13.75, 100.50") ได้, ปุ่มใช้ตำแหน่งปัจจุบัน (GPS)
 export function AddressFormFields({ form }: { form: any }) {
   const pasteLatLng = (text: string) => {
-    const m = text.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+    const m = parseLatLng(text);
     if (!m) return false;
-    form.setFieldsValue({ lat: Number(m[1]), lng: Number(m[2]), geoSource: form.getFieldValue("geoSource") || "pin" });
+    form.setFieldsValue({ ...m, geoSource: form.getFieldValue("geoSource") || "pin" });
     return true;
   };
   const useGps = () => {
