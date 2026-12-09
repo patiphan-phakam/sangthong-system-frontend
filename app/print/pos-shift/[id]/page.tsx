@@ -46,14 +46,19 @@ export default function PosShiftReport() {
         <div className="row"><span>{tr("ส่วนลดท้ายบิล")}</span><span>{baht(s.discount)}</span></div>
         <div className="row"><span>VAT</span><span>{baht(s.vat)}</span></div>
         <div className="row big"><span>{tr("ยอดขายสุทธิ")}</span><span>{baht(s.total)}</span></div>
+        {s.returns?.count > 0 && <>
+          <div className="row"><span>{tr("รับคืน / คืนเงิน ({0} ใบ)", s.returns.count)}</span><span>−{baht(s.returns.total)}</span></div>
+          <div className="row"><span>{tr("ยอดหลังหักคืน")}</span><span>{baht(s.total - s.returns.total)}</span></div>
+        </>}
         <div className="hr" />
         <div><b>{tr("แยกช่องทางชำระ")}</b></div>
-        {Object.entries(s.byMethod).map(([k, v]: any) => <div className="row" key={k}><span>{v.name} ({v.count})</span><span>{baht(v.amount)}</span></div>)}
+        {Object.entries(s.byMethod).map(([k, v]: any) => <div className="row" key={k}><span>{v.name} ({v.count}){v.refund ? ` ${tr("หักคืน {0}", baht(v.refund))}` : ""}</span><span>{baht(v.amount)}</span></div>)}
         {!Object.keys(s.byMethod).length && <div>-</div>}
         <div className="hr" />
         <div><b>{tr("เงินสดในลิ้นชัก")}</b></div>
         <div className="row"><span>{tr("เงินทอนตั้งต้น")}</span><span>{baht(s.cash.opening)}</span></div>
         <div className="row"><span>{tr("ขายเงินสด")}</span><span>{baht(s.cash.sales)}</span></div>
+        {s.cash.refund > 0 && <div className="row"><span>{tr("คืนเงินสด (รับคืนสินค้า)")}</span><span>−{baht(s.cash.refund)}</span></div>}
         <div className="row"><span>{tr("เงินเข้า")}</span><span>{baht(s.cash.in)}</span></div>
         <div className="row"><span>{tr("เงินออก")}</span><span>{s.cash.out ? "−" : ""}{baht(s.cash.out)}</span></div>
         <div className="row"><b>{tr("เงินสดที่ควรมี")}</b><b>{baht(s.cash.expected)}</b></div>
