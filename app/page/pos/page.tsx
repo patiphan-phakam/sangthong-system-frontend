@@ -1,8 +1,9 @@
 "use client";
 // หน้าขายหน้าร้าน (POS) — service sales; สินค้า/ราคา/ลูกค้าจาก master-data; ชำระแล้วตัดสต๊อกที่ inventory (FEFO ตามค่าตั้ง)
-// ปุ่มลัด: F2 ลูกค้า · F3 ค้นสินค้า · F4 พักบิล · F7 แยกจ่าย · F8 เงินสดพอดี · F12 ชำระ · ยิงบาร์โค้ดได้ตลอด · "5*รหัส" = จำนวน 5
+// ใช้แป้นพิมพ์ล้วนได้: ปุ่มลัดตั้งได้รายคน (app/lib/pif/pos-keys.tsx, F1 = ดู/ตั้ง) · ยิงบาร์โค้ดได้ตลอด · "5*รหัส" = จำนวน 5
+// ↑↓ เลือกรายการ → Alt+Q/U/P/L แก้จำนวน/หน่วย/ราคา/ส่วนลด → Enter กลับช่องค้น · หน้าต่างเลือกหน่วย/บิลที่พัก กดเลข 1–9
 import { tr } from "@/app/lib/pif/i18n";
-import { DeleteOutlined, PauseCircleOutlined, PlusOutlined, PrinterOutlined, SettingOutlined, UnorderedListOutlined, UserOutlined, WalletOutlined, WarningOutlined } from "@ant-design/icons";
+import { DeleteOutlined, PauseCircleOutlined, PlusOutlined, PrinterOutlined, SettingOutlined, ThunderboltOutlined, UnorderedListOutlined, UserOutlined, WalletOutlined, WarningOutlined } from "@ant-design/icons";
 import { Alert, AutoComplete, Badge, Button, Card, Col, Descriptions, Drawer, Empty, Form, Input, InputNumber, List, Modal, Row, Select, Space, Table, Tabs, Tag, Tooltip, Typography, message } from "antd";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -10,6 +11,7 @@ import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { baht, useTerminalId, VAT_MODE } from "@/app/lib/pif/pos";
+import { chordOf, isSoft, KeymapEditor, KeymapSheet, matchAction, niceChord, useKeymap } from "@/app/lib/pif/pos-keys";
 
 interface Unit { id: string; name: string; factor: number }
 interface Line { key: string; productId: string; name: string; code: string; units: Unit[]; productUnitId: string; qty: number; unitPrice?: number | null; discountPerUnit: number; lotNo?: string | null; expDate?: string | null }
@@ -39,6 +41,19 @@ export default function PosPage() {
   const bill = bills.find((b) => b.key === active) || bills[0];
   const cur = bill.key; // บิลที่แสดงอยู่ (กัน active ไม่ตรงกับบิลใด หลัง hot reload)
   const patch = useCallback((p: Partial<Bill> | ((b: Bill) => Partial<Bill>)) => setBills((all) => all.map((b) => (b.key === cur ? { ...b, ...(typeof p === "function" ? p(b) : p) } : b))), [cur]);
+
+  // ---------- ปุ่มลัด / แป้นพิมพ์ ----------
+  const methods = useMemo(() => (setup.data?.paymentMethods || []).filter((m: any) => m.active), [setup.data]);
+  const km = useKeymap(methods, username);
+  const hk = (id: string) => (km.map[id]?.[0] ? niceChord(km.map[id][0]) : "");
+  const withKey = (label: string, id: string) => (hk(id) ? `${label} (${hk(id)})` : label);
+  const [keysOpen, setKeysOpen] = useState(false);
+  const [editKeys, setEditKeys] = useState(false);
+  const [sel, setSel] = useState<string | null>(null); // รายการที่เลือก (ด้วย ↑↓)
+  const selLine = bill.lines.find((l) => l.key === sel) || bill.lines[bill.lines.length - 1];
+  const focusEl = (id: string) => setTimeout(() => { const el = document.getElementById(id) as HTMLInputElement | null; el?.focus(); el?.select?.(); }, 0);
+  const backToSearch = () => setTimeout(() => searchRef.current?.focus(), 0);
+  const [lastSaleId, setLastSaleId] = useState<string | null>(null);
 
   // ---------- คำนวณราคา/ยอด (หน่วงเล็กน้อยหลังแก้) ----------
   const [quote, setQuote] = useState<any>(null);
@@ -81,11 +96,24 @@ export default function PosPage() {
   const [picking, setPicking] = useState<any>(null); // สินค้าที่ต้องเลือกหน่วย
   const addLine = (p: any, units: Unit[], unitId: string, qty: number, lot?: { lotNo?: string; exp?: string } | null) => {
     if (!units.length) return message.warning(tr("สินค้านี้ไม่มีหน่วยที่เปิดขาย"));
+    const key = newKey();
     patch((b) => {
       const same = b.lines.find((l) => l.productUnitId === unitId && (l.lotNo || null) === (lot?.lotNo || null) && l.unitPrice == null && !l.discountPerUnit);
-      if (same) return { lines: b.lines.map((l) => (l === same ? { ...l, qty: l.qty + qty } : l)) };
-      return { lines: [...b.lines, { key: newKey(), productId: p.id, name: p.nameTh, code: p.code, units, productUnitId: unitId, qty, discountPerUnit: 0, lotNo: lot?.lotNo || null, expDate: lot?.exp || null }] };
+      if (same) {
+        setSel(same.key);
+        return { lines: b.lines.map((l) => (l === same ? { ...l, qty: l.qty + qty } : l)) };
+      }
+      setSel(key);
+      return { lines: [...b.lines, { key, productId: p.id, name: p.nameTh, code: p.code, units, productUnitId: unitId, qty, discountPerUnit: 0, lotNo: lot?.lotNo || null, expDate: lot?.exp || null }] };
     });
+    backToSearch();
+  };
+  const setLine = (key: string, p: Partial<Line>) => patch((b) => ({ lines: b.lines.map((x) => (x.key === key ? { ...x, ...p } : x)) }));
+  const removeLine = (key: string) => {
+    const i = bill.lines.findIndex((l) => l.key === key);
+    const rest = bill.lines.filter((l) => l.key !== key);
+    setSel(rest[Math.min(i, rest.length - 1)]?.key || null);
+    patch({ lines: rest });
   };
   const lookup = async (raw: string) => {
     let text = raw.trim();
@@ -98,6 +126,7 @@ export default function PosPage() {
     }
     setTerm("");
     setOptions([]);
+    clearTimeout(suggest.current);
     // บาร์โค้ด (รวม GS1 ที่มีล็อต/วันหมดอายุ)
     const bc = await api.master.get(`/barcodes/${encodeURIComponent(text)}`).then((r) => r.data).catch(() => null);
     if (bc?.found) {
@@ -114,7 +143,9 @@ export default function PosPage() {
     setPicking({ list: rows, qty });
   };
   const suggest = useRef<any>(null);
+  const navRef = useRef(false); // กด ↑↓ เลือกรายการแนะนำอยู่ = Enter เลือกตัวนั้น; ไม่งั้น Enter = ค้น/ยิงตามที่พิมพ์
   const onType = (v: string) => {
+    navRef.current = false;
     setTerm(v);
     clearTimeout(suggest.current);
     const t = v.replace(/^\d+(?:\.\d+)?\s*\*\s*/, "").trim();
@@ -214,7 +245,6 @@ export default function PosPage() {
   const [pays, setPays] = useState<{ method: string; amount: number | null; ref?: string }[]>([]);
   const [seller, setSeller] = useState<string>("");
   const [done, setDone] = useState<any>(null);
-  const methods = (setup.data?.paymentMethods || []).filter((m: any) => m.active);
   const methodOf = (code: string) => methods.find((m: any) => m.code === code);
   const openPay = (split = false) => {
     if (!bill.lines.length) return message.info(tr("บิลว่าง"));
@@ -235,12 +265,27 @@ export default function PosPage() {
     );
     if (!r) return;
     setPaying(false);
+    setLastSaleId(r.id);
     resetActive();
     shift.reload();
     held.reload();
     if (eff.receipt_print === "auto") printReceipt(r.id);
     if (eff.receipt_print !== "off") setDone(r);
-    else message.success(tr("ชำระแล้ว {0} · ทอน {1}", r.docNo, baht(r.change)));
+    else {
+      message.success(tr("ชำระแล้ว {0} · ทอน {1}", r.docNo, baht(r.change)));
+      backToSearch();
+    }
+  };
+  // ช่องทางชำระจากปุ่มลัด/ปุ่มบนจอ: แถวเดียวที่ยังไม่กรอกอ้างอิง = เปลี่ยนช่องทาง, ไม่งั้นเพิ่มแถวยอดที่เหลือ
+  const addMethod = (code: string) => {
+    const i = pays.length === 1 && !pays[0].ref ? 0 : pays.length;
+    setPays((p) => (i === 0 ? [{ method: code, amount: totals?.total ?? null }] : [...p, { method: code, amount: remain > 0 ? remain : null }]));
+    focusEl(`pay-amt-${i}`);
+  };
+  const cashAmount = (v: number) => {
+    const i = pays.findIndex((p) => methodOf(p.method)?.kind === "cash");
+    if (i >= 0) setPays((all) => all.map((x, j) => (j === i ? { ...x, amount: v } : x)));
+    else setPays((all) => [...all, { method: "CASH", amount: v }]);
   };
   const printReceipt = (id: string) => window.open(`/print/pos-receipt/${id}`, "_blank", "width=420,height=700");
 
@@ -258,30 +303,125 @@ export default function PosPage() {
       setShiftModal(null);
       form.resetFields();
       shift.reload();
+      backToSearch();
     }
   };
 
-  // ---------- ปุ่มลัด ----------
+  // ---------- ตัวรับปุ่มลัด (ตัวเดียวทั้งหน้า) ----------
+  const levelRef = useRef<any>(null);
+  const moveBill = (d: number) => {
+    const i = bills.findIndex((b) => b.key === cur);
+    setActive(bills[(i + d + bills.length) % bills.length].key);
+    backToSearch();
+  };
+  const runAction = (id: string): boolean => {
+    const L = selLine;
+    switch (id) {
+      case "help": setKeysOpen(true); return true;
+      case "search.focus":
+        // อยู่ที่ช่องค้นอยู่แล้ว = ปิดรายการแนะนำ / ล้างคำค้น
+        if (document.activeElement === searchRef.current?.input) { if (options.length) setOptions([]); else setTerm(""); }
+        else searchRef.current?.focus();
+        return true;
+      case "customer.focus": if (bill.customer) message.info(tr("บิลนี้มีลูกค้าแล้ว — {0} = ลูกค้าทั่วไป", hk("customer.general") || "-")); else custRef.current?.focus(); return true;
+      case "customer.general": patch({ customer: null }); backToSearch(); return true;
+      case "priceLevel.focus": levelRef.current?.focus(); return true;
+      case "vat.cycle": {
+        const modes = Object.keys(VAT_MODE);
+        const now = bill.vatMode || eff.vat_mode;
+        const next = modes[(modes.indexOf(now) + 1) % modes.length];
+        patch({ vatMode: next });
+        message.info(`VAT: ${VAT_MODE[next as keyof typeof VAT_MODE]}`, 1);
+        return true;
+      }
+      case "bill.discount": focusEl("pos-bill-discount"); return true;
+      case "line.up":
+      case "line.down": {
+        if (!bill.lines.length) return false;
+        const i = bill.lines.findIndex((l) => l.key === L?.key);
+        const j = Math.max(0, Math.min(bill.lines.length - 1, i + (id === "line.up" ? -1 : 1)));
+        setSel(bill.lines[j].key);
+        setTimeout(() => document.querySelector(`[data-row-key="${bill.lines[j].key}"]`)?.scrollIntoView({ block: "nearest" }), 0);
+        return true;
+      }
+      case "line.qtyInc":
+      case "line.qtyDec":
+        if (!L) return false;
+        setLine(L.key, { qty: Math.max(1, L.qty + (id === "line.qtyInc" ? 1 : -1)) });
+        return true;
+      case "line.qty": case "line.unit": case "line.price": case "line.discount":
+        if (!L) return false;
+        setSel(L.key);
+        focusEl(`pl-${L.key}-${id.split(".")[1]}`);
+        return true;
+      case "line.delete": if (!L) return false; removeLine(L.key); return true;
+      case "pay": openPay(false); return true;
+      case "pay.split": openPay(true); return true;
+      case "bill.hold": holdBill(); return true;
+      case "held.open": held.reload(); setHeldOpen(true); return true;
+      case "bill.new": { const b = emptyBill(); setBills((all) => [...all, b]); setActive(b.key); backToSearch(); return true; }
+      case "bill.prev": moveBill(-1); return true;
+      case "bill.next": moveBill(1); return true;
+      case "bill.close":
+        if (!bill.lines.length) { resetActive(); return true; }
+        Modal.confirm({ title: tr("ล้างบิลนี้ ({0} รายการ)?", bill.lines.length), okText: tr("ล้างบิล"), okButtonProps: { danger: true }, autoFocusButton: "ok", onOk: () => { resetActive(); backToSearch(); }, onCancel: backToSearch });
+        return true;
+      case "receipt.last": if (lastSaleId) printReceipt(lastSaleId); else message.info(tr("ยังไม่มีบิลที่ขายในหน้านี้")); return true;
+      case "shift.cash": if (shift.data) setShiftModal("cash"); return true;
+      case "shift.close": if (shift.data) { form.resetFields(); setShiftModal("close"); } return true;
+      // หน้าชำระ
+      case "pay.confirm": if (remain <= 0.004) checkout(); else message.warning(tr("รับเงินยังไม่ครบ")); return true;
+      case "pay.exact": setPays([{ method: "CASH", amount: totals?.total || 0 }]); return true;
+      case "pay.cash100": cashAmount(100); return true;
+      case "pay.cash500": cashAmount(500); return true;
+      case "pay.cash1000": cashAmount(1000); return true;
+      // หลังชำระ
+      case "done.print": printReceipt(done.id); setDone(null); backToSearch(); return true;
+      case "done.skip": setDone(null); backToSearch(); return true;
+    }
+    if (id.startsWith("pay.method:")) { addMethod(id.slice(11)); return true; }
+    return false;
+  };
+  const handler = useRef<(e: KeyboardEvent) => void>();
+  handler.current = (e: KeyboardEvent) => {
+    if (e.isComposing || editKeys) return;
+    const t = e.target as HTMLElement;
+    const typing = !!t?.closest?.("input, textarea, [contenteditable=true]");
+    const digit = /^(Digit|Numpad)([1-9])$/.exec(e.code)?.[2];
+    // หน้าต่างย่อย: กดเลข 1–9 เลือก
+    if (picking) {
+      const opts = picking.product ? picking.units : picking.list;
+      if (digit && opts?.[Number(digit) - 1]) {
+        e.preventDefault();
+        const o = opts[Number(digit) - 1];
+        if (picking.product) { addLine(picking.product, picking.units, o.id, picking.qty); setPicking(null); }
+        else pickProduct(o, picking.qty);
+      }
+      return;
+    }
+    if (heldOpen) {
+      if (digit && !typing && held.data?.[Number(digit) - 1]) { e.preventDefault(); recall(held.data[Number(digit) - 1]); backToSearch(); }
+      return;
+    }
+    if (shiftModal || keysOpen || document.querySelector(".ant-modal-confirm")) return;
+    const scope = done ? "done" : paying ? "pay" : "main";
+    const id = matchAction(e, scope, km.actions, km.map);
+    if (!id) return;
+    // ปุ่ม "เบา" (↑ ↓ Del Num+ …): ไม่แย่งตอนพิมพ์อยู่ในช่อง — ยกเว้นช่องค้นสินค้าที่ว่างและไม่มีรายการแนะนำ
+    if (isSoft(chordOf(e)!) && typing) {
+      const inSearch = t === searchRef.current?.input;
+      if (!(scope === "main" && inSearch && !term && !options.length)) return;
+    }
+    if (runAction(id)) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
   useEffect(() => {
-    const h = (e: KeyboardEvent) => {
-      if (paying || shiftModal || picking) return;
-      if (e.key === "F2") { e.preventDefault(); custRef.current?.focus(); }
-      if (e.key === "F3") { e.preventDefault(); searchRef.current?.focus(); }
-      if (e.key === "F4") { e.preventDefault(); holdBill(); }
-      if (e.key === "F7") { e.preventDefault(); openPay(true); }
-      if (e.key === "F12") { e.preventDefault(); openPay(false); }
-    };
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  });
-  useEffect(() => {
-    if (!paying) return;
-    const h = (e: KeyboardEvent) => {
-      if (e.key === "F8") { e.preventDefault(); setPays([{ method: "CASH", amount: totals?.total || 0 }]); }
-    };
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [paying, totals]);
+    const h = (e: KeyboardEvent) => handler.current?.(e);
+    window.addEventListener("keydown", h, true);
+    return () => window.removeEventListener("keydown", h, true);
+  }, []);
 
   // ---------- หน้าจอ ----------
   if (setup.data && !terminal)
@@ -318,12 +458,12 @@ export default function PosPage() {
     },
     {
       title: tr("จำนวน"), width: 100,
-      render: (_: any, l: Line) => <InputNumber size="small" min={0.001} value={l.qty} style={{ width: 90 }} onChange={(v) => v && patch((b) => ({ lines: b.lines.map((x) => (x.key === l.key ? { ...x, qty: Number(v) } : x)) }))} />,
+      render: (_: any, l: Line) => <InputNumber id={`pl-${l.key}-qty`} size="small" min={0.001} value={l.qty} style={{ width: 90 }} onFocus={() => setSel(l.key)} onPressEnter={backToSearch} onChange={(v) => v && setLine(l.key, { qty: Number(v) })} />,
     },
     {
       title: tr("หน่วย"), width: 130,
       render: (_: any, l: Line) => (
-        <Select size="small" value={l.productUnitId} style={{ width: 120 }} options={l.units.map((u) => ({ value: u.id, label: u.name }))} onChange={(v) => patch((b) => ({ lines: b.lines.map((x) => (x.key === l.key ? { ...x, productUnitId: v, unitPrice: null } : x)) }))} />
+        <Select id={`pl-${l.key}-unit`} size="small" value={l.productUnitId} style={{ width: 120 }} onFocus={() => setSel(l.key)} options={l.units.map((u) => ({ value: u.id, label: u.name }))} onChange={(v) => { setLine(l.key, { productUnitId: v, unitPrice: null }); backToSearch(); }} />
       ),
     },
     {
@@ -332,18 +472,18 @@ export default function PosPage() {
         const q = qLine(i);
         return (
           <Tooltip title={q?.listPrice != null ? tr("ราคาระบบ {0} ({1})", baht(q.listPrice), q.priceSource || "") : tr("ยังไม่มีราคา — กรอกเอง")}>
-            <InputNumber size="small" min={0} step={1} style={{ width: 110, ...(l.unitPrice != null ? { background: "#fffbe6" } : {}) }} value={l.unitPrice ?? q?.unitPrice ?? null} placeholder={tr("ราคา")}
-              onChange={(v) => patch((b) => ({ lines: b.lines.map((x) => (x.key === l.key ? { ...x, unitPrice: v === null ? null : Number(v) } : x)) }))} />
+            <InputNumber id={`pl-${l.key}-price`} size="small" min={0} step={1} style={{ width: 110, ...(l.unitPrice != null ? { background: "#fffbe6" } : {}) }} value={l.unitPrice ?? q?.unitPrice ?? null} placeholder={tr("ราคา")}
+              onFocus={() => setSel(l.key)} onPressEnter={backToSearch} onChange={(v) => setLine(l.key, { unitPrice: v === null ? null : Number(v) })} />
           </Tooltip>
         );
       },
     },
     {
       title: tr("ลด/หน่วย"), width: 100, align: "right",
-      render: (_: any, l: Line) => <InputNumber size="small" min={0} style={{ width: 90 }} value={l.discountPerUnit || null} onChange={(v) => patch((b) => ({ lines: b.lines.map((x) => (x.key === l.key ? { ...x, discountPerUnit: Number(v) || 0 } : x)) }))} />,
+      render: (_: any, l: Line) => <InputNumber id={`pl-${l.key}-discount`} size="small" min={0} style={{ width: 90 }} value={l.discountPerUnit || null} onFocus={() => setSel(l.key)} onPressEnter={backToSearch} onChange={(v) => setLine(l.key, { discountPerUnit: Number(v) || 0 })} />,
     },
     { title: tr("รวม"), width: 110, align: "right", render: (_: any, __: Line, i: number) => <b>{qLine(i)?.lineTotal != null ? baht(qLine(i).lineTotal) : "-"}</b> },
-    { width: 40, render: (_: any, l: Line) => <Button size="small" type="text" danger icon={<DeleteOutlined />} onClick={() => patch((b) => ({ lines: b.lines.filter((x) => x.key !== l.key) }))} /> },
+    { width: 40, render: (_: any, l: Line) => <Button size="small" type="text" danger tabIndex={-1} icon={<DeleteOutlined />} onClick={() => removeLine(l.key)} /> },
   ];
 
   return (
@@ -365,7 +505,8 @@ export default function PosPage() {
             )}
           </Space>
           <Space wrap>
-            <Badge count={held.data?.length || 0}><Button icon={<PauseCircleOutlined />} onClick={() => { held.reload(); setHeldOpen(true); }}>{tr("บิลที่พัก")}</Button></Badge>
+            <Badge count={held.data?.length || 0}><Button icon={<PauseCircleOutlined />} onClick={() => { held.reload(); setHeldOpen(true); }}>{withKey(tr("บิลที่พัก"), "held.open")}</Button></Badge>
+            <Button icon={<ThunderboltOutlined />} onClick={() => setKeysOpen(true)}>{withKey(tr("ปุ่มลัด"), "help")}</Button>
             <Link href="/page/pos/sales"><Button icon={<UnorderedListOutlined />}>{tr("บิลขาย / กะ")}</Button></Link>
             {can("pos.settings") && <Link href="/page/pos/settings"><Button icon={<SettingOutlined />}>{tr("ตั้งค่า")}</Button></Link>}
             <Button type="link" size="small" onClick={() => { localStorage.removeItem("pos.terminalId"); location.reload(); }}>{tr("เปลี่ยนเครื่อง")}</Button>
@@ -392,40 +533,43 @@ export default function PosPage() {
               value={term}
               options={options}
               filterOption={false}
+              defaultActiveFirstOption={false}
               onSearch={onType}
               onSelect={(_: any, o: any) => { const m = term.match(/^(\d+(?:\.\d+)?)\s*\*/); setTerm(""); setOptions([]); pickProduct(o.product, m ? Number(m[1]) : 1); }}
             >
-              <Input ref={searchRef} size="large" autoFocus allowClear placeholder={tr("ยิงบาร์โค้ด / พิมพ์ชื่อ ชื่อสามัญ รหัส แล้ว Enter — \"5*รหัส\" = 5 ชิ้น (F3)")} onPressEnter={(e) => { if (!options.length) lookup((e.target as HTMLInputElement).value); }} />
+              <Input ref={searchRef} size="large" autoFocus allowClear placeholder={withKey(tr("ยิงบาร์โค้ด / พิมพ์ชื่อ ชื่อสามัญ รหัส แล้ว Enter — \"5*รหัส\" = 5 ชิ้น"), "search.focus")} onKeyDown={(e) => { if ((e.key === "ArrowDown" || e.key === "ArrowUp") && options.length) navRef.current = true; }}
+                onPressEnter={(e) => { if (!navRef.current || !options.length) { setOptions([]); lookup((e.target as HTMLInputElement).value); } navRef.current = false; }} />
             </AutoComplete>
-            <Table size="small" rowKey="key" pagination={false} dataSource={bill.lines} columns={columns} locale={{ emptyText: <Empty description={tr("ยังไม่มีรายการ — ยิงบาร์โค้ดหรือค้นชื่อสินค้า")} /> }} scroll={{ y: 460 }} />
+            <Table size="small" rowKey="key" pagination={false} dataSource={bill.lines} columns={columns}
+              onRow={(l: Line) => ({ onClick: () => setSel(l.key), style: l.key === selLine?.key ? { background: "#e6f4ff", boxShadow: "inset 3px 0 0 #1677ff" } : undefined })} locale={{ emptyText: <Empty description={tr("ยังไม่มีรายการ — ยิงบาร์โค้ดหรือค้นชื่อสินค้า")} /> }} scroll={{ y: 460 }} />
           </Card>
         </Col>
         <Col xs={24} lg={7}>
           <Card size="small">
             <Form layout="vertical" size="small">
-              <Form.Item label={<span><UserOutlined /> {tr("ลูกค้า (F2)")}</span>} style={{ marginBottom: 8 }}>
+              <Form.Item label={<span><UserOutlined /> {withKey(tr("ลูกค้า"), "customer.focus")}</span>} style={{ marginBottom: 8 }}>
                 {bill.customer ? (
-                  <Space><Tag color="purple">{bill.customer.code} {bill.customer.name}</Tag><Button size="small" type="link" onClick={() => patch({ customer: null })}>{tr("ลูกค้าทั่วไป")}</Button></Space>
+                  <Space><Tag color="purple">{bill.customer.code} {bill.customer.name}</Tag><Button size="small" type="link" onClick={() => patch({ customer: null })}>{withKey(tr("ลูกค้าทั่วไป"), "customer.general")}</Button></Space>
                 ) : (
-                  <AutoComplete style={{ width: "100%" }} filterOption={false} options={custOpts} onSearch={searchCustomer} onSelect={(_: any, o: any) => { patch({ customer: { id: o.c.id, code: o.c.code, name: o.c.displayName } }); setCustOpts([]); }}>
+                  <AutoComplete style={{ width: "100%" }} filterOption={false} options={custOpts} onSearch={searchCustomer} onSelect={(_: any, o: any) => { patch({ customer: { id: o.c.id, code: o.c.code, name: o.c.displayName } }); setCustOpts([]); backToSearch(); }}>
                     <Input ref={custRef} placeholder={tr("ลูกค้าทั่วไป — ค้นชื่อ / เบอร์ / รหัส")} allowClear />
                   </AutoComplete>
                 )}
               </Form.Item>
               <Row gutter={6}>
                 <Col span={12}>
-                  <Form.Item label={tr("ระดับราคา")} style={{ marginBottom: 8 }}>
-                    <Select allowClear placeholder={quote?.priceLevel || tr("ตามช่องทาง")} value={bill.priceLevel || undefined} onChange={(v) => patch({ priceLevel: v || null })} options={(levels.data || []).filter((x: any) => x.active !== false).map((x: any) => ({ value: x.code, label: x.name }))} />
+                  <Form.Item label={withKey(tr("ระดับราคา"), "priceLevel.focus")} style={{ marginBottom: 8 }}>
+                    <Select ref={levelRef} allowClear placeholder={quote?.priceLevel || tr("ตามช่องทาง")} value={bill.priceLevel || undefined} onChange={(v) => { patch({ priceLevel: v || null }); backToSearch(); }} options={(levels.data || []).filter((x: any) => x.active !== false).map((x: any) => ({ value: x.code, label: x.name }))} />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item label={tr("VAT")} style={{ marginBottom: 8 }}>
+                  <Form.Item label={withKey(tr("VAT"), "vat.cycle")} style={{ marginBottom: 8 }}>
                     <Select value={bill.vatMode || eff.vat_mode} onChange={(v) => patch({ vatMode: v })} options={Object.entries(VAT_MODE).map(([value, label]) => ({ value, label }))} />
                   </Form.Item>
                 </Col>
               </Row>
-              <Form.Item label={tr("ส่วนลดท้ายบิล (บาท)")} style={{ marginBottom: 8 }}>
-                <InputNumber min={0} style={{ width: "100%" }} value={bill.billDiscount || null} onChange={(v) => patch({ billDiscount: Number(v) || 0 })} />
+              <Form.Item label={withKey(tr("ส่วนลดท้ายบิล (บาท)"), "bill.discount")} style={{ marginBottom: 8 }}>
+                <InputNumber id="pos-bill-discount" min={0} onPressEnter={backToSearch} style={{ width: "100%" }} value={bill.billDiscount || null} onChange={(v) => patch({ billDiscount: Number(v) || 0 })} />
               </Form.Item>
             </Form>
             {quote?.error && <Alert type="error" showIcon message={quote.error} style={{ marginBottom: 8 }} />}
@@ -438,10 +582,10 @@ export default function PosPage() {
             </Descriptions>
             <div style={{ textAlign: "right", fontSize: 34, fontWeight: 700, margin: "10px 0", color: "#1677ff" }}>{quoting ? "…" : baht(totals?.total)}</div>
             <Space direction="vertical" style={{ width: "100%" }}>
-              <Button type="primary" size="large" block icon={<WalletOutlined />} disabled={!bill.lines.length || hasError || needShift} onClick={() => openPay(false)}>{tr("ชำระเงิน (F12)")}</Button>
+              <Button type="primary" size="large" block icon={<WalletOutlined />} disabled={!bill.lines.length || hasError || needShift} onClick={() => openPay(false)}>{withKey(tr("ชำระเงิน"), "pay")}</Button>
               <Space style={{ width: "100%" }}>
-                <Button block onClick={() => openPay(true)} disabled={!bill.lines.length || hasError || needShift}>{tr("แยกจ่าย (F7)")}</Button>
-                <Button block icon={<PauseCircleOutlined />} onClick={holdBill} disabled={!bill.lines.length}>{tr("พักบิล (F4)")}</Button>
+                <Button block onClick={() => openPay(true)} disabled={!bill.lines.length || hasError || needShift}>{withKey(tr("แยกจ่าย"), "pay.split")}</Button>
+                <Button block icon={<PauseCircleOutlined />} onClick={holdBill} disabled={!bill.lines.length}>{withKey(tr("พักบิล"), "bill.hold")}</Button>
               </Space>
             </Space>
           </Card>
@@ -449,17 +593,17 @@ export default function PosPage() {
       </Row>
 
       {/* เลือกสินค้า/หน่วย */}
-      <Modal open={!!picking} onCancel={() => setPicking(null)} footer={null} title={picking?.product ? picking.product.nameTh : tr("เลือกสินค้า")} width={640}>
+      <Modal open={!!picking} onCancel={() => { setPicking(null); backToSearch(); }} footer={<Typography.Text type="secondary">{tr("กดเลข 1–9 เลือก · Esc ปิด")}</Typography.Text>} title={picking?.product ? picking.product.nameTh : tr("เลือกสินค้า")} width={640}>
         {picking?.product ? (
           <Space wrap>
-            {picking.units.map((u: Unit) => (
-              <Button key={u.id} size="large" onClick={() => { addLine(picking.product, picking.units, u.id, picking.qty); setPicking(null); }}>{picking.qty} {u.name}{u.factor > 1 ? ` (×${u.factor})` : ""}</Button>
+            {picking.units.map((u: Unit, i: number) => (
+              <Button key={u.id} size="large" autoFocus={i === 0} onClick={() => { addLine(picking.product, picking.units, u.id, picking.qty); setPicking(null); }}>{i < 9 && <Tag>{i + 1}</Tag>}{picking.qty} {u.name}{u.factor > 1 ? ` (×${u.factor})` : ""}</Button>
             ))}
           </Space>
         ) : (
-          <List dataSource={picking?.list || []} renderItem={(p: any) => (
-            <List.Item actions={[<Button key="a" icon={<PlusOutlined />} onClick={() => pickProduct(p, picking.qty)}>{tr("เลือก")}</Button>]}>
-              <List.Item.Meta title={p.nameTh} description={`${p.code} · ${unitsOf(p.units).map((u) => u.name).join(" · ")}`} />
+          <List dataSource={picking?.list || []} renderItem={(p: any, i: number) => (
+            <List.Item actions={[<Button key="a" autoFocus={i === 0} icon={<PlusOutlined />} onClick={() => pickProduct(p, picking.qty)}>{tr("เลือก")}</Button>]}>
+              <List.Item.Meta title={<span>{i < 9 && <Tag>{i + 1}</Tag>}{p.nameTh}</span>} description={`${p.code} · ${unitsOf(p.units).map((u) => u.name).join(" · ")}`} />
             </List.Item>
           )} />
         )}
@@ -469,7 +613,7 @@ export default function PosPage() {
       <Modal open={paying} onCancel={() => setPaying(false)} title={tr("รับชำระ {0} บาท", baht(totals?.total))} width={620} okText={tr("ยืนยันรับชำระ")} onOk={checkout} okButtonProps={{ disabled: remain > 0.004 }}>
         <Space wrap style={{ marginBottom: 8 }}>
           {methods.map((m: any) => (
-            <Button key={m.code} onClick={() => setPays((p) => (p.length === 1 && !p[0].ref ? [{ method: m.code, amount: totals?.total }] : [...p, { method: m.code, amount: remain > 0 ? remain : null }]))}>{m.name}</Button>
+            <Button key={m.code} tabIndex={-1} onClick={() => addMethod(m.code)}>{withKey(m.name, `pay.method:${m.code}`)}</Button>
           ))}
         </Space>
         {pays.map((p, i) => {
@@ -477,7 +621,7 @@ export default function PosPage() {
           return (
             <Row key={i} gutter={6} style={{ marginBottom: 6 }} align="middle">
               <Col span={7}><Select style={{ width: "100%" }} value={p.method} options={methods.map((x: any) => ({ value: x.code, label: x.name }))} onChange={(v) => setPays((all) => all.map((x, j) => (j === i ? { ...x, method: v } : x)))} /></Col>
-              <Col span={7}><InputNumber autoFocus={i === 0} min={0} style={{ width: "100%" }} value={p.amount} onChange={(v) => setPays((all) => all.map((x, j) => (j === i ? { ...x, amount: v as number } : x)))} /></Col>
+              <Col span={7}><InputNumber id={`pay-amt-${i}`} autoFocus={i === 0} min={0} style={{ width: "100%" }} value={p.amount} onPressEnter={() => (remain <= 0.004 ? checkout() : focusEl(`pay-amt-${i + 1}`))} onChange={(v) => setPays((all) => all.map((x, j) => (j === i ? { ...x, amount: v as number } : x)))} /></Col>
               <Col span={8}>{m?.needsRef || m?.kind !== "cash" ? <Input placeholder={m?.needsRef ? tr("เลขอ้างอิง (ต้องกรอก)") : tr("เลขอ้างอิง")} value={p.ref} status={m?.needsRef && !p.ref ? "warning" : undefined} onChange={(e) => setPays((all) => all.map((x, j) => (j === i ? { ...x, ref: e.target.value } : x)))} /> : (
                 <Space size={2}>{[100, 500, 1000].map((v) => <Button key={v} size="small" onClick={() => setPays((all) => all.map((x, j) => (j === i ? { ...x, amount: v } : x)))}>{v}</Button>)}</Space>
               )}</Col>
@@ -492,13 +636,13 @@ export default function PosPage() {
         <Form.Item label={tr("พนักงานขาย")} style={{ marginTop: 8, marginBottom: 0 }}>
           <Input value={seller} onChange={(e) => setSeller(e.target.value)} />
         </Form.Item>
-        <Typography.Text type="secondary" style={{ fontSize: 12 }}>{tr("F8 = เงินสดพอดียอด · รับเกินยอดได้เฉพาะเงินสด (ทอน)")}</Typography.Text>
+        <Typography.Text type="secondary" style={{ fontSize: 12 }}>{[hk("pay.exact") && tr("{0} = เงินสดพอดียอด", hk("pay.exact")), hk("pay.confirm") && tr("{0} หรือ Enter ในช่องเงิน = ยืนยัน", hk("pay.confirm")), tr("รับเกินยอดได้เฉพาะเงินสด (ทอน)")].filter(Boolean).join(" · ")}</Typography.Text>
       </Modal>
 
       {/* หลังชำระ */}
-      <Modal open={!!done} onCancel={() => setDone(null)} title={tr("ชำระแล้ว")} footer={[
-        <Button key="p" type="primary" icon={<PrinterOutlined />} onClick={() => { printReceipt(done.id); setDone(null); searchRef.current?.focus(); }}>{tr("พิมพ์ใบเสร็จ")}</Button>,
-        <Button key="c" onClick={() => { setDone(null); searchRef.current?.focus(); }}>{tr("ไม่พิมพ์")}</Button>,
+      <Modal open={!!done} onCancel={() => { setDone(null); backToSearch(); }} title={tr("ชำระแล้ว")} footer={[
+        <Button key="p" type="primary" icon={<PrinterOutlined />} onClick={() => { printReceipt(done.id); setDone(null); backToSearch(); }}>{withKey(tr("พิมพ์ใบเสร็จ"), "done.print")}</Button>,
+        <Button key="c" onClick={() => { setDone(null); backToSearch(); }}>{withKey(tr("ไม่พิมพ์"), "done.skip")}</Button>,
       ]}>
         {done && (
           <Descriptions column={1} size="small">
@@ -509,18 +653,32 @@ export default function PosPage() {
         )}
       </Modal>
 
+      {/* ปุ่มลัด */}
+      <Modal open={keysOpen} onCancel={() => { setKeysOpen(false); backToSearch(); }} width={720} title={tr("ปุ่มลัด — {0}", username || "")}
+        footer={[
+          <Button key="p" icon={<PrinterOutlined />} onClick={() => window.print()}>{tr("พิมพ์")}</Button>,
+          <Button key="e" type="primary" onClick={() => setEditKeys(true)}>{tr("ตั้งปุ่มลัดของฉัน")}</Button>,
+        ]}>
+        <Typography.Paragraph type="secondary" style={{ fontSize: 12 }}>
+          {km.user ? tr("ใช้ปุ่มที่คุณตั้งเอง") : tr("ใช้ค่าเริ่มของร้าน")}
+          {" · "}{tr("↑↓ / Del / Num+− ใช้ได้เมื่อช่องค้นว่าง · Enter ในช่องจำนวน/ราคา/ส่วนลด = กลับช่องค้น · หน้าต่างเลือกหน่วยและบิลที่พัก กดเลข 1–9")}
+        </Typography.Paragraph>
+        <KeymapSheet km={km} />
+      </Modal>
+      <KeymapEditor open={editKeys} onClose={() => setEditKeys(false)} mode="me" km={km} />
+
       {/* บิลที่พัก */}
-      <Drawer open={heldOpen} onClose={() => setHeldOpen(false)} title={tr("บิลที่พักไว้ (เครื่องนี้)")} width={460}>
-        <List dataSource={held.data || []} loading={held.loading} renderItem={(s: any) => (
+      <Drawer open={heldOpen} onClose={() => { setHeldOpen(false); backToSearch(); }} title={tr("บิลที่พักไว้ (เครื่องนี้)")} width={460}>
+        <List dataSource={held.data || []} loading={held.loading} header={<Typography.Text type="secondary">{tr("กดเลข 1–9 เรียกคืน · Esc ปิด")}</Typography.Text>} renderItem={(s: any, i: number) => (
           <List.Item actions={[<Button key="r" type="primary" size="small" onClick={() => recall(s)}>{tr("เรียกคืน")}</Button>, <Button key="d" size="small" danger onClick={() => dropHeld(s)}>{tr("ลบ")}</Button>]}>
-            <List.Item.Meta title={`${s.heldLabel || s.customerName || tr("ไม่มีชื่อ")} · ${baht(s.total)}`} description={`${dateTime(s.createdAt)} · ${s.createdBy} · ${tr("{0} รายการ", s.lines.length)}`} />
+            <List.Item.Meta title={<span>{i < 9 && <Tag>{i + 1}</Tag>}{`${s.heldLabel || s.customerName || tr("ไม่มีชื่อ")} · ${baht(s.total)}`}</span>} description={`${dateTime(s.createdAt)} · ${s.createdBy} · ${tr("{0} รายการ", s.lines.length)}`} />
           </List.Item>
         )} />
       </Drawer>
 
       {/* กะ */}
-      <Modal open={!!shiftModal} onCancel={() => setShiftModal(null)} onOk={submitShift} title={shiftModal === "open" ? tr("เปิดกะ — {0}", terminal?.code) : shiftModal === "cash" ? tr("นำเงินเข้า/ออกจากลิ้นชัก") : tr("ปิดกะ")}>
-        <Form form={form} layout="vertical">
+      <Modal open={!!shiftModal} onCancel={() => { setShiftModal(null); backToSearch(); }} onOk={submitShift} afterOpenChange={(o) => o && setTimeout(() => (document.querySelector(".pos-shift-form input:not([type=hidden])") as HTMLInputElement | null)?.focus(), 0)} title={shiftModal === "open" ? tr("เปิดกะ — {0}", terminal?.code) : shiftModal === "cash" ? tr("นำเงินเข้า/ออกจากลิ้นชัก") : tr("ปิดกะ")}>
+        <Form form={form} layout="vertical" className="pos-shift-form" onKeyDown={(e) => { if (e.key === "Enter" && !(e.target as HTMLElement).closest(".ant-select")) { e.preventDefault(); submitShift(); } }}>
           {shiftModal === "open" && (
             <>
               {eff.shift_mode === "template" && (
