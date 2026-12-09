@@ -24,6 +24,9 @@ export function DrugTab({ product, canEdit, onSaved }: { product: any; canEdit: 
       legalClass: d.legalClass?.code,
       storageCondition: d.storageCondition,
       needsPharmacist: !!d.needsPharmacist,
+      indication: d.indication,
+      usage: d.usage,
+      caution: d.caution,
       ingredients: (product.ingredients || []).map((x: any) => ({
         genericName: x.ingredient?.genericName,
         atcCode: x.ingredient?.atcCode,
@@ -50,6 +53,9 @@ export function DrugTab({ product, canEdit, onSaved }: { product: any; canEdit: 
       legalClass: blank(v.legalClass),
       storageCondition: blank(v.storageCondition?.trim()),
       needsPharmacist: !!v.needsPharmacist,
+      indication: blank(v.indication?.trim()),
+      usage: blank(v.usage?.trim()),
+      caution: blank(v.caution?.trim()),
       ingredients: (v.ingredients || []).map((x: any) => ({
         genericName: x.genericName.trim(),
         atcCode: blank(x.atcCode?.trim()),
@@ -103,6 +109,21 @@ export function DrugTab({ product, canEdit, onSaved }: { product: any; canEdit: 
           <Col xs={24} md={8}>
             <Form.Item name="needsPharmacist" label={tr("ต้องจ่ายโดยเภสัชกร")} valuePropName="checked">
               <Switch />
+            </Form.Item>
+          </Col>
+          <Col xs={24}>
+            <Form.Item name="usage" label={tr("วิธีใช้ (ค่าเริ่มบนฉลากยา — แก้ตอนขายได้)")} rules={[{ max: 500 }]}>
+              <Input.TextArea rows={2} placeholder={tr("เช่น รับประทานครั้งละ 1 เม็ด วันละ 3 ครั้ง หลังอาหาร")} />
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={12}>
+            <Form.Item name="indication" label={tr("สรรพคุณ / ข้อบ่งใช้")} rules={[{ max: 500 }]}>
+              <Input.TextArea rows={2} />
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={12}>
+            <Form.Item name="caution" label={tr("ข้อควรระวัง (ฉลากยา)")} rules={[{ max: 500 }]}>
+              <Input.TextArea rows={2} placeholder={tr("เช่น อาจทำให้ง่วงซึม")} />
             </Form.Item>
           </Col>
           <Col xs={24} md={12}>
