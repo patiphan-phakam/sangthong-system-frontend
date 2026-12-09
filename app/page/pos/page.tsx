@@ -3,8 +3,8 @@
 // ใช้แป้นพิมพ์ล้วนได้: ปุ่มลัดตั้งได้รายคน (app/lib/pif/pos-keys.tsx, F1 = ดู/ตั้ง) · ยิงบาร์โค้ดได้ตลอด · "5*รหัส" = จำนวน 5
 // ↑↓ เลือกรายการ → Alt+Q/U/P/L แก้จำนวน/หน่วย/ราคา/ส่วนลด → Enter กลับช่องค้น · หน้าต่างเลือกหน่วย/บิลที่พัก กดเลข 1–9
 import { tr } from "@/app/lib/pif/i18n";
-import { DeleteOutlined, DesktopOutlined, GiftOutlined, MedicineBoxOutlined, PauseCircleOutlined, PlusOutlined, PrinterOutlined, SettingOutlined, ThunderboltOutlined, UnorderedListOutlined, UserAddOutlined, UserOutlined, WalletOutlined, WarningOutlined } from "@ant-design/icons";
-import { Alert, AutoComplete, Badge, Button, Card, Col, Descriptions, Drawer, Empty, Form, Input, InputNumber, List, Modal, Row, Select, Space, Table, Tabs, Tag, Tooltip, Typography, message } from "antd";
+import { DeleteOutlined, DesktopOutlined, GiftOutlined, MedicineBoxOutlined, PauseCircleOutlined, PlusOutlined, PrinterOutlined, RollbackOutlined, SettingOutlined, ThunderboltOutlined, UnorderedListOutlined, UserAddOutlined, UserOutlined, WalletOutlined, WarningOutlined } from "@ant-design/icons";
+import { Alert, AutoComplete, Badge, Button, Card, Col, Descriptions, Drawer, Empty, Form, Input, InputNumber, List, Modal, QRCode, Row, Select, Space, Table, Tabs, Tag, Tooltip, Typography, message } from "antd";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
@@ -14,6 +14,8 @@ import { baht, useTerminalId, VAT_MODE } from "@/app/lib/pif/pos";
 import { chordOf, isSoft, KeymapEditor, KeymapSheet, matchAction, niceChord, useKeymap } from "@/app/lib/pif/pos-keys";
 import { HealthDrawer, MemberSignup, PointsDrawer, pts } from "@/app/lib/pif/pos-member";
 import { TaxInvoiceModal } from "@/app/lib/pif/pos-tax";
+import { openReturnPrint, ReturnFromPos } from "@/app/lib/pif/pos-return";
+import { promptPayPayload } from "@/app/lib/pif/promptpay";
 import { ControlForm, controlMissing, DrugSetPicker, LEGAL_CLASS_TAG, openLabels, useCustomerDisplay } from "@/app/lib/pif/pos-pharmacy";
 
 interface Unit { id: string; name: string; factor: number }
@@ -57,6 +59,7 @@ export default function PosPage() {
   const focusEl = (id: string) => setTimeout(() => { const el = document.getElementById(id) as HTMLInputElement | null; el?.focus(); el?.select?.(); }, 0);
   const backToSearch = () => setTimeout(() => searchRef.current?.focus(), 0);
   const [lastSaleId, setLastSaleId] = useState<string | null>(null);
+  const [returnOpen, setReturnOpen] = useState(false);
 
   // ---------- คำนวณราคา/ยอด (หน่วงเล็กน้อยหลังแก้) ----------
   const [quote, setQuote] = useState<any>(null);
@@ -132,15 +135,17 @@ export default function PosPage() {
     message.success(tr("ใส่ชุดยา {0} ({1} รายการ)", s.name, lines.length));
     backToSearch();
   };
-  // จอลูกค้า: ส่งรายการ/ยอดทุกครั้งที่คำนวณใหม่
+  // จอลูกค้า: ส่งรายการ/ยอดทุกครั้งที่คำนวณใหม่ (+ QR พร้อมเพย์ตอนรับชำระ — คำนวณด้านล่างหลังประกาศ pays)
+  const [displayQr, setDisplayQr] = useState<{ payload: string; amount: number } | null>(null);
   useEffect(() => {
     if (!eff.customer_display) return;
     display.post({
+      qr: displayQr,
       shop: setup.data?.branches?.[0]?.name, customer: bill.customer?.name || null, points: quote?.loyalty?.eligible ? quote.loyalty.balance : null,
       lines: bill.lines.map((l, i) => ({ name: l.name, qty: l.qty, unit: qLine(i)?.unitName || "", price: (qLine(i)?.unitPrice ?? 0) - (l.discountPerUnit || 0), total: qLine(i)?.lineTotal ?? 0 })),
       total: totals?.total || 0, discount: (quote?.manualDiscount || 0) + (quote?.loyalty?.redeem?.discount || 0),
     });
-  }, [quote, eff.customer_display]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [quote, eff.customer_display, displayQr]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- เพิ่มสินค้า ----------
   const searchRef = useRef<any>(null);
@@ -322,6 +327,12 @@ export default function PosPage() {
     setPaying(true);
   };
   const received = pays.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+  // QR พร้อมเพย์: แถวช่องทางแบบ qr ที่มียอด + ร้านตั้งพร้อมเพย์ไว้ → payload ตามยอดแถวแรก
+  const qrRow = paying && eff.promptpay_id ? pays.find((p) => methodOf(p.method)?.kind === "qr" && Number(p.amount) > 0) : undefined;
+  const qrPayload = qrRow ? promptPayPayload(eff.promptpay_id, Number(qrRow.amount)) : null;
+  useEffect(() => {
+    setDisplayQr(qrPayload ? { payload: qrPayload, amount: Number(qrRow!.amount) } : null);
+  }, [qrPayload]); // eslint-disable-line react-hooks/exhaustive-deps
   // ปัดเศษเงินสด (ค่าตั้ง cash_rounding): จ่ายเงินสดล้วน = รับตามยอดที่ปัด, มีช่องทางอื่น = ยอดเต็ม
   const allCash = pays.length > 0 && pays.every((p) => methodOf(p.method)?.kind === "cash");
   const payable = allCash && quote?.cashPayable !== undefined ? quote.cashPayable : totals?.total || 0;
@@ -459,6 +470,7 @@ export default function PosPage() {
         if (!bill.lines.length) { resetActive(); return true; }
         Modal.confirm({ title: tr("ล้างบิลนี้ ({0} รายการ)?", bill.lines.length), okText: tr("ล้างบิล"), okButtonProps: { danger: true }, autoFocusButton: "ok", onOk: () => { resetActive(); backToSearch(); }, onCancel: backToSearch });
         return true;
+      case "return.open": if (can("sale.return")) setReturnOpen(true); else message.warning(tr("ไม่มีสิทธิ์รับคืนสินค้า (sale.return)")); return true;
       case "receipt.last": if (lastSaleId) printReceipt(lastSaleId); else message.info(tr("ยังไม่มีบิลที่ขายในหน้านี้")); return true;
       case "shift.cash": if (shift.data) setShiftModal("cash"); return true;
       case "shift.close": if (shift.data) { form.resetFields(); setShiftModal("close"); } return true;
@@ -613,6 +625,7 @@ export default function PosPage() {
             <Button icon={<MedicineBoxOutlined />} onClick={() => setSetOpen(true)}>{withKey(tr("ชุดยา"), "drugset.open")}</Button>
             <Button icon={<PrinterOutlined />} onClick={printBillLabels}>{withKey(tr("ฉลากยา"), "label.print")}</Button>
             {eff.customer_display && <Button icon={<DesktopOutlined />} onClick={display.open}>{withKey(tr("จอลูกค้า"), "display.open")}</Button>}
+            {can("sale.return") && <Button icon={<RollbackOutlined />} onClick={() => setReturnOpen(true)}>{withKey(tr("รับคืนสินค้า"), "return.open")}</Button>}
             <Link href="/page/pos/sales"><Button icon={<UnorderedListOutlined />}>{tr("บิลขาย / กะ")}</Button></Link>
             {can("control.report") && <Link href="/page/pos/controlled"><Button>{tr("บัญชียาควบคุม")}</Button></Link>}
             {can("pos.settings") && <Link href="/page/pos/settings"><Button icon={<SettingOutlined />}>{tr("ตั้งค่า")}</Button></Link>}
@@ -756,6 +769,15 @@ export default function PosPage() {
             </Row>
           );
         })}
+        {qrPayload && (
+          <div style={{ display: "flex", gap: 12, alignItems: "center", margin: "8px 0" }}>
+            <QRCode value={qrPayload} size={150} bordered={false} />
+            <div>
+              <div><b>{tr("สแกนจ่ายพร้อมเพย์ {0} บาท", baht(qrRow!.amount))}</b></div>
+              <Typography.Text type="secondary" style={{ fontSize: 12 }}>{tr("ตรวจเงินเข้าแล้วกรอกเลขอ้างอิง — ระบบไม่ได้เชื่อมธนาคาร")}{eff.customer_display ? ` · ${tr("แสดงบนจอลูกค้าด้วย")}` : ""}</Typography.Text>
+            </div>
+          </div>
+        )}
         <Descriptions size="small" column={1} bordered style={{ marginTop: 8 }}>
           {rounding !== 0 && <Descriptions.Item label={tr("ปัดเศษเงินสด")}>{rounding > 0 ? "+" : ""}{baht(rounding)} → {tr("รับ {0}", baht(payable))}</Descriptions.Item>}
           <Descriptions.Item label={tr("รับมา")}>{baht(received)}</Descriptions.Item>
@@ -799,6 +821,8 @@ export default function PosPage() {
       </Modal>
       <KeymapEditor open={editKeys} onClose={() => setEditKeys(false)} mode="me" km={km} />
 
+      <ReturnFromPos api={api} setup={setup.data} open={returnOpen} onClose={() => { setReturnOpen(false); backToSearch(); }}
+        onDone={(r) => { setReturnOpen(false); openReturnPrint(r.id); shift.reload(); backToSearch(); }} />
       <TaxInvoiceModal api={api} sale={taxFor} open={!!taxFor} onClose={() => { setTaxFor(null); backToSearch(); }} />
 
       {/* ร้านยา */}
