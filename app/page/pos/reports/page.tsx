@@ -1,9 +1,10 @@
 "use client";
-// รายงานขายหน้าร้าน — ยอดตามวัน/เดือน/ชั่วโมง/วันในสัปดาห์/พนักงาน/เครื่อง/กะ/ลูกค้า/ช่องทางชำระ/สินค้า (สิทธิ์ pos.report)
+// รายงานขายหน้าร้าน — ยอดตามวัน/เดือน/ชั่วโมง/วันในสัปดาห์/พนักงาน/เครื่อง/กะ/ลูกค้า/ช่องทางชำระ/สินค้า/หมวด/ยี่ห้อ (สิทธิ์ pos.report)
+// กราฟแท่งทำด้วย div (ไม่มีไลบรารีกราฟใน repo) · เทียบช่วงก่อนหน้า = ยาวเท่ากัน ติดกันก่อนวันเริ่ม
 // วันที่ = วันที่ชำระ (เวลาไทย) · บิลยกเลิกไม่รวมในยอด แสดงแยก · ทุน = ทุนเฉลี่ย ณ ตอนขาย (ก่อน VAT)
 import { tr } from "@/app/lib/pif/i18n";
 import { DownloadOutlined, PrinterOutlined } from "@ant-design/icons";
-import { Alert, Button, Card, Col, DatePicker, Input, Row, Segmented, Select, Space, Statistic, Table, Typography } from "antd";
+import { Alert, Button, Card, Checkbox, Col, DatePicker, Input, Radio, Row, Select, Space, Statistic, Table, Typography } from "antd";
 import dayjs, { Dayjs } from "dayjs";
 import { useState } from "react";
 import { useLoad, usePerms, usePif } from "@/app/lib/pif/api";
@@ -13,8 +14,36 @@ import { baht } from "@/app/lib/pif/pos";
 const GROUPS = [
   { value: "day", label: "วัน" }, { value: "month", label: "เดือน" }, { value: "hour", label: "ชั่วโมง" }, { value: "weekday", label: "วันในสัปดาห์" },
   { value: "seller", label: "พนักงาน" }, { value: "terminal", label: "เครื่อง" }, { value: "shift", label: "กะ" }, { value: "customer", label: "ลูกค้า" },
-  { value: "method", label: "ช่องทางชำระ" }, { value: "product", label: "สินค้า" },
+  { value: "method", label: "ช่องทางชำระ" }, { value: "product", label: "สินค้า" }, { value: "category", label: "หมวด" }, { value: "brand", label: "ยี่ห้อ" },
 ];
+const CATEGORY_TYPES = [{ value: "THERAPEUTIC", label: "กลุ่มการรักษา" }, { value: "BODY_SYSTEM", label: "ระบบร่างกาย" }, { value: "SYMPTOM", label: "อาการ" }, { value: "MARKETING", label: "การตลาด" }, { value: "CUSTOM", label: "กำหนดเอง" }];
+const TIME_GROUPS = ["day", "month", "hour", "weekday"];
+
+// กราฟแท่งแนวนอน: มุมมองเวลาเรียงตามเวลา, อื่น ๆ 20 อันดับแรกตามยอด
+function Bars({ rows, label }: { rows: any[]; label: (r: any) => string }) {
+  const max = Math.max(...rows.map((r) => Math.abs(Number(r.total) || 0)), 0);
+  if (!rows.length || !max) return null;
+  return (
+    <div style={{ marginBottom: 12 }}>
+      {rows.map((r) => (
+        <div key={r.key} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, lineHeight: "20px" }}>
+          <div style={{ width: 180, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textAlign: "right" }} title={label(r)}>{label(r)}</div>
+          <div style={{ flex: 1, background: "#f5f5f5", height: 14, borderRadius: 2 }}>
+            <div style={{ width: `${(Math.abs(Number(r.total) || 0) / max) * 100}%`, height: "100%", background: "#4f9d8c", borderRadius: 2 }} />
+          </div>
+          <div style={{ width: 110, textAlign: "right" }}>{baht(r.total)}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+// เปลี่ยนแปลงเทียบช่วงก่อน (%)
+const delta = (cur: number, prev?: number) => {
+  if (prev === undefined || prev === null) return null;
+  if (!prev) return cur ? <span style={{ fontSize: 12, color: "#389e0d" }}>{tr("ใหม่")}</span> : null;
+  const p = ((cur - prev) / Math.abs(prev)) * 100;
+  return <span style={{ fontSize: 12, color: p >= 0 ? "#389e0d" : "#cf1322" }}>{p >= 0 ? "▲" : "▼"} {Math.abs(p).toFixed(1)}%</span>;
+};
 const WEEKDAY = ["", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์", "อาทิตย์"];
 const PRESETS: { label: string; value: [Dayjs, Dayjs] }[] = [
   { label: "วันนี้", value: [dayjs(), dayjs()] },
@@ -32,27 +61,36 @@ export default function PosReports() {
   const [groupBy, setGroupBy] = useState("day");
   const [terminalId, setTerminalId] = useState<string | undefined>();
   const [seller, setSeller] = useState("");
+  const [categoryType, setCategoryType] = useState("THERAPEUTIC");
+  const [compare, setCompare] = useState(false);
+  const [chart, setChart] = useState(true);
   const setup = useLoad<any>(() => (api.ready ? api.sales.get("/setup") : null), [api]);
   const rep = useLoad<any>(
-    () => (api.ready && can("pos.report") ? api.sales.get("/reports/sales", { params: { from: range[0].format("YYYY-MM-DD"), to: range[1].format("YYYY-MM-DD"), groupBy, terminalId, seller: seller.trim() || undefined } }) : null),
-    [api, range, groupBy, terminalId, seller, loaded]
+    () => (api.ready && can("pos.report") ? api.sales.get("/reports/sales", { params: { from: range[0].format("YYYY-MM-DD"), to: range[1].format("YYYY-MM-DD"), groupBy, terminalId, seller: seller.trim() || undefined, categoryType: groupBy === "category" ? categoryType : undefined, compare: compare ? "prev" : undefined } }) : null),
+    [api, range, groupBy, terminalId, seller, categoryType, compare, loaded]
   );
   if (loaded && !can("pos.report")) return <PageCard title={tr("รายงานขายหน้าร้าน")}><Typography.Text type="secondary">{tr("ไม่มีสิทธิ์ดูรายงานขายหน้าร้าน")}</Typography.Text></PageCard>;
   const d = rep.data;
   const t = d?.totals || {};
-  const label = (r: any) => (groupBy === "weekday" ? tr(WEEKDAY[Number(r.key)] || r.key) : groupBy === "hour" ? `${r.key}:00–${r.key}:59` : r.label === "ลูกค้าทั่วไป" ? tr("ลูกค้าทั่วไป") : r.label);
+  const pt0 = d?.previous ? { total: 0, bills: 0, profit: 0, ...d.previous.totals } : undefined;
+  const pt = pt0 && { ...pt0, avgBill: pt0.avgBill ?? (pt0.bills ? pt0.total / pt0.bills : 0) };
+  const label = (r: any) => (groupBy === "weekday" ? tr(WEEKDAY[Number(r.key)] || r.key) : groupBy === "hour" ? `${r.key}:00–${r.key}:59` : ["ลูกค้าทั่วไป", "ไม่ระบุยี่ห้อ", "ไม่มีหมวด"].includes(r.label) ? tr(r.label) : r.label);
   const money = (v: any) => (v === undefined ? "" : baht(v));
-  const isProduct = groupBy === "product";
+  const isProduct = groupBy === "product" || groupBy === "category" || groupBy === "brand"; // ยอดจากรายการสินค้า
+  const isGroupOfProducts = groupBy === "category" || groupBy === "brand";
   const isMethod = groupBy === "method";
+  const hasRounding = !isProduct && !isMethod && !!t.rounding;
   const cols: any[] = [
-    { title: tr(GROUPS.find((g) => g.value === groupBy)?.label || ""), render: (_: any, r: any) => (isProduct ? <span>{r.label} <Typography.Text type="secondary">{r.code}</Typography.Text></span> : groupBy === "shift" && r.key !== "-" ? <a onClick={() => window.open(`/print/pos-shift/${r.key}`, "_blank", "width=420,height=700")}>{label(r)}</a> : label(r)) },
+    { title: tr(GROUPS.find((g) => g.value === groupBy)?.label || ""), render: (_: any, r: any) => (groupBy === "product" ? <span>{r.label} <Typography.Text type="secondary">{r.code}</Typography.Text></span> : groupBy === "shift" && r.key !== "-" ? <a onClick={() => window.open(`/print/pos-shift/${r.key}`, "_blank", "width=420,height=700")}>{label(r)}</a> : label(r)) },
     { title: tr("บิล"), dataIndex: "bills", align: "right", width: 70 },
-    ...(isProduct ? [{ title: tr("จำนวน (หน่วยฐาน)"), dataIndex: "qtyBase", align: "right", width: 110 }] : []),
+    ...(isGroupOfProducts ? [{ title: tr("สินค้า"), dataIndex: "products", align: "right", width: 70 }] : []),
+    ...(groupBy === "product" ? [{ title: tr("จำนวน (หน่วยฐาน)"), dataIndex: "qtyBase", align: "right", width: 110 }] : []),
     { title: isProduct ? tr("ยอด (ก่อนส่วนลดท้ายบิล)") : tr("ยอดขาย"), dataIndex: "total", align: "right", render: money },
     ...(!isMethod && !isProduct ? [{ title: tr("VAT"), dataIndex: "vat", align: "right", render: money }] : []),
     ...(!isMethod ? [{ title: tr("ยอดก่อน VAT"), dataIndex: "net", align: "right", render: money }] : []),
     ...(!isMethod ? [{ title: tr("ส่วนลด"), dataIndex: "discount", align: "right", render: money }] : []),
     ...(!isMethod && !isProduct ? [{ title: tr("ลดจากแต้ม"), dataIndex: "pointsDiscount", align: "right", render: money }] : []),
+    ...(hasRounding ? [{ title: tr("ปัดเศษ"), dataIndex: "rounding", align: "right", render: money }] : []),
     ...(!isMethod ? [{ title: tr("ทุน"), dataIndex: "cost", align: "right", render: (v: any, r: any) => <span>{money(v)}{r.costMissing ? " *" : ""}</span> }, { title: tr("กำไรขั้นต้น"), dataIndex: "profit", align: "right", render: (v: any) => <span style={{ color: v < 0 ? "#cf1322" : undefined }}>{money(v)}</span> }] : []),
     ...(!isProduct && !isMethod ? [{ title: tr("เฉลี่ย/บิล"), dataIndex: "avgBill", align: "right", render: money }] : []),
     ...(!isProduct ? [{ title: tr("ยกเลิก"), render: (_: any, r: any) => (r.voided ? `${r.voided} · ${baht(r.voidedTotal)}` : "-"), align: "right" }] : []),
@@ -60,8 +98,8 @@ export default function PosReports() {
   const exportCsv = () => {
     const data = d?.rows || [];
     const head = cols.map((c) => (typeof c.title === "string" ? c.title : ""));
-    const keys = ["label", "bills", ...(isProduct ? ["qtyBase"] : []), "total", ...(!isMethod && !isProduct ? ["vat"] : []), ...(!isMethod ? ["net", "discount"] : []), ...(!isMethod && !isProduct ? ["pointsDiscount"] : []), ...(!isMethod ? ["cost", "profit"] : []), ...(!isProduct && !isMethod ? ["avgBill"] : []), ...(!isProduct ? ["voided"] : [])];
-    const lines = [head.join(","), ...data.map((r: any) => keys.map((k) => csvCell(k === "label" ? (isProduct ? `${r.code} ${r.label}` : label(r)) : k === "voided" ? `${r.voided} / ${r.voidedTotal}` : r[k])).join(","))];
+    const keys = ["label", "bills", ...(isGroupOfProducts ? ["products"] : []), ...(groupBy === "product" ? ["qtyBase"] : []), "total", ...(!isMethod && !isProduct ? ["vat"] : []), ...(!isMethod ? ["net", "discount"] : []), ...(!isMethod && !isProduct ? ["pointsDiscount"] : []), ...(hasRounding ? ["rounding"] : []), ...(!isMethod ? ["cost", "profit"] : []), ...(!isProduct && !isMethod ? ["avgBill"] : []), ...(!isProduct ? ["voided"] : [])];
+    const lines = [head.join(","), ...data.map((r: any) => keys.map((k) => csvCell(k === "label" ? (groupBy === "product" ? `${r.code} ${r.label}` : label(r)) : k === "voided" ? `${r.voided} / ${r.voidedTotal}` : r[k])).join(","))];
     const blob = new Blob(["﻿" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -74,20 +112,28 @@ export default function PosReports() {
         <DatePicker.RangePicker value={range} allowClear={false} format="DD/MM/YYYY" onChange={(v) => v && setRange(v as [Dayjs, Dayjs])} presets={PRESETS.map((p) => ({ label: tr(p.label), value: p.value }))} />
         <Select allowClear placeholder={tr("ทุกเครื่อง")} style={{ width: 180 }} value={terminalId} onChange={setTerminalId} options={(setup.data?.terminals || []).map((x: any) => ({ value: x.id, label: `${x.code} ${x.name}` }))} />
         <Input.Search allowClear placeholder={tr("พนักงาน (ชื่อผู้ใช้)")} style={{ width: 200 }} onSearch={setSeller} />
+        <Checkbox checked={compare} onChange={(e) => setCompare(e.target.checked)}>{tr("เทียบช่วงก่อนหน้า")}</Checkbox>
+        <Checkbox checked={chart} onChange={(e) => setChart(e.target.checked)}>{tr("กราฟ")}</Checkbox>
       </Space>
-      <div style={{ marginBottom: 12, overflowX: "auto" }}>
-        <Segmented value={groupBy} onChange={(v) => setGroupBy(String(v))} options={GROUPS.map((g) => ({ value: g.value, label: tr(g.label) }))} />
+      <div style={{ marginBottom: 12, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+        {/* ปุ่มขึ้นบรรทัดใหม่ได้ (Segmented ล้นจอแคบ) */}
+        <Radio.Group optionType="button" buttonStyle="solid" value={groupBy} onChange={(e) => setGroupBy(e.target.value)} style={{ display: "flex", flexWrap: "wrap", rowGap: 4 }} options={GROUPS.map((g) => ({ value: g.value, label: tr(g.label) }))} />
+        {groupBy === "category" && <Select style={{ width: 180 }} value={categoryType} onChange={setCategoryType} options={CATEGORY_TYPES.map((c) => ({ value: c.value, label: tr(c.label) }))} />}
       </div>
+      {pt && <Typography.Paragraph type="secondary" style={{ fontSize: 12, marginBottom: 8 }}>{tr("เทียบกับ {0} – {1}", dayjs(d.previous.from).format("DD/MM/YYYY"), dayjs(d.previous.to).format("DD/MM/YYYY"))}</Typography.Paragraph>}
       <Row gutter={12} style={{ marginBottom: 12 }}>
-        <Col xs={12} md={4}><Card size="small"><Statistic title={tr("ยอดขาย")} value={t.total ?? 0} precision={2} /></Card></Col>
-        <Col xs={12} md={4}><Card size="small"><Statistic title={tr("จำนวนบิล")} value={t.bills ?? 0} /></Card></Col>
-        <Col xs={12} md={4}><Card size="small"><Statistic title={tr("เฉลี่ย/บิล")} value={t.avgBill ?? (t.bills ? (t.total || 0) / t.bills : 0)} precision={2} /></Card></Col>
-        <Col xs={12} md={4}><Card size="small"><Statistic title={tr("กำไรขั้นต้น")} value={t.profit ?? 0} precision={2} valueStyle={{ color: (t.profit ?? 0) < 0 ? "#cf1322" : undefined }} /></Card></Col>
+        <Col xs={12} md={4}><Card size="small"><Statistic title={tr("ยอดขาย")} value={t.total ?? 0} precision={2} />{delta(t.total ?? 0, pt?.total)}</Card></Col>
+        <Col xs={12} md={4}><Card size="small"><Statistic title={tr("จำนวนบิล")} value={t.bills ?? 0} />{delta(t.bills ?? 0, pt?.bills)}</Card></Col>
+        <Col xs={12} md={4}><Card size="small"><Statistic title={tr("เฉลี่ย/บิล")} value={t.avgBill ?? (t.bills ? (t.total || 0) / t.bills : 0)} precision={2} />{delta(t.avgBill ?? 0, pt?.avgBill)}</Card></Col>
+        <Col xs={12} md={4}><Card size="small"><Statistic title={tr("กำไรขั้นต้น")} value={t.profit ?? 0} precision={2} valueStyle={{ color: (t.profit ?? 0) < 0 ? "#cf1322" : undefined }} />{delta(t.profit ?? 0, pt?.profit)}</Card></Col>
         <Col xs={12} md={4}><Card size="small"><Statistic title={tr("ส่วนลดรวม")} value={(t.discount ?? 0) + (t.pointsDiscount ?? 0)} precision={2} /></Card></Col>
         <Col xs={12} md={4}><Card size="small"><Statistic title={tr("บิลยกเลิก")} value={t.voided ?? 0} suffix={t.voidedTotal ? <span style={{ fontSize: 13 }}>({baht(t.voidedTotal)})</span> : null} /></Card></Col>
       </Row>
       {isMethod && <Alert type="info" showIcon style={{ marginBottom: 8 }} message={tr("ยอดตามช่องทางชำระ = เงินที่ตัดบิล (เงินสดไม่รวมเงินทอน) — กำไร/ทุนดูที่มุมมองอื่น")} />}
       {isProduct && <Alert type="info" showIcon style={{ marginBottom: 8 }} message={tr("ยอดรายสินค้า = หลังส่วนลดรายแถว ยังไม่หักส่วนลดท้ายบิล/แต้ม จึงอาจมากกว่ายอดขายรวมเล็กน้อย")} />}
+      {isGroupOfProducts && <Typography.Paragraph type="secondary" style={{ fontSize: 12 }}>{groupBy === "category" ? tr("หมวด = หมวดหลักของประเภทที่เลือก (ไม่มีหมวดหลักใช้หมวดแรก) ตามข้อมูลสินค้าปัจจุบัน") : tr("ยี่ห้อตามข้อมูลสินค้าปัจจุบัน")}</Typography.Paragraph>}
+      {hasRounding && <Typography.Paragraph type="secondary" style={{ fontSize: 12 }}>{tr("ปัดเศษเงินสด = เงินที่รับจริงต่างจากยอดขาย (ยอดขาย/VAT ไม่เปลี่ยน) — เงินสดรับจริง = ยอดขาย + ปัดเศษ")}</Typography.Paragraph>}
+      {chart && <Bars rows={TIME_GROUPS.includes(groupBy) ? d?.rows || [] : [...(d?.rows || [])].sort((a: any, b: any) => b.total - a.total).slice(0, 20)} label={(r) => (groupBy === "product" ? r.label : label(r))} />}
       {t.costMissing && <Typography.Paragraph type="secondary" style={{ fontSize: 12 }}>{tr("* มีรายการที่ไม่มีทุนเฉลี่ยตอนขาย (คลังยังไม่มีต้นทุน) — นับทุนเป็น 0 กำไรจึงสูงกว่าจริง")}</Typography.Paragraph>}
       <Table size="small" rowKey="key" loading={rep.loading} dataSource={d?.rows || []} columns={cols} pagination={{ pageSize: 100, hideOnSinglePage: true }} scroll={{ x: true }}
         summary={() => d?.rows?.length ? (
