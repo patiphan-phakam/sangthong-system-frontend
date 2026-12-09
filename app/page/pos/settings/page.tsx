@@ -4,11 +4,12 @@
 import { tr } from "@/app/lib/pif/i18n";
 import { Alert, Button, Card, Col, Descriptions, Form, Input, InputNumber, Modal, Row, Select, Space, Switch, Table, Tabs, Tag, Typography } from "antd";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { DOC_TOKEN_HELP, PAY_KIND, SEQ_RESET, SEQ_SCOPE } from "@/app/lib/pif/pos";
+import { KeymapEditor, KeymapSheet, useKeymap } from "@/app/lib/pif/pos-keys";
 
 const PRESETS = [
   { label: "TV6912-00001", pattern: "TV{BB}{MM}-{SEQ:5}", scope: "branch", reset: "month" },
@@ -78,12 +79,15 @@ function SettingValue({ def, value, onChange, disabled }: any) {
 
 export default function PosSettingsPage() {
   const api = usePif();
-  const { can, loaded } = usePerms("sales");
+  const { can, loaded, username } = usePerms("sales");
   const setup = useLoad<any>(() => (api.ready ? api.sales.get("/setup") : null), [api]);
   const audit = useLoad<any>(() => (api.ready ? api.sales.get("/audit", { params: { take: 200 } }) : null), [api]);
   const [termScope, setTermScope] = useState<string | null>(null);
   const [edit, setEdit] = useState<null | { kind: string; row?: any }>(null);
   const [form] = Form.useForm();
+  const methods = useMemo(() => (setup.data?.paymentMethods || []).filter((m: any) => m.active), [setup.data]);
+  const km = useKeymap(methods, username);
+  const [editKeys, setEditKeys] = useState(false);
   const reload = () => { setup.reload(); audit.reload(); };
   if (loaded && !can("pos.settings")) return <PageCard title={tr("ตั้งค่าหน้าร้าน")}><Alert type="warning" message={tr("ต้องมีสิทธิ์ pos.settings (ผู้จัดการร้าน)")} /></PageCard>;
   const S = setup.data;
@@ -189,6 +193,20 @@ export default function PosSettingsPage() {
               <Descriptions.Item label={tr("ที่อยู่")}>{branch.address || "-"}</Descriptions.Item>
               <Descriptions.Item label={tr("โทร")}>{branch.phone || "-"}</Descriptions.Item>
             </Descriptions>,
+          },
+          {
+            key: "keys", label: tr("ปุ่มลัด"),
+            children: (
+              <div>
+                <Alert type="info" showIcon style={{ marginBottom: 12 }} message={tr("ค่าเริ่มของร้าน — ใช้กับทุกคนที่ยังไม่ได้ตั้งเอง (แต่ละคนตั้งของตัวเองได้ที่หน้าขาย ปุ่ม \"ปุ่มลัด\")")} />
+                <Space style={{ marginBottom: 12 }}>
+                  <Button type="primary" onClick={() => setEditKeys(true)}>{tr("ตั้งปุ่มลัดค่าเริ่มของร้าน")}</Button>
+                  {km.store && <Tag color="gold">{tr("แก้จากค่าของระบบ {0} คำสั่ง", Object.keys(km.store).length)}</Tag>}
+                </Space>
+                <Card size="small"><KeymapSheet km={{ ...km, map: km.storeMap }} /></Card>
+                <KeymapEditor open={editKeys} onClose={() => setEditKeys(false)} mode="store" km={km} />
+              </div>
+            ),
           },
           {
             key: "audit", label: tr("ประวัติ"),
