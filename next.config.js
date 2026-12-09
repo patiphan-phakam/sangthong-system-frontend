@@ -9,6 +9,7 @@ const SERVICES = {
   finance: env("FINANCE_URL", "http://127.0.0.1:4400"),
   returns: env("RETURNS_URL", "http://127.0.0.1:4500"),
   master: env("MASTER_URL", "http://127.0.0.1:4600"), // ข้อมูลหลัก: สินค้า หน่วย บาร์โค้ด ราคา ลูกค้า ผู้ขาย
+  sales: env("SALES_URL", "http://127.0.0.1:4700"), // ขายหน้าร้าน (POS)
 };
 
 const nextConfig = {

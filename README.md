@@ -14,9 +14,10 @@ INVENTORY_URL=http://127.0.0.1:4300      # service คลัง
 FINANCE_URL=http://127.0.0.1:4400        # service การเงิน
 RETURNS_URL=http://127.0.0.1:4500        # service คืนสินค้า / CN ลูกค้า
 MASTER_URL=http://127.0.0.1:4600         # service ข้อมูลหลัก (สินค้า หน่วย บาร์โค้ด ราคา ลูกค้า)
+SALES_URL=http://127.0.0.1:4700          # service ขายหน้าร้าน (POS)
 ```
 
-เบราว์เซอร์เรียก service ใหม่ผ่าน `/svc/<purchasing|inventory|finance|returns|master>/...` ซึ่ง Next ส่งต่อให้ (rewrites ใน `next.config.js`) — ไม่ต้องเปิด CORS ที่ service
+เบราว์เซอร์เรียก service ใหม่ผ่าน `/svc/<purchasing|inventory|finance|returns|master|sales>/...` ซึ่ง Next ส่งต่อให้ (rewrites ใน `next.config.js`) — ไม่ต้องเปิด CORS ที่ service
 
 ## เมนูจัดซื้อ / คลังสินค้า / การเงิน / คืนสินค้า
 
@@ -24,6 +25,7 @@ MASTER_URL=http://127.0.0.1:4600         # service ข้อมูลหลั�
 
 - เมนูแสดงตาม module ของ core: `pc*` (จัดซื้อ — รวม `pc-sr` รายงานยอดขาย, `pc-pm` โปรโมชั่น, `pc-au` ประวัติการทำงาน, `pc-st` ตั้งค่า), `iv*` (คลัง), `fn*` (การเงิน), `rt*` (คืนสินค้า: `rt-ov` ภาพรวม, `rt-dr` แอปคนขับ, `rt-in` รับเข้าและตรวจ, `rt-sr` ส่งคืนบริษัท, `rt-cn` CN ลูกค้า, `rt-cs` ค้นหา) — ดู `groupRolesConfig` ใน `config/menu.tsx`; ผู้ใช้ที่มี module `admin` เห็นทั้งหมด **ก่อนเปิดให้คนอื่นใช้ ต้องเพิ่ม module เหล่านี้ในตาราง `module` ของ core**
 - ข้อมูลหลัก (`/page/master/*`): สินค้า+หน่วย+บาร์โค้ด+ราคา (`products`, `products/[id]`), ราคาพิเศษลูกค้า (`special-prices`), แจ้งเตือนราคา (`price-alerts`), ลูกค้า (`customers`, `customers/[id]` — ที่อยู่+พิกัด/ผู้ติดต่อ/เครดิต/กลุ่ม), ผู้ขาย (`suppliers`, `suppliers/[id]` — บัญชีธนาคารขอ→อีกคนอนุมัติ, สินค้าของผู้ขาย), ข้อมูลอ้างอิง+หมวดสินค้า (`reference`), แท็บหมวด (`products/[id]/categories-tab.tsx` — หมวดหลัก ☆, ยืนยันหมวดประเภทที่ต้องตรวจ) และแท็บข้อมูลยา (`products/[id]/drug-tab.tsx`) ในหน้าสินค้า, ประวัติการทำงาน (`audit` + แท็บ "ประวัติ" ในสินค้า/ลูกค้า/ผู้ขาย ใช้ `app/lib/pif/audit-history.tsx`), ปักหมุดลูกค้า (`customer-pins` — สำหรับขนส่ง วางพิกัด/ลิงก์ Google Maps ด้วย `parseLatLng` ใน `party.tsx`), แท็บหน่วย: ชื่อเรียกเฉพาะสินค้า + คนที่มีแค่สิทธิ์ `unit_weight.manage` (คลัง) แก้ได้เฉพาะน้ำหนัก/ขนาด; ฟอร์มที่อยู่/ผู้ติดต่อใช้ร่วมใน `app/lib/pif/party.tsx`; เมนูใหม่ใช้ module code `md-c` / `md-s` / `md-r` / `md-pin` / `md-log` (บทบาทที่ไม่ใช่ admin ต้องเพิ่มที่หน้า Module ของ core); พิมพ์ป้ายบาร์โค้ดที่ `/print/labels` (ข้อมูลส่งผ่าน sessionStorage `master.labels`, วาด EAN-13 เป็น SVG เองใน `app/lib/pif/master.tsx`, รหัสอื่นเป็น QR)
+- ขายหน้าร้าน (`/page/pos/*`, service sales): หน้าขาย `pos` (เลือกเครื่องครั้งแรก เก็บใน localStorage `pos.terminalId`; หลายบิลเป็นแท็บ, ยิงบาร์โค้ด/ค้นชื่อ, `5*รหัส`, เปลี่ยนหน่วย/ราคา/ส่วนลดในตาราง, ลูกค้า, ระดับราคา, VAT, พักบิล/เรียกคืน, ชำระหลายช่องทาง; ปุ่มลัด F2 ลูกค้า F3 ค้น F4 พัก F7 แยกจ่าย F8 เงินสดพอดี F12 ชำระ; ยอดคำนวณที่ `POST /sales/quote` ทุกครั้งที่แก้), บิลขาย/กะ `pos/sales` (พิมพ์ซ้ำ, ยกเลิกบิล), ตั้งค่า `pos/settings` (รูปแบบเลขที่เอกสาร + ดูตัวอย่างสด, ค่าตั้งสาขา/เครื่อง, เครื่องขาย, ช่องทางชำระ, ช่วงกะ, หัวใบเสร็จ, ประวัติ), ใบเสร็จ 80 มม. `/print/pos-receipt/[id]` — helper ใน `app/lib/pif/pos.tsx`; เมนูใช้ module code `pos` / `pos-sell` / `pos-bill` / `pos-set` (บทบาทที่ไม่ใช่ admin ต้องเพิ่มที่หน้า Module ของ core)
 - ปุ่มแต่ละปุ่มซ่อน/แสดงตามบทบาทจาก `GET /svc/<service>/me` — API ตรวจสิทธิ์ซ้ำเองทุกครั้ง
 - คืนสินค้า: แอปคนขับ (`/page/returns/driver`) ใช้ในมือถือได้ — ถ่ายรูปผ่าน `PhotoUpload`, ลายเซ็นผ่าน `SignaturePad`, รูปแสดงด้วย `AuthImage` (ดึงพร้อม token) ใน `app/lib/pif/returns-ui.tsx`
 - PDF ใบสั่งซื้อ: `app/print/po/[poid]` (นอก `/page` ไม่มีเมนูติดตอนพิมพ์ ยังต้อง login) — ปุ่ม "พิมพ์ / PDF" ในหน้า PO
