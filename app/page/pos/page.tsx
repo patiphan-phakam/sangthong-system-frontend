@@ -3,7 +3,7 @@
 // ใช้แป้นพิมพ์ล้วนได้: ปุ่มลัดตั้งได้รายคน (app/lib/pif/pos-keys.tsx, F1 = ดู/ตั้ง) · ยิงบาร์โค้ดได้ตลอด · "5*รหัส" = จำนวน 5
 // ↑↓ เลือกรายการ → Alt+Q/U/P/L แก้จำนวน/หน่วย/ราคา/ส่วนลด → Enter กลับช่องค้น · หน้าต่างเลือกหน่วย/บิลที่พัก กดเลข 1–9
 import { tr } from "@/app/lib/pif/i18n";
-import { DeleteOutlined, PauseCircleOutlined, PlusOutlined, PrinterOutlined, SettingOutlined, ThunderboltOutlined, UnorderedListOutlined, UserOutlined, WalletOutlined, WarningOutlined } from "@ant-design/icons";
+import { DeleteOutlined, GiftOutlined, MedicineBoxOutlined, PauseCircleOutlined, PlusOutlined, PrinterOutlined, SettingOutlined, ThunderboltOutlined, UnorderedListOutlined, UserAddOutlined, UserOutlined, WalletOutlined, WarningOutlined } from "@ant-design/icons";
 import { Alert, AutoComplete, Badge, Button, Card, Col, Descriptions, Drawer, Empty, Form, Input, InputNumber, List, Modal, Row, Select, Space, Table, Tabs, Tag, Tooltip, Typography, message } from "antd";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -12,10 +12,11 @@ import { dateTime } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { baht, useTerminalId, VAT_MODE } from "@/app/lib/pif/pos";
 import { chordOf, isSoft, KeymapEditor, KeymapSheet, matchAction, niceChord, useKeymap } from "@/app/lib/pif/pos-keys";
+import { HealthDrawer, MemberSignup, PointsDrawer, pts } from "@/app/lib/pif/pos-member";
 
 interface Unit { id: string; name: string; factor: number }
 interface Line { key: string; productId: string; name: string; code: string; units: Unit[]; productUnitId: string; qty: number; unitPrice?: number | null; discountPerUnit: number; lotNo?: string | null; expDate?: string | null }
-interface Bill { key: string; saleId?: string; heldLabel?: string; customer?: { id: string; code: string; name: string } | null; priceLevel?: string | null; vatMode?: string | null; billDiscount: number; lines: Line[] }
+interface Bill { key: string; saleId?: string; heldLabel?: string; customer?: { id: string; code: string; name: string } | null; priceLevel?: string | null; vatMode?: string | null; billDiscount: number; redeemPoints?: number; lines: Line[] }
 
 let seq = 0;
 const newKey = () => `k${Date.now()}${seq++}`;
@@ -65,6 +66,7 @@ export default function PosPage() {
       priceLevel: bill.priceLevel || null,
       vatMode: bill.vatMode || null,
       billDiscount: bill.billDiscount || 0,
+      redeemPoints: bill.redeemPoints || 0,
       lines: bill.lines.map((l) => ({ productUnitId: l.productUnitId, qty: l.qty, unitPrice: l.unitPrice ?? null, discountPerUnit: l.discountPerUnit || 0, lotNo: l.lotNo || null, expDate: l.expDate || null })),
     }),
     [bill, terminalId]
@@ -87,7 +89,16 @@ export default function PosPage() {
   }, [api, body, terminalId]);
   const qLine = (i: number) => (quote?.lines?.length === bill.lines.length ? quote.lines[i] : null);
   const totals = quote?.totals;
-  const hasError = !!quote?.error || (quote?.lines || []).some((l: any) => l.errors?.length);
+  const hasError = !!quote?.error || !!quote?.loyalty?.redeem?.error || (quote?.lines || []).some((l: any) => l.errors?.length);
+  const L = quote?.loyalty;
+  const H = quote?.health;
+  // ---------- สมาชิก ----------
+  const [signupOpen, setSignupOpen] = useState(false);
+  const [healthOpen, setHealthOpen] = useState(false);
+  const [pointsOpen, setPointsOpen] = useState(false);
+  const [custText, setCustText] = useState("");
+  const setCustomer = (c: { id: string; code: string; name: string } | null) => patch({ customer: c, redeemPoints: 0 });
+  const requote = () => patch((b) => ({ lines: [...b.lines] })); // คำนวณใหม่ (หลังแก้ข้อมูลสุขภาพ/แต้ม)
 
   // ---------- เพิ่มสินค้า ----------
   const searchRef = useRef<any>(null);
@@ -180,6 +191,7 @@ export default function PosPage() {
   const custRef = useRef<any>(null);
   const searchCustomer = (q: string) => {
     clearTimeout(custTimer.current);
+    setCustText(q);
     if (q.trim().length < 2) return setCustOpts([]);
     custTimer.current = setTimeout(async () => {
       const r = await api.master.get("/customers", { params: { q: q.trim(), take: 15 } }).catch(() => null);
@@ -249,6 +261,18 @@ export default function PosPage() {
   const openPay = (split = false) => {
     if (!bill.lines.length) return message.info(tr("บิลว่าง"));
     if (hasError) return message.error(tr("มีรายการที่ยังขายไม่ได้ — ดูช่องเตือนสีแดง"));
+    if (!totals) return;
+    if (H?.allergyLines > 0) {
+      Modal.confirm({
+        title: tr("ลูกค้ามีประวัติแพ้ยา — {0} รายการในบิลอาจเกี่ยวข้อง", H.allergyLines),
+        content: tr("ให้เภสัชกรตรวจก่อนขาย ยืนยันขายต่อ?"), okText: tr("ตรวจแล้ว ขายต่อ"), okButtonProps: { danger: true }, autoFocusButton: "cancel",
+        onOk: () => startPay(split), onCancel: backToSearch,
+      });
+      return;
+    }
+    startPay(split);
+  };
+  const startPay = (split: boolean) => {
     if (!totals) return;
     setPays(split ? [{ method: "CASH", amount: null }, { method: "TRANSFER", amount: null }] : [{ method: "CASH", amount: totals.total }]);
     setSeller(username || "");
@@ -324,7 +348,15 @@ export default function PosPage() {
         else searchRef.current?.focus();
         return true;
       case "customer.focus": if (bill.customer) message.info(tr("บิลนี้มีลูกค้าแล้ว — {0} = ลูกค้าทั่วไป", hk("customer.general") || "-")); else custRef.current?.focus(); return true;
-      case "customer.general": patch({ customer: null }); backToSearch(); return true;
+      case "customer.general": setCustomer(null); backToSearch(); return true;
+      case "member.new": if (bill.customer) message.info(tr("บิลนี้มีลูกค้าแล้ว")); else setSignupOpen(true); return true;
+      case "points.redeem": if (quote?.loyalty?.eligible) focusEl("pos-redeem"); else message.info(bill.customer ? tr("ลูกค้านี้ไม่อยู่ในโปรแกรมแต้ม") : tr("ยังไม่ได้เลือกลูกค้า")); return true;
+      case "points.open": if (bill.customer) setPointsOpen(true); else message.info(tr("ยังไม่ได้เลือกลูกค้า")); return true;
+      case "health.open":
+        if (!bill.customer) message.info(tr("ยังไม่ได้เลือกลูกค้า"));
+        else if (!can("health.view")) message.warning(tr("ไม่มีสิทธิ์ดูข้อมูลสุขภาพ — เรียกเภสัชกร"));
+        else setHealthOpen(true);
+        return true;
       case "priceLevel.focus": levelRef.current?.focus(); return true;
       case "vat.cycle": {
         const modes = Object.keys(VAT_MODE);
@@ -403,7 +435,12 @@ export default function PosPage() {
       if (digit && !typing && held.data?.[Number(digit) - 1]) { e.preventDefault(); recall(held.data[Number(digit) - 1]); backToSearch(); }
       return;
     }
-    if (shiftModal || keysOpen || document.querySelector(".ant-modal-confirm")) return;
+    // หน้าต่างข้อมูลสุขภาพ/แต้ม: Esc ปิดได้เสมอ (แม้โฟกัสหลุดออกจากหน้าต่างหลังบันทึก)
+    if (healthOpen || pointsOpen) {
+      if (e.key === "Escape" && !typing) { e.preventDefault(); setHealthOpen(false); setPointsOpen(false); backToSearch(); }
+      return;
+    }
+    if (shiftModal || keysOpen || signupOpen || document.querySelector(".ant-modal-confirm")) return;
     const scope = done ? "done" : paying ? "pay" : "main";
     const id = matchAction(e, scope, km.actions, km.map);
     if (!id) return;
@@ -549,11 +586,22 @@ export default function PosPage() {
             <Form layout="vertical" size="small">
               <Form.Item label={<span><UserOutlined /> {withKey(tr("ลูกค้า"), "customer.focus")}</span>} style={{ marginBottom: 8 }}>
                 {bill.customer ? (
-                  <Space><Tag color="purple">{bill.customer.code} {bill.customer.name}</Tag><Button size="small" type="link" onClick={() => patch({ customer: null })}>{withKey(tr("ลูกค้าทั่วไป"), "customer.general")}</Button></Space>
+                  <div>
+                    <Space wrap size={4}><Tag color="purple">{bill.customer.code} {bill.customer.name}</Tag><Button size="small" type="link" onClick={() => setCustomer(null)}>{withKey(tr("ลูกค้าทั่วไป"), "customer.general")}</Button></Space>
+                    <Space wrap size={4} style={{ marginTop: 4 }}>
+                      {L?.eligible && <Tag color="gold" icon={<GiftOutlined />} style={{ cursor: "pointer" }} onClick={() => setPointsOpen(true)}>{tr("แต้ม {0}", pts(L.balance))}{L.earn > 0 ? ` · +${pts(L.earn)}` : ""}</Tag>}
+                      {H?.hasAllergy && <Tag color="red" icon={<MedicineBoxOutlined />} style={{ cursor: can("health.view") ? "pointer" : undefined }} onClick={() => can("health.view") && setHealthOpen(true)}>{tr("แพ้ยา")}</Tag>}
+                      {H?.hasCondition && <Tag color="orange">{tr("มีโรคประจำตัว")}</Tag>}
+                      {can("health.view") && <Button size="small" icon={<MedicineBoxOutlined />} onClick={() => setHealthOpen(true)}>{withKey(tr("สุขภาพ"), "health.open")}</Button>}
+                    </Space>
+                  </div>
                 ) : (
-                  <AutoComplete style={{ width: "100%" }} filterOption={false} options={custOpts} onSearch={searchCustomer} onSelect={(_: any, o: any) => { patch({ customer: { id: o.c.id, code: o.c.code, name: o.c.displayName } }); setCustOpts([]); backToSearch(); }}>
-                    <Input ref={custRef} placeholder={tr("ลูกค้าทั่วไป — ค้นชื่อ / เบอร์ / รหัส")} allowClear />
-                  </AutoComplete>
+                  <Space.Compact style={{ width: "100%" }}>
+                    <AutoComplete style={{ width: "100%" }} filterOption={false} options={custOpts} onSearch={searchCustomer} onSelect={(_: any, o: any) => { setCustomer({ id: o.c.id, code: o.c.code, name: o.c.displayName }); setCustOpts([]); backToSearch(); }}>
+                      <Input ref={custRef} placeholder={tr("ลูกค้าทั่วไป — ค้นชื่อ / เบอร์ / รหัส")} allowClear />
+                    </AutoComplete>
+                    <Tooltip title={withKey(tr("สมัครสมาชิก"), "member.new")}><Button icon={<UserAddOutlined />} onClick={() => setSignupOpen(true)} /></Tooltip>
+                  </Space.Compact>
                 )}
               </Form.Item>
               <Row gutter={6}>
@@ -571,11 +619,19 @@ export default function PosPage() {
               <Form.Item label={withKey(tr("ส่วนลดท้ายบิล (บาท)"), "bill.discount")} style={{ marginBottom: 8 }}>
                 <InputNumber id="pos-bill-discount" min={0} onPressEnter={backToSearch} style={{ width: "100%" }} value={bill.billDiscount || null} onChange={(v) => patch({ billDiscount: Number(v) || 0 })} />
               </Form.Item>
+              {L?.eligible && (
+                <Form.Item label={withKey(tr("ใช้แต้ม (มี {0} · 1 แต้ม = {1} บาท · ขั้นต่ำ {2})", pts(L.balance), L.redeemValue, pts(L.redeemMin)), "points.redeem")} style={{ marginBottom: 8 }}
+                  validateStatus={L.redeem?.error ? "error" : undefined} help={L.redeem?.error ? tr(L.redeem.error) : L.redeem?.discount > 0 ? tr("ลด {0} บาท", baht(L.redeem.discount)) : undefined}>
+                  <InputNumber id="pos-redeem" min={0} max={L.balance} onPressEnter={backToSearch} style={{ width: "100%" }} value={bill.redeemPoints || null} onChange={(v) => patch({ redeemPoints: Number(v) || 0 })} />
+                </Form.Item>
+              )}
             </Form>
             {quote?.error && <Alert type="error" showIcon message={quote.error} style={{ marginBottom: 8 }} />}
+            {H?.allergyLines > 0 && <Alert type="error" showIcon icon={<MedicineBoxOutlined />} style={{ marginBottom: 8 }} message={tr("ลูกค้าแพ้ยา — ตรงกับ {0} รายการในบิล", H.allergyLines)} />}
             <Descriptions size="small" column={1} bordered>
               <Descriptions.Item label={tr("รวมรายการ")}>{baht(totals?.itemsTotal)}</Descriptions.Item>
-              {totals?.billDiscount > 0 && <Descriptions.Item label={tr("ส่วนลดท้ายบิล")}>-{baht(totals.billDiscount)}</Descriptions.Item>}
+              {quote?.manualDiscount > 0 && <Descriptions.Item label={tr("ส่วนลดท้ายบิล")}>-{baht(quote.manualDiscount)}</Descriptions.Item>}
+              {L?.redeem?.discount > 0 && <Descriptions.Item label={tr("ส่วนลดจากแต้ม ({0} แต้ม)", pts(L.redeem.points))}>-{baht(L.redeem.discount)}</Descriptions.Item>}
               <Descriptions.Item label={tr("มูลค่าก่อน VAT")}>{baht(totals?.beforeVat)}</Descriptions.Item>
               <Descriptions.Item label={tr("VAT")}>{baht(totals?.vatAmount)}</Descriptions.Item>
               {totals?.exemptAmount > 0 && <Descriptions.Item label={tr("ยกเว้น VAT")}>{baht(totals.exemptAmount)}</Descriptions.Item>}
@@ -649,6 +705,7 @@ export default function PosPage() {
             <Descriptions.Item label={tr("เลขที่")}><b>{done.docNo}</b></Descriptions.Item>
             <Descriptions.Item label={tr("ยอด")}>{baht(done.total)}</Descriptions.Item>
             <Descriptions.Item label={tr("เงินทอน")}><b style={{ fontSize: 28, color: "#389e0d" }}>{baht(done.change)}</b></Descriptions.Item>
+            {(Number(done.pointsEarned) > 0 || Number(done.pointsRedeemed) > 0) && <Descriptions.Item label={tr("แต้ม")}>{[Number(done.pointsEarned) > 0 && tr("ได้ {0}", pts(done.pointsEarned)), Number(done.pointsRedeemed) > 0 && tr("ใช้ {0}", pts(done.pointsRedeemed))].filter(Boolean).join(" · ")}</Descriptions.Item>}
           </Descriptions>
         )}
       </Modal>
@@ -666,6 +723,12 @@ export default function PosPage() {
         <KeymapSheet km={km} />
       </Modal>
       <KeymapEditor open={editKeys} onClose={() => setEditKeys(false)} mode="me" km={km} />
+
+      {/* สมาชิก */}
+      <MemberSignup api={api} open={signupOpen} initial={custText} onClose={() => { setSignupOpen(false); backToSearch(); }}
+        onDone={(c) => { setSignupOpen(false); setCustomer({ id: c.id, code: c.code, name: c.displayName }); setCustOpts([]); backToSearch(); }} />
+      <HealthDrawer api={api} customer={bill.customer || null} open={healthOpen} canEdit={can("health.manage")} onClose={() => { setHealthOpen(false); backToSearch(); }} onSaved={requote} />
+      <PointsDrawer api={api} customer={bill.customer || null} open={pointsOpen} canAdjust={can("loyalty.adjust")} onClose={() => { setPointsOpen(false); backToSearch(); }} onChanged={requote} />
 
       {/* บิลที่พัก */}
       <Drawer open={heldOpen} onClose={() => { setHeldOpen(false); backToSearch(); }} title={tr("บิลที่พักไว้ (เครื่องนี้)")} width={460}>
