@@ -1,5 +1,5 @@
 "use client";
-// ใบกำกับภาษีเต็มรูป A4 (ม.86/4) — ต้นฉบับ + สำเนา · รายการ/ยอด/VAT จากบิลขายเดิม · ใบที่ยกเลิกพิมพ์ได้พร้อมตรายกเลิก
+// ใบกำกับภาษีเต็มรูป A4 (ม.86/4) — ต้นฉบับ + สำเนา · รายการ/ยอด/VAT จากบิลขายเดิม (ใบรวมหลายบิล: แยกหัวข้อตามบิล ยอดรวมจาก totals) · ใบที่ยกเลิกพิมพ์ได้พร้อมตรายกเลิก
 // อยู่นอก /page เพื่อไม่ติดเมนูตอนพิมพ์ — ยังต้อง login
 import { tr } from "@/app/lib/pif/i18n";
 import { useParams } from "next/navigation";
@@ -24,10 +24,16 @@ export default function PosTaxInvoice() {
     return () => clearTimeout(x);
   }, [t]);
   if (!t) return <div style={{ padding: 20, fontFamily: "sans-serif" }}>{api.ready && !loading ? tr("ไม่พบใบกำกับภาษี") : tr("กำลังโหลด…")}</div>;
-  const s = t.sale;
+  const bills: any[] = t.bills?.length ? t.bills : [t.sale];
+  const s = t.totals || { itemsTotal: t.sale.itemsTotal, discount: Number(t.sale.billDiscount) + Number(t.sale.pointsDiscount), vatAmount: t.sale.vatAmount, exemptAmount: t.sale.exemptAmount, total: t.sale.total, rounding: t.sale.rounding };
+  const multi = bills.length > 1;
   const b = t.branch || {};
   const exempt = Number(s.exemptAmount) || 0;
   const vatable = Math.round((Number(s.total) - Number(s.vatAmount) - exempt) * 100) / 100;
+  // ชำระโดย: รวมตามช่องทางทุกบิล
+  const pay = new Map<string, number>();
+  for (const x of bills) for (const p of x.payments || []) pay.set(p.methodName, Math.round(((pay.get(p.methodName) || 0) + Number(p.amount)) * 100) / 100);
+  let n = 0;
   const copy = (label: string) => (
     <div className="page" key={label}>
       {t.status === "voided" && <div className="void">{tr("ยกเลิก")}</div>}
@@ -54,27 +60,32 @@ export default function PosTaxInvoice() {
           <td className="doc">
             <div><b>{tr("เลขที่")}</b> {t.docNo}</div>
             <div><b>{tr("วันที่")}</b> {d(t.issuedAt)}</div>
-            <div><b>{tr("อ้างอิงบิล")}</b> {s.docNo} ({d(s.paidAt)})</div>
+            {multi
+              ? <div><b>{tr("อ้างอิงบิล {0} ใบ", bills.length)}</b> {bills.map((x) => x.docNo).join(", ")}</div>
+              : <div><b>{tr("อ้างอิงบิล")}</b> {bills[0].docNo} ({d(bills[0].paidAt)})</div>}
           </td>
         </tr>
       </tbody></table>
       <table className="lines">
         <thead><tr><th>#</th><th>{tr("รายการ")}</th><th>{tr("จำนวน")}</th><th>{tr("ราคา/หน่วย")}</th><th>{tr("ส่วนลด/หน่วย")}</th><th>{tr("จำนวนเงิน")}</th></tr></thead>
         <tbody>
-          {s.lines.map((l: any, i: number) => (
-            <tr key={l.id}><td>{i + 1}</td><td>{l.name}{Number(l.vatRate) === 0 ? ` (${tr("ยกเว้น VAT")})` : ""}</td><td className="r">{Number(l.qty)} {l.unitName}</td><td className="r">{baht(l.unitPrice)}</td><td className="r">{Number(l.discountPerUnit) ? baht(l.discountPerUnit) : ""}</td><td className="r">{baht(Number(l.lineTotal))}</td></tr>
-          ))}
+          {bills.map((x) => [
+            multi && <tr key={x.id} className="bill"><td colSpan={6}>{tr("บิล {0} ({1}) — {2} บาท", x.docNo, d(x.paidAt), baht(x.total))}</td></tr>,
+            ...x.lines.map((l: any) => (
+            <tr key={l.id}><td>{++n}</td><td>{l.name}{Number(l.vatRate) === 0 ? ` (${tr("ยกเว้น VAT")})` : ""}</td><td className="r">{Number(l.qty)} {l.unitName}</td><td className="r">{baht(l.unitPrice)}</td><td className="r">{Number(l.discountPerUnit) ? baht(l.discountPerUnit) : ""}</td><td className="r">{baht(Number(l.lineTotal))}</td></tr>
+            )),
+          ])}
         </tbody>
       </table>
       <table className="sum"><tbody>
         <tr><td>{tr("รวมเป็นเงิน")}</td><td className="r">{baht(s.itemsTotal)}</td></tr>
-        {Number(s.billDiscount) + Number(s.pointsDiscount) > 0 && <tr><td>{tr("ส่วนลด")}</td><td className="r">{baht(Number(s.billDiscount) + Number(s.pointsDiscount))}</td></tr>}
+        {Number(s.discount) > 0 && <tr><td>{tr("ส่วนลด")}</td><td className="r">{baht(s.discount)}</td></tr>}
         <tr><td>{tr("มูลค่าสินค้าที่เสียภาษี (ก่อน VAT)")}</td><td className="r">{baht(vatable)}</td></tr>
         {exempt > 0 && <tr><td>{tr("มูลค่าสินค้ายกเว้นภาษี")}</td><td className="r">{baht(exempt)}</td></tr>}
         <tr><td>{tr("ภาษีมูลค่าเพิ่ม 7%")}</td><td className="r">{baht(s.vatAmount)}</td></tr>
         <tr className="total"><td>{tr("จำนวนเงินรวมทั้งสิ้น")}</td><td className="r">{baht(s.total)}</td></tr>
       </tbody></table>
-      <div className="pay">{tr("ชำระโดย")}: {s.payments.map((p: any) => `${p.methodName} ${baht(p.amount)}`).join(", ")}{Number(s.rounding) ? ` · ${tr("ปัดเศษ")} ${baht(s.rounding)}` : ""}</div>
+      <div className="pay">{tr("ชำระโดย")}: {Array.from(pay).map(([m, a]) => `${m} ${baht(a)}`).join(", ")}{Number(s.rounding) ? ` · ${tr("ปัดเศษ")} ${baht(s.rounding)}` : ""}</div>
       {t.status === "voided" && <div className="pay">{tr("ยกเลิกเมื่อ {0} โดย {1}: {2}", d(t.voidedAt), t.voidedBy, t.voidReason)}</div>}
       <div className="sign">
         <div>............................................<br />{tr("ผู้รับเงิน")}<br />{tr("วันที่")} ......../......../........</div>
@@ -111,6 +122,7 @@ table { width: 100%; border-collapse: collapse; }
 .lines { margin-top: 8px; }
 .lines th, .lines td { border: 1px solid #000; padding: 4px 6px; }
 .lines th { background: #f0f0f0; }
+.lines .bill td { background: #fafafa; font-weight: 700; }
 .r { text-align: right; white-space: nowrap; }
 .sum { width: 55%; margin: 8px 0 0 auto; }
 .sum td { padding: 3px 6px; }
