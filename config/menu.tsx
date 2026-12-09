@@ -127,6 +127,8 @@ export const groupRolesConfig = {
   masterCustomer: "md-c",
   masterSupplier: "md-s",
   masterReference: "md-r",
+  masterPins: "md-pin",
+  masterAudit: "md-log",
 };
 
 export const MenuSider = [
@@ -330,6 +332,8 @@ export const MenuSider = [
       { key: `master/customers`, icon: <TeamOutlined />, label: tr("ลูกค้า"), roles: [groupRolesConfig.masterCustomer, groupRolesConfig.admin] },
       { key: `master/suppliers`, icon: <ShopOutlined />, label: tr("ผู้ขาย"), roles: [groupRolesConfig.masterSupplier, groupRolesConfig.admin] },
       { key: `master/reference`, icon: <ControlOutlined />, label: tr("ข้อมูลอ้างอิง / หมวด"), roles: [groupRolesConfig.masterReference, groupRolesConfig.admin] },
+      { key: `master/customer-pins`, icon: <EnvironmentOutlined />, label: tr("ปักหมุดลูกค้า"), roles: [groupRolesConfig.masterPins, groupRolesConfig.admin] },
+      { key: `master/audit`, icon: <HistoryOutlined />, label: tr("ประวัติการทำงาน"), roles: [groupRolesConfig.masterAudit, groupRolesConfig.admin] },
     ],
   },
   {

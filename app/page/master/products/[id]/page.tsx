@@ -13,6 +13,7 @@ import { confirmReset, SpecialPriceModal } from "@/app/lib/pif/special-price";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { PricesTab } from "./prices-tab";
 import { UnitsTab } from "./units-tab";
+import { AuditHistory } from "@/app/lib/pif/audit-history";
 import { DrugTab } from "./drug-tab";
 import { CategoriesTab } from "./categories-tab";
 
@@ -132,12 +133,13 @@ export default function MasterProductPage() {
           activeKey={tab}
           onChange={setTab}
           items={[
-            { key: "units", label: tr("หน่วย & บาร์โค้ด"), children: <UnitsTab product={product} refs={refs} canEdit={can("product.manage")} canBarcode={can("barcode.manage")} onChanged={changed} /> },
+            { key: "units", label: tr("หน่วย & บาร์โค้ด"), children: <UnitsTab product={product} refs={refs} canEdit={can("product.manage")} canWeight={can("unit_weight.manage")} canBarcode={can("barcode.manage")} onChanged={changed} /> },
             { key: "prices", label: tr("ราคา"), children: <PricesTab product={product} refs={refs} canEdit={can("price.manage")} /> },
             { key: "special", label: tr("ราคาพิเศษลูกค้า"), children: <SpecialTab product={product} canEdit={can("customer_price.manage")} /> },
             { key: "general", label: tr("ข้อมูลทั่วไป"), children: <GeneralTab product={product} refs={refs} canEdit={can("product.manage")} onSaved={changed} /> },
             { key: "categories", label: tr("หมวด ({0})", (product.categories || []).length), children: <CategoriesTab product={product} canEdit={can("product.manage")} onSaved={changed} /> },
             { key: "drug", label: product.drug || (product.ingredients || []).length ? tr("ข้อมูลยา") : tr("ข้อมูลยา (ยังไม่มี)"), children: <DrugTab product={product} canEdit={can("product.manage")} onSaved={changed} /> },
+            ...(can("audit.view") ? [{ key: "history", label: tr("ประวัติ"), children: <AuditHistory scope="PRODUCT" scopeRef={product.id} reloadKey={product} /> }] : []),
           ]}
         />
       </PageCard>
