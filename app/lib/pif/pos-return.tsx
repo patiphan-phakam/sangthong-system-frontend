@@ -24,6 +24,9 @@ export function hasReturnable(sale: any) {
 }
 
 export const openReturnPrint = (id: string) => window.open(`/print/pos-return/${id}`, "_blank", "width=420,height=700");
+export const openCreditNoteA4 = (id: string) => window.open(`/print/pos-credit-note/${id}`, "_blank", "width=900,height=1000");
+// บิลมีใบกำกับเต็มรูป (ใช้อยู่ตอนรับคืน) → ใบคืนพิมพ์เป็นใบลดหนี้เต็มรูป A4 ได้ (service ตัดสินจากเวลาออก/ยกเลิกใบกำกับ)
+const hadFullInvoice = (sale: any, r: any) => (sale?.taxInvoices || []).some((t: any) => +new Date(t.issuedAt) <= +new Date(r.createdAt) && (t.status === "issued" || +new Date(t.voidedAt) > +new Date(r.createdAt)));
 
 export function ReturnModal({ api, sale, setup, open, onClose, onDone }: { api: any; sale: any; setup: any; open: boolean; onClose: () => void; onDone: (ret: any) => void }) {
   const done = useMemo(() => returnedQty(sale), [sale]);
@@ -161,7 +164,7 @@ export function ReturnList({ sale, api, canVoid, onChanged }: { sale: any; api?:
         { title: tr("รายการ"), render: (_, r: any) => r.lines.map((l: any) => <div key={l.id}>{l.name} × {Number(l.qty)} {l.unitName}{!l.restock && <Tag color="orange" style={{ marginLeft: 4 }}>{tr("พักตรวจ")}</Tag>}</div>) },
         { title: tr("เหตุผล"), dataIndex: "reason" },
         { title: tr("คืนเงิน"), align: "right", render: (_, r: any) => <><b>{baht(r.total)}</b>{r.refunds.map((p: any) => <div key={p.id} style={{ fontSize: 12 }}>{p.methodName}{p.ref ? ` (${p.ref})` : ""}</div>)}</> },
-        { title: "", render: (_, r: any) => <Space size={4}><Button size="small" icon={<PrinterOutlined />} onClick={() => openReturnPrint(r.id)} />{canVoid && api && sale.status === "paid" && r.id === lastId && <Button size="small" danger onClick={() => voidReturn(api, r, () => onChanged?.())}>{tr("ยกเลิก")}</Button>}</Space> },
+        { title: "", render: (_, r: any) => <Space size={4}><Button size="small" icon={<PrinterOutlined />} onClick={() => openReturnPrint(r.id)} />{hadFullInvoice(sale, r) && <Button size="small" onClick={() => openCreditNoteA4(r.id)}>{tr("ใบลดหนี้ A4")}</Button>}{canVoid && api && sale.status === "paid" && r.id === lastId && <Button size="small" danger onClick={() => voidReturn(api, r, () => onChanged?.())}>{tr("ยกเลิก")}</Button>}</Space> },
       ]}
     />
   );
