@@ -21,6 +21,10 @@ export const ACTIONS: ActionDef[] = [
   { id: "priceLevel.focus", scope: "main", group: "ทั่วไป", label: "เลือกระดับราคา", keys: ["Alt+K"] },
   { id: "vat.cycle", scope: "main", group: "ทั่วไป", label: "สลับ VAT ใน/นอก/ไม่มี", keys: ["Alt+V"] },
   { id: "bill.discount", scope: "main", group: "ทั่วไป", label: "ส่วนลดท้ายบิล", keys: ["Alt+B"] },
+  { id: "member.new", scope: "main", group: "สมาชิก", label: "สมัครสมาชิก (ชื่อ + เบอร์)", keys: ["Alt+M"] },
+  { id: "points.redeem", scope: "main", group: "สมาชิก", label: "ใช้แต้มเป็นส่วนลด", keys: ["Alt+R"] },
+  { id: "points.open", scope: "main", group: "สมาชิก", label: "ดูแต้ม/ประวัติแต้มของลูกค้า", keys: ["Alt+T"] },
+  { id: "health.open", scope: "main", group: "สมาชิก", label: "ข้อมูลสุขภาพ (แพ้ยา/โรคประจำตัว)", keys: ["Alt+Y"] },
 
   { id: "line.up", scope: "main", group: "รายการ", label: "เลือกรายการก่อนหน้า", keys: ["ArrowUp"] },
   { id: "line.down", scope: "main", group: "รายการ", label: "เลือกรายการถัดไป", keys: ["ArrowDown"] },

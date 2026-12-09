@@ -10,6 +10,7 @@ import { dateTime } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { DOC_TOKEN_HELP, PAY_KIND, SEQ_RESET, SEQ_SCOPE } from "@/app/lib/pif/pos";
 import { KeymapEditor, KeymapSheet, useKeymap } from "@/app/lib/pif/pos-keys";
+import { LoyaltySettings } from "@/app/lib/pif/pos-member";
 
 const PRESETS = [
   { label: "TV6912-00001", pattern: "TV{BB}{MM}-{SEQ:5}", scope: "branch", reset: "month" },
@@ -207,6 +208,10 @@ export default function PosSettingsPage() {
                 <KeymapEditor open={editKeys} onClose={() => setEditKeys(false)} mode="store" km={km} />
               </div>
             ),
+          },
+          {
+            key: "loyalty", label: tr("แต้มสะสม"),
+            children: <LoyaltySettings api={api} canEdit={can("pos.settings")} />,
           },
           {
             key: "audit", label: tr("ประวัติ"),

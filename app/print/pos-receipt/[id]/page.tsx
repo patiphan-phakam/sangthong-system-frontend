@@ -47,6 +47,7 @@ export default function PosReceipt() {
         <hr />
         <div className="row"><span>{tr("รวม {0} รายการ", s.lines.length)}</span><span>{baht(s.itemsTotal)}</span></div>
         {Number(s.billDiscount) > 0 && <div className="row"><span>{tr("ส่วนลด")}</span><span>-{baht(s.billDiscount)}</span></div>}
+        {Number(s.pointsDiscount) > 0 && <div className="row"><span>{tr("ส่วนลดจากแต้ม ({0} แต้ม)", Number(s.pointsRedeemed).toLocaleString())}</span><span>-{baht(s.pointsDiscount)}</span></div>}
         {s.vatMode !== "none" && <>
           <div className="row"><span>{tr("มูลค่าก่อน VAT")} ({VAT_MODE[s.vatMode]})</span><span>{baht(s.beforeVat)}</span></div>
           <div className="row"><span>VAT 7%</span><span>{baht(s.vatAmount)}</span></div>
@@ -56,6 +57,7 @@ export default function PosReceipt() {
         {s.payments.map((p: any) => <div key={p.id} className="row"><span>{p.methodName}{p.ref ? ` (${p.ref})` : ""}</span><span>{baht(p.amount)}</span></div>)}
         <div className="row"><span>{tr("รับเงิน")}</span><span>{baht(s.received)}</span></div>
         <div className="row"><span>{tr("เงินทอน")}</span><span>{baht(s.change)}</span></div>
+        {s.customerCode && Number(s.pointsEarned) > 0 && <div className="row"><span>{tr("แต้มที่ได้ ({0})", s.customerCode)}</span><span>+{Number(s.pointsEarned).toLocaleString()}</span></div>}
         <hr />
         <div className="c">{tr("ขอบคุณที่ใช้บริการ")}</div>
       </div>
