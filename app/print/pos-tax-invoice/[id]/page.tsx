@@ -25,7 +25,7 @@ export default function PosTaxInvoice() {
   }, [t]);
   if (!t) return <div style={{ padding: 20, fontFamily: "sans-serif" }}>{api.ready && !loading ? tr("ไม่พบใบกำกับภาษี") : tr("กำลังโหลด…")}</div>;
   const bills: any[] = t.bills?.length ? t.bills : [t.sale];
-  const s = t.totals || { itemsTotal: t.sale.itemsTotal, discount: Number(t.sale.billDiscount) + Number(t.sale.pointsDiscount), vatAmount: t.sale.vatAmount, exemptAmount: t.sale.exemptAmount, total: t.sale.total, rounding: t.sale.rounding };
+  const s = t.totals || { itemsTotal: t.sale.itemsTotal, discount: Number(t.sale.billDiscount) + Number(t.sale.pointsDiscount) + Number(t.sale.promoDiscount || 0), vatAmount: t.sale.vatAmount, exemptAmount: t.sale.exemptAmount, total: t.sale.total, rounding: t.sale.rounding };
   const multi = bills.length > 1;
   const b = t.branch || {};
   const exempt = Number(s.exemptAmount) || 0;

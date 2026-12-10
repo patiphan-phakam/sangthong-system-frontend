@@ -132,6 +132,8 @@ export default function PosSalesPage() {
             />
             <Descriptions size="small" column={1} bordered style={{ marginTop: 12, maxWidth: 360, marginLeft: "auto" }}>
               {Number(open.billDiscount) > 0 && <Descriptions.Item label={tr("ส่วนลดท้ายบิล")}>-{baht(open.billDiscount)}</Descriptions.Item>}
+              {Number(open.promoDiscount) > 0 && <Descriptions.Item label={tr("ส่วนลดจากโปร")}>-{baht(open.promoDiscount)}</Descriptions.Item>}
+              {(open.promotions || []).length > 0 && <Descriptions.Item label={tr("โปรที่ได้")}>{open.promotions.map((p: any) => `${p.promoNo} ${p.name} × ${p.sets}`).join(", ")}</Descriptions.Item>}
               {Number(open.pointsDiscount) > 0 && <Descriptions.Item label={tr("ส่วนลดจากแต้ม ({0} แต้ม)", Number(open.pointsRedeemed).toLocaleString())}>-{baht(open.pointsDiscount)}</Descriptions.Item>}
               {Number(open.pointsEarned) > 0 && <Descriptions.Item label={tr("แต้มที่ได้")}>+{Number(open.pointsEarned).toLocaleString()}</Descriptions.Item>}
               <Descriptions.Item label={tr("มูลค่าก่อน VAT")}>{baht(open.beforeVat)}</Descriptions.Item>
