@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { PageCard } from "@/app/lib/pif/page-card";
-import { fmtQty, PRODUCT_STATUS, refLabel, UnitTags, useRefs } from "@/app/lib/pif/master";
+import { fmtQty, PRODUCT_STATUS, refLabel, SALE_MODE, saleModeOptions, UnitTags, useRefs } from "@/app/lib/pif/master";
 
 // ตัวคูณสู่หน่วยฐานจากแถวที่กรอก (คำนวณในหน้าจอให้เห็นก่อนบันทึก — ตัวจริงคิดที่ API)
 function previewFactors(units: any[]): Record<number, number | string> {
@@ -37,10 +37,11 @@ export default function MasterProductsPage() {
   const [q, setQ] = useState("");
   const [type, setType] = useState<string>();
   const [status, setStatus] = useState<string>();
+  const [saleMode, setSaleMode] = useState<string>();
   const [page, setPage] = useState(1);
   const list = useLoad<{ total: number; rows: any[]; exactMatch?: boolean }>(
-    () => (api.ready ? api.master.get("/products", { params: { q: q || undefined, type, status, take: 20, skip: (page - 1) * 20 } }) : null),
-    [api, q, type, status, page]
+    () => (api.ready ? api.master.get("/products", { params: { q: q || undefined, type, status, saleMode, take: 20, skip: (page - 1) * 20 } }) : null),
+    [api, q, type, status, saleMode, page]
   );
   const [open, setOpen] = useState(false);
   const [form] = Form.useForm();
@@ -56,6 +57,7 @@ export default function MasterProductsPage() {
       salesTaxCode: "VAT7",
       trackLot: true,
       trackExpiry: true,
+      saleMode: "normal",
       units: [{ uom: undefined, channels: channels.map((c) => c.code) }],
     });
     setOpen(true);
@@ -73,6 +75,7 @@ export default function MasterProductsPage() {
       salesTaxCode: v.salesTaxCode,
       trackLot: v.trackLot,
       trackExpiry: v.trackExpiry,
+      saleMode: v.saleMode,
       aliases: (v.aliases || []).filter(Boolean),
       units: (v.units || []).map((u: any) => ({
         uom: u.uom,
@@ -107,6 +110,7 @@ export default function MasterProductsPage() {
           />
           <Select allowClear placeholder={tr("ประเภทสินค้า")} style={{ width: 180 }} value={type} onChange={(v) => { setPage(1); setType(v); }} options={(refs["product-type"] || []).map((t) => ({ value: t.code, label: refLabel(t) }))} />
           <Select allowClear placeholder={tr("สถานะ (ไม่รวมเลิกขาย)")} style={{ width: 200 }} value={status} onChange={(v) => { setPage(1); setStatus(v); }} options={Object.entries(PRODUCT_STATUS).map(([k, s]) => ({ value: k, label: s.label }))} />
+          <Select allowClear placeholder={tr("การขาย")} style={{ width: 170 }} value={saleMode} onChange={(v) => { setPage(1); setSaleMode(v); }} options={saleModeOptions()} />
         </Space>
         {q && list.data?.exactMatch === false && list.data.total > 0 && <Typography.Paragraph type="secondary" style={{ marginTop: 8, marginBottom: 0 }}>{tr("ไม่พบรหัส/บาร์โค้ดตรงตัว — แสดงชื่อที่ใกล้เคียง")}</Typography.Paragraph>}
       </PageCard>
@@ -125,6 +129,7 @@ export default function MasterProductsPage() {
             { title: tr("ประเภท"), width: 120, render: (_, r: any) => refLabel(r.productType) },
             { title: tr("หน่วย"), render: (_, r: any) => <UnitTags units={r.units || []} /> },
             { title: tr("บาร์โค้ด"), width: 90, align: "right", render: (_, r: any) => (r.units || []).reduce((s: number, u: any) => s + (u.barcodes?.length || 0), 0) },
+            { title: tr("การขาย"), dataIndex: "saleMode", width: 130, render: (v) => (v && v !== "normal" ? <Tag color={SALE_MODE[v]?.color}>{SALE_MODE[v]?.label || v}</Tag> : <Typography.Text type="secondary">{SALE_MODE.normal.label}</Typography.Text>) },
             { title: tr("สถานะ"), dataIndex: "status", width: 100, render: (v) => <Tag color={PRODUCT_STATUS[v]?.color}>{PRODUCT_STATUS[v]?.label || v}</Tag> },
           ]}
         />
@@ -151,6 +156,7 @@ export default function MasterProductsPage() {
             <Col span={12}><Form.Item name="aliases" label={tr("ชื่อเรียกอื่น (ใช้ค้นหา)")}><Select mode="tags" tokenSeparators={[","]} placeholder={tr("พิมพ์แล้วกด Enter")} /></Form.Item></Col>
             <Col span={6}><Form.Item name="trackLot" label={tr("ติดตามล็อต")} valuePropName="checked"><Switch /></Form.Item></Col>
             <Col span={6}><Form.Item name="trackExpiry" label={tr("ติดตามวันหมดอายุ")} valuePropName="checked"><Switch /></Form.Item></Col>
+            <Col span={6}><Form.Item name="saleMode" label={tr("การขาย")} tooltip={tr("ของแถมเท่านั้น = เข้าบิลเป็นของแถมราคา 0 · ไม่ขาย = ของรางวัล")}><Select options={saleModeOptions()} /></Form.Item></Col>
           </Row>
 
           <Typography.Title level={5}>{tr("หน่วย")}</Typography.Title>

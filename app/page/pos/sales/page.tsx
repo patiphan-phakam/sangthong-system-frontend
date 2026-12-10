@@ -123,7 +123,7 @@ export default function PosSalesPage() {
             </Descriptions>
             <Table size="small" rowKey="id" pagination={false} style={{ marginTop: 12 }} dataSource={open.lines}
               columns={[
-                { title: tr("สินค้า"), render: (_, l: any) => <>{l.name} <Typography.Text type="secondary" style={{ fontSize: 12 }}>{l.productCode}</Typography.Text>{l.belowCost && <Tag color="orange" style={{ marginLeft: 4 }}>{tr("ต่ำกว่าทุน")}</Tag>}{l.priceSource === "MANUAL" && <Tag color="gold">{tr("แก้ราคา")}</Tag>}</> },
+                { title: tr("สินค้า"), render: (_, l: any) => <>{l.name} <Typography.Text type="secondary" style={{ fontSize: 12 }}>{l.productCode}</Typography.Text>{l.belowCost && <Tag color="orange" style={{ marginLeft: 4 }}>{tr("ต่ำกว่าทุน")}</Tag>}{l.priceSource === "MANUAL" && <Tag color="gold">{tr("แก้ราคา")}</Tag>}{l.lineType === "free_gift" && <Tag color="magenta">{tr("แถม")}{l.freeReason ? `: ${l.freeReason}` : ""}</Tag>}</> },
                 { title: tr("จำนวน"), render: (_, l: any) => `${Number(l.qty)} ${l.unitName}` },
                 { title: tr("ราคา"), dataIndex: "unitPrice", align: "right", render: baht },
                 { title: tr("ลด/หน่วย"), dataIndex: "discountPerUnit", align: "right", render: (v) => (Number(v) ? baht(v) : "") },

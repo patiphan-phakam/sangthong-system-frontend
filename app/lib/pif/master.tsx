@@ -37,6 +37,14 @@ export const PRODUCT_STATUS: Record<string, { label: string; color: string }> = 
   discontinued: { label: tr("เลิกขาย"), color: "default" },
 };
 
+// การขายของสินค้า (spec sales-promo 4B): ของแถมเท่านั้น = เข้าบิลเป็นบรรทัดของแถมราคา 0 · ไม่ขาย = ของรางวัล
+export const SALE_MODE: Record<string, { label: string; color: string; hint: string }> = {
+  normal: { label: tr("ขายปกติ"), color: "default", hint: tr("ขายตามราคา และใช้เป็นของแถมได้") },
+  freebie_only: { label: tr("ของแถมเท่านั้น"), color: "magenta", hint: tr("เข้าบิลได้เฉพาะเป็นของแถม ราคา 0 ตัดสต๊อกปกติ") },
+  not_for_sale: { label: tr("ไม่ขาย (ของรางวัล)"), color: "purple", hint: tr("ไม่เข้าบิลขาย — รอระบบแลกแต้ม") },
+};
+export const saleModeOptions = () => Object.entries(SALE_MODE).map(([k, s]) => ({ value: k, label: s.label, title: s.hint }));
+
 export const ALERT_KIND: Record<string, { label: string; color: string }> = {
   below_cost: { label: tr("ต่ำกว่าทุน"), color: "red" },
   special_above_level: { label: tr("ราคาพิเศษแพงกว่าราคาปกติ"), color: "orange" },

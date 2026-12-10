@@ -91,14 +91,14 @@ export default function PosReports() {
     ...(!isMethod ? [{ title: tr("ส่วนลด"), dataIndex: "discount", align: "right", render: money }] : []),
     ...(!isMethod && !isProduct ? [{ title: tr("ลดจากแต้ม"), dataIndex: "pointsDiscount", align: "right", render: money }] : []),
     ...(hasRounding ? [{ title: tr("ปัดเศษ"), dataIndex: "rounding", align: "right", render: money }] : []),
-    ...(!isMethod ? [{ title: tr("ทุน"), dataIndex: "cost", align: "right", render: (v: any, r: any) => <span>{money(v)}{r.costMissing ? " *" : ""}</span> }, { title: tr("กำไรขั้นต้น"), dataIndex: "profit", align: "right", render: (v: any) => <span style={{ color: v < 0 ? "#cf1322" : undefined }}>{money(v)}</span> }] : []),
+    ...(!isMethod ? [{ title: tr("ทุน"), dataIndex: "cost", align: "right", render: (v: any, r: any) => <span>{money(v)}{r.costMissing ? " *" : ""}</span> }, { title: tr("ทุนของแถม"), dataIndex: "freeCost", align: "right", render: (v: any) => (v ? money(v) : "-") }, { title: tr("กำไรขั้นต้น"), dataIndex: "profit", align: "right", render: (v: any) => <span style={{ color: v < 0 ? "#cf1322" : undefined }}>{money(v)}</span> }] : []),
     ...(!isProduct && !isMethod ? [{ title: tr("เฉลี่ย/บิล"), dataIndex: "avgBill", align: "right", render: money }] : []),
     ...(!isProduct ? [{ title: tr("ยกเลิก"), render: (_: any, r: any) => (r.voided ? `${r.voided} · ${baht(r.voidedTotal)}` : "-"), align: "right" }] : []),
   ];
   const exportCsv = () => {
     const data = d?.rows || [];
     const head = cols.map((c) => (typeof c.title === "string" ? c.title : ""));
-    const keys = ["label", "bills", ...(isGroupOfProducts ? ["products"] : []), ...(groupBy === "product" ? ["qtyBase"] : []), "total", ...(!isMethod && !isProduct ? ["vat"] : []), ...(!isMethod ? ["net", "discount"] : []), ...(!isMethod && !isProduct ? ["pointsDiscount"] : []), ...(hasRounding ? ["rounding"] : []), ...(!isMethod ? ["cost", "profit"] : []), ...(!isProduct && !isMethod ? ["avgBill"] : []), ...(!isProduct ? ["voided"] : [])];
+    const keys = ["label", "bills", ...(isGroupOfProducts ? ["products"] : []), ...(groupBy === "product" ? ["qtyBase"] : []), "total", ...(!isMethod && !isProduct ? ["vat"] : []), ...(!isMethod ? ["net", "discount"] : []), ...(!isMethod && !isProduct ? ["pointsDiscount"] : []), ...(hasRounding ? ["rounding"] : []), ...(!isMethod ? ["cost", "freeCost", "profit"] : []), ...(!isProduct && !isMethod ? ["avgBill"] : []), ...(!isProduct ? ["voided"] : [])];
     const lines = [head.join(","), ...data.map((r: any) => keys.map((k) => csvCell(k === "label" ? (groupBy === "product" ? `${r.code} ${r.label}` : label(r)) : k === "voided" ? `${r.voided} / ${r.voidedTotal}` : r[k])).join(","))];
     const blob = new Blob(["﻿" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
@@ -125,7 +125,7 @@ export default function PosReports() {
         <Col xs={12} md={4}><Card size="small"><Statistic title={tr("ยอดขาย")} value={t.total ?? 0} precision={2} />{delta(t.total ?? 0, pt?.total)}</Card></Col>
         <Col xs={12} md={4}><Card size="small"><Statistic title={tr("จำนวนบิล")} value={t.bills ?? 0} />{delta(t.bills ?? 0, pt?.bills)}</Card></Col>
         <Col xs={12} md={4}><Card size="small"><Statistic title={tr("เฉลี่ย/บิล")} value={t.avgBill ?? (t.bills ? (t.total || 0) / t.bills : 0)} precision={2} />{delta(t.avgBill ?? 0, pt?.avgBill)}</Card></Col>
-        <Col xs={12} md={4}><Card size="small"><Statistic title={tr("กำไรขั้นต้น")} value={t.profit ?? 0} precision={2} valueStyle={{ color: (t.profit ?? 0) < 0 ? "#cf1322" : undefined }} />{delta(t.profit ?? 0, pt?.profit)}</Card></Col>
+        <Col xs={12} md={4}><Card size="small"><Statistic title={tr("กำไรขั้นต้น")} value={t.profit ?? 0} precision={2} valueStyle={{ color: (t.profit ?? 0) < 0 ? "#cf1322" : undefined }} />{delta(t.profit ?? 0, pt?.profit)}{t.freeCost > 0 && <Typography.Text type="secondary" style={{ fontSize: 12, display: "block" }}>{tr("หักต้นทุนของแถม {0} แล้ว", baht(t.freeCost))}</Typography.Text>}</Card></Col>
         <Col xs={12} md={4}><Card size="small"><Statistic title={tr("ส่วนลดรวม")} value={(t.discount ?? 0) + (t.pointsDiscount ?? 0)} precision={2} /></Card></Col>
         <Col xs={12} md={4}><Card size="small"><Statistic title={tr("บิลยกเลิก")} value={t.voided ?? 0} suffix={t.voidedTotal ? <span style={{ fontSize: 13 }}>({baht(t.voidedTotal)})</span> : null} /></Card></Col>
       </Row>
