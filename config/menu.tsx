@@ -295,6 +295,7 @@ export const MenuSider = [
       { key: `purchasing/suppliers`, icon: <ShopOutlined />, label: tr("ผู้ขาย"), roles: [groupRolesConfig.purchasingSupplier, groupRolesConfig.admin] },
       { key: `purchasing/sales`, icon: <LineChartOutlined />, label: tr("รายงานยอดขาย"), roles: [groupRolesConfig.purchasingSales, groupRolesConfig.admin] },
       { key: `purchasing/promotions`, icon: <GiftOutlined />, label: tr("โปรโมชั่นของแถม"), roles: [groupRolesConfig.purchasingPromo, groupRolesConfig.admin] },
+      { key: `purchasing/promo-claims`, icon: <GiftOutlined />, label: tr("ของแถมที่แจก / ใบเบิกคืน"), roles: [groupRolesConfig.purchasingPromo, groupRolesConfig.admin] },
       { key: `purchasing/audit`, icon: <HistoryOutlined />, label: tr("ประวัติการทำงาน"), roles: [groupRolesConfig.purchasingAudit, groupRolesConfig.admin] },
       { key: `purchasing/settings`, icon: <SettingOutlined />, label: tr("ตั้งค่าจัดซื้อ"), roles: [groupRolesConfig.purchasingSetting, groupRolesConfig.admin] },
       { key: `purchasing/permissions`, icon: <SafetyOutlined />, label: tr("ตั้งค่าสิทธิ์"), roles: [groupRolesConfig.purchasingSetting, groupRolesConfig.admin] },
