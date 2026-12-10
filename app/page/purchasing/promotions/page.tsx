@@ -1,6 +1,6 @@
 "use client";
 // โปรโมชั่นของแถม ฝั่งขาย (spec sales-promo v0.4) — ทีมโปรสร้าง/แก้ → พี่แจ็คอนุมัติ; ใช้ในรายงานยอดขายและวิเคราะห์โปร
-// ยังไม่แถมในบิลจริง/ยังไม่มีใบเบิกของแถมคืน — รอระบบเปิดบิลของเรา (spec ข้อ 4, 5)
+// โปรที่อนุมัติแล้ว → หน้าขาย (POS) ใส่ของแถม/ส่วนลดให้เอง; งบของแถมจากบริษัท (ชุด) หมด = POS หยุดให้; ใบเบิกคืนอยู่หน้า promo-claims
 import { tr } from "@/app/lib/pif/i18n";
 import { BarChartOutlined, DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { Alert, Button, Card, Checkbox, Col, DatePicker, Descriptions, Drawer, Form, Input, InputNumber, Modal, Radio, Row, Segmented, Select, Space, Statistic, Switch, Table, Tag, Timeline, Typography } from "antd";
@@ -159,7 +159,23 @@ function Analysis({ id, onClose }: { id: string; onClose: () => void }) {
             { title: tr("เทียบเฉลี่ยก่อนโปร"), align: "right", render: (_, s: any) => (a.baselineAvg ? `${(((s.amount - a.baselineAvg) / a.baselineAvg) * 100).toFixed(1)}%` : "-") },
             { title: tr("เดือนเดียวกันปีก่อน"), dataIndex: "lastYear", align: "right", render: money },
           ]} />
-          <Alert style={{ marginTop: 12 }} type="info" showIcon message={tr("กำไรเพิ่ม ต้นทุนของแถม และกำไรสุทธิจากโปร ยังคิดไม่ได้")} description={tr("ต้องรู้ว่าบิลไหนได้โปรและแถมไปจริงเท่าไร — คิดได้เมื่อมีระบบเปิดบิลของเรา ตอนนี้ใช้ยอดขายรวมรายเดือนของสินค้าในโปร")} />
+          {a.bills ? (
+            <Card size="small" style={{ marginTop: 12 }} title={tr("ผลจากบิลขายหน้าร้าน (บิลที่ได้โปรนี้)")}>
+              <Row gutter={12}>
+                <Col span={6}><Statistic title={tr("บิล / ชุดที่ให้")} value={`${a.bills.bills} / ${a.bills.sets}`} /></Col>
+                <Col span={6}><Statistic title={tr("ยอดขายสินค้าในโปร")} value={a.bills.salesAmount} precision={2} /></Col>
+                <Col span={6}><Statistic title={tr("กำไรขั้นต้น")} value={a.bills.grossProfit} precision={2} /></Col>
+                <Col span={6}><Statistic title={tr("ต้นทุนของแถม")} value={a.bills.freeCost} precision={2} /></Col>
+              </Row>
+              <Row gutter={12} style={{ marginTop: 8 }}>
+                <Col span={6}><Statistic title={tr("บริษัทออก (เบิกคืนได้)")} value={a.bills.fundedCost} precision={2} /></Col>
+                <Col span={6}><Statistic title={tr("ร้านออกเอง")} value={a.bills.shopFreeCost} precision={2} /></Col>
+                <Col span={6}><Statistic title={tr("ส่วนลดจากโปร")} value={a.bills.discount} precision={2} /></Col>
+                <Col span={6}><Statistic title={tr("กำไรสุทธิจากบิลที่ได้โปร")} value={a.bills.netProfit} precision={2} valueStyle={{ color: a.bills.netProfit >= 0 ? "#389e0d" : "#cf1322" }} /></Col>
+              </Row>
+              <Typography.Paragraph type="secondary" style={{ fontSize: 12, marginTop: 8, marginBottom: 0 }}>{tr("กำไรสุทธิ = กำไรขั้นต้น − ของแถมที่ร้านออก − ส่วนลดจากโปร + มูลค่าของแถมที่หักตอนรับคืน · ยอดขายก่อนส่วนลดท้ายบิล · กราฟด้านบนยังเป็นยอดขายรวมรายเดือน")}</Typography.Paragraph>
+            </Card>
+          ) : <Alert style={{ marginTop: 12 }} type="info" showIcon message={tr("ยังไม่มีผลจากบิลขาย (ยังไม่เชื่อมระบบขาย หรือโปรยังไม่ถูกใช้ในบิล)")} />}
         </>
       )}
     </Drawer>
@@ -207,7 +223,7 @@ export default function PromotionsPage() {
   return (
     <div>
       <PageCard title={tr("โปรโมชั่นของแถม")} extra={canEdit && <Button type="primary" icon={<PlusOutlined />} onClick={() => open()}>{tr("สร้างโปร")}</Button>}>
-        <Alert style={{ marginBottom: 12 }} type="info" showIcon message={tr("ตอนนี้ใช้ในรายงานยอดขายและวิเคราะห์โปร — การแถมในบิลจริงและใบเบิกของแถมคืนจากบริษัท จะทำได้เมื่อมีระบบเปิดบิลของเรา (โปรเดิมยังอยู่ใน MemberSoft/หน้าเว็บ)")} />
+        <Alert style={{ marginBottom: 12 }} type="info" showIcon message={tr("โปรที่อนุมัติแล้วใช้ที่หน้าขายหน้าร้าน (ช่องทาง \"หน้าร้าน\") — ระบบใส่ของแถม/ส่วนลดในบิลให้เอง · ของแถมที่แจกและใบเบิกคืนจากบริษัทอยู่ที่เมนู \"ของแถมที่แจก / ใบเบิกคืน\"")} />
         <Segmented value={status} onChange={(v) => setStatus(String(v))} options={[{ value: "", label: tr("ทั้งหมด") }, ...Object.entries(STATUS).map(([value, [label]]) => ({ value, label }))]} style={{ marginBottom: 12 }} />
         <Table rowKey="id" loading={list.loading} dataSource={list.data || []} scroll={{ x: 900 }} columns={[
           { title: tr("เลขที่"), dataIndex: "no", render: (v, p: any) => <a onClick={() => setViewing(p.id)}>{v}</a> },
@@ -241,6 +257,8 @@ export default function PromotionsPage() {
               <Descriptions.Item label={tr("ช่องทาง")}>{d.channels.length ? d.channels.join(", ") : tr("ทุกช่องทาง")}</Descriptions.Item>
               <Descriptions.Item label={tr("เพดานของแถม")}>{CAP[d.capType]}{d.capValue ? tr(" · {0} ชุด", d.capValue) : ""}</Descriptions.Item>
               <Descriptions.Item label={tr("ผู้ออกงบ")}>{d.funders.length ? d.funders.map((f: any, i: number) => <div key={i}>{byId[f.supplierId]?.name || f.supplierId} · {f.kind === "money" ? tr("ให้เป็นเงิน {0} บาท (แปลงเป็นของแถม)", money(f.money)) : tr("ให้เป็นของ")}{f.qty !== null && f.qty !== undefined ? tr(" · {0} ชุด", f.qty) : ""}{f.note ? ` · ${f.note}` : ""}</div>) : tr("ร้านออกเอง")}{d.claimable && <Tag color="blue" style={{ marginLeft: 4 }}>{tr("เคลมได้")}</Tag>}</Descriptions.Item>
+              {d.budget && <Descriptions.Item label={tr("ของแถมจากบริษัท (ชุด)")}>{tr("ได้มา {0} · แจกไปแล้ว {1} · เหลือ {2}", d.budget.sets, d.budget.used ?? "?", d.budget.left ?? "?")}{d.budget.left === 0 && <Tag color="red" style={{ marginLeft: 6 }}>{tr("ของแถมหมด — จบโปร")}</Tag>}</Descriptions.Item>}
+              {d.usage && <Descriptions.Item label={tr("ใช้ในบิลแล้ว")}>{tr("{0} บิล · {1} ชุด · ทุนของแถม {2} บาท", d.usage.bills, d.usage.sets, money(d.usage.freeCost))}{d.claimed?.lines ? tr(" · เบิกคืนแล้ว {0} รายการ ({1} บาท)", d.claimed.lines, money(d.claimed.value)) : ""}</Descriptions.Item>}
               {d.note && <Descriptions.Item label={tr("หมายเหตุ")}>{d.note}</Descriptions.Item>}
               <Descriptions.Item label={tr("สร้าง")}>{d.createdBy} · {dateTime(d.createdAt)}</Descriptions.Item>
               {d.approvedBy && <Descriptions.Item label={tr("อนุมัติ")}>{d.approvedBy} · {dateTime(d.approvedAt)}</Descriptions.Item>}

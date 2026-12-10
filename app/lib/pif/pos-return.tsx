@@ -116,9 +116,14 @@ export function ReturnModal({ api, sale, setup, open, onClose, onDone }: { api: 
           </Space>
           <Typography.Text type="secondary" style={{ fontSize: 12 }}>{tr("เงินคืนหักจากกะที่เปิดอยู่ของเครื่องนี้")}</Typography.Text>
         </Space>
+        {(calc?.freeDeductDetail || []).length > 0 && (
+          <Alert type="warning" showIcon style={{ maxWidth: 420 }} message={tr("คืนแล้วบิลไม่ถึงเกณฑ์โปร — หักมูลค่าของแถมตามทุน")}
+            description={<>{calc.freeDeductDetail.map((d: any) => <div key={d.promotionId}>{tr("{0}: เหลือ {1} ชุด (เสีย {2} ชุด) ของแถมที่ต้องคืน {3} คืนแล้ว {4}", d.promoNo, d.keepSets, d.lostSets, d.owedBase, d.returnedBase)}{d.noCost ? tr(" · ไม่มีทุนของแถม — ไม่หัก") : ""}</div>)}<div>{tr("ให้ลูกค้าคืนของแถมมาด้วย (เลือกบรรทัดของแถม) แล้วจะไม่ถูกหัก")}</div></>} />
+        )}
         <Descriptions size="small" column={1} bordered style={{ width: 300 }}>
           <Descriptions.Item label={tr("รวมรายการที่คืน")}>{baht(calc?.itemsTotal)}</Descriptions.Item>
           {Number(calc?.discount) > 0 && <Descriptions.Item label={tr("หักส่วนลดตามสัดส่วน")}>-{baht(calc.discount)}</Descriptions.Item>}
+          {Number(calc?.freeDeduct) > 0 && <Descriptions.Item label={tr("หักมูลค่าของแถม (ไม่ถึงเกณฑ์โปร)")}>-{baht(calc.freeDeduct)}</Descriptions.Item>}
           {sale?.vatMode !== "none" && <Descriptions.Item label="VAT">{baht(calc?.vatAmount)}</Descriptions.Item>}
           <Descriptions.Item label={tr("คืนเงิน")}><b style={{ fontSize: 16 }}>{baht(calc?.total)}</b></Descriptions.Item>
           {sale?.customerId && Number(calc?.pointsReversed) > 0 && <Descriptions.Item label={tr("ถอนแต้มที่ได้")}>-{Number(calc.pointsReversed).toLocaleString()}</Descriptions.Item>}
