@@ -48,6 +48,7 @@ export default function PosReceipt() {
         <hr />
         <div className="row"><span>{tr("รวม {0} รายการ", s.lines.length)}</span><span>{baht(s.itemsTotal)}</span></div>
         {Number(s.billDiscount) > 0 && <div className="row"><span>{tr("ส่วนลด")}</span><span>-{baht(s.billDiscount)}</span></div>}
+        {Number(s.promoDiscount) > 0 && <div className="row"><span>{tr("ส่วนลดจากโปร")}</span><span>-{baht(s.promoDiscount)}</span></div>}
         {Number(s.pointsDiscount) > 0 && <div className="row"><span>{tr("ส่วนลดจากแต้ม ({0} แต้ม)", Number(s.pointsRedeemed).toLocaleString())}</span><span>-{baht(s.pointsDiscount)}</span></div>}
         {s.vatMode !== "none" && <>
           <div className="row"><span>{tr("มูลค่าก่อน VAT")} ({VAT_MODE[s.vatMode]})</span><span>{baht(s.beforeVat)}</span></div>

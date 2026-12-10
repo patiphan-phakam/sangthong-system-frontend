@@ -20,7 +20,7 @@ import { ControlForm, controlMissing, DrugSetPicker, LEGAL_CLASS_TAG, openLabels
 
 interface Unit { id: string; name: string; factor: number }
 interface Line { key: string; productId: string; name: string; code: string; units: Unit[]; productUnitId: string; qty: number; unitPrice?: number | null; discountPerUnit: number; lotNo?: string | null; expDate?: string | null; labelUsage?: string | null; free?: boolean; freeReason?: string | null }
-interface Bill { key: string; saleId?: string; heldLabel?: string; customer?: { id: string; code: string; name: string } | null; priceLevel?: string | null; vatMode?: string | null; billDiscount: number; redeemPoints?: number; lines: Line[] }
+interface Bill { key: string; saleId?: string; heldLabel?: string; customer?: { id: string; code: string; name: string } | null; priceLevel?: string | null; vatMode?: string | null; billDiscount: number; redeemPoints?: number; lines: Line[]; promoChoice?: string[] | null; promoRemoved?: { promotionId: string; proId: string; name: string; reason: string }[] }
 
 let seq = 0;
 const newKey = () => `k${Date.now()}${seq++}`;
@@ -72,6 +72,8 @@ export default function PosPage() {
       vatMode: bill.vatMode || null,
       billDiscount: bill.billDiscount || 0,
       redeemPoints: bill.redeemPoints || 0,
+      promoChoice: bill.promoChoice || null,
+      promoRemoved: (bill.promoRemoved || []).map(({ promotionId, proId, reason }) => ({ promotionId, proId, reason })),
       lines: bill.lines.map((l) => ({ productUnitId: l.productUnitId, qty: l.qty, unitPrice: l.unitPrice ?? null, discountPerUnit: l.discountPerUnit || 0, lotNo: l.lotNo || null, expDate: l.expDate || null, labelUsage: l.labelUsage ?? null, free: !!l.free, freeReason: l.freeReason ?? null })),
     }),
     [bill, terminalId]
@@ -92,7 +94,25 @@ export default function PosPage() {
       clearTimeout(t);
     };
   }, [api, body, terminalId]);
-  const qLine = (i: number) => (quote?.lines?.length === bill.lines.length ? quote.lines[i] : null);
+  // บรรทัดที่หน้าบ้านส่งไปอยู่ก่อน ของแถมตามโปรที่ระบบใส่ให้ต่อท้าย (autoApplied)
+  const qMine = (quote?.lines || []).filter((l: any) => !l.autoApplied);
+  const qLine = (i: number) => (qMine.length === bill.lines.length ? qMine[i] : null);
+  const autoLines: any[] = qMine.length === bill.lines.length ? (quote?.lines || []).filter((l: any) => l.autoApplied) : [];
+  const P = quote?.promo;
+  // ---------- โปรของแถม (spec sales-promo 4B) ----------
+  const [promoDrop, setPromoDrop] = useState<{ promotionId: string; proId: string; name: string; value: string } | null>(null);
+  const promoName = (id: string) => P?.results?.find((r: any) => r.id === id)?.name || P?.applied?.find((r: any) => r.id === id)?.name || "";
+  const pickPromo = (id: string) => {
+    // เลือกโปรนี้ก่อน (โปรอื่นที่ใช้สินค้าซ้อนกันจะหลุด)
+    const rest = (P?.applied || []).map((a: any) => a.id).filter((x: string) => x !== id);
+    patch({ promoChoice: [id, ...rest] });
+  };
+  const saveDrop = () => {
+    if (!promoDrop) return;
+    if (!promoDrop.value.trim()) return message.warning(tr("ใส่เหตุผลที่เอาของแถมออก"));
+    patch((b) => ({ promoRemoved: [...(b.promoRemoved || []), { promotionId: promoDrop.promotionId, proId: promoDrop.proId, name: promoDrop.name, reason: promoDrop.value.trim() }] }));
+    setPromoDrop(null);
+  };
   const totals = quote?.totals;
   const hasError = !!quote?.error || !!quote?.loyalty?.redeem?.error || (quote?.lines || []).some((l: any) => l.errors?.length);
   const L = quote?.loyalty;
@@ -159,8 +179,8 @@ export default function PosPage() {
     display.post({
       qr: displayQr,
       shop: setup.data?.branches?.[0]?.name, customer: bill.customer?.name || null, points: quote?.loyalty?.eligible ? quote.loyalty.balance : null,
-      lines: bill.lines.map((l, i) => ({ name: l.name, qty: l.qty, unit: qLine(i)?.unitName || "", price: (qLine(i)?.unitPrice ?? 0) - (l.discountPerUnit || 0), total: qLine(i)?.lineTotal ?? 0 })),
-      total: totals?.total || 0, discount: (quote?.manualDiscount || 0) + (quote?.loyalty?.redeem?.discount || 0),
+      lines: bill.lines.map((l, i) => ({ name: l.name, qty: l.qty, unit: qLine(i)?.unitName || "", price: (qLine(i)?.unitPrice ?? 0) - (l.discountPerUnit || 0), total: qLine(i)?.lineTotal ?? 0 })).concat(autoLines.map((l: any) => ({ name: `${l.name} (แถม)`, qty: l.qty, unit: l.unitName || "", price: 0, total: 0 }))),
+      total: totals?.total || 0, discount: (quote?.manualDiscount || 0) + (quote?.promoDiscount || 0) + (quote?.loyalty?.redeem?.discount || 0),
     });
   }, [quote, eff.customer_display, displayQr]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -300,7 +320,7 @@ export default function PosPage() {
       priceLevel: s.priceLevel,
       vatMode: s.vatMode,
       billDiscount: Number(s.billDiscount) || 0,
-      lines: s.lines.map((l: any) => ({
+      lines: s.lines.filter((l: any) => !l.autoApplied).map((l: any) => ({ // ของแถมตามโปร ระบบคิดใหม่เอง
         key: newKey(), productId: l.productId, name: l.name, code: l.productCode, units: [{ id: l.unitId, name: l.unitName, factor: Number(l.factorToBase) }], productUnitId: l.unitId, qty: Number(l.qty),
         unitPrice: l.priceSource === "MANUAL" ? Number(l.unitPrice) : null, discountPerUnit: Number(l.discountPerUnit) || 0, lotNo: l.lotNo, expDate: l.expDate ? String(l.expDate).slice(0, 10) : null, labelUsage: l.labelUsage ?? null,
         free: l.lineType === "free_gift", freeReason: l.freeReason ?? null,
@@ -535,7 +555,7 @@ export default function PosPage() {
       if (e.key === "Escape" && !typing) { e.preventDefault(); setHealthOpen(false); setPointsOpen(false); backToSearch(); }
       return;
     }
-    if (shiftModal || keysOpen || signupOpen || setOpen || labelEdit || freeEdit || taxFor || document.querySelector(".ant-modal-confirm")) return;
+    if (shiftModal || keysOpen || signupOpen || setOpen || labelEdit || freeEdit || promoDrop || taxFor || document.querySelector(".ant-modal-confirm")) return;
     const scope = done ? "done" : paying ? "pay" : "main";
     const id = matchAction(e, scope, km.actions, km.map);
     if (!id) return;
@@ -692,6 +712,39 @@ export default function PosPage() {
             </AutoComplete>
             <Table size="small" rowKey="key" pagination={false} dataSource={bill.lines} columns={columns}
               onRow={(l: Line) => ({ onClick: () => setSel(l.key), style: l.key === selLine?.key ? { background: "#e6f4ff", boxShadow: "inset 3px 0 0 #1677ff" } : undefined })} locale={{ emptyText: <Empty description={tr("ยังไม่มีรายการ — ยิงบาร์โค้ดหรือค้นชื่อสินค้า")} /> }} scroll={{ y: 460 }} />
+            {(autoLines.length > 0 || P?.results?.length > 0 || P?.error || bill.promoRemoved?.length) && (
+              <div style={{ marginTop: 8, padding: 8, border: "1px dashed #f759ab", borderRadius: 6, background: "#fff0f6" }}>
+                <Space wrap size={4} style={{ marginBottom: 4 }}>
+                  <GiftOutlined style={{ color: "#c41d7f" }} /><b>{tr("โปรของแถม")}</b>
+                  {(P?.results || []).map((r: any) => (
+                    <Tooltip key={r.id} title={r.reason ? tr(r.reason) : tr("ครบ {0} ชุด", r.sets)}>
+                      <Tag color={r.applied ? "magenta" : r.sets > 0 ? "default" : undefined} style={{ cursor: !r.applied && r.sets > 0 ? "pointer" : undefined }} onClick={() => !r.applied && r.sets > 0 && pickPromo(r.id)}>
+                        {r.no} {r.name} · {r.applied ? tr("ได้ {0} ชุด", r.sets) : r.sets > 0 ? tr("กดเพื่อใช้โปรนี้แทน") : tr("{0}/{1}", r.progress, r.threshold)}
+                      </Tag>
+                    </Tooltip>
+                  ))}
+                </Space>
+                {P?.conflictIds?.length > 0 && <Alert type="info" showIcon style={{ marginBottom: 4 }} message={tr("มีหลายโปรใช้สินค้าเดียวกัน — ใช้ได้ทีละโปร กดที่โปรเพื่อเลือก")} />}
+                {P?.error && <Alert type="warning" showIcon style={{ marginBottom: 4 }} message={tr(P.error)} />}
+                {(P?.notes || []).map((n: string) => <div key={n} style={{ fontSize: 12, color: "#ad4e00" }}>{tr(n)}</div>)}
+                {autoLines.map((l: any) => (
+                  <div key={l.idx} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <Tag color="magenta" icon={<GiftOutlined />}>{tr("แถมตามโปร")}</Tag>
+                    <span style={{ flex: 1 }}>{l.name} <span style={{ color: "#888" }}>{l.productCode}</span></span>
+                    <b>{l.qty} {l.unitName}</b>
+                    <span style={{ color: "#888", fontSize: 12 }}>{promoName(l.promotionId)}</span>
+                    {l.errors?.length > 0 && <Tag color="red">{l.errors.join(", ")}</Tag>}
+                    <Tooltip title={tr("เอาของแถมนี้ออก (ต้องใส่เหตุผล)")}><Button size="small" type="text" danger icon={<DeleteOutlined />} onClick={() => setPromoDrop({ promotionId: l.promotionId, proId: String(l.stockProId), name: l.name, value: "" })} /></Tooltip>
+                  </div>
+                ))}
+                {(bill.promoRemoved || []).map((x, i) => (
+                  <div key={`${x.promotionId}-${x.proId}`} style={{ fontSize: 12, color: "#888" }}>
+                    {tr("เอาออก: {0} — {1}", x.name, x.reason)}{" "}
+                    <Button size="small" type="link" onClick={() => patch((b) => ({ promoRemoved: (b.promoRemoved || []).filter((_, j) => j !== i) }))}>{tr("ใส่กลับ")}</Button>
+                  </div>
+                ))}
+              </div>
+            )}
           </Card>
         </Col>
         <Col xs={24} lg={7}>
@@ -744,6 +797,7 @@ export default function PosPage() {
             <Descriptions size="small" column={1} bordered>
               <Descriptions.Item label={tr("รวมรายการ")}>{baht(totals?.itemsTotal)}</Descriptions.Item>
               {quote?.manualDiscount > 0 && <Descriptions.Item label={tr("ส่วนลดท้ายบิล")}>-{baht(quote.manualDiscount)}</Descriptions.Item>}
+              {quote?.promoDiscount > 0 && <Descriptions.Item label={tr("ส่วนลดจากโปร")}>-{baht(quote.promoDiscount)}</Descriptions.Item>}
               {L?.redeem?.discount > 0 && <Descriptions.Item label={tr("ส่วนลดจากแต้ม ({0} แต้ม)", pts(L.redeem.points))}>-{baht(L.redeem.discount)}</Descriptions.Item>}
               <Descriptions.Item label={tr("มูลค่าก่อน VAT")}>{baht(totals?.beforeVat)}</Descriptions.Item>
               <Descriptions.Item label={tr("VAT")}>{baht(totals?.vatAmount)}</Descriptions.Item>
@@ -857,6 +911,9 @@ export default function PosPage() {
 
       {/* ร้านยา */}
       <DrugSetPicker api={api} open={setOpen} terminalId={terminalId} onClose={() => { setSetOpen(false); backToSearch(); }} onPick={addSet} />
+      <Modal open={!!promoDrop} title={tr("เอาของแถมตามโปรออก — {0}", promoDrop?.name || "")} okText={tr("เอาออก")} okButtonProps={{ danger: true }} destroyOnClose onOk={saveDrop} onCancel={() => setPromoDrop(null)}>
+        <Input autoFocus maxLength={300} placeholder={tr("เหตุผล เช่น ลูกค้าไม่รับ / ของแถมหมด")} value={promoDrop?.value} onChange={(e) => setPromoDrop((x) => (x ? { ...x, value: e.target.value } : x))} onPressEnter={saveDrop} />
+      </Modal>
       <Modal open={!!freeEdit} title={tr("ให้เป็นของแถม — {0}", freeEdit?.name || "")} okText={tr("บันทึก")} destroyOnClose
         onCancel={() => { setFreeEdit(null); backToSearch(); }} onOk={saveFree}>
         <Input autoFocus maxLength={300} placeholder={tr("เหตุผล เช่น แถมร้านประจำ")} value={freeEdit?.value} onChange={(e) => setFreeEdit((x) => (x ? { ...x, value: e.target.value } : x))} onPressEnter={saveFree} />
