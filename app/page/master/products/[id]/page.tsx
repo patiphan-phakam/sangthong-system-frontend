@@ -8,7 +8,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime } from "@/app/lib/pif/labels";
-import { fmtMoney, fmtQty, PRODUCT_STATUS, refLabel, useRefs } from "@/app/lib/pif/master";
+import { fmtMoney, fmtQty, PRODUCT_STATUS, refLabel, saleModeOptions, useRefs } from "@/app/lib/pif/master";
 import { confirmReset, SpecialPriceModal } from "@/app/lib/pif/special-price";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { PricesTab } from "./prices-tab";
@@ -33,6 +33,7 @@ function GeneralTab({ product, refs, canEdit, onSaved }: { product: any; refs: a
       manufacturer: product.manufacturer?.code,
       trackLot: product.trackLot,
       trackExpiry: product.trackExpiry,
+      saleMode: product.saleMode || "normal",
       status: product.status,
       aliases: (product.aliases || []).map((a: any) => a.alias),
     });
@@ -63,6 +64,7 @@ function GeneralTab({ product, refs, canEdit, onSaved }: { product: any; refs: a
         <Col span={6}><Form.Item name="manufacturer" label={tr("ผู้ผลิต")}><Select allowClear showSearch optionFilterProp="label" options={(refs.manufacturer || []).map((t: any) => ({ value: t.code, label: refLabel(t) }))} /></Form.Item></Col>
         <Col span={4}><Form.Item name="trackLot" label={tr("ติดตามล็อต")} valuePropName="checked"><Switch /></Form.Item></Col>
         <Col span={4}><Form.Item name="trackExpiry" label={tr("ติดตามวันหมดอายุ")} valuePropName="checked"><Switch /></Form.Item></Col>
+        <Col span={6}><Form.Item name="saleMode" label={tr("การขาย")} tooltip={tr("ของแถมเท่านั้น = เข้าบิลเป็นของแถมราคา 0 · ไม่ขาย = ของรางวัล")}><Select options={saleModeOptions()} /></Form.Item></Col>
         <Col span={4}><Form.Item name="status" label={tr("สถานะ")}><Select options={Object.entries(PRODUCT_STATUS).map(([k, s]) => ({ value: k, label: s.label }))} /></Form.Item></Col>
         <Col span={24}><Form.Item name="aliases" label={tr("ชื่อเรียกอื่น (ใช้ค้นหา)")}><Select mode="tags" tokenSeparators={[","]} open={false} /></Form.Item></Col>
         <Col span={24}><Form.Item name="description" label={tr("รายละเอียด")}><Input.TextArea rows={3} maxLength={5000} /></Form.Item></Col>

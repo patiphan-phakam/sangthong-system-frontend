@@ -19,7 +19,7 @@ import { promptPayPayload } from "@/app/lib/pif/promptpay";
 import { ControlForm, controlMissing, DrugSetPicker, LEGAL_CLASS_TAG, openLabels, useCustomerDisplay } from "@/app/lib/pif/pos-pharmacy";
 
 interface Unit { id: string; name: string; factor: number }
-interface Line { key: string; productId: string; name: string; code: string; units: Unit[]; productUnitId: string; qty: number; unitPrice?: number | null; discountPerUnit: number; lotNo?: string | null; expDate?: string | null; labelUsage?: string | null }
+interface Line { key: string; productId: string; name: string; code: string; units: Unit[]; productUnitId: string; qty: number; unitPrice?: number | null; discountPerUnit: number; lotNo?: string | null; expDate?: string | null; labelUsage?: string | null; free?: boolean; freeReason?: string | null }
 interface Bill { key: string; saleId?: string; heldLabel?: string; customer?: { id: string; code: string; name: string } | null; priceLevel?: string | null; vatMode?: string | null; billDiscount: number; redeemPoints?: number; lines: Line[] }
 
 let seq = 0;
@@ -72,7 +72,7 @@ export default function PosPage() {
       vatMode: bill.vatMode || null,
       billDiscount: bill.billDiscount || 0,
       redeemPoints: bill.redeemPoints || 0,
-      lines: bill.lines.map((l) => ({ productUnitId: l.productUnitId, qty: l.qty, unitPrice: l.unitPrice ?? null, discountPerUnit: l.discountPerUnit || 0, lotNo: l.lotNo || null, expDate: l.expDate || null, labelUsage: l.labelUsage ?? null })),
+      lines: bill.lines.map((l) => ({ productUnitId: l.productUnitId, qty: l.qty, unitPrice: l.unitPrice ?? null, discountPerUnit: l.discountPerUnit || 0, lotNo: l.lotNo || null, expDate: l.expDate || null, labelUsage: l.labelUsage ?? null, free: !!l.free, freeReason: l.freeReason ?? null })),
     }),
     [bill, terminalId]
   );
@@ -109,6 +109,23 @@ export default function PosPage() {
   const [taxFor, setTaxFor] = useState<any>(null); // บิลที่จะออกใบกำกับภาษีเต็มรูป
   const [ctl, setCtl] = useState<any>({}); // ข้อมูลยาควบคุมของบิล (กรอกตอนชำระ)
   const [labelEdit, setLabelEdit] = useState<{ key: string; name: string; value: string } | null>(null);
+  // ของแถมนอกโปร: ต้องมีสิทธิ์ pos.free_gift + เหตุผล (spec sales-promo 4B)
+  const [freeEdit, setFreeEdit] = useState<{ key: string; name: string; value: string } | null>(null);
+  const toggleFree = (l: Line, q: any) => {
+    if (l.free) {
+      if (q?.saleMode === "freebie_only") return message.info(tr("สินค้านี้เป็นของแถมเท่านั้น — ขายปกติไม่ได้"));
+      return setLine(l.key, { free: false, freeReason: null });
+    }
+    if (!can("pos.free_gift")) return message.warning(tr("ไม่มีสิทธิ์ให้ของแถมนอกโปร (pos.free_gift)"));
+    setFreeEdit({ key: l.key, name: l.name, value: l.freeReason || "" });
+  };
+  const saveFree = () => {
+    if (!freeEdit) return;
+    if (!freeEdit.value.trim()) return message.warning(tr("ใส่เหตุผลที่แถม"));
+    setLine(freeEdit.key, { free: true, freeReason: freeEdit.value.trim(), unitPrice: null, discountPerUnit: 0 });
+    setFreeEdit(null);
+    backToSearch();
+  };
   const display = useCustomerDisplay(terminalId);
   const drugLines = () => bill.lines.map((l, i) => ({ l, q: qLine(i) })).filter((x) => x.q?.drug);
   const printBillLabels = () => {
@@ -156,13 +173,14 @@ export default function PosPage() {
     if (!units.length) return message.warning(tr("สินค้านี้ไม่มีหน่วยที่เปิดขาย"));
     const key = newKey();
     patch((b) => {
-      const same = b.lines.find((l) => l.productUnitId === unitId && (l.lotNo || null) === (lot?.lotNo || null) && l.unitPrice == null && !l.discountPerUnit);
+      const free = p.saleMode === "freebie_only"; // สินค้าของแถมเท่านั้น → ใส่เป็นของแถม
+      const same = b.lines.find((l) => l.productUnitId === unitId && (l.lotNo || null) === (lot?.lotNo || null) && l.unitPrice == null && !l.discountPerUnit && !!l.free === free);
       if (same) {
         setSel(same.key);
         return { lines: b.lines.map((l) => (l === same ? { ...l, qty: l.qty + qty } : l)) };
       }
       setSel(key);
-      return { lines: [...b.lines, { key, productId: p.id, name: p.nameTh, code: p.code, units, productUnitId: unitId, qty, discountPerUnit: 0, lotNo: lot?.lotNo || null, expDate: lot?.exp || null }] };
+      return { lines: [...b.lines, { key, productId: p.id, name: p.nameTh, code: p.code, units, productUnitId: unitId, qty, discountPerUnit: 0, lotNo: lot?.lotNo || null, expDate: lot?.exp || null, ...(free ? { free: true, freeReason: null } : {}) }] };
     });
     backToSearch();
   };
@@ -285,6 +303,7 @@ export default function PosPage() {
       lines: s.lines.map((l: any) => ({
         key: newKey(), productId: l.productId, name: l.name, code: l.productCode, units: [{ id: l.unitId, name: l.unitName, factor: Number(l.factorToBase) }], productUnitId: l.unitId, qty: Number(l.qty),
         unitPrice: l.priceSource === "MANUAL" ? Number(l.unitPrice) : null, discountPerUnit: Number(l.discountPerUnit) || 0, lotNo: l.lotNo, expDate: l.expDate ? String(l.expDate).slice(0, 10) : null, labelUsage: l.labelUsage ?? null,
+        free: l.lineType === "free_gift", freeReason: l.freeReason ?? null,
       })),
     };
     // โหลดหน่วยทั้งหมดของสินค้ากลับมาให้เปลี่ยนหน่วยได้
@@ -516,7 +535,7 @@ export default function PosPage() {
       if (e.key === "Escape" && !typing) { e.preventDefault(); setHealthOpen(false); setPointsOpen(false); backToSearch(); }
       return;
     }
-    if (shiftModal || keysOpen || signupOpen || setOpen || labelEdit || taxFor || document.querySelector(".ant-modal-confirm")) return;
+    if (shiftModal || keysOpen || signupOpen || setOpen || labelEdit || freeEdit || taxFor || document.querySelector(".ant-modal-confirm")) return;
     const scope = done ? "done" : paying ? "pay" : "main";
     const id = matchAction(e, scope, km.actions, km.map);
     if (!id) return;
@@ -560,6 +579,7 @@ export default function PosPage() {
         return (
           <div>
             <b>{l.name}</b> <Typography.Text type="secondary" style={{ fontSize: 12 }}>{l.code}</Typography.Text>
+            {l.free && <Tag color="magenta" icon={<GiftOutlined />} style={{ marginLeft: 6, cursor: "pointer" }} onClick={() => (can("pos.free_gift") ? setFreeEdit({ key: l.key, name: l.name, value: l.freeReason || "" }) : message.warning(tr("ไม่มีสิทธิ์ให้ของแถมนอกโปร (pos.free_gift)")))}>{tr("แถม")}{l.freeReason ? `: ${l.freeReason}` : ""}</Tag>}
             {l.lotNo && <Tag style={{ marginLeft: 6 }}>{tr("ล็อต")} {l.lotNo}{l.expDate ? ` · ${l.expDate}` : ""}</Tag>}
             {q?.drug?.legalClass && LEGAL_CLASS_TAG[q.drug.legalClass] && <Tag color={LEGAL_CLASS_TAG[q.drug.legalClass]} style={{ marginLeft: 6 }}>{q.drug.legalClassName || q.drug.legalClass}</Tag>}
             {q?.drug && <div style={{ fontSize: 12, color: "#3a9b8b", cursor: "pointer" }} onClick={() => editLabel(l)}>🏷 {q.labelUsage || tr("(ยังไม่มีวิธีใช้ — กดเพื่อใส่)")}</div>}
@@ -587,7 +607,7 @@ export default function PosPage() {
         const q = qLine(i);
         return (
           <Tooltip title={q?.listPrice != null ? tr("ราคาระบบ {0} ({1})", baht(q.listPrice), q.priceSource || "") : tr("ยังไม่มีราคา — กรอกเอง")}>
-            <InputNumber id={`pl-${l.key}-price`} size="small" min={0} step={1} style={{ width: 110, ...(l.unitPrice != null ? { background: "#fffbe6" } : {}) }} value={l.unitPrice ?? q?.unitPrice ?? null} placeholder={tr("ราคา")}
+            <InputNumber id={`pl-${l.key}-price`} size="small" min={0} step={1} disabled={!!l.free} style={{ width: 110, ...(l.unitPrice != null ? { background: "#fffbe6" } : {}) }} value={l.unitPrice ?? q?.unitPrice ?? null} placeholder={tr("ราคา")}
               onFocus={() => setSel(l.key)} onPressEnter={backToSearch} onChange={(v) => setLine(l.key, { unitPrice: v === null ? null : Number(v) })} />
           </Tooltip>
         );
@@ -595,10 +615,20 @@ export default function PosPage() {
     },
     {
       title: tr("ลด/หน่วย"), width: 100, align: "right",
-      render: (_: any, l: Line) => <InputNumber id={`pl-${l.key}-discount`} size="small" min={0} style={{ width: 90 }} value={l.discountPerUnit || null} onFocus={() => setSel(l.key)} onPressEnter={backToSearch} onChange={(v) => setLine(l.key, { discountPerUnit: Number(v) || 0 })} />,
+      render: (_: any, l: Line) => <InputNumber id={`pl-${l.key}-discount`} size="small" min={0} disabled={!!l.free} style={{ width: 90 }} value={l.discountPerUnit || null} onFocus={() => setSel(l.key)} onPressEnter={backToSearch} onChange={(v) => setLine(l.key, { discountPerUnit: Number(v) || 0 })} />,
     },
     { title: tr("รวม"), width: 110, align: "right", render: (_: any, __: Line, i: number) => <b>{qLine(i)?.lineTotal != null ? baht(qLine(i).lineTotal) : "-"}</b> },
-    { width: 40, render: (_: any, l: Line) => <Button size="small" type="text" danger tabIndex={-1} icon={<DeleteOutlined />} onClick={() => removeLine(l.key)} /> },
+    {
+      width: 72,
+      render: (_: any, l: Line, i: number) => (
+        <Space size={0}>
+          <Tooltip title={l.free ? tr("เลิกเป็นของแถม") : tr("ให้เป็นของแถม (นอกโปร — ต้องมีสิทธิ์)")}>
+            <Button size="small" type="text" tabIndex={-1} icon={<GiftOutlined style={{ color: l.free ? "#c41d7f" : undefined }} />} onClick={() => toggleFree(l, qLine(i))} />
+          </Tooltip>
+          <Button size="small" type="text" danger tabIndex={-1} icon={<DeleteOutlined />} onClick={() => removeLine(l.key)} />
+        </Space>
+      ),
+    },
   ];
 
   return (
@@ -827,6 +857,12 @@ export default function PosPage() {
 
       {/* ร้านยา */}
       <DrugSetPicker api={api} open={setOpen} terminalId={terminalId} onClose={() => { setSetOpen(false); backToSearch(); }} onPick={addSet} />
+      <Modal open={!!freeEdit} title={tr("ให้เป็นของแถม — {0}", freeEdit?.name || "")} okText={tr("บันทึก")} destroyOnClose
+        onCancel={() => { setFreeEdit(null); backToSearch(); }} onOk={saveFree}>
+        <Input autoFocus maxLength={300} placeholder={tr("เหตุผล เช่น แถมร้านประจำ")} value={freeEdit?.value} onChange={(e) => setFreeEdit((x) => (x ? { ...x, value: e.target.value } : x))} onPressEnter={saveFree} />
+        <Typography.Text type="secondary" style={{ fontSize: 12 }}>{tr("ราคา 0 ตัดสต๊อกปกติ · ลงประวัติพร้อมเหตุผล · รายงานแยกเป็นต้นทุนของแถม")}</Typography.Text>
+      </Modal>
+
       <Modal open={!!labelEdit} title={tr("วิธีใช้บนฉลาก — {0}", labelEdit?.name || "")} okText={tr("บันทึก")} destroyOnClose
         onCancel={() => { setLabelEdit(null); backToSearch(); }}
         onOk={() => { if (labelEdit) setLine(labelEdit.key, { labelUsage: labelEdit.value.trim() || null }); setLabelEdit(null); backToSearch(); }}>
