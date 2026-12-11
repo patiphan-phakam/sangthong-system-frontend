@@ -112,6 +112,7 @@ export default function PoPrint() {
           </tbody>
         </table>
         {po.promoText && <div className="rem">{tr("โปรโมชั่นที่ตกลง:")}{" "}{po.promoText}</div>}
+        {po.note && <div className="rem">{tr("หมายเหตุ:")}{" "}{po.note}</div>}
         <div className="sign">
           <div>{tr("ผู้จัดทำ")}<br />{po.createdBy}</div>
           <div>{tr("ผู้อนุมัติ")}<br />{po.approvedBy ? `${po.approvedBy} · ${day(po.approvedAt)}` : " "}</div>

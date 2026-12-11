@@ -3,18 +3,21 @@ import { tr, trMsg } from "@/app/lib/pif/i18n";
 import { ArrowLeftOutlined, PrinterOutlined } from "@ant-design/icons";
 import { Alert, Button, Descriptions, Form, Input, InputNumber, message, Modal, Space, Spin, Switch, Table, Tabs, Tag, Timeline, Typography } from "antd";
 import Link from "next/link";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, day, money, PO_STATUS, qty } from "@/app/lib/pif/labels";
+import { monthsOfSupply } from "@/app/lib/pif/reorder";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { Photos } from "@/app/lib/pif/returns-ui";
 import { useProductNames, useSuppliers } from "@/app/lib/pif/pickers";
 import { DecisionPanel } from "../components/decision-panel";
+import { OrderReasonNote } from "../../components/order-reason";
 import { fromApiLines, LinesEditor, toApiLines } from "../components/lines-editor";
 import { ReceiveDrawer, remaining } from "../components/receive-drawer";
 import { RejectDrawer } from "../components/reject-drawer";
 import { RepRounds } from "../components/rep-rounds";
+import { CANCELLABLE, CancelPoModal, FollowUpModal } from "../components/po-actions";
 
 const RECEIVABLE = ["sent", "replied", "agreed", "partially_received"];
 const EDITABLE = ["draft", "pending_approval"];
@@ -44,12 +47,15 @@ export default function PoDetailPage() {
   const api = usePif();
   const { can } = usePerms("purchasing");
   const { data: po, loading, reload } = useLoad<any>(() => (api.ready ? api.purchasing.get(`/pos/${poid}`) : null), [api, poid]);
-  const names = useProductNames((po?.lines || []).map((l: any) => l.proId));
+  const names = useProductNames([...(po?.lines || []).map((l: any) => l.proId), ...(po?.rounds || []).flatMap((r: any) => r.lines.flatMap((l: any) => [l.proId, l.subProId])), ...(po?.thread || []).flatMap((e: any) => e.proIds || [])].filter(Boolean));
   const { byId: supById } = useSuppliers();
   const reps = (supById[po?.supplierId]?.departments || []).filter((d) => !po?.departmentId || d.id === po.departmentId).flatMap((d) => d.reps);
   const sp = useSearchParams();
   const [receiveOpen, setReceiveOpen] = useState(sp.get("receive") === "1"); // มาจากรับของไม่มี PO
+  const router = useRouter();
   const [rejectOpen, setRejectOpen] = useState(false);
+  const [following, setFollowing] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [editForm] = Form.useForm();
   const [cashOpen, setCashOpen] = useState(false);
@@ -72,10 +78,11 @@ export default function PoDetailPage() {
   const act = (path: string, ok: string, body?: any) => run(api.purchasing.post(`/pos/${poid}/${path}`, body), ok).then((r) => r && reload());
 
   // เพิ่มสินค้าจากแผงข้อมูล (สินค้าในแผนก) ลงใบนี้ — ใช้จำนวนแนะนำ + หน่วยซื้อหลัก + ราคาซื้อล่าสุด (ระบบคิดดีลให้เองตอนบันทึก)
-  const addLine = async (r: any) => {
+  const addLine = async (r: any) => (r.suggestedUnits ? doAddLine(r) : askReason(tr("สต๊อกที่มีพอแล้ว ระบบไม่แนะนำให้สั่ง — เหตุผลที่สั่ง"), (reason) => doAddLine(r, reason)));
+  const doAddLine = async (r: any, reason?: string) => {
     const unitNum = r.purchaseUnit.num || 1;
     const price = r.lastPrice ? Math.round((r.lastPrice.perBase * unitNum) * 100) / 100 : 0;
-    const next = [...fromApiLines(po.lines), { proId: r.proId, unitName: r.purchaseUnit.name, unitNum, qty: r.suggestedUnits || 1, free: 0, price, dealSel: "auto" }];
+    const next = [...fromApiLines(po.lines), { proId: r.proId, unitName: r.purchaseUnit.name, unitNum, qty: r.suggestedUnits || 1, free: 0, price, dealSel: "auto", suggestedBase: r.suggestedBase, coverAfter: monthsOfSupply(r, r.suggestedUnits || 1), orderReason: reason }];
     if (await run(api.purchasing.put(`/pos/${poid}/lines`, { lines: toApiLines(next as any) }), tr("เพิ่มรายการแล้ว (จำนวน {0} {1} — แก้ได้ที่ \"แก้รายการ\")", r.suggestedUnits || 1, r.purchaseUnit.name))) reload();
   };
 
@@ -102,8 +109,8 @@ export default function PoDetailPage() {
       <Button key="send-agree" type="primary" onClick={() => run<any>(api.purchasing.post(`/pos/${poid}/send-agree`), tr("ส่งผู้แทนและยืนยันข้อตกลงแล้ว")).then((r) => { if (r?.warning) Modal.warning({ title: tr("ยอดหลังตกลงสูงกว่าที่อนุมัติ"), content: r.warning }); if (r) reload(); })}>{tr("ส่งผู้แทนและยืนยันข้อตกลง")}</Button>
     ),
     st === "approved" && repFlow !== "skip" && can("po.send") && (
-      <Button key="send" type={repFlow === "merged" ? "default" : "primary"} onClick={() => act("send", tr("บันทึกส่งผู้แทนแล้ว"))}>
-        {repFlow === "merged" ? tr("ส่งผู้แทน (รอผู้แทนตอบ)") : tr("ส่งผู้แทนแล้ว")}
+      <Button key="send" type={repFlow === "merged" ? "default" : "primary"} onClick={() => router.push(`/page/purchasing/pos/send?ids=${poid}`)}>
+        {tr("ส่งผู้แทน (รอผู้แทนตอบ)")}
       </Button>
     ),
     ["sent", "replied"].includes(st) && can("po.agree") && (
@@ -115,8 +122,11 @@ export default function PoDetailPage() {
     receivable.includes(st) && can("receipt.reject") && (
       <Button key="reject" danger onClick={() => setRejectOpen(true)}>{tr("ไม่รับ / ตีกลับ")}</Button>
     ),
-    !["partially_received", "fully_received", "closed", "cancelled"].includes(st) && !anyReceived && can("po.cancel") && (
-      <Button key="cancel" danger type="text" onClick={() => askReason(tr("ยกเลิก {0}", po.no), (reason) => act("cancel", tr("ยกเลิกแล้ว"), { reason }))}>{tr("ยกเลิก PO")}</Button>
+    ["approved", ...RECEIVABLE].includes(st) && can("po.rep_round") && (
+      <Button key="follow" onClick={() => setFollowing(true)}>{tr("ตาม PO")}</Button>
+    ),
+    CANCELLABLE.includes(st) && !anyReceived && can("po.cancel") && (
+      <Button key="cancel" danger type="text" onClick={() => setCancelling(true)}>{tr("ยกเลิก PO")}</Button>
     ),
   ].filter(Boolean);
 
@@ -132,6 +142,14 @@ export default function PoDetailPage() {
     const r = await run(api.purchasing.put(`/pos/${poid}/cash`, { payCash: !!v.payCash, cashDiscPct: v.cashDiscPct ?? null }), tr("บันทึกแล้ว"));
     if (r) { setCashOpen(false); reload(); }
   };
+
+  // ระหว่างรอ/ได้คำตอบจากผู้แทน ยกส่วนโต้ตอบขึ้นบนสุด
+  const talking = ["sent", "replied"].includes(st);
+  const conversation = (
+    <PageCard title={tr("โต้ตอบกับผู้แทน ({0} รอบ)", po.rounds?.length || 0)}>
+      <RepRounds po={po} names={names} reps={reps} canLink={can("replink.manage")} canEdit={can("po.rep_round")} canDecide={can("proposal.decide")} onChanged={reload} />
+    </PageCard>
+  );
 
   return (
     <div>
@@ -161,12 +179,14 @@ export default function PoDetailPage() {
           </Descriptions.Item>
           <Descriptions.Item label={tr("ยอดสุทธิ (ก่อน VAT)")}><b>{money(po.totals?.total)}</b></Descriptions.Item>
           {po.approvedBy && <Descriptions.Item label={tr("อนุมัติโดย")}>{po.approvedBy} · {dateTime(po.approvedAt)}</Descriptions.Item>}
+          {po.note && <Descriptions.Item label={tr("หมายเหตุถึงผู้ขาย")}>{po.note}</Descriptions.Item>}
           {po.closeReason && <Descriptions.Item label={tr("เหตุผลปิด/ยกเลิก")}>{po.closeReason}</Descriptions.Item>}
           {po.isRetro && <Descriptions.Item label={tr("รับของไม่มี PO")}>{po.retroReason}{po.retroNote ? ` — ${po.retroNote}` : ""}</Descriptions.Item>}
         </Descriptions>
         {st === "pending_approval" && !can("po.approve") && <Alert type="info" showIcon message={tr("รอผู้อนุมัติ")} style={{ marginTop: 8 }} />}
       </PageCard>
 
+      {talking && conversation}
       <PageCard title={tr("ข้อมูลประกอบการตัดสินใจ")}>
         <DecisionPanel po={po} st={st} onAddLine={addLine} />
       </PageCard>
@@ -180,7 +200,7 @@ export default function PoDetailPage() {
           scroll={{ x: 900 }}
           columns={[
             { title: "#", dataIndex: "lineNo", width: 40 },
-            { title: tr("สินค้า"), render: (_, l: any) => <><div>{names[l.proId] || "…"}</div><Typography.Text type="secondary">{l.proId}</Typography.Text></> },
+            { title: tr("สินค้า"), render: (_, l: any) => <><div>{names[l.proId] || "…"}</div><Typography.Text type="secondary">{l.proId}</Typography.Text>{l.note && <div style={{ fontSize: 12, color: "#8c8c8c" }}>{l.note}</div>}<OrderReasonNote line={l} /></> },
             { title: tr("หน่วย"), render: (_, l: any) => `${l.unitName} (×${l.unitNum})` },
             { title: tr("สั่ง"), align: "right", render: (_, l: any) => qty(Number(l.qtyBase) / l.unitNum) },
             { title: tr("แถม"), align: "right", render: (_, l: any) => qty(Number(l.freeBase) / l.unitNum) },
@@ -205,6 +225,8 @@ export default function PoDetailPage() {
           ]}
         />
       </PageCard>
+
+      {!talking && conversation}
 
       <PageCard title={tr("ประวัติ")}>
         <Tabs
@@ -271,11 +293,6 @@ export default function PoDetailPage() {
               ),
             },
             {
-              key: "rounds",
-              label: tr("ต่อรองกับผู้แทน ({0} รอบ)", po.rounds?.length || 0),
-              children: <RepRounds po={po} names={names} reps={reps} canLink={can("replink.manage")} canEdit={can("po.rep_round")} onChanged={reload} />,
-            },
-            {
               key: "shipments",
               label: tr("ผู้แทนแจ้งจัดส่ง ({0})", po.shipments?.length || 0),
               children: po.shipments?.length ? (
@@ -327,12 +344,14 @@ export default function PoDetailPage() {
         />
       </PageCard>
 
+      <FollowUpModal po={following ? po : null} onClose={() => setFollowing(false)} onDone={reload} />
+      <CancelPoModal po={cancelling ? po : null} onClose={() => setCancelling(false)} onDone={reload} />
       <ReceiveDrawer po={po} names={names} open={receiveOpen} onClose={() => setReceiveOpen(false)} onDone={() => { setReceiveOpen(false); reload(); }} />
       <RejectDrawer po={po} names={names} open={rejectOpen} onClose={() => setRejectOpen(false)} onDone={() => { setRejectOpen(false); reload(); }} />
 
       <Modal title={tr("แก้รายการ {0}", po.no)} open={editOpen} width={1150} okText={tr("บันทึก")} cancelText={tr("ยกเลิก")} onOk={saveLines} onCancel={() => setEditOpen(false)} destroyOnClose>
         <Form form={editForm} layout="vertical">
-          <LinesEditor form={editForm} />
+          <LinesEditor form={editForm} reasons />
         </Form>
       </Modal>
 

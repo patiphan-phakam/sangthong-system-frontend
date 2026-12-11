@@ -2,12 +2,13 @@
 // แก้รายการ PO: กรอกตามหน่วยซื้อ (เช่น กล่อง) → ส่ง API เป็นหน่วยย่อย (qtyBase, basePrice ต่อหน่วยย่อย)
 import { tr } from "@/app/lib/pif/i18n";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
-import { Button, DatePicker, Form, FormInstance, InputNumber, Select, Space, Tag, Typography } from "antd";
+import { Button, DatePicker, Form, FormInstance, Input, InputNumber, Select, Space, Tag, Typography } from "antd";
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 import { usePif } from "@/app/lib/pif/api";
 import { money, qty as qty_ } from "@/app/lib/pif/labels";
 import { ProductPicker, useProductUnits } from "@/app/lib/pif/pickers";
+import { LastOver, ReasonInput } from "../../components/order-reason";
 
 export interface LineForm {
   proId?: string;
@@ -17,6 +18,10 @@ export interface LineForm {
   free?: number; // แถม ตามหน่วยซื้อ
   price?: number; // ราคาต่อหน่วยซื้อ (ก่อนส่วนลดดีล)
   eta?: any;
+  note?: string; // ไม่แสดงในฟอร์ม แต่ต้องไม่หายตอนแก้
+  orderReason?: string; // เหตุผลที่สั่งต่างจากแนะนำ — สั่งเกินต้องใส่
+  suggestedBase?: number; // จำนวนแนะนำตอนสั่ง (หน่วยย่อย)
+  coverAfter?: number | null; // สต๊อก + ที่สั่ง พอขายกี่เดือน
   dealSel?: string; // auto | none | ชื่อดีล — ระบบคิดราคาสุทธิ/ของแถมเอง
 }
 
@@ -35,6 +40,10 @@ export function toApiLines(lines: LineForm[]) {
         basePrice: Math.round(((Number(l.price) || 0) / unitNum) * 10000) / 10000,
         eta: l.eta ? dayjs(l.eta).format("YYYY-MM-DD") : undefined,
         dealSel: l.dealSel || "auto",
+        note: l.note || undefined,
+        suggestedBase: l.suggestedBase,
+        coverAfter: l.coverAfter ?? undefined,
+        orderReason: l.suggestedBase !== undefined && l.suggestedBase === (Number(l.qty) || 0) * unitNum ? undefined : l.orderReason?.trim() || undefined,
       };
     });
 }
@@ -53,6 +62,10 @@ export function fromApiLines(lines: any[]): LineForm[] {
       price: Math.round(Number(l.basePrice) * unitNum * 100) / 100,
       eta: l.eta ? dayjs(l.eta) : undefined,
       dealSel: l.dealSel || "auto",
+      note: l.note || undefined,
+      orderReason: l.orderReason || undefined,
+      suggestedBase: l.suggestedBase === null || l.suggestedBase === undefined ? undefined : Number(l.suggestedBase),
+      coverAfter: l.coverAfter === null || l.coverAfter === undefined ? undefined : Number(l.coverAfter),
     };
   });
 }
@@ -107,7 +120,38 @@ function DealPick({ form, name, proId, qty, unitNum, price }: { form: FormInstan
   );
 }
 
-function LineRow({ form, name, remove }: { form: FormInstance; name: number; remove: (n: number) => void }) {
+// เทียบจำนวนที่กรอกกับจำนวนแนะนำ (r = แถวจาก GET /reorder) — สั่งเกินต้องใส่เหตุผล และเห็นเหตุผลรอบก่อนที่สั่งเกิน
+function SuggestCheck({ form, name, r, qtyBase, unitNum }: { form: FormInstance; name: number; r: any; qtyBase: number; unitNum: number }) {
+  const suggested = r?.suggestedBase;
+  const cover = r?.avgMonthly ? Math.round(((r.sellable + qtyBase) / r.avgMonthly) * 10) / 10 : null;
+  useEffect(() => {
+    if (suggested === undefined) return;
+    form.setFieldValue(["lines", name, "suggestedBase"], suggested);
+    form.setFieldValue(["lines", name, "coverAfter"], cover);
+  }, [form, name, suggested, cover]);
+  const over = suggested !== undefined && qtyBase > suggested + 1e-6;
+  return (
+    <>
+      <Form.Item name={[name, "suggestedBase"]} hidden><InputNumber /></Form.Item>
+      <Form.Item name={[name, "coverAfter"]} hidden><InputNumber /></Form.Item>
+      {r && (
+        <div style={{ marginBottom: 8, maxWidth: 560 }}>
+          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+            {suggested > 0 ? tr("แนะนำ {0}", qty_(Math.round((suggested / unitNum) * 100) / 100)) : tr("สต๊อกพอแล้ว ไม่แนะนำให้สั่ง")} · {tr("สต๊อก {0}", qty_(r.sellable))}{r.onOrder > 0 && <> · {tr("ค้างรับ {0}", qty_(r.onOrder))}</>} · {cover === null ? tr("ไม่มียอดขาย 6 เดือน") : tr("สั่งแล้วใช้ได้ {0} เดือน", cover)}
+          </Typography.Text>
+          {over && (
+            <Form.Item name={[name, "orderReason"]} rules={[{ required: true, whitespace: true, message: tr("สั่งเกินจำนวนแนะนำ ต้องใส่เหตุผล") }]} style={{ margin: "4px 0 0" }}>
+              <ReasonInput over suggested={Math.round((suggested / unitNum) * 100) / 100} />
+            </Form.Item>
+          )}
+          {over && <LastOver over={r.lastOver} />}
+        </div>
+      )}
+    </>
+  );
+}
+
+function LineRow({ form, name, remove, reasons, row }: { form: FormInstance; name: number; remove: (n: number) => void; reasons?: boolean; row?: any }) {
   const proId = Form.useWatch(["lines", name, "proId"], form);
   const unitName = Form.useWatch(["lines", name, "unitName"], form);
   const qty = Form.useWatch(["lines", name, "qty"], form);
@@ -144,6 +188,9 @@ function LineRow({ form, name, remove }: { form: FormInstance; name: number; rem
           }}
         />
       </Form.Item>
+      <Form.Item name={[name, "note"]} hidden>
+        <Input />
+      </Form.Item>
       <Form.Item name={[name, "unitNum"]} hidden>
         <InputNumber />
       </Form.Item>
@@ -165,11 +212,24 @@ function LineRow({ form, name, remove }: { form: FormInstance; name: number; rem
       <Button icon={<DeleteOutlined />} danger type="text" onClick={() => remove(name)} />
     </Space>
     <DealPick form={form} name={name} proId={proId} qty={qty} unitNum={unitNum} price={price} />
+    {reasons && <SuggestCheck form={form} name={name} r={row} qtyBase={(Number(qty) || 0) * (Number(unitNum) || 1)} unitNum={Number(unitNum) || 1} />}
     </div>
   );
 }
 
-export function LinesEditor({ form }: { form: FormInstance }) {
+// reasons = เทียบกับจำนวนแนะนำและบังคับเหตุผลเมื่อสั่งเกิน (ไม่ใช้กับของที่รับแบบไม่มี PO)
+export function LinesEditor({ form, reasons }: { form: FormInstance; reasons?: boolean }) {
+  const api = usePif();
+  const lines: LineForm[] = Form.useWatch("lines", form) || [];
+  const [rows, setRows] = useState<Record<string, any>>({});
+  const need = reasons ? Array.from(new Set(lines.map((l) => l?.proId).filter((id): id is string => !!id && !(id in rows)))).join(",") : "";
+  useEffect(() => {
+    if (!need || !api.ready) return;
+    const t = setTimeout(() => {
+      api.purchasing.get("/reorder", { params: { proIds: need } }).then((r) => setRows((all) => ({ ...all, ...Object.fromEntries(need.split(",").map((id) => [id, null])), ...Object.fromEntries((r.data?.rows || []).map((x: any) => [x.proId, x])) }))).catch(() => undefined);
+    }, 200);
+    return () => clearTimeout(t);
+  }, [need, api]);
   return (
     <>
       <Typography.Text type="secondary">{tr("สินค้า · หน่วยซื้อ · จำนวน · แถม · ราคาต่อหน่วยซื้อ · วันส่ง · ยอด")}</Typography.Text>
@@ -177,7 +237,7 @@ export function LinesEditor({ form }: { form: FormInstance }) {
         {(fields, { add, remove }) => (
           <div style={{ marginTop: 8 }}>
             {fields.map((f) => (
-              <LineRow key={f.key} form={form} name={f.name} remove={remove} />
+              <LineRow key={f.key} form={form} name={f.name} remove={remove} reasons={reasons} row={rows[lines[f.name]?.proId || ""]} />
             ))}
             <Button type="dashed" icon={<PlusOutlined />} onClick={() => add({ qty: 1 })} block>{tr("เพิ่มรายการ")}</Button>
           </div>

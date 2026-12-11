@@ -3,12 +3,13 @@
 import { LangSwitch } from "@/app/lib/pif/lang-switch";
 import { tr, trMsg } from "@/app/lib/pif/i18n";
 import { PlusOutlined } from "@ant-design/icons";
-import { Alert, Button, Card, Collapse, DatePicker, Empty, Input, InputNumber, message, Result, Select, Space, Spin, Table, Tag, Typography } from "antd";
+import { Alert, AutoComplete, Button, Card, Collapse, DatePicker, Empty, Input, InputNumber, message, Result, Select, Space, Spin, Tag, Typography } from "antd";
 import axios from "axios";
 import dayjs from "dayjs";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { dateTime, money, PO_STATUS, qty } from "@/app/lib/pif/labels";
+import { dateTime, day, money, PO_STATUS, qty } from "@/app/lib/pif/labels";
+import { CompareRounds, LINE_STATUS, lineChanged, MessageBox, PhotoPicker, PoThread, UpFile } from "@/app/lib/pif/po-thread";
 import { ProductPicker, useProductNames } from "@/app/lib/pif/pickers";
 import { RepProposalCard } from "@/app/lib/pif/rep-proposals";
 
@@ -59,18 +60,36 @@ function ShipmentForm({ token, po, onSent }: { token: string; po: any; onSent: (
   );
 }
 
+// เหตุผลที่แก้ — เก็บเป็นภาษาไทยเสมอ (เป็นข้อมูล)
+const REASONS = ["ของไม่พอ", "ของขาดจากโรงงาน", "ราคาปรับขึ้น", "ราคาโปรโมชั่น", "ต้องสั่งขั้นต่ำ / เต็มลัง", "เลิกผลิตแล้ว"];
+const REASON_LABELS = [tr("ของไม่พอ"), tr("ของขาดจากโรงงาน"), tr("ราคาปรับขึ้น"), tr("ราคาโปรโมชั่น"), tr("ต้องสั่งขั้นต่ำ / เต็มลัง"), tr("เลิกผลิตแล้ว")];
+
+const Was = ({ show, children }: { show: boolean; children: React.ReactNode }) => (show ? <div style={{ fontSize: 12, color: "#d46b08" }}>{tr("ร้านส่งมา")}{" "}<del>{children}</del></div> : null);
+const Field = ({ label, width, children }: { label: string; width: number; children: React.ReactNode }) => (
+  <div style={{ width, maxWidth: "100%" }}><div style={{ fontSize: 12, color: "#8c8c8c" }}>{label}</div>{children}</div>
+);
+
+// ผู้แทนตอบ: แก้ทีละรายการ เห็นค่าที่ร้านส่งมากำกับทุกช่องที่แก้ และต้องบอกเหตุผล (การ์ดต่อรายการ ใช้บนมือถือได้)
 function PoEditor({ token, po, names, onSent }: { token: string; po: any; names: Record<string, string>; onSent: () => void }) {
-  const last = po.rounds[po.rounds.length - 1];
-  const [lines, setLines] = useState<any[]>(() => JSON.parse(JSON.stringify(last?.lines || po.lines)));
+  const base: any[] = po.rounds[po.rounds.length - 1]?.lines || po.lines;
+  const baseOf = (key: string) => base.find((l) => l.key === key);
+  const [lines, setLines] = useState<any[]>(() => base.map((l) => ({ ...l, reason: "" })));
   const [note, setNote] = useState("");
   const [promo, setPromo] = useState("");
+  const [files, setFiles] = useState<UpFile[]>([]);
   const [busy, setBusy] = useState(false);
   const set = (i: number, patch: any) => setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...patch } : l)));
+  const isAdded = (l: any) => !baseOf(l.key); // เพิ่มในรอบนี้
+  const changed = lines.filter((l) => lineChanged(baseOf(l.key), l));
+  const noReason = changed.filter((l) => !l.reason?.trim());
+  const touched = changed.length > 0 || lines.some(isAdded) || lines.some((l) => (l.eta || null) !== (baseOf(l.key)?.eta || null));
+  const sum = (ls: any[]) => ls.reduce((s, l) => s + (l.isFree || l.status === "out" ? 0 : l.qty * l.price), 0);
 
   const send = async () => {
+    if (noReason.length) return void message.warning(tr("ใส่เหตุผลที่แก้ก่อน: {0}", noReason.map((l) => names[l.proId] || l.proId).join(", ")));
     setBusy(true);
     try {
-      await api.post(`/rep/${token}/pos/${po.id}/rounds`, { lines, note, promo });
+      await api.post(`/rep/${token}/pos/${po.id}/rounds`, { lines, note, promo, fileIds: files.map((f) => f.id) });
       message.success(tr("ส่งกลับให้ร้านแล้ว"));
       onSent();
     } catch (e) {
@@ -81,56 +100,69 @@ function PoEditor({ token, po, names, onSent }: { token: string; po: any; names:
 
   return (
     <>
-      <Table
-        rowKey={(_, i) => String(i)}
-        size="small"
-        pagination={false}
-        dataSource={lines}
-        scroll={{ x: 760 }}
-        columns={[
-          { title: tr("สินค้า"), width: 220, render: (_, l: any) => <>{names[l.proId] || l.proId}{l.isNew ? <Tag color="blue">{tr("เพิ่ม")}</Tag> : null}{l.isFree ? <Tag>{tr("ของแถม")}</Tag> : null}</> },
-          { title: tr("จำนวน"), width: 110, render: (_, l: any, i) => <InputNumber min={0} disabled={!po.canReply || l.status === "out"} value={l.qty} onChange={(v) => set(i, { qty: v ?? 0 })} addonAfter={l.unitName} style={{ width: 150 }} /> },
-          { title: tr("ราคา/หน่วย"), width: 110, render: (_, l: any, i) => <InputNumber min={0} disabled={!po.canReply || l.status === "out" || l.isFree} value={l.price} onChange={(v) => set(i, { price: v ?? 0 })} /> },
-          { title: tr("วันส่ง"), width: 140, render: (_, l: any, i) => <DatePicker disabled={!po.canReply} format="DD/MM/YYYY" value={l.eta ? dayjs(l.eta) : null} onChange={(v) => set(i, { eta: v ? v.format("YYYY-MM-DD") : null })} /> },
-          {
-            title: tr("สถานะ"),
-            width: 150,
-            render: (_, l: any, i) => (
-              <Select disabled={!po.canReply} value={l.status} style={{ width: 140 }} onChange={(v) => set(i, { status: v })} options={[{ value: "ok", label: tr("ส่งได้") }, { value: "out", label: tr("ไม่มีของ/ส่งไม่ได้") }]} />
-            ),
-          },
-          {
-            title: tr("ยาทดแทน / หมายเหตุ"),
-            render: (_, l: any, i) =>
-              po.canReply ? (
-                <Space direction="vertical" size={2} style={{ width: "100%" }}>
-                  <ProductPicker value={l.subProId || undefined} onChange={(v) => set(i, { subProId: v })} placeholder={tr("ส่งยาทดแทน (ถ้ามี)")} style={{ width: 240 }} />
-                  <Input size="small" value={l.note} placeholder={tr("หมายเหตุ")} onChange={(e) => set(i, { note: e.target.value })} />
+      {lines.map((l, i) => {
+        const b = baseOf(l.key);
+        const diff = lineChanged(b, l);
+        const off = l.status === "out";
+        return (
+          <div key={l.key} style={{ border: "1px solid #f0f0f0", borderInlineStart: `4px solid ${diff ? "#fa8c16" : isAdded(l) ? "#1677ff" : "#d9d9d9"}`, borderRadius: 8, padding: 12, marginBottom: 8, background: diff ? "#fffaf0" : "#fff" }}>
+            <div style={{ marginBottom: 6 }}>
+              {isAdded(l) ? (
+                <Space wrap>
+                  <Tag color="blue">{tr("เพิ่ม")}</Tag>
+                  <ProductPicker value={l.proId} onChange={(v) => set(i, { proId: v })} style={{ width: 280 }} />
+                  <Button danger type="text" onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))}>{tr("ลบ")}</Button>
                 </Space>
               ) : (
-                <>{l.subProId ? <Tag color="purple">{tr("ทดแทนด้วย")}{" "}{names[l.subProId] || l.subProId}</Tag> : null}{l.note}</>
-              ),
-          },
-        ]}
-      />
-      {po.canReply && (
-        <Space direction="vertical" style={{ width: "100%", marginTop: 12 }}>
-          <Button icon={<PlusOutlined />} onClick={() => setLines((ls) => [...ls, { proId: undefined, unitName: tr("หน่วย"), unitNum: 1, qty: 1, price: 0, status: "ok", isNew: true }])}>{tr("เพิ่มยาที่ร้านไม่ได้สั่ง")}</Button>
-          {lines.filter((l) => l.isNew).map((l, k) => {
-            const i = lines.indexOf(l);
-            return (
-              <Space key={k} wrap>
-                <ProductPicker value={l.proId} onChange={(v) => set(i, { proId: v })} style={{ width: 300 }} />
-                <Input placeholder={tr("หน่วย")} value={l.unitName} style={{ width: 100 }} onChange={(e) => set(i, { unitName: e.target.value })} />
-                <Button danger type="text" onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))}>{tr("ลบ")}</Button>
-              </Space>
-            );
-          })}
-          <Input.TextArea rows={2} placeholder={tr("เสนอโปร (ถ้ามี) เช่น ซื้อครบ 10 ลัง แถม 1")} value={promo} onChange={(e) => setPromo(e.target.value)} />
-          <Input.TextArea rows={2} placeholder={tr("หมายเหตุถึงร้าน")} value={note} onChange={(e) => setNote(e.target.value)} />
-          <Button type="primary" size="large" loading={busy} onClick={send} disabled={lines.some((l) => l.isNew && !l.proId)}>{tr("ส่งกลับให้ร้าน")}</Button>
-        </Space>
-      )}
+                <><b>{i + 1}. {names[l.proId] || l.proId}</b>{" "}{l.isNew ? <Tag color="blue">{tr("ผู้แทนเพิ่ม")}</Tag> : null}{l.isFree ? <Tag>{tr("ของแถม")}</Tag> : null}</>
+              )}
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+              <Field label={tr("สถานะ")} width={170}>
+                <Select value={l.status || "ok"} style={{ width: "100%" }} onChange={(v) => set(i, { status: v, ...(b && l.status === "out" && v !== "out" && !l.qty ? { qty: b.qty || 1 } : {}) })} options={Object.entries(LINE_STATUS).map(([value, s]) => ({ value, label: s.label }))} />
+              </Field>
+              <Field label={tr("จำนวน")} width={150}>
+                <InputNumber min={0} disabled={off} value={l.qty} onChange={(v) => set(i, { qty: v ?? 0 })} addonAfter={isAdded(l) ? undefined : l.unitName} style={{ width: "100%" }} />
+                <Was show={!!b && !off && Number(b.qty) !== Number(l.qty)}>{qty(b?.qty)}</Was>
+              </Field>
+              {!l.isFree && (
+                <Field label={tr("แถม")} width={90}>
+                  <InputNumber min={0} disabled={off} value={l.free || 0} onChange={(v) => set(i, { free: v ?? 0 })} style={{ width: "100%" }} />
+                  <Was show={!!b && !off && Number(b.free || 0) !== Number(l.free || 0)}>{qty(b?.free || 0)}</Was>
+                </Field>
+              )}
+              {isAdded(l) && <Field label={tr("หน่วย")} width={100}><Input value={l.unitName} onChange={(e) => set(i, { unitName: e.target.value })} /></Field>}
+              <Field label={tr("ราคา/หน่วย")} width={120}>
+                <InputNumber min={0} disabled={off || l.isFree} value={l.price} onChange={(v) => set(i, { price: v ?? 0 })} style={{ width: "100%" }} />
+                <Was show={!!b && Number(b.price) !== Number(l.price)}>{money(b?.price)}</Was>
+              </Field>
+              <Field label={tr("วันส่ง")} width={150}>
+                <DatePicker format="DD/MM/YYYY" value={l.eta ? dayjs(l.eta) : null} onChange={(v) => set(i, { eta: v ? v.format("YYYY-MM-DD") : null })} style={{ width: "100%" }} />
+                <Was show={!!b?.eta && b.eta !== l.eta}>{day(b?.eta)}</Was>
+              </Field>
+              <Field label={tr("ส่งยาทดแทน (ถ้ามี)")} width={260}>
+                <ProductPicker value={l.subProId || undefined} onChange={(v) => set(i, { subProId: v })} placeholder={tr("ไม่ทดแทน")} style={{ width: "100%" }} />
+              </Field>
+              <Field label={diff ? tr("เหตุผลที่แก้ *") : tr("หมายเหตุ")} width={280}>
+                {diff
+                  ? <AutoComplete value={l.reason} status={l.reason?.trim() ? undefined : "warning"} onChange={(v) => set(i, { reason: (v || "").slice(0, 500) })} placeholder={tr("เลือกหรือพิมพ์เหตุผล")} style={{ width: "100%" }} options={REASONS.map((v, k) => ({ value: v, label: REASON_LABELS[k] }))} />
+                  : <Input value={l.note || ""} maxLength={500} onChange={(e) => set(i, { note: e.target.value })} />}
+              </Field>
+            </div>
+          </div>
+        );
+      })}
+      <Button icon={<PlusOutlined />} onClick={() => setLines((ls) => [...ls, { key: `add-${Date.now()}`, proId: undefined, unitName: tr("หน่วย"), unitNum: 1, qty: 1, price: 0, status: "ok", isNew: true }])}>{tr("เพิ่มยาที่ร้านไม่ได้สั่ง")}</Button>
+      <Space direction="vertical" style={{ width: "100%", marginTop: 12 }}>
+        <Input.TextArea rows={2} maxLength={500} placeholder={tr("เสนอโปร (ถ้ามี) เช่น ซื้อครบ 10 ลัง แถม 1")} value={promo} onChange={(e) => setPromo(e.target.value)} />
+        <Input.TextArea rows={2} maxLength={500} placeholder={tr("หมายเหตุถึงร้าน")} value={note} onChange={(e) => setNote(e.target.value)} />
+        <PhotoPicker token={token} files={files} onChange={setFiles} />
+        <div>
+          {tr("ยอดที่ร้านส่งมา {0}", money(sum(base)))} → <b>{money(sum(lines))}</b> {tr("บาท (ก่อน VAT)")}
+          {changed.length > 0 && <Tag color="orange" style={{ marginInlineStart: 8 }}>{tr("แก้ {0} รายการ", changed.length)}</Tag>}
+        </div>
+        <Button type="primary" size="large" loading={busy} onClick={send} disabled={lines.some((l) => isAdded(l) && !l.proId)}>{touched ? tr("ส่งที่แก้กลับให้ร้าน") : tr("ยืนยันตามที่ร้านสั่ง")}</Button>
+      </Space>
     </>
   );
 }
@@ -143,7 +175,18 @@ export default function RepPage() {
     api.get(`/rep/${token}`).then((r) => setData(r.data)).catch((e) => setError(err(e)));
   }, [token]);
   useEffect(load, [load]);
-  const names = useProductNames((data?.pos || []).flatMap((p: any) => [...p.lines.map((l: any) => l.proId), ...p.rounds.flatMap((r: any) => r.lines.map((l: any) => l.subProId || l.proId))]));
+  const names = useProductNames((data?.pos || []).flatMap((p: any) => [...p.lines.map((l: any) => l.proId), ...p.rounds.flatMap((r: any) => r.lines.flatMap((l: any) => [l.proId, l.subProId])), ...p.thread.flatMap((e: any) => e.proIds || [])]).filter(Boolean));
+  const sendMessage = (poId: string) => async (text: string, fileIds: string[]) => {
+    try {
+      await api.post(`/rep/${token}/pos/${poId}/messages`, { text, fileIds });
+      message.success(tr("ส่งข้อความแล้ว"));
+      load();
+      return true;
+    } catch (e) {
+      message.error(err(e));
+      return false;
+    }
+  };
 
   if (error) return <Result status="warning" title={error} />;
   if (!data) return <Spin size="large" style={{ display: "block", margin: "120px auto" }} />;
@@ -176,17 +219,20 @@ export default function RepPage() {
             ),
             children: (
               <>
-                {!p.canReply && <Alert style={{ marginBottom: 8 }} type="info" showIcon message={p.status === "replied" ? tr("ส่งกลับแล้ว รอร้านยืนยันหรือแก้กลับ") : tr("ร้านยืนยันแล้ว")} />}
-                <PoEditor token={token} po={p} names={names} onSent={load} />
+                {!p.canReply && <Alert style={{ marginBottom: 8 }} type={p.status === "cancelled" ? "error" : "info"} showIcon message={p.status === "replied" ? tr("ส่งกลับแล้ว รอร้านยืนยันหรือแก้กลับ") : p.status === "cancelled" ? tr("ร้านยกเลิก PO นี้แล้ว ไม่ต้องจัดส่ง") : tr("ร้านยืนยันแล้ว")} />}
+                {p.note && <Alert style={{ marginBottom: 8 }} type="warning" showIcon message={tr("หมายเหตุจากร้าน: {0}", p.note)} />}
+                {p.canReply ? <PoEditor key={p.rounds.length} token={token} po={p} names={names} onSent={load} /> : p.rounds.length > 0 && <CompareRounds rounds={p.rounds} names={names} />}
                 {p.canShip && <ShipmentForm token={token} po={p} onSent={load} />}
-                <Typography.Text type="secondary" style={{ display: "block", marginTop: 8 }}>{tr("ยอดรวมโดยประมาณ")}{" "}{money(p.lines.reduce((s: number, l: any) => s + (l.isFree ? 0 : l.qty * l.price), 0))}{" "}{tr("บาท (ก่อน VAT) · จำนวน")}{" "}{qty(p.lines.length)}{" "}{tr("รายการ")}</Typography.Text>
+                <Typography.Title level={5} style={{ marginTop: 20 }}>{tr("ลำดับเหตุการณ์")}</Typography.Title>
+                <PoThread events={p.thread} names={names} token={token} />
+                {p.canMessage && <MessageBox token={token} placeholder={tr("ข้อความถึงร้าน")} onSend={sendMessage(p.id)} />}
               </>
             ),
           }))}
         />
       )}
       <div style={{ marginTop: 12 }}>
-        <RepProposalCard token={token} poOptions={data.pos.map((p: any) => ({ id: p.id, no: p.no }))} proIds={Array.from(new Set(data.pos.flatMap((p: any) => p.lines.map((l: any) => l.proId)))) as string[]} names={names} />
+        <RepProposalCard token={token} poOptions={data.pos.filter((p: any) => p.canMessage).map((p: any) => ({ id: p.id, no: p.no }))} proIds={Array.from(new Set(data.pos.flatMap((p: any) => p.lines.map((l: any) => l.proId)))) as string[]} names={names} onSent={load} />
       </div>
     </div>
     </div>
