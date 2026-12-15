@@ -13,6 +13,15 @@ export const CustomerFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
       <div className=" grid md:grid-cols-4 gap-4">
         <div>
           <Form.Item<ITCustomerSearchForm>
+            label={`Membersoft`}
+            name={`cusIdMembersoft`}
+            className="m-0"
+          >
+            <Input />
+          </Form.Item>
+        </div>
+        <div>
+          <Form.Item<ITCustomerSearchForm>
             label={`ชื่อ`}
             name={`name`}
             className="m-0"
@@ -29,7 +38,42 @@ export const CustomerFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
             <Input />
           </Form.Item>
         </div>
-        <div></div>
+        <div>
+          <Form.Item<ITCustomerSearchForm>
+            label={`ประเภทลูกค้า`}
+            name={`cusTypeNo`}
+            className="m-0"
+          >
+            <Input />
+          </Form.Item>
+        </div>
+        <div>
+          <Form.Item<ITCustomerSearchForm>
+            label={`รหัสราคา`}
+            name={`cusPriceNo`}
+            className="m-0"
+          >
+            <Input />
+          </Form.Item>
+        </div>
+        <div>
+          <Form.Item<ITCustomerSearchForm>
+            label={`Email`}
+            name={`email`}
+            className="m-0"
+          >
+            <Input />
+          </Form.Item>
+        </div>
+        <div>
+          <Form.Item<ITCustomerSearchForm>
+            label={`Address`}
+            name={`address`}
+            className="m-0"
+          >
+            <Input />
+          </Form.Item>
+        </div>
       </div>
       <div className=" flex justify-end">
         <Form.Item className="m-0 pt-1">

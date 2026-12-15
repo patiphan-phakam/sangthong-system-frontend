@@ -49,6 +49,7 @@ export default function MainLayout({
     return <div className="flex justify-center items-center h-screen"></div>;
   }
 
+
   return (
     <ConfigProvider
       theme={{
@@ -57,8 +58,7 @@ export default function MainLayout({
           colorLink: "#008075",
         },
         components: { Layout: { colorBgLayout: "#e1e1e1 " } },
-      }}
-    >
+      }}>
       <Layout className=" min-h-screen h-full  ">
         <Sider
           width={200}
@@ -117,8 +117,7 @@ export default function MainLayout({
               paddingRight: 10,
               margin: 0,
               marginBottom: 20,
-            }}
-          >
+            }}>
             {children}
           </Content>
         </Layout>

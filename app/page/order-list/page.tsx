@@ -21,7 +21,7 @@ export default function Page() {
     },
     params: {},
     titleModal: "",
-    loading: true,
+    loading: false,
     statusModal: false,
     orders: [],
     orderCount: 0,
@@ -65,12 +65,12 @@ export default function Page() {
     if (event.storeName) {
       params = { ...params, storeName: { contains: event.storeName } };
     }
-    if (event.createdAt && event.createdAt[0] && event.createdAt[1]) {
+    if (event.startDate && event.endDate) {
       params = {
         ...params,
         createdAt: {
-          gte: dayjs(event.createdAt[0]).toISOString(),
-          lte: dayjs(event.createdAt[1]).toISOString(),
+          gte: dayjs(event.startDate).toISOString(),
+          lte: dayjs(event.endDate).toISOString(),
         },
       };
     }

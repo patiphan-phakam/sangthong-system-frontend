@@ -14,13 +14,15 @@ import {
   TablePaginationConfig,
   Tag,
   Typography,
+  InputNumber,
 } from "antd";
-import { formatDate, formatNumberWithCommas } from "@/utils";
+import { formatDate, formatNumber, formatNumberWithCommas } from "@/utils";
 import useAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import CarManagementService from "../services";
 import CarActivityLogService from "../../cars-activity-log/services";
 import { ITypeCarActivitylog } from "../../cars-activity-log/common";
 import CarActivityService from "../../cars-activity/services";
+import { number } from "framer-motion";
 
 interface CarManagementModalDetailProps {
   detail: ITypeCar;
@@ -100,7 +102,7 @@ export const CarManagementModalDetail: React.FC<
       key: "id",
       dataIndex: ["carActivity", "numbersOrDays"],
       title: "กำหนดที่ต้องไปตรวจ",
-      render: formatNumberWithCommas,
+      render: formatNumber,
     },
     {
       key: "username",
@@ -130,7 +132,7 @@ export const CarManagementModalDetail: React.FC<
       key: "id",
       dataIndex: ["carActivity", "numbersOrDays"],
       title: "กำหนดที่ต้องไปตรวจ",
-      render: formatNumberWithCommas,
+      render: formatNumber,
     },
     {
       key: "username",
@@ -139,7 +141,7 @@ export const CarManagementModalDetail: React.FC<
     },
     {
       key: "id",
-      dataIndex: ["carActivity", "createdAt"],
+      dataIndex: ["carActivity", "createdAtLog"],
       title: "วันที่ทำรายการ",
       render: (e: string) => formatDate(e),
     },
@@ -147,6 +149,13 @@ export const CarManagementModalDetail: React.FC<
       key: "id",
       dataIndex: ["carActivity", "totalSum"],
       title: "กำหนดรายการ",
+      render: (e: string) => {
+        if (typeof e === "number") {
+          return formatNumber(e);
+        } else {
+          return e;
+        }
+      },
     },
   ];
 
@@ -220,7 +229,19 @@ export const CarManagementModalDetail: React.FC<
                 name={"carMileage"}
                 label={<div className="font-bold">{`ระยะไมล์ที่ใช้งาน :`}</div>}
               >
-                <Input className="border-none" />
+                <InputNumber
+                  className="border-none w-full"
+                  formatter={(value) => {
+                    if (value === undefined || value === null) return "";
+                    return value
+                      .toString()
+                      .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+                  }}
+                  parser={(value) => {
+                    if (!value) return "";
+                    return value.replace(/,/g, "");
+                  }}
+                />
               </Form.Item>
             </Col>
             <Col md={6} sm={12} xs={12}>

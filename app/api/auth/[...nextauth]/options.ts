@@ -40,7 +40,7 @@ export const authOptions = {
   ],
   session: {
     jwt: true,
-    maxAge: 60 * 60,
+    maxAge: 60 * 60 * 24,
   },
   callbacks: {
     async session({ session, token }: { session: any; token: any }) {

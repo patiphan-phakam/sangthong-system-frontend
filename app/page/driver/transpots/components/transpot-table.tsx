@@ -1,79 +1,111 @@
-import { TdataTransport } from "@/app/page/frame/common";
-import { formatDate } from "@/utils";
+import {
+  TdataTransport,
+  TransportationRouteListCheck,
+} from "@/app/page/frame/common";
+import { formatDate, formatDateTimeTh, formatNumberWithCommas } from "@/utils";
 import { Button, Table, TablePaginationConfig } from "antd";
+import { ColumnsType } from "antd/es/table";
 import Link from "next/link";
 import React from "react";
 
 export interface props {
   onChangePagination: (pagination: TablePaginationConfig) => void;
   pagination: TablePaginationConfig;
-  dataSource: any;
+  dataSource: { data: TransportationRouteListCheck[]; total: number };
+  onShowList: (trid: string) => void;
+  onChooseTranspot: (record: TransportationRouteListCheck) => void;
 }
 
 const TranspotsTables: React.FC<props> = ({
   onChangePagination,
   pagination,
   dataSource,
+  onShowList,
+  onChooseTranspot,
 }): React.ReactElement => {
-  console.log(dataSource);
-
-  const columns: any = [
+  const columns: ColumnsType<any> = [
     {
-      title: "ลำดับ",
-      dataIndex: "name",
-      key: "name",
+      title: "ดำเนินการ",
+      dataIndex: "trid",
+      key: "trid",
       align: "center",
-      render: (id: number, record: TdataTransport, index: number) =>
-        pagination.current && pagination.pageSize
-          ? (pagination.current - 1) * pagination.pageSize + index + 1
-          : "",
-    },
-    {
-      title: "รถยนต์",
-      dataIndex: "carName",
-      key: "carName",
-    },
-    {
-      title: "เลขไมล์",
-      dataIndex: "carMileage",
-      key: "carMileage",
-    },
-    {
-      title: "ทะเบียนรถ",
-      dataIndex: "carRegistration",
-      key: "carRegistration",
-    },
-    {
-      title: "ชื่อสายขนส่ง",
-      dataIndex: "tptlName",
-      key: "tptlName",
-    },
-
-    {
-      title: "วันที่สร้าง",
-      dataIndex: "createdAt",
-      key: "createdAt",
-      align: "center",
-      render: (date: string) => formatDate(date),
-    },
-    {
-      title: "วันที่แก้ไข",
-      dataIndex: "updatedAt",
-      key: "updatedAt",
-      align: "center",
-      render: (date: string) => formatDate(date),
+      width: 50,
+      render: (
+        transpotid: string,
+        record: TransportationRouteListCheck,
+        index: number
+      ) => (
+        <Button type="link" onClick={() => onChooseTranspot(record)}>
+          เลือก
+        </Button>
+      ),
     },
     {
       title: "เช็ครายการ",
-      dataIndex: "frameId",
-      key: "frameId",
+      dataIndex: "trid",
+      key: "trid",
       align: "center",
-      render: (transpotid: string, record: TdataTransport, index: number) => (
-        <Link href={`/page/driver/transpots/${transpotid}`}>
-          <Button type="link">แสดง</Button>
-        </Link>
+      width: 50,
+      render: (
+        trid: string,
+        record: TransportationRouteListCheck,
+        index: number
+      ) => (
+        <Button type="link" onClick={() => onShowList(trid)}>
+          แสดง
+        </Button>
       ),
     },
+    // {
+    //   title: "ลำดับ",
+    //   dataIndex: "name",
+    //   key: "name",
+    //   align: "center",
+    //   render: (
+    //     id: number,
+    //     record: TransportationRouteListCheck,
+    //     index: number
+    //   ) =>
+    //     pagination.current && pagination.pageSize
+    //       ? (pagination.current - 1) * pagination.pageSize + index + 1
+    //       : "",
+    // },
+    {
+      title: "วันที่สร้าง",
+      dataIndex: "createAt",
+      key: "createAt",
+      width: 100,
+      render: (date: string) => formatDateTimeTh(date),
+    },
+    {
+      title: "สายขนส่ง",
+      dataIndex: "detailnames",
+      key: "detailnames",
+      width: 100,
+    },
+    {
+      title: "รถ",
+      dataIndex: "carName",
+      key: "carName",
+      width: 100,
+    },
+    {
+      title: "ราคารวม",
+      dataIndex: "totalPrice",
+      key: "totalPrice",
+      width: 100,
+      render: (data: number) => (data ? formatNumberWithCommas(data) : "-"),
+    },
+    // {
+    //   title: "จำนวนชิ้น",
+    //   dataIndex: "piecesNum",
+    //   key: "piecesNum",
+    // },
+    // {
+    //   title: "จำนวนลัง",
+    //   dataIndex: "cratesNum",
+    //   key: "cratesNum",
+    // },
   ];
   return (
     <div>
@@ -81,7 +113,11 @@ const TranspotsTables: React.FC<props> = ({
         size="small"
         dataSource={dataSource.data}
         columns={columns}
-        pagination={{ ...pagination, total: dataSource.total }}
+        pagination={{
+          ...pagination,
+          total: dataSource.total,
+          showSizeChanger: true,
+        }}
         onChange={onChangePagination}
         rowKey={`id`}
         scroll={{ x: "max-content" }}

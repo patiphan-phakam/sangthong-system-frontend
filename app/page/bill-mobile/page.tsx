@@ -26,6 +26,7 @@ import { BillDetail } from "./components/bill-detail";
 import Link from "next/link";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import dayjs from "dayjs";
+import { getRangeDate } from "@/utils";
 
 export default function Page() {
   const useAxiosAuth = UseAxiosAuth();
@@ -35,22 +36,20 @@ export default function Page() {
   const [paginationDetail, setPaginationDetail] = useState<any>({
     total: 0,
     current: 1,
-    pageSize: 100,
+    pageSize: 10,
   });
   const [managementData, setManagementData] = useState<TmanagementData>({
     pagination: {
       total: 0,
       current: 1,
-      pageSize: 100,
+      pageSize: 10,
     },
     params: {
-      date: [
-        dayjs(new Date()).startOf("date"),
-        dayjs(new Date()).endOf("date"),
-      ],
+      date: [dayjs(new Date()).startOf("date"), dayjs(new Date()).endOf("date")],
+      rangeDate: "toDay",
     },
     titleModal: "",
-    loading: true,
+    loading: false,
     statusModal: false,
     dataBill: [],
     dataBillCount: 0,
@@ -59,27 +58,50 @@ export default function Page() {
   const [dataBillDetail, setDataBillDetail] = useState<any>();
 
   useEffect(() => {
-    formFilter.setFieldValue("date", [
-      dayjs(new Date()).startOf("date").subtract(3, "day"),
-      dayjs(new Date()).endOf("date").add(3, "day"),
-    ]);
-    formFilter.setFieldValue("rangeDate", "threedays");
+    const saved = localStorage.getItem("search-form");
+    if (!saved) {
+      formFilter.setFieldValue("startDate", dayjs(new Date()).startOf("date"));
+
+      formFilter.setFieldValue("endDate", dayjs(new Date()).endOf("date"));
+      formFilter.setFieldValue("rangeDate", "toDay");
+      setManagementData({
+        ...managementData,
+        pagination: { current: 1, pageSize: 10 },
+        loading: true,
+      });
+    } else {
+      const searchJson = JSON.parse(saved);
+      if (searchJson.rangeDate) {
+        const newDate = getRangeDate(searchJson.rangeDate);
+        if (newDate) {
+          searchJson["startDate"] = newDate[0];
+          searchJson["endDate"] = newDate[1];
+        }
+      }
+      formFilter.setFieldsValue(searchJson);
+      setManagementData({
+        ...managementData,
+        pagination: { current: 1, pageSize: 10 },
+        params: searchJson,
+        loading: true,
+      });
+    }
   }, []);
 
   useEffect(() => {
     if (managementData.loading) featchData();
   }, [managementData.loading]);
 
-  useEffect(() => {
-    const saved = localStorage.getItem("my-form-data");
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (parsed.date) {
-        parsed.date = [dayjs(parsed.date[0]), dayjs(parsed.date[1])];
-      }
-      formFilter.setFieldsValue(parsed);
-    }
-  }, [formFilter]);
+  // useEffect(() => {
+  //   const saved = localStorage.getItem("search-form");
+  //   if (saved) {
+  //     const parsed = JSON.parse(saved);
+  //     if (parsed.date) {
+  //       parsed.date = [dayjs(parsed.date[0]), dayjs(parsed.date[1])];
+  //     }
+  //     formFilter.setFieldsValue(parsed);
+  //   }
+  // }, [formFilter]);
 
   const featchData = async () => {
     const skip =
@@ -102,13 +124,18 @@ export default function Page() {
   };
 
   const onFilter = async (event: TbillFilter) => {
+    dayjs(new Date()).startOf("date"), dayjs(new Date()).endOf("date");
     setManagementData({
       ...managementData,
-      pagination: { current: 1, pageSize: 100 },
-      params: event,
+      pagination: { current: 1, pageSize: 10 },
+      params: {
+        ...event,
+        startDate: dayjs(event.startDate).startOf("date"),
+        endDate: dayjs(event.endDate).endOf("date"),
+      },
       loading: true,
     });
-    localStorage.setItem("my-form-data", JSON.stringify(event));
+    localStorage.setItem("search-form", JSON.stringify(event));
   };
 
   const showConfirm = async (id: number) => {
@@ -157,7 +184,7 @@ export default function Page() {
   const onCancelModal = async () => {
     form.resetFields();
     setManagementData({ ...managementData, statusModal: false });
-    setPaginationDetail({ ...paginationDetail, current: 1, pageSize: 100 });
+    setPaginationDetail({ ...paginationDetail, current: 1, pageSize: 10 });
   };
 
   return (

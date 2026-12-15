@@ -58,6 +58,8 @@ export type TOrderFormSearch = {
   cusName?: string;
   storeName?: string;
   createdAt?: Date[];
+  startDate: string;
+  endDate: string;
 };
 export type TOrderDetailFormSearch = {
   proNo?: string;

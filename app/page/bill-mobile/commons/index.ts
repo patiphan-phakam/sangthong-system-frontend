@@ -14,7 +14,7 @@ export type TmanagementData = {
 };
 
 export type TmanagementDataDetail = {
-  pagination: TablePaginationConfig;
+  pagination?: TablePaginationConfig;
   params: TdataBillCreateDto;
   loading: boolean;
   dataBillWithDrawDetail: TdataBillWithDrawDetail[];
@@ -129,6 +129,7 @@ export type TdataBillDetail = {
 export type TdataBillWithdrawCreate = {
   billId: string;
   status: string;
+  userId?: string;
 };
 
 export type TdataBillWithdraw = {
@@ -220,6 +221,7 @@ export type TBillDetailMobile = {
   proUuid?: string;
   billDetail?: { proNum: string; proUnit: string };
   proUnits: TUnit[];
+  billUnitDetail?: TBillUnitDetail[];
 };
 export type TBillDetailFormData = {
   bwddId: string;
@@ -229,6 +231,7 @@ export type TBillDetailFormData = {
   proPrice?: number;
   proPriceTotal: number;
   proUuid?: string;
+  orderNum: number;
 };
 export type TUnit = {
   id: number;
@@ -241,4 +244,12 @@ export type TUnit = {
   createdAt: string;
   updatedAt: null;
   proId: string;
+};
+export type TBillUnitDetail = {
+  billId: string;
+  proNo: string;
+  proUuid: string;
+  unit: string;
+  orderUnit: number;
+  num: number;
 };

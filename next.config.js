@@ -14,8 +14,8 @@ const SERVICES = {
 
 const nextConfig = {
   env: {
-    BACKEND_URL: env("BACKEND_URL", "http://sangthongadmin.com/public"),
-    NEXTAUTH_URL: env("NEXTAUTH_URL", "http://sangthongadmin.com"),
+    BACKEND_URL: env("BACKEND_URL", "https://sangthongadmin.com/public"),
+    NEXTAUTH_URL: env("NEXTAUTH_URL", "https://sangthongadmin.com"),
     AUTH_SECRET_KEY: env("AUTH_SECRET_KEY", "secretkeyveryverystrong"),
   },
   async rewrites() {

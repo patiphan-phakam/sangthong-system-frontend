@@ -34,15 +34,20 @@ import BillCheckServices from "../check/services/bill-check.service";
 import { formatNumberWithCommas } from "@/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { playAudio } from "../playVoice";
+import { useSession } from "next-auth/react";
+import BillLogActionServices from "../../services/billLogAction.service";
+import { BillLogActionCreateManyInput } from "../../common/billLogAction";
 // import { ExclamationCircleOutlined } from "@ant-design/icons";
 // import { formatDateTimeTh } from "@/utils";
 
 const { Title, Text } = Typography;
 
 export default function PageDetail() {
+  const { data: session } = useSession();
   const router = useRouter();
   const useAxiosAuth = UseAxiosAuth();
   const billServices = BillServices(useAxiosAuth);
+  const billLogActionServices = BillLogActionServices(useAxiosAuth);
   const billCheckServices = BillCheckServices(useAxiosAuth);
   const params = useParams<{
     billid: string;
@@ -58,6 +63,7 @@ export default function PageDetail() {
   const [tabType, setTabType] = useState<"COMPLETE" | "INCOMPLETE" | "TOTAL">(
     "TOTAL"
   );
+  const [pageType, setPageType] = useState<"ALL" | "PAGE">("PAGE");
   const [firstLoading, setFirstLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string | undefined>(undefined);
   const [reloadInput, setReloadInput] = useState<boolean>(false);
@@ -65,7 +71,7 @@ export default function PageDetail() {
     pagination: {
       total: 0,
       current: 1,
-      pageSize: 100,
+      pageSize: 50,
     },
     params: { billId: params.billid },
     loading: false,
@@ -120,15 +126,9 @@ export default function PageDetail() {
       await billServices.createBillWithdraw({
         billId: params.billid,
         status: "INPROGRESS",
+        userId: session?.user.userId,
       });
       await billServices.createManyBillWithdrawDetail(params.billid);
-      await billServices.createBillLog({
-        billId: params.billid,
-        action: "CREATE",
-        cusId: resBill.cusId,
-        storeName: resBill.storeName,
-        detail: "เบิคบิล",
-      });
     }
     // กรณีถูกสร้างแล้วแต่ยังเป็น NEW
     if (checkFristBillWithDraw.status === "NEW") {
@@ -154,29 +154,35 @@ export default function PageDetail() {
         status: "NEW",
       });
       await billCheckServices.createManyBillCheckDetail(params.billid);
-      await billServices.createBillLog({
-        billId: params.billid,
-        action: "CREATE",
-        cusId: resBill.cusId,
-        storeName: resBill.storeName,
-        detail: "เช็คของ",
-      });
     }
+    await billServices.createBillLog({
+      billId: params.billid,
+      action: "CREATE",
+      cusId: resBill.cusId,
+      storeName: resBill.storeName,
+      detail: "เบิกบิล",
+    });
     await featchDataReload();
     setFirstLoading(false);
   };
 
   const featchDataReload = async () => {
-    //   const skip =
-    //   (Number(managementData.pagination.current) - 1) *
-    //   Number(managementData.pagination.pageSize);
-    // const take = Number(managementData.pagination.pageSize);
+    const skip = managementData.pagination
+      ? (Number(managementData.pagination.current) - 1) *
+        Number(managementData.pagination.pageSize)
+      : 0;
+    const take = managementData.pagination
+      ? Number(managementData.pagination.pageSize)
+      : 0;
     const resBill = await billServices.findBillById(params.billid);
     // console.time("resbBillDetiil");
     const resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
       billId: params.billid,
       search: undefined,
       status: tabType !== "TOTAL" ? tabType : undefined,
+      ...(managementData.pagination && {
+        pagination: { skip: skip, take: take },
+      }),
     });
     // console.timeEnd("resbBillDetiil");
     const defaultValues: TBillDetailFormData[] = [];
@@ -191,6 +197,7 @@ export default function PageDetail() {
           proUuid: detail.proUuid,
           proPrice: Number(detail.proPrice),
           proPriceTotal: Number(detail.proPriceTotal),
+          orderNum: +detail.orderNum,
         });
         setBillDetailValues(defaultValues);
         // const units = await getProductUnit(detail.proId);
@@ -216,13 +223,13 @@ export default function PageDetail() {
     });
   };
 
-  const onChangePagination = (pagination: TablePaginationConfig) => {
-    setManagementData({
-      ...managementData,
-      pagination: { ...pagination },
-      loading: true,
-    });
-  };
+  // const onChangePagination = (pagination: TablePaginationConfig) => {
+  //   setManagementData({
+  //     ...managementData,
+  //     pagination: { ...pagination },
+  //     loading: true,
+  //   });
+  // };
 
   const onChangeSwitch = async (event: boolean) => {
     setReloadInput(true);
@@ -240,10 +247,20 @@ export default function PageDetail() {
     let billDetails;
 
     try {
+      const skip = managementData.pagination
+        ? (Number(managementData.pagination.current) - 1) *
+          Number(managementData.pagination.pageSize)
+        : 0;
+      const take = managementData.pagination
+        ? Number(managementData.pagination.pageSize)
+        : 0;
       resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
         billId: params.billid,
         search,
         status: tabType !== "TOTAL" ? tabType : undefined,
+        ...(managementData.pagination && {
+          pagination: { skip: skip, take: take },
+        }),
       });
 
       if (resbBillDetiil.totalAll) {
@@ -258,6 +275,7 @@ export default function PageDetail() {
               proUuid: detail.proUuid,
               proPrice: Number(detail.proPrice),
               proPriceTotal: Number(detail.proPriceTotal),
+              orderNum: +detail.orderNum,
             });
             // const units = await getProductUnit(detail.proId);
             return { ...detail };
@@ -303,11 +321,20 @@ export default function PageDetail() {
       status = undefined;
       setTabType("TOTAL");
     }
-
+    const skip = managementData.pagination
+      ? (Number(managementData.pagination.current) - 1) *
+        Number(managementData.pagination.pageSize)
+      : 0;
+    const take = managementData.pagination
+      ? Number(managementData.pagination.pageSize)
+      : 0;
     const resbBillDetiil = await billServices.findBillWithdrawDetailMobile({
       billId: params.billid,
       search: search,
       status: status,
+      ...(managementData.pagination && {
+        pagination: { skip: skip, take: take },
+      }),
     });
     if (resbBillDetiil) {
       const defaultValues: TBillDetailFormData[] = [];
@@ -321,6 +348,7 @@ export default function PageDetail() {
             proUuid: detail.proUuid,
             proPrice: Number(detail.proPrice),
             proPriceTotal: Number(detail.proPriceTotal),
+            orderNum: +detail.orderNum,
           });
           return { ...detail };
         })
@@ -351,7 +379,7 @@ export default function PageDetail() {
       action: "UPDATE",
       cusId: managementData.dataBill?.cusId,
       storeName: managementData.dataBill?.storeName,
-      detail: "บันทึกบิล",
+      detail: "บันทึกเบิกบิล",
     });
     await billServices.updateBill(params.billid, {
       billWithdrawStatus: "COMPLETE",
@@ -377,23 +405,39 @@ export default function PageDetail() {
   }
 
   async function onConfirmBillDetail(
-    indexRow: number,
+    bwddId: string,
     detail: TBillDetailMobile
   ): Promise<void> {
-    const data = billDetailValues[indexRow];
-    let newProPriceTotal = data.proPriceTotal || 0;
-    const oldProPriceTotal = data.proPriceTotal || 0;
+    const data = billDetailValues.find((value) => value.bwddId === bwddId);
+
     if (data) {
+      let newProPriceTotal = data.proPriceTotal || 0;
+      const oldProPriceTotal = data.proPriceTotal || 0;
       const units = await getProductUnit(data.proId);
       const unit = units.find((unit) => unit.unitName === data.proUnit);
+      console.log(data.orderNum);
+      const dataBillLogAction = {
+        type: "เบิกบิล",
+        billId: params.billid,
+        orderNum: Number(data.orderNum),
+        proId: data.proId,
+      } as BillLogActionCreateManyInput;
+      billLogActionServices.create(dataBillLogAction);
       if (unit) {
-        const calProPriceTotal = data?.proPrice
-          ? (data.proPrice / unit.unitNumPrice) * Number(data.proNum)
-          : 0;
-        newProPriceTotal = Math.round(calProPriceTotal * 100) / 100;
+        if (data?.proPrice) {
+          const calProPriceTotal = data?.proPrice
+            ? (data.proPrice / unit.unitNumPrice) * Number(data.proNum)
+            : 0;
+          newProPriceTotal = Math.round(calProPriceTotal * 100) / 100;
+        } else {
+          message.error("ผลรวมผิดพลาด ,กรุณากดยืนยันอีกรอบ (1)");
+          newProPriceTotal = oldProPriceTotal;
+        }
       } else {
-        newProPriceTotal = 0;
+        message.error("ผลรวมผิดพลาด ,กรุณากดยืนยันอีกรอบ (2)");
+        newProPriceTotal = oldProPriceTotal;
       }
+
       const totalPrice =
         Number(managementData.dataBill?.totalPrice || 0) -
         oldProPriceTotal +
@@ -439,14 +483,22 @@ export default function PageDetail() {
               ...managementData,
               loading: true,
             });
+            console.log(detail.proName.replace(/[^a-zA-Z0-9ก-ฮะ-์\s]/g, ""));
             await playAudio(
               detail.proName.replace(/[^a-zA-Z0-9ก-ฮะ-์\s]/g, ""),
               useAxiosAuth
             );
-            await playAudio(
-              `จำนวน ${data.proNum} ${data.proUnit}`,
-              useAxiosAuth
-            );
+            const playUnit = detail.billUnitDetail
+              ? detail.billUnitDetail
+                  .map((unitDetail) =>
+                    Number(unitDetail.num) > 0
+                      ? `${unitDetail.num} ${unitDetail.unit} `
+                      : ""
+                  )
+                  .join(" ")
+              : "";
+
+            await playAudio(`จำนวน ${playUnit}`, useAxiosAuth);
             setLoadingSave(false);
           }
         }
@@ -456,19 +508,21 @@ export default function PageDetail() {
     }
   }
 
-  async function onConfirmNoBillDetail(indexRow: number): Promise<void> {
-    const data = billDetailValues;
-    if (data[indexRow]) {
-      data[indexRow].proNum = "0";
-      const oldProPriceTotal = data[indexRow].proPriceTotal || 0;
+  async function onConfirmNoBillDetail(bwddId: string): Promise<void> {
+    setLoadingSave(true);
+    const data = billDetailValues.find((value) => value.bwddId === bwddId);
+    if (data) {
+      data.proNum = "0";
+      const oldProPriceTotal = data.proPriceTotal || 0;
+
       const totalPrice =
-        Number(managementData.dataBill?.totalPrice || 0) - oldProPriceTotal;
-      // // console.time(`updateBill`);
+        Number(managementData.dataBill?.totalPrice || 0) -
+        Number(oldProPriceTotal);
       await billServices.updateBill(params.billid, {
         totalPrice: totalPrice,
       });
       await billServices
-        .updateBillWithdrawDetailMobile(data[indexRow].bwddId, {
+        .updateBillWithdrawDetailMobile(data.bwddId, {
           proNum: "0",
           status: "COMPLETE",
           proPriceTotal: "0",
@@ -477,8 +531,8 @@ export default function PageDetail() {
           const resBillCheck =
             await billCheckServices.findBillCheckDetailByBillIdAndProId(
               params.billid,
-              data[indexRow].proId,
-              data[indexRow].proUuid
+              data.proId,
+              data.proUuid
             );
           if (resBillCheck) {
             await billCheckServices.updateBillCheckDetailMobile(
@@ -489,17 +543,35 @@ export default function PageDetail() {
               }
             );
           }
-          setBillDetailValues([...data]);
-
+          // setBillDetailValues([...data]);
+          setManagementData({
+            ...managementData,
+            loading: true,
+          });
           message.success("อัพเดทข้อมูลสำเร็จ");
-          changeTab(tabType);
         })
         .catch((err) => {
           console.log(err);
           message.error("ผิดพลาด");
         });
+      setLoadingSave(false);
     }
   }
+  const onChangePage = (pagination?: { page: number; pageSize: number }) => {
+    if (pagination) {
+      setManagementData({
+        ...managementData,
+        pagination: { current: pagination.page, pageSize: pagination.pageSize },
+        loading: true,
+      });
+    } else {
+      setManagementData({
+        ...managementData,
+        pagination: undefined,
+        loading: true,
+      });
+    }
+  };
 
   return (
     <Spin spinning={managementData.loading || firstLoading} size="large">
@@ -539,7 +611,7 @@ export default function PageDetail() {
                   activeKey={tabType}
                   items={[
                     {
-                      key: "TOTA:",
+                      key: "TOTAL",
                       label: (
                         <div className="text-blue-600">{`Total ${managementData.dataBillWithDrawDetaillAllCount}`}</div>
                       ),
@@ -588,11 +660,14 @@ export default function PageDetail() {
           <Spin spinning={loadingSave}>
             <BillDetailList
               managementData={managementData}
-              onChangePagination={onChangePagination}
               setBillDetailValues={(value) => setBillDetailValues([...value])}
               billDetailValues={billDetailValues}
               onConfirmBillDetail={onConfirmBillDetail}
               onConfirmNoBillDetail={onConfirmNoBillDetail}
+              onChangePage={onChangePage}
+              tabType={tabType}
+              pageType={pageType}
+              setPageType={setPageType}
             />
           </Spin>
         </div>
