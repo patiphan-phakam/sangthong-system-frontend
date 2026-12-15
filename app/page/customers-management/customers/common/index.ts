@@ -21,6 +21,8 @@ export type ITCustomerForm = {
   reference?: string;
   coin?: number;
   coinUpdate?: Date;
+  latitude?: any;
+  longitude?: any;
 };
 export type ITCustomer = {
   id: number;
@@ -29,6 +31,11 @@ export type ITCustomer = {
   updateAt?: Date;
 } & ITCustomerForm;
 export type ITCustomerSearchForm = {
+  cusIdMembersoft?: string;
   name?: string;
   storeName?: string;
+  cusTypeNo?: string;
+  cusPriceNo?: string;
+  email?: string;
+  address?: string;
 };

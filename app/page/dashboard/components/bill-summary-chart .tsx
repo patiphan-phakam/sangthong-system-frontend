@@ -1,0 +1,75 @@
+import { formatDate } from "@/utils";
+import { Row, Col, Card } from "antd";
+import dayjs from "dayjs";
+import {
+  ResponsiveContainer,
+  ComposedChart,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+  Legend,
+  Bar,
+  Tooltip,
+} from "recharts";
+
+interface ChartBillData {
+  date: string;
+  billCount: number;
+  itemCount: number;
+  avgItemsPerBill: number;
+}
+
+interface Props {
+  chartBillData: ChartBillData[];
+}
+
+const BillSummaryChart: React.FC<Props> = ({ chartBillData }) => {
+  const formatTooltipDate = (label: string): string => {
+    const date = dayjs(new Date(label));
+    return date.format("DD-MM-YYYY");
+  };
+
+  return (
+    <Row gutter={[16, 16]}>
+      <Col xs={24} lg={24}>
+        <Card title={`จำนวนบิลและจำนวนรายการสินค้า`}>
+          <ResponsiveContainer width="100%" height={350}>
+            <ComposedChart data={chartBillData}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis
+                dataKey="date"
+                tick={{ fontSize: 12 }}
+                tickFormatter={formatDate}
+              />
+              <YAxis yAxisId="left" tick={{ fontSize: 12 }} />
+              <YAxis
+                yAxisId="right"
+                orientation="right"
+                tick={{ fontSize: 12 }}
+              />
+              <Tooltip
+                formatter={(value: number, name: string) => [value, name]}
+                labelFormatter={formatTooltipDate}
+              />
+              <Legend />
+              <Bar
+                yAxisId="left"
+                dataKey="billCount"
+                fill="#722ed1"
+                name="จำนวนบิล"
+              />
+              <Bar
+                yAxisId="right"
+                dataKey="itemCount"
+                fill="#52c41a"
+                name="จำนวนรายการสินค้า"
+              />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </Card>
+      </Col>
+    </Row>
+  );
+};
+
+export default BillSummaryChart;

@@ -9,7 +9,7 @@
     "lint": "next lint",
     "docker:buildx": "docker build --no-cache --platform linux/amd64 -t sangthong-frontend:v1.0.0 -f Dockerfile .",
     "docker:image": "docker save -o  sangthong-frontend.tar sangthong-frontend:v1.0.0",
-    "docker:all": "docker system prune -a && docker build --no-cache --platform linux/amd64 -t sangthong-frontend:v1.0.25 -f Dockerfile . && docker save -o sangthong-frontend_v1.0.25.tar sangthong-frontend:v1.0.25"
+    "docker:all": "docker system prune -a && docker build --no-cache --platform linux/amd64 -t sangthong-frontend:v1.1.11 -f Dockerfile . && docker save -o sangthong-frontend_v1.1.11.tar sangthong-frontend:v1.1.11"
   },
   "dependencies": {
     "@ant-design/icons": "^5.2.6",
@@ -17,13 +17,19 @@
     "@dnd-kit/modifiers": "^7.0.0",
     "@dnd-kit/sortable": "^8.0.0",
     "@dnd-kit/utilities": "^3.2.2",
+    "@zxing/browser": "0.1.5",
+    "@zxing/library": "0.21.3",
     "antd": "^5.18.3",
     "axios": "^1.7.2",
+    "browser-image-compression": "^2.0.2",
     "dayjs": "^1.11.11",
+    "framer-motion": "^12.23.0",
+    "lucide-react": "^0.536.0",
     "next": "13.5.4",
     "next-auth": "^4.24.7",
     "react": "^18",
-    "react-dom": "^18"
+    "react-dom": "^18",
+    "recharts": "^3.0.2"
   },
   "devDependencies": {
     "@types/node": "^20",
@@ -35,5 +41,6 @@
     "postcss": "^8",
     "tailwindcss": "^3",
     "typescript": "^5"
-  }
+  },
+  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
 }

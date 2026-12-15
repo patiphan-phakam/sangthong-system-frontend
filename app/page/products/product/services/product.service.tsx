@@ -4,8 +4,8 @@ import { TproductCreateDto, TproductData, TproductUpdateDto } from "../common";
 export interface ITproductervices {
   findProduct: (
     query: any,
-    skip: number,
-    take: number
+    take: number,
+    skip: number
   ) => Promise<{ data: TproductData[]; total: number }>;
   createProduct: (
     createForm: TproductCreateDto
@@ -14,12 +14,13 @@ export interface ITproductervices {
     productId: string,
     createForm: TproductUpdateDto
   ) => Promise<any>;
+  deleteProduct: (proId: string) => Promise<any>;
 }
 
 const ProductServices = (axiosInstance: AxiosInstance): ITproductervices => {
   const productUrl = "api/product";
   return {
-    findProduct: async (query, skip, take) => {
+    findProduct: async (query, take, skip) => {
       return await axiosInstance
         .get(`${productUrl}`, {
           params: { query: query, skip: skip, take: take },
@@ -31,6 +32,9 @@ const ProductServices = (axiosInstance: AxiosInstance): ITproductervices => {
     },
     updateProduct: async (productId, from) => {
       return await axiosInstance.patch(`${productUrl}/${productId}`, from);
+    },
+    deleteProduct: async (proId) => {
+      return await axiosInstance.delete(`${productUrl}/${proId}`);
     },
   };
 };

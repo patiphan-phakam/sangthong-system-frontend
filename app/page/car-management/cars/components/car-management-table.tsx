@@ -11,6 +11,7 @@ import {
 import React from "react";
 import { ITypeCar } from "../common";
 import { CarManagementModalDetail } from "./car-management-modal-detail";
+import { formatDateTh, formatDateTime, formatNumber } from "@/utils";
 
 export interface prop {
   dataSource: ITypeCar[];
@@ -106,6 +107,13 @@ export const CarManagementTable: React.FC<prop> = ({
       title: "เลขไมล์",
       dataIndex: "carMileage",
       key: "carMileage",
+      render: formatNumber,
+    },
+    {
+      title: "เริ่มใช้งาน",
+      dataIndex: "carStart",
+      key: "carStart",
+      render: formatDateTime,
     },
     {
       title: "สถานะของรถยนต์",
@@ -167,7 +175,7 @@ export const CarManagementTable: React.FC<prop> = ({
         dataSource={dataSource}
         // loading={loading}
         columns={columns}
-        pagination={pagination}
+        pagination={{ ...pagination, showSizeChanger: true }}
         onChange={onChangePagination}
         rowKey={(e: ITypeCar) => e.id}
         scroll={{ x: "max-content" }}

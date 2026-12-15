@@ -42,6 +42,17 @@
   @apply bg-red-500 text-white !important;
 }
 
+.row-read {
+  background-color: rgb(133, 219, 133); /* light teal */
+}
+
+@media (max-width: 576px) {
+  .ant-pagination-options {
+    display: flex !important;
+    flex-wrap: nowrap;
+  }
+}
+
 /* ---------- พิมพ์รายงาน (ปุ่ม "พิมพ์รายงานหน้านี้" ที่แถบด้านบนทุกหน้า) ---------- */
 @media print {
   .no-print,

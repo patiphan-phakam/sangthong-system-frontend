@@ -66,6 +66,7 @@ export interface ITBillServices {
     billId: string;
     search: string | undefined;
     status: string | undefined;
+    pagination?: { skip: number; take: number };
   }) => Promise<{
     data: TBillDetailMobile[];
     totalAll: number;
@@ -111,7 +112,7 @@ const BillServices = (axiosInstance: AxiosInstance): ITBillServices => {
   const productUnit = `api/product-unit`;
   const productPeice = `api/product-price`;
   const productBarcodeUrl = `api/product-barcode`;
-  const textspeakUrl = `http://sangthongadmin.com/textspeak`;
+  const textspeakUrl = `https://sangthongadmin.com/textspeak`;
 
   return {
     //Bill

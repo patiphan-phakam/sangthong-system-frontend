@@ -103,7 +103,6 @@ export function checkStatusBill(values: TdataBill, billId: string) {
   );
 }
 export function checkStatusBillMobile(values: TdataBill, billId: string) {
-  console.log(billId);
   const { billCheckStatus, billPackingStatus, billWithdrawStatus } = values;
   // const router = useRouter();
   // const useAxiosAuth = UseAxiosAuth();

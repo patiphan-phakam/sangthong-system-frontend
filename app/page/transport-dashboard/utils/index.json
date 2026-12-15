@@ -1,0 +1,78 @@
+{
+  "actionData": [
+    {
+      "id": 1,
+      "tradId": "TRAD-001",
+      "remark": "ส่งสินค้าสำเร็จ - ร้าน 7-Eleven สาขาสีลม",
+      "createdBy": "สมชาย จันทร์เพ็ญ",
+      "createdAt": "2024-07-26T10:30:00"
+    },
+    {
+      "id": 2,
+      "tradId": "TRAD-002",
+      "remark": "ล่าช้า - การจราจรติดขัด",
+      "createdBy": "สมหญิง วิจิตร",
+      "createdAt": "2024-07-25T14:15:00"
+    },
+    {
+      "id": 3,
+      "tradId": "TRAD-003",
+      "remark": "ส่งสินค้าสำเร็จ - ร้านโลตัส เอ็กซ์เพรส",
+      "createdBy": "วิชัย แสงทอง",
+      "createdAt": "2024-07-24T16:45:00"
+    },
+    {
+      "id": 4,
+      "tradId": "TRAD-004",
+      "remark": "ปัญหาเครื่องเสีย - ซ่อมแซมเรียบร้อย",
+      "createdBy": "สมชาย จันทร์เพ็ญ",
+      "createdAt": "2024-06-28T11:20:00"
+    },
+    {
+      "id": 5,
+      "tradId": "TRAD-005",
+      "remark": "ส่งสินค้าสำเร็จ - ร้านแฟมิลี่มาร์ท",
+      "createdBy": "สมหญิง วิจิตร",
+      "createdAt": "2024-06-25T13:30:00"
+    },
+    {
+      "id": 6,
+      "tradId": "TRAD-006",
+      "remark": "ส่งสินค้าสำเร็จ - ร้านบิ๊กซี มินิ",
+      "createdBy": "วิชัย แสงทอง",
+      "createdAt": "2024-05-30T09:15:00"
+    }
+  ],
+  "transportData": [
+    {
+      "id": "1",
+      "transportName": "สายขนส่งกรุงเทพ-เชียงใหม่",
+      "userId": "สมชาย จันทร์เพ็ญ",
+      "startDate": "2025-07-26T08:00:00",
+      "endDate": "2025-07-26T18:00:00",
+      "totalStores": 25,
+      "remainingStores": 8,
+      "createdAt": "2025-07-26T07:30:00"
+    },
+    {
+      "id": "2",
+      "transportName": "สายขนส่งกรุงเทพ-ภูเก็ต",
+      "userId": "สมหญิง วิจิตร",
+      "startDate": "2025-07-26T06:30:00",
+      "endDate": "2025-07-26T20:00:00",
+      "totalStores": 18,
+      "remainingStores": 3,
+      "createdAt": "2025-07-26T06:00:00"
+    },
+    {
+      "id": "3",
+      "transportName": "สายขนส่งกรุงเทพ-อุดรธานี",
+      "userId": "วิชัย แสงทอง",
+      "startDate": "2025-07-27T09:00:00",
+      "endDate": "2025-07-27T19:30:00",
+      "totalStores": 32,
+      "remainingStores": 15,
+      "createdAt": "2025-07-27T08:30:00"
+    }
+  ]
+}

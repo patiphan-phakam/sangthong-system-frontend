@@ -19,6 +19,7 @@ import { CarManagementEdit } from "./components/car-management-edit";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { CarManagementFilters } from "./components/car-management-filters";
 import { RcFile } from "antd/es/upload";
+import dayjs from "dayjs";
 
 export default function Page() {
   const [formAdd] = Form.useForm();
@@ -238,6 +239,7 @@ export default function Page() {
                   carMileage: id?.carMileage,
                   pathImage: id?.pathImage,
                   status: id?.status,
+                  carStart: id?.carStart ? dayjs(id?.carStart) : undefined,
                 });
                 setOpenModalEdit(status);
               }}

@@ -43,6 +43,7 @@ export type ITUsersForm = {
   accountStatus: string;
   workBefore?: string;
   talent?: string;
+  workStartDate?: string;
 };
 export type ITUsersSearchForm = {
   name?: string;

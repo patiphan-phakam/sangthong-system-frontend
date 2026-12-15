@@ -68,6 +68,8 @@ export interface IMenu {
 }
 
 export const groupRolesConfig = {
+  wallboard: "wallboard",
+  dashboard: "dashboard",
   admin: "admin",
   userManagment: "um",
   userManagmentUser: "um-u",
@@ -76,14 +78,19 @@ export const groupRolesConfig = {
   product: "pd",
   productDetail: "pd-d",
   productType: "pd-t",
+  productBarcode: "pd-bc",
   customer: "ct",
   customerDetail: "ct-d",
   car: "ca",
+  carDashboard: "ca-db",
   carDetail: "ca-d",
   carActive: "ca-a",
   carActiveLog: "ca-a-l",
   driver: "dv",
   driverTranspots: "dv-t",
+  transportDashboard: "tsl-d",
+  transportReport: "tsl-r",
+  driverCalendar: "dv-c",
   transportationLine: "tsl",
   frame: "fr",
   frameCreate: "fr-c",
@@ -91,6 +98,13 @@ export const groupRolesConfig = {
   orderList: "or-l",
   bill: "b",
   billMobile: "b-m",
+  report: "rp",
+  reportBillWithdraw: "rp-wd",
+  reportBillCheck: "rp-c",
+  reportBillPack: "rp-p",
+  reportBillSummary: "rp-smr",
+  reportBillSummaryBydate: "rp-smr-db",
+  reportBillDetail: "rp-bd",
   // จัดซื้อ / คลัง / การเงิน (service purchasing / inventory / finance) — ต้องเพิ่ม module เหล่านี้ใน core ก่อนให้ผู้ใช้ที่ไม่ใช่ admin เห็นเมนู
   purchasing: "pc",
   purchasingOverview: "pc-ov",
@@ -138,7 +152,25 @@ export const groupRolesConfig = {
 
 export const MenuSider = [
   {
-    key: `product`,
+    key: `dashboard`,
+    icon: <ContainerOutlined />,
+    label: `Dashbaord`,
+    roles: [groupRolesConfig.dashboard, groupRolesConfig.admin],
+  },
+  {
+    key: `wallboard`,
+    icon: <ContainerOutlined />,
+    label: `Wallboard`,
+    roles: [groupRolesConfig.wallboard, groupRolesConfig.admin],
+  },
+  {
+    key: `transport-dashboard`,
+    icon: <CarOutlined />,
+    label: "Transport Dashboard",
+    roles: [groupRolesConfig.transportDashboard, groupRolesConfig.admin],
+  },
+  {
+    key: `products`,
     icon: <DashboardOutlined />,
     label: `Product`,
     roles: [groupRolesConfig.admin, groupRolesConfig.product],
@@ -154,6 +186,24 @@ export const MenuSider = [
         icon: <ControlOutlined />,
         label: "Product Type",
         roles: [groupRolesConfig.admin, groupRolesConfig.productType],
+      },
+      {
+        key: `products/product-barcode`,
+        icon: <ControlOutlined />,
+        label: "Product Barcode",
+        roles: [groupRolesConfig.admin, groupRolesConfig.productBarcode],
+      },
+      {
+        key: `products/product-shelf`,
+        icon: <ControlOutlined />,
+        label: "Product Shelf",
+        roles: [groupRolesConfig.admin, groupRolesConfig.productBarcode],
+      },
+      {
+        key: `products/product-unit`,
+        icon: <ControlOutlined />,
+        label: "Product Unit",
+        roles: [groupRolesConfig.admin, groupRolesConfig.productBarcode],
       },
     ],
   },
@@ -204,21 +254,27 @@ export const MenuSider = [
     roles: [groupRolesConfig.car, groupRolesConfig.admin],
     children: [
       {
-        key: `car-management/cars`,
+        key: `car-management/car-dashboard`,
         icon: <FileTextOutlined />,
+        label: "Car Dashboard",
+        roles: [groupRolesConfig.carDashboard, groupRolesConfig.admin],
+      },
+      {
+        key: `car-management/cars`,
+        icon: <CarOutlined />,
         label: "Cars",
         roles: [groupRolesConfig.carDetail, groupRolesConfig.admin],
       },
       {
         key: `car-management/cars-activity`,
-        icon: <FileTextOutlined />,
-        label: "Cars-Activity",
+        icon: <CarOutlined />,
+        label: "Cars Activity",
         roles: [groupRolesConfig.carActive, groupRolesConfig.admin],
       },
       {
         key: `car-management/cars-activity-log`,
-        icon: <FileTextOutlined />,
-        label: "Cars-Activity-log",
+        icon: <CarOutlined />,
+        label: "Cars Activity log",
         roles: [groupRolesConfig.carActiveLog, groupRolesConfig.admin],
       },
     ],
@@ -233,6 +289,12 @@ export const MenuSider = [
         key: `driver/transpots`,
         icon: <CarOutlined />,
         label: "Transpots",
+        roles: [groupRolesConfig.transportReport, groupRolesConfig.admin],
+      },
+      {
+        key: `driver/calendar`,
+        icon: <CarOutlined />,
+        label: "Calendar",
         roles: [groupRolesConfig.driverTranspots, groupRolesConfig.admin],
       },
     ],
@@ -260,10 +322,17 @@ export const MenuSider = [
         icon: <FileTextOutlined />,
         label: "List Create",
         roles: [groupRolesConfig.frameList, groupRolesConfig.admin],
-      },{
+      },
+      {
         key: `frame/check`,
         icon: <FileTextOutlined />,
         label: "List Check",
+        roles: [groupRolesConfig.frameList, groupRolesConfig.admin],
+      },
+      {
+        key: `frame/read-check-new`,
+        icon: <FileTextOutlined />,
+        label: "Read Check",
         roles: [groupRolesConfig.frameList, groupRolesConfig.admin],
       },
     ],
@@ -274,12 +343,12 @@ export const MenuSider = [
     label: `Oders List`,
     roles: [groupRolesConfig.orderList, groupRolesConfig.admin],
   },
-  {
-    key: `bill`,
-    icon: <ContainerOutlined />,
-    label: `Bill`,
-    roles: [groupRolesConfig.bill, groupRolesConfig.admin],
-  },
+  // {
+  //   key: `bill`,
+  //   icon: <ContainerOutlined />,
+  //   label: `Bill`,
+  //   roles: [groupRolesConfig.bill, groupRolesConfig.admin],
+  // },
   {
     key: `purchasing`,
     icon: <ShoppingCartOutlined />,
@@ -372,6 +441,53 @@ export const MenuSider = [
     label: `Bill Mobile`,
     roles: [groupRolesConfig.billMobile, groupRolesConfig.admin],
   },
+  {
+    key: `report`,
+    icon: <FileTextOutlined />,
+    label: "Report",
+    roles: [groupRolesConfig.report, groupRolesConfig.admin],
+    children: [
+      {
+        key: `report/bill`,
+        icon: <FileTextOutlined />,
+        label: "Bill Detail",
+        roles: [groupRolesConfig.reportBillDetail, groupRolesConfig.admin],
+      },
+      {
+        key: `report/bill-summary-by-date`,
+        icon: <FileTextOutlined />,
+        label: "Bill Summary By Date",
+        roles: [
+          groupRolesConfig.reportBillSummaryBydate,
+          groupRolesConfig.admin,
+        ],
+      },
+      {
+        key: `report/bill-summary`,
+        icon: <FileTextOutlined />,
+        label: "Bill Summary",
+        roles: [groupRolesConfig.reportBillSummary, groupRolesConfig.admin],
+      },
+      {
+        key: `report/transports-detail`,
+        icon: <CarOutlined />,
+        label: "Transports Detail",
+        roles: [groupRolesConfig.transportDashboard, groupRolesConfig.admin],
+      },
+      // {
+      //   key: `report/bill/check`,
+      //   icon: <FileTextOutlined />,
+      //   label: "Check",
+      //   roles: [groupRolesConfig.reportBillCheck, groupRolesConfig.admin],
+      // },
+      // {
+      //   key: `report/bill/pack`,
+      //   icon: <FileTextOutlined />,
+      //   label: "Pack",
+      //   roles: [groupRolesConfig.reportBillPack, groupRolesConfig.admin],
+      // },
+    ],
+  },
 ];
 
 export const menuSider = (user: any) => {
@@ -423,6 +539,10 @@ export const menuSider = (user: any) => {
     );
 };
 
+function replaceSpecialCharactersWithSpace(input: string): string {
+  return input.replace(/[^a-zA-Z0-9]/g, " ");
+}
+
 export const itemBreadcrumbMenu = (pathname: string) => {
   const currentPath = pathname.split("/")[2] ?? pathname.split("/")[1];
   return MenuSider?.filter((menu: any) => menu.key === currentPath).map(
@@ -433,7 +553,8 @@ export const itemBreadcrumbMenu = (pathname: string) => {
         const childPath = item?.children.find(
           (x: any) =>
             x.key === childKey ||
-            x.label.toLowerCase() === (currentPath ?? "").toLocaleLowerCase()
+            x.label.toLowerCase() ===
+              replaceSpecialCharactersWithSpace((currentPath ?? "").toLocaleLowerCase())
         );
         return [
           { title: <Link href={"/page"}>Home</Link> },

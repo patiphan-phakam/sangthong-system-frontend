@@ -1,0 +1,123 @@
+import { Button, message, Popconfirm, PopconfirmProps, Table } from "antd";
+import React from "react";
+import { formatDateTimeTh } from "@/utils";
+import { IProductUnit } from "../../types";
+
+type Props = {
+  onClickModal: (status: "create" | "edit", record: IProductUnit) => void;
+  confirmDelete: (unitId: string) => void;
+  data: IProductUnit[];
+  loading?: boolean;
+};
+
+export const ProductUnitTable: React.FC<Props> = ({
+  data,
+  onClickModal,
+  confirmDelete,
+  loading,
+}) => {
+  const confirm = (unitId: string) => {
+    confirmDelete(unitId);
+  };
+
+  const columns: any = [
+    {
+      title: "ลำดับ",
+      dataIndex: "id",
+      key: "id",
+      width: "5%",
+      render: (value: number, data: IProductUnit, index: number) => index + 1,
+    },
+    {
+      title: "Pro Id",
+      dataIndex: "proId",
+      key: "proId",
+      width: "5%",
+    },
+    {
+      title: "Unit Name",
+      dataIndex: "unitName",
+      key: "unitName",
+      width: "10%",
+    },
+    {
+      title: "Order Unit",
+      dataIndex: "orderUnit",
+      key: "orderUnit",
+      width: "10%",
+    },
+
+    {
+      title: "Unit Num",
+      dataIndex: "unitNum",
+      key: "unitNum",
+      width: "10%",
+    },
+    {
+      title: "Unit Num Check",
+      dataIndex: "unitNumCheck",
+      key: "unitNumCheck",
+      width: "10%",
+    },
+    {
+      title: "Unit Num Price",
+      dataIndex: "unitNumPrice",
+      key: "unitNumPrice",
+      width: "10%",
+    },
+    {
+      title: "CreateAt",
+      dataIndex: "createdAt",
+      key: "createdAt",
+      width: "10%",
+      render: (value: string | Date) => formatDateTimeTh(value),
+    },
+    {
+      title: "Action",
+      dataIndex: "id",
+      key: "id",
+      width: "10%",
+      render: (value: string, record: IProductUnit, index: number) => {
+        return (
+          <div className="flex justify-center gap-2">
+            <Button
+              type="primary"
+              size="small"
+              onClick={() => onClickModal("edit", record)}>{`อัพเดต`}</Button>
+            <Popconfirm
+              title="Delete"
+              description="Are you sure to delete?"
+              onConfirm={() => confirm(record.unitId)}
+              okText="Yes"
+              cancelText="No">
+              <Button type="primary" size="small" danger>
+                ลบ
+              </Button>
+            </Popconfirm>
+          </div>
+        );
+      },
+    },
+  ];
+
+  return (
+    <>
+      <div className="flex justify-end">
+        <Button
+          type="primary"
+          onClick={() => onClickModal("create", {} as IProductUnit)}
+          className="mb-2">{`เพิ่มหน่วยสินค้า`}</Button>
+      </div>
+      <div>
+        <Table
+          size="small"
+          loading={loading}
+          dataSource={data}
+          columns={columns}
+          pagination={false}
+          rowKey={`id`}
+        />
+      </div>
+    </>
+  );
+};

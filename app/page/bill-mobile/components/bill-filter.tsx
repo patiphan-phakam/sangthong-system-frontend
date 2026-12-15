@@ -1,32 +1,33 @@
 import {
   Button,
   DatePicker,
-  DatePickerProps,
   Form,
   FormInstance,
   Input,
-  Modal,
   Select,
-  Space,
   Tag,
-  TimePicker,
-  TimePickerProps,
+  message,
 } from "antd";
-import React, { useEffect, useState } from "react";
-import { TbillFilter, TdataBillCreateDto, TmanagementData } from "../common";
+import React, { useState } from "react";
+import { CameraOutlined } from "@ant-design/icons";
+import { TbillFilter } from "../common";
 import { optionsDateFilter, TypeDateFilter } from "@/app/common";
 import { getRangeDate } from "@/utils";
+import { BarcodeScannerModal } from "./barcode-scanner-modal";
 
 type Props = {
   formFilter: FormInstance;
   onFilter: (event: TbillFilter) => void;
 };
-const { RangePicker } = DatePicker;
 
 export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
+  const [scannerOpen, setScannerOpen] = useState(false);
   const onChangTypeDateFilter = async (event: TypeDateFilter) => {
     const range = getRangeDate(event);
-    formFilter.setFieldValue("date", range);
+    if (range) {
+      formFilter.setFieldValue("startDate", range[0]);
+      formFilter.setFieldValue("endDate", range[1]);
+    }
   };
   // const filterFormat = (value: TbillFilter) => {
   //   const filter = {
@@ -41,18 +42,35 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
     <Form form={formFilter} onFinish={onFilter} layout="vertical">
       <div className=" grid md:grid-cols-4 gap-2">
         <div>
-          <Form.Item name={"rangeDate"} className="m-0" label="ช่วงเวลา">
+          <Form.Item
+            name={"rangeDate"}
+            className="m-0"
+            label="ช่วงเวลา"
+            rules={[{ required: true, message: "Please Select" }]}
+          >
             <Select
               onChange={onChangTypeDateFilter}
               placeholder="Choose Date"
-              allowClear
               options={optionsDateFilter}
             />
           </Form.Item>
         </div>
-        <div>
-          <Form.Item<TbillFilter> name={`date`} className="m-0" label="วันที่">
-            <RangePicker className="w-full" allowClear showTime />
+        <div className=" grid grid-cols-2 gap-2">
+          <Form.Item
+            label="วันที่เริ่ม"
+            name={"startDate"}
+            className=" m-0"
+            rules={[{ required: true, message: "Please Select" }]}
+          >
+            <DatePicker className="w-full" allowClear={false} />
+          </Form.Item>
+          <Form.Item
+            label="วันที่สิ้นสุด"
+            name={"endDate"}
+            className=" m-0"
+            rules={[{ required: true, message: "Please Select" }]}
+          >
+            <DatePicker className="w-full" allowClear={false} />
           </Form.Item>
         </div>
         <div>
@@ -61,8 +79,27 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
             className="m-0"
             label="เลขที่บิล"
           >
-            <Input placeholder="เลขที่บิล" allowClear autoFocus />
+            <Input
+              placeholder="เลขที่บิล"
+              allowClear
+              autoFocus
+              addonAfter={
+                <CameraOutlined
+                  className="cursor-pointer"
+                  onClick={() => setScannerOpen(true)}
+                />
+              }
+            />
           </Form.Item>
+          <BarcodeScannerModal
+            open={scannerOpen}
+            onClose={() => setScannerOpen(false)}
+            onScan={(value) => {
+              formFilter.setFieldValue("billId", value);
+              setScannerOpen(false);
+              message.success(`สแกนได้เลขที่บิล ${value}`);
+            }}
+          />
         </div>
         <div className="w-full flex justify-start items-end sm:hidden  md:flex  lg:hidden xl:hidden">
           <Form.Item className="m-0 pt-1">

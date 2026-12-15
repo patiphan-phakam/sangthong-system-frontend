@@ -18,6 +18,7 @@ import { skip } from "node:test";
 import { ITCustomer, ITCustomerSearchForm } from "./common";
 import { CustomerFilter } from "./components/customer-filter";
 import { useForm } from "antd/es/form/Form";
+import { FilterValue, SorterResult } from "antd/es/table/interface";
 
 export default function Page() {
   const useAxiosAuth = UseAxiosAuth();
@@ -31,13 +32,22 @@ export default function Page() {
   const [loading, setLoading] = useState<boolean>(true);
   const [dataSource, setDataSource] = useState<ITCustomer[]>([]);
   const [search, setSearch] = useState<object>({});
+  const [sorter, setSorter] = useState<{
+    field: string;
+    order: "asc" | "desc";
+  }>({ field: "id", order: "asc" });
   useEffect(() => {
     if (loading === true) fetchData();
   }, [loading]);
   async function fetchData() {
     const skip = (Number(pagination.current) - 1) * Number(pagination.pageSize);
     const take = Number(pagination.pageSize);
-    const res = await customerServices.findCustomers(search, skip, take);
+    const res = await customerServices.findCustomers(
+      search,
+      skip,
+      take,
+      sorter
+    );
     console.log(res);
 
     setDataSource(res.data);
@@ -45,7 +55,26 @@ export default function Page() {
     setLoading(false);
   }
 
-  function onChangePagination(pagination: TablePaginationConfig): void {
+  function onChangePagination(
+    pagination: TablePaginationConfig,
+    filters: Record<string, FilterValue | null>,
+    sorter: SorterResult<ITCustomer> | SorterResult<ITCustomer>[]
+  ): void {
+    const convertSort = sorter as SorterResult<ITCustomer>;
+    if (convertSort?.field && convertSort.order) {
+      const sortKey = convertSort.field as string;
+      const sort: {
+        field: string;
+        order: "asc" | "desc";
+      } = {
+        field: sortKey,
+        order: convertSort.order === "ascend" ? "asc" : "desc",
+      };
+      setSorter(sort);
+    } else {
+      setSorter({ field: "id", order: "asc" });
+    }
+
     setPagination({ ...pagination });
     setLoading(true);
   }
@@ -81,6 +110,36 @@ export default function Page() {
       search = {
         ...search,
         storeName: { contains: event.storeName },
+      };
+    }
+    if (event.cusIdMembersoft) {
+      search = {
+        ...search,
+        cusIdMembersoft: { contains: event.cusIdMembersoft },
+      };
+    }
+    if (event.cusTypeNo) {
+      search = {
+        ...search,
+        cusTypeNo: { contains: event.cusTypeNo },
+      };
+    }
+    if (event.cusPriceNo) {
+      search = {
+        ...search,
+        cusPriceNo: { contains: event.cusPriceNo },
+      };
+    }
+    if (event.email) {
+      search = {
+        ...search,
+        email: { contains: event.email },
+      };
+    }
+    if (event.address) {
+      search = {
+        ...search,
+        address: { contains: event.address },
       };
     }
     console.log(search);

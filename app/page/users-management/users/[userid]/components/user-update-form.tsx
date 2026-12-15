@@ -207,6 +207,11 @@ const UserUpdateForm: React.FC<prop> = ({
                 <Input className=" disabled:text-black disabled:bg-white" />
               </Form.Item>
             </Col>
+            <Col span={24} md={8}>
+              <Form.Item name={"workStartDate"} label={"วันที่เริ่มงาน"}>
+                <DatePicker className=" disabled:text-black disabled:bg-white" />
+              </Form.Item>
+            </Col>
             <Col span={24} md={24}>
               <Form.Item
                 name={"address"}

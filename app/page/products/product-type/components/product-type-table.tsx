@@ -74,7 +74,7 @@ export const ProductTypeTable: React.FC<prop> = ({
         size="small"
         dataSource={dataSource}
         columns={columns}
-        pagination={pagination}
+        pagination={{ ...pagination, showSizeChanger: true }}
         onChange={onChangePagination}
         rowKey={(e: any) => e.id}
         scroll={{ x: "max-content" }}
