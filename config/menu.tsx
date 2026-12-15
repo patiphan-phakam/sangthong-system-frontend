@@ -27,6 +27,7 @@ import {
   TeamOutlined,
   TruckOutlined,
   UserOutlined,
+  IdcardOutlined,
 } from "@ant-design/icons";
 import { MenuProps } from "antd";
 import { signOut } from "next-auth/react";
@@ -346,6 +347,7 @@ export const MenuSider = [
     label: tr("ข้อมูลหลัก"),
     roles: [groupRolesConfig.master, groupRolesConfig.admin],
     children: [
+      { key: `cards`, icon: <IdcardOutlined />, label: tr("Card Data (ข้อมูลไขว้)"), roles: [groupRolesConfig.master, groupRolesConfig.admin] },
       { key: `master/products`, icon: <BarcodeOutlined />, label: tr("สินค้า หน่วย ราคา"), roles: [groupRolesConfig.masterProduct, groupRolesConfig.admin] },
       { key: `master/special-prices`, icon: <TagsOutlined />, label: tr("ราคาพิเศษลูกค้า"), roles: [groupRolesConfig.masterSpecialPrice, groupRolesConfig.admin] },
       { key: `master/price-alerts`, icon: <AlertOutlined />, label: tr("แจ้งเตือนราคา"), roles: [groupRolesConfig.masterPriceAlert, groupRolesConfig.admin] },
