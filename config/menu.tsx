@@ -130,6 +130,13 @@ export const groupRolesConfig = {
   inventoryStock: "iv-s",
   inventoryBarcode: "iv-b",
   inventoryLocation: "iv-l",
+  // ระบบรถ (service fleet)
+  fleet: "fl",
+  fleetVehicle: "fl-v",
+  fleetRepair: "fl-r",
+  fleetDriver: "fl-d",
+  fleetReport: "fl-rp",
+  fleetSetting: "fl-st",
   finance: "fn",
   financePayable: "fn-p",
   financeCredit: "fn-c",
@@ -441,6 +448,20 @@ export const MenuSider = [
     ],
   },
   {
+    key: `fleet`,
+    icon: <CarOutlined />,
+    label: tr("ระบบรถ"),
+    roles: [groupRolesConfig.fleet, groupRolesConfig.admin],
+    children: [
+      { key: `fleet/overview`, icon: <AlertOutlined />, label: tr("ภาพรวม / แจ้งเตือน"), roles: [groupRolesConfig.fleet, groupRolesConfig.admin] },
+      { key: `fleet/vehicles`, icon: <CarOutlined />, label: tr("รถทั้งหมด"), roles: [groupRolesConfig.fleetVehicle, groupRolesConfig.admin] },
+      { key: `fleet/repairs`, icon: <ControlOutlined />, label: tr("แจ้งซ่อม / ใบซ่อม"), roles: [groupRolesConfig.fleetRepair, groupRolesConfig.admin] },
+      { key: `fleet/drivers`, icon: <TeamOutlined />, label: tr("คนขับ / ใบขับขี่"), roles: [groupRolesConfig.fleetDriver, groupRolesConfig.admin] },
+      { key: `fleet/reports`, icon: <FileTextOutlined />, label: tr("รายงานรถ"), roles: [groupRolesConfig.fleetReport, groupRolesConfig.admin] },
+      { key: `fleet/settings`, icon: <ControlOutlined />, label: tr("ตั้งค่าระบบรถ"), roles: [groupRolesConfig.fleetSetting, groupRolesConfig.admin] },
+    ],
+  },
+  {
     key: `bill-mobile`,
     icon: <ContainerOutlined />,
     label: `Bill Mobile`,
@@ -525,7 +546,7 @@ export const menuSider = (user: any) => {
   }
 
   // กลุ่มจัดซื้อ/คลัง/การเงิน กรองเมนูย่อยตาม module ด้วย (เมนูเดิมของระบบคงพฤติกรรมเดิม)
-  const filterChildren = ["purchasing", "inventory", "finance", "returns"];
+  const filterChildren = ["purchasing", "inventory", "finance", "returns", "fleet"];
   return mapMenu
     .filter((item) => {
       if (user.module) {

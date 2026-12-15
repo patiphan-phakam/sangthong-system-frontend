@@ -101,7 +101,9 @@ const CreateTask: React.FC<props> = ({
                 placeholder={`Please Select`}
                 onChange={onSelectCar}
                 options={optionsCars.map((events: any) => {
-                  return { value: events.carId, label: events.carName };
+                  // รถซ่อม/พักใช้ (ตั้งจากระบบรถ → status=false) เลือกขึ้นรถไม่ได้
+                  const off = events.status === false;
+                  return { value: events.carId, label: off ? `${events.carName} (ซ่อม/พักใช้)` : events.carName, disabled: off };
                 })}
               />
             </Form.Item>

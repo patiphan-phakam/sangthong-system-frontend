@@ -20,6 +20,10 @@
 - [page/bill-mobile/[billid]/check](<page/bill-mobile/[billid]/check/README.md>) — แนบรูปขั้นตอนเช็คบิล, 3 ปุ่มถ่าย/อัปโหลดรูป
 - [page/bill-mobile/[billid]/pack](<page/bill-mobile/[billid]/pack/README.md>) — แนบรูปขั้นตอนแพ็คบิล (หน้าคู่แฝดของ check) + จำนวนลัง auto-save + พิมพ์ป้ายหลายใบตามจำนวนลัง
 
+กลุ่มระบบรถ:
+
+- [page/fleet](page/fleet/README.md) — ระบบรถทั้งกลุ่ม: ภาพรวม/แจ้งเตือน, รถ, แจ้งซ่อม, คนขับ/ใบขับขี่, รายงาน, ตั้งค่า + การบล็อกรถซ่อมในหน้าขึ้นรถ
+
 ## หน้าที่ยังไม่มีเอกสาร
 
 ที่เหลือใน `app/page/` (bill, car-management, customers-management, dashboard, driver, order-list, products, report, transport-dashboard, transportation-line, users-management, wallboard, ...) — ยังไม่ได้เขียน อ่านจากโค้ดตรงๆ ไปก่อน
