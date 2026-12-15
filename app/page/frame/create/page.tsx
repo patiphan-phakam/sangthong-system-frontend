@@ -25,7 +25,7 @@ import { ITypeCar } from "../../car-management/cars/common";
 import { TdataTransport } from "../../transportation-line/common";
 import { useSession } from "next-auth/react";
 import { ITFrameForm, TBillsTranfer } from "../common";
-import dayjs from "dayjs";
+import dayjs, { Dayjs } from "dayjs";
 
 export default function CreateUserPage() {
   const { data: session } = useSession();
@@ -40,26 +40,53 @@ export default function CreateUserPage() {
   const [imageCars, setImageCars] = useState<UploadFile[]>([]);
   const [transportations, setTransportations] = useState<TdataTransport[]>([]);
   const [tptlIdValue, setTptlIdValue] = useState<string>("");
+  const [billDate, setBillDate] = useState<Dayjs[]>([]);
   const [dataBills, setDataBills] = useState<
-    { key: string; title: string; description: string }[]
+    {
+      no: number;
+      key: string;
+      title: string;
+      description: string;
+      create_at: string;
+      bill_date: string | null;
+      cus_id_membersoft: string;
+    }[]
   >([]);
   const [targetKeys, setTargetKeys] = useState<TransferProps["targetKeys"]>();
   const [selectedKeys, setSelectedKeys] = useState<TransferProps["targetKeys"]>(
     []
   );
   const [loadingTranfer, setLoadingTranfer] = useState<boolean>(false);
+  const [pagination, setPagination] = useState<TablePaginationConfig>({
+    current: 1,
+    pageSize: 10,
+    total: 0,
+    showSizeChanger: true,
+    pageSizeOptions: [10, 20, 50, 100],
+    showTotal: (total) => `ทั้งหมด ${total} รายการ`,
+  });
+  // เงื่อนไขของการค้นหาล่าสุด ใช้ตอนเปลี่ยนหน้า และตอน "ยืนยัน" ดึงบิลทั้งหมดไปผูกกับโครง
+  const [searchParams, setSearchParams] = useState<{
+    tptlId: string;
+    date: Dayjs[];
+    deliveryType?: string[];
+  } | null>(null);
 
   useEffect(() => {
     getConfig();
   }, []);
 
   const getConfig = async () => {
+    const startDate = dayjs().startOf("day");
+    const endDate = dayjs().endOf("day");
     const cars = await carServices.findCarOptions();
     const transportations =
       await transportationServices.findTransportsOptions();
     setCarDetails(cars);
     setTransportations(transportations);
-    createForm.setFieldValue("date", dayjs());
+    setBillDate([startDate, endDate]);
+    createForm.setFieldValue("startDate", startDate);
+    createForm.setFieldValue("endDate", endDate);
     setLoading(false);
   };
 
@@ -81,23 +108,28 @@ export default function CreateUserPage() {
     const tptl = transportations.find(
       (transpot) => transpot.tptlId === value.tptlId
     );
-    // const car = carDetails.find((car) => car.carId === value.carId);
     const form = {
       tptlId: value.tptlId,
       tptlName: tptl?.name,
       frameStatus: "COMPLETE",
       userId: session?.user.userId,
     };
+    // ตารางโหลดมาแค่ทีละหน้า — ดึงบิลทั้งหมดตามการค้นหาล่าสุดมาผูกกับโครง
+    const allBills: TBillsTranfer[] = searchParams
+      ? await transportationServices.findListBillByTptlId(
+          searchParams.tptlId,
+          searchParams.date,
+          searchParams.deliveryType
+        )
+      : [];
     const response = await frameServices.create(form);
     if (response.frameId) {
       const frameId = response.frameId;
-      await frameServices.createFrameDetailAll(frameId, targetKeys);
-      // imageCars.map(async (file, index) => {
-      //   let formData: any = new FormData();
-      //   formData.append("file", file.originFileObj);
-      //   formData.append("carId", response.carId);
-      //   await frameServices.uploadCarImage(frameId, formData);
-      // });
+      const billIdList = allBills.map((data) => ({
+        billId: data.bill_id,
+        cusIdMembersoft: data.cus_id_membersoft,
+      }));
+      await frameServices.createFrameDetailAll(frameId, billIdList);
       router.push(`/page/frame/${response.frameId}`);
     } else {
       message.error("ผิดพลาด");
@@ -105,51 +137,100 @@ export default function CreateUserPage() {
     setLoading(false);
   }
 
-  const fetchAndSetBills = async (tptlId: string, date: dayjs.Dayjs[]) => {
-    const resBillList = await transportationServices.findListBillByTptlId(
-      tptlId,
-      date
-    );
-    const formattedBills = resBillList.map((item: TBillsTranfer) => ({
-      key: item.bill_id,
-      title: item.store_name,
-      description: item.store_name,
-    }));
-
-    const mergedBills = [...dataBills, ...formattedBills];
-    const uniqueBills = Array.from(
-      new Map(mergedBills.map((item) => [item.key, item])).values()
-    );
-    setDataBills(uniqueBills);
-    setLoadingTranfer(false);
-  };
-
   const onChangSelectLise = async (value: string) => {
     setTptlIdValue(value);
-    const startDate = dayjs().startOf("day");
-    const endDate = dayjs().endOf("day");
-    createForm.setFieldsValue({
-      billDate: [startDate, endDate],
-    });
     setLoadingTranfer(true);
     const resBillList = await transportationServices.findListBillByTptlId(
       value,
-      [startDate, endDate]
+      billDate
     );
-    const formattedBills = resBillList.map((item: TBillsTranfer) => ({
-      key: item.bill_id,
-      title: item.store_name,
-      description: item.store_name,
-    }));
+    const formattedBills = resBillList.map(
+      (item: TBillsTranfer, index: number) => ({
+        no: index + 1,
+        key: item.bill_id,
+        title: item.store_name,
+        description: item.store_name,
+        create_at: item.create_at,
+        bill_date: item.bill_date,
+        cus_id_membersoft: item.cus_id_membersoft,
+      })
+    );
     setDataBills(formattedBills);
     setLoadingTranfer(false);
   };
 
-  const onChangeDateBill = async (day: dayjs.Dayjs[]) => {
-    if (tptlIdValue) {
-      setLoadingTranfer(true);
-      await fetchAndSetBills(tptlIdValue, day);
+  const onSearchValue = async () => {
+    const tptlId = createForm.getFieldValue("tptlId");
+    const startDate = createForm.getFieldValue("startDate");
+    const endDate = createForm.getFieldValue("endDate");
+    if (startDate && endDate) {
+      const start =
+        startDate instanceof Date
+          ? startDate
+          : startDate.toDate?.() ?? new Date(startDate);
+      const end =
+        endDate instanceof Date
+          ? endDate
+          : endDate.toDate?.() ?? new Date(endDate);
+      if (start > end) {
+        return message.warning("กรุณาเลือกวันที่เริ่ม น้อยกว่า วันที่สิ้นสุด");
+      }
     }
+    const date = [dayjs(startDate).startOf("day"), dayjs(endDate).endOf("day")];
+    const deliveryType = createForm.getFieldValue("deliveryType");
+    if (tptlId && date) {
+      const params = { tptlId, date, deliveryType };
+      setSearchParams(params);
+      await fetchBillPage(params, 1, pagination.pageSize ?? 10);
+    } else {
+      message.warning("กรุณา เลือกสายขนส่ง และ วันที่ บิล");
+    }
+  };
+
+  const fetchBillPage = async (
+    params: { tptlId: string; date: Dayjs[]; deliveryType?: string[] },
+    page: number,
+    pageSize: number
+  ) => {
+    setLoadingTranfer(true);
+    try {
+      const skip = (page - 1) * pageSize;
+      const res = await transportationServices.findListBillByTptlId(
+        params.tptlId,
+        params.date,
+        params.deliveryType,
+        { take: pageSize, skip }
+      );
+      const formattedBills = res.data.map(
+        (item: TBillsTranfer, index: number) => ({
+          no: skip + index + 1,
+          key: item.bill_id,
+          title: item.store_name,
+          description: item.store_name,
+          create_at: item.create_at,
+          bill_date: item.bill_date,
+          cus_id_membersoft: item.cus_id_membersoft,
+        })
+      );
+      setDataBills(formattedBills);
+      setPagination((prev) => ({
+        ...prev,
+        current: page,
+        pageSize,
+        total: res.total,
+      }));
+    } finally {
+      setLoadingTranfer(false);
+    }
+  };
+
+  const onTableChange = (newPagination: TablePaginationConfig) => {
+    if (!searchParams) return;
+    fetchBillPage(
+      searchParams,
+      newPagination.current ?? 1,
+      newPagination.pageSize ?? 10
+    );
   };
 
   return (
@@ -158,11 +239,7 @@ export default function CreateUserPage() {
         styles={{ body: { padding: 15 } }}
         title={<div className=" font-bold text-2xl ">สร้างโครง</div>}
       >
-        <Form
-          form={createForm}
-          labelCol={{ sm: 2, md: 10, lg: 4, xl: 4 }}
-          onFinish={handdleSaveFrame}
-        >
+        <Form form={createForm} onFinish={handdleSaveFrame} layout="vertical">
           <CreateFrameForm
             carDetails={carDetails}
             transportations={transportations}
@@ -170,27 +247,17 @@ export default function CreateUserPage() {
             imageCars={imageCars}
             handleSetImageCars={handleSetImageCars}
             onChangSelectLise={onChangSelectLise}
-            onChangeDateBill={onChangeDateBill}
             dataBills={dataBills}
             setTargetKeys={setTargetKeys}
             setSelectedKeys={setSelectedKeys}
             targetKeys={targetKeys}
             selectedKeys={selectedKeys}
             loadingTranfer={loadingTranfer}
+            onSearchValue={onSearchValue}
+            pagination={pagination}
+            onTableChange={onTableChange}
           />
-          {/* <Divider orientation="left" orientationMargin="0">
-            <div className=" font-bold">กรุณาเช็คสภาพรถ</div>
-          </Divider> */}
-          {/* <div className=" grid grid-cols-1">
-            <div>1. เช็คลมยาง</div>
-            <div>2. เช็คน้ำมันเครื่อง</div>
-            <div>3. เช็คน้ำหม้อน้ำ</div>
-            <div>4. เช็คน้ำมันเพาว์เวอร์</div>
-            <div>5. เช็คน้ำมันเบรค</div>
-            <div>6. เช็คไฟหน้า-ไฟท้าย</div>
-            <div>7. เช็คเบรค</div>
-          </div> */}
-          <Form.Item className=" flex justify-end">
+          <Form.Item className=" flex justify-end m-2">
             <Button htmlType="submit" type="primary">
               ยืนยัน
             </Button>

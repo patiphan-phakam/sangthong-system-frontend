@@ -2,7 +2,7 @@ import { TablePaginationConfig } from "antd";
 import { TdataBill, TdataBillCreateDto } from "../../../common";
 
 export type TmanagementDataBillCheck = {
-  pagination: TablePaginationConfig;
+  pagination?: TablePaginationConfig;
   params: TdataBillCreateDto;
   loading: boolean;
   dataBillCheckDetail: TdataBillCheckDetail[];
@@ -53,6 +53,7 @@ export type TdataBillCheckImages = {
 export type TdataBillCheckCreate = {
   billId: string;
   status: string;
+  userId?: string;
 };
 
 export type TdataBillCheckUpdate = {
@@ -104,6 +105,7 @@ export type TBillCheckDetailMobile = {
   proUuid?: string;
   billDetail?: { proNum: string; proUnit: string };
   proUnits: TUnit[];
+  billUnitDetail?: TBillUnitDetail[];
 };
 export type TBillDetailFormData = {
   bcdId: string;
@@ -114,6 +116,7 @@ export type TBillDetailFormData = {
   countStock?: number;
   proPriceTotal: number;
   proUuid?: string;
+  orderNum: number;
 };
 export type TUnit = {
   id: number;
@@ -126,4 +129,12 @@ export type TUnit = {
   createdAt: string;
   updatedAt: null;
   proId: string;
+};
+export type TBillUnitDetail = {
+  billId: string;
+  proNo: string;
+  proUuid: string;
+  unit: string;
+  orderUnit: number;
+  num: number;
 };

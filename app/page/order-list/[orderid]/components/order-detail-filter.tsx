@@ -1,19 +1,7 @@
-import {
-  Button,
-  DatePicker,
-  Form,
-  FormInstance,
-  Input,
-  Modal,
-  Select,
-  Space,
-} from "antd";
+import { Button, Form, FormInstance, Input, Space } from "antd";
 import React from "react";
-import { TOrderDetailFormSearch, TOrderFormSearch } from "../../common";
-import dayjs from "dayjs";
+import { TOrderDetailFormSearch } from "../../common";
 import { getRangeDate } from "@/utils";
-import { optionsDateFilter } from "@/app/common";
-const { RangePicker } = DatePicker;
 type Props = {
   formFilter: FormInstance;
   onFilter: (event: TOrderDetailFormSearch) => void;

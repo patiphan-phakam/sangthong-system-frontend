@@ -15,10 +15,10 @@ const prompt = Prompt({
   weight: "300",
 });
 
-const kanit = Kanit({
-  subsets: ["latin", "thai"],
-  weight: "300",
-});
+// const kanit = Kanit({
+//   subsets: ["latin", "thai"],
+//   weight: "300",
+// });
 
 export default function RootLayout({
   children,
@@ -28,11 +28,13 @@ export default function RootLayout({
   return (
     <html>
       <ConfigProvider
-        theme={{
-          token: {
-            fontFamily: kanit.style.fontFamily,
-          },
-        }}
+        theme={
+          {
+            // token: {
+            //   fontFamily: kanit.style.fontFamily,
+            // },
+          }
+        }
       >
         <body style={{ margin: 0 }}>
           <AuthProvider>{children}</AuthProvider>

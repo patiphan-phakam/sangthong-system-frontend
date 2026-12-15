@@ -11,6 +11,7 @@ export interface ITypeCar {
   updateAt: Date;
   pathImage: any;
   carActivityLog?: [];
+  carStart?: Date;
   carImage: ITypeCarImage[];
 }
 

@@ -1,4 +1,5 @@
 import { TablePaginationConfig } from "antd";
+import { Dayjs } from "dayjs";
 
 export type TmanagementDataDescription = {
   pagination: TablePaginationConfig;
@@ -15,7 +16,6 @@ export type TdataTransport = {
   tptlId: string;
   name: string;
   level: number;
-
   createdAt?: Date;
   updatedAt?: Date;
 };
@@ -26,6 +26,8 @@ export type TdataTransportCreateDto = {
   carName: string;
   level: number;
   createdAt: string;
+  startDate: any;
+  endDate: any;
 };
 
 export type TdataTransportUpdateDto = TdataTransportCreateDto & {
@@ -59,7 +61,7 @@ export interface ITFrameForm {
   frameId?: string;
   carId?: string;
   carName?: string;
-  tptlId: string;
+  tptlId?: string;
   tptlName?: string;
   frameStatus?: string;
   userId?: string;
@@ -80,6 +82,7 @@ export interface TFrameDetail {
   frameId: string;
   billId: string;
   status: string | null;
+  level: number;
   userId: string;
   createdAt?: Date;
   updatedAt?: Date;
@@ -135,5 +138,76 @@ export type TdataBill = {
 
 export type TBillsTranfer = {
   bill_id: string;
-  store_name:string;
+  store_name: string;
+  create_at: string | Date;
+  bill_date: string | Date | null;
+  cus_id_membersoft: string;
+};
+
+export type TransportationRouteCreateInput = {
+  trId?: string;
+  name?: string;
+  createBy?: string;
+  carRegistration?: string;
+  carMileage?: string;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
+  checkStatus?: string | null;
+  readStatus?: string | null;
+};
+
+export type TransportationRouteDetailCreateManyInput = {
+  id?: number;
+  trdId?: string;
+  frameId: string;
+  trId: string;
+  tptlId: string;
+  name: string;
+  level: string;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
+};
+
+export type TransportationRouteListCheck = {
+  trid: string;
+  routename: string;
+  createBy: string;
+  createAt: string;
+  detailnames: string;
+  carid?: string;
+  checkUserId?: string;
+  checkUserName?: string;
+  readUserId?: string;
+  readUserName?: string;
+};
+
+export type TransportationRouteListCheckDetail = {
+  fdFrameId: string;
+  cusIdMembersoft: string;
+  cusName: string;
+  storeName: string;
+  numberCrates: string;
+  totalPrice: string;
+  readStatus: string;
+  rowpri: string | null;
+  rowsec: string | null;
+  rowFive: string | null;
+  rowFour: string | null;
+  rowThree: string | null;
+  fdRemark?: string;
+  image: any[];
+};
+
+export type FrameLogCreateManyInput = {
+  id?: number;
+  frameLogId?: string;
+  frameId: string;
+  userId: string;
+  completeAt?: Date | string | null;
+  createdAt?: Date | string | null;
+  updatedAt?: Date | string | null;
+  action?: string | null;
+  cusId?: string | null;
+  detail?: string | null;
+  username: string;
 };

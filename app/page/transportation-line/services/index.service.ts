@@ -22,7 +22,9 @@ export interface ITtransportServices {
   ) => Promise<{ data: ITTransport[]; total: number }>;
   findListBillByTptlId: (
     tptlId: string,
-    date: string | dayjs.Dayjs[]
+    date: string | dayjs.Dayjs[],
+    deliveryType?: string[],
+    pagination?: { take: number; skip: number }
   ) => Promise<any>;
   findCustomerList: () => Promise<ITCustomer[]>;
   //   findtransportBytransportId: (transportId: string) => Promise<ITtransports>;
@@ -35,6 +37,7 @@ export interface ITtransportServices {
   ) => Promise<any>;
   deleteTransport: (transportId: string) => Promise<any>;
   setTranspotLine: (tptlId: string, form: any[]) => Promise<any>;
+  findListBillByBillId: (billId: string) => Promise<any>;
 }
 
 const TransportServices = (
@@ -68,8 +71,9 @@ const TransportServices = (
         })
         .then((res) => res.data);
     },
-    findListBillByTptlId: async (tptlId, date) => {
-      const params = { date: date };
+    findListBillByTptlId: async (tptlId, date, deliveryType, pagination) => {
+      // ส่ง pagination มา = backend คืน { data, total }, ไม่ส่ง = คืนทั้งหมดเป็น array
+      const params = { date: date, deliveryType: deliveryType, ...pagination };
       return await axiosInstance
         .get(`${transportationLineUrl}/listbill/${tptlId}`, {
           params,
@@ -100,6 +104,11 @@ const TransportServices = (
         `${transportationLineUrl}/set/${transportId}`,
         from
       );
+    },
+    findListBillByBillId: async (billId) => {
+      return await axiosInstance
+        .get(`${transportationLineUrl}/listbillBybillId/${billId}`)
+        .then((res) => res.data);
     },
   };
 };

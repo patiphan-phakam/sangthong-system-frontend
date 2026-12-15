@@ -1,134 +1,191 @@
 "use client";
 import {
-  Breadcrumb,
   Button,
   Card,
-  Collapse,
-  Divider,
+  Form,
   message,
   Spin,
   TablePaginationConfig,
+  UploadFile,
+  UploadProps,
 } from "antd";
 import React, { useEffect, useState } from "react";
-import { TmanageData, TproductCreateDto, TproductData } from "./common";
+import { TproductCreateDto, TproductData } from "./common";
 import { useForm } from "antd/es/form/Form";
 import { ProductCreate } from "./components/product-create";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import ProductServices from "./services/product.service";
 import { ProductTable } from "./components/product-table";
-
+import { ProductFilter } from "./components/product-filter";
+import dayjs from "dayjs";
 export default function ProductPage() {
+  const [FormFilter] = Form.useForm();
   const useAxiosAuth = UseAxiosAuth();
   const productServices = ProductServices(useAxiosAuth);
   const [form] = useForm();
-  const [managementData, setManagementData] = useState<TmanageData>({
-    pagination: {
-      total: 0,
-      current: 1,
-      pageSize: 10,
-    },
-    params: {},
-    titleModal: "",
-    loading: true,
-    statusModal: false,
-    dataProduct: [],
-    dataProductCount: 0,
+  const [loading, setLoading] = useState<boolean>(true);
+  const [pagination, setPagination] = useState<TablePaginationConfig>({
+    total: 0,
+    current: 1,
+    pageSize: 10,
   });
-
+  const [dataSource, setDataSource] = useState<{
+    data: TproductData[];
+    total: number;
+  }>({ data: [], total: 0 });
+  const [params, setParams] = useState<{
+    nameThai?: string;
+    barcode?: string;
+    TypeNo?: string;
+  }>({});
+  const [isModalOpen, setIsModalOpen] = useState<{
+    open: boolean;
+    type: "create" | "edit" | "delete" | "close";
+  }>({ open: false, type: "create" });
   useEffect(() => {
-    featchData();
-  }, [managementData.loading]);
+    if (loading) {
+      fecthData();
+    }
+  }, [loading]);
 
   const onClickModal = async (
-    status: "create" | "edit",
+    open: boolean,
+    type: "create" | "edit" | "delete" | "close",
     record: TproductData | null
   ) => {
-    if (status === "edit") {
-      form.setFieldsValue(record);
+    if (type === "edit" || type === "delete") {
+      form.setFieldsValue({ ...record, expired: dayjs(record?.expired) });
     }
-    setManagementData({
-      ...managementData,
-      statusModal: true,
-      titleModal: status,
-    });
+    setIsModalOpen({ open: open, type });
   };
 
-  const featchData = async () => {
-    // const resRoleAll = await roleServices.findRoles();
-    // const treeData = findProduct(resRoleAll, null);
-    setManagementData({
-      ...managementData,
-      loading: false,
-    });
+  const fecthData = async () => {
+    try {
+      const current = Number(pagination.current) - 1;
+      const pageSize = Number(pagination.pageSize);
+      const skip = current * pageSize;
+      const take = pageSize;
+      const { data, total } = await productServices.findProduct(
+        params,
+        take,
+        skip
+      );
+      setPagination((prev) => ({
+        ...prev,
+        total: total,
+      }));
+      setDataSource({ data, total });
+      setLoading(false);
+    } catch (err) {
+      console.log(err);
+    }
   };
 
-  const onCancelModal = async () => {
-    form.resetFields();
-    setManagementData({ ...managementData, statusModal: false });
+  const onFilter = async (event: {
+    nameThai: string;
+    barcode: string;
+    TypeNo: string;
+    proId: string;
+  }) => {
+    let search = {};
+    if (event.nameThai) {
+      search = { ...search, nameThai: { contains: event.nameThai } };
+    }
+    if (event.barcode) {
+      search = { ...search, barcode: { contains: event.barcode } };
+    }
+    if (event.TypeNo) {
+      search = { ...search, TypeNo: { contains: event.TypeNo } };
+    }
+    if (event.proId) {
+      search = { ...search, proId: { contains: event.proId } };
+    }
+    setParams(search);
+    setPagination({
+      current: 1,
+      pageSize: 10,
+    });
+    setLoading(true);
   };
 
   const onFinish = async (event: TproductCreateDto) => {
-    if (managementData.titleModal === "edit") {
-      // await moduleServices
-      //   .updateModule(String(event.id), event)
-      //   .then((response) => {
-      //     message.success("success");
-      //   })
-      //   .catch((err) => {
-      //     console.log(err);
-      //     message.error("error");
-      //   });
-    } else {
+    if (isModalOpen.type === "edit") {
+      const { proId } = form.getFieldsValue(true);
+      await productServices
+        .updateProduct(proId, event)
+        .then((response) => {
+          message.success("update success");
+        })
+        .catch((err) => {
+          console.log(err);
+          message.error("error");
+        });
+    } else if (isModalOpen.type === "create") {
       await productServices
         .createProduct(event)
         .then(({ data }) => {
-          message.success("success");
+          message.success("create success");
+        })
+        .catch((err) => {
+          console.log(err);
+          message.error("error");
+        });
+    } else {
+      await productServices
+        .deleteProduct(event.proId as string)
+        .then(({ data }) => {
+          message.success("delete success");
         })
         .catch((err) => {
           console.log(err);
           message.error("error");
         });
     }
+    setIsModalOpen({ open: false, type: "create" });
     form.resetFields();
-    setManagementData({ ...managementData, loading: true, statusModal: false });
+    setLoading(true);
   };
 
   const onChangePagination = (pagination: TablePaginationConfig) => {
-    setManagementData({
-      ...managementData,
-      pagination: { ...pagination },
-      loading: true,
-    });
+    setPagination({ ...pagination });
+    setLoading(true);
   };
 
   return (
-    <Spin spinning={managementData.loading} size="large">
-      <Card
-        styles={{ body: { padding: 5 } }}
-        title={
-          <div className=" flex justify-between pb-2">
-            <div className=" font-bold text-2xl ">Product</div>
-            <Button type="primary" onClick={() => onClickModal("create", null)}>
-              Add
-            </Button>
-          </div>
-        }
-      >
-        Filter
-      </Card>
-      <Card styles={{ body: { padding: 5 } }}>
-        <ProductTable
-          onClickModal={onClickModal}
-          managementData={managementData}
-          onChangePagination={onChangePagination}
-        />
-        <ProductCreate
-          form={form}
-          managementData={managementData}
-          onCancelModal={onCancelModal}
-          onFinish={onFinish}
-        />
-      </Card>
-    </Spin>
+    <>
+      <Spin spinning={loading} size="large">
+        <Card
+          styles={{ body: { padding: 5 } }}
+          title={
+            <div className=" flex justify-between pb-2">
+              <div className=" font-bold text-2xl ">Product</div>
+              <Button
+                type="primary"
+                onClick={() => onClickModal(true, "create", null)}
+              >
+                Add
+              </Button>
+            </div>
+          }
+        >
+          <ProductFilter FormFilter={FormFilter} onFilter={onFilter} />
+        </Card>
+        <Card styles={{ body: { padding: 5 } }}>
+          <ProductTable
+            onClickModal={onClickModal}
+            dataSource={dataSource}
+            onChangePagination={onChangePagination}
+            pagination={pagination}
+            loading={loading}
+          />
+          <ProductCreate
+            form={form}
+            onClickModal={onClickModal}
+            onFinish={onFinish}
+            isModalOpen={isModalOpen}
+          />
+        </Card>
+      </Spin>
+    </>
   );
 }

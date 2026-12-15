@@ -4,16 +4,13 @@ import {
   Form,
   FormInstance,
   Input,
-  Modal,
   Select,
   Space,
 } from "antd";
 import React from "react";
 import { TOrderFormSearch } from "../common";
-import dayjs from "dayjs";
 import { getRangeDate } from "@/utils";
 import { optionsDateFilter } from "@/app/common";
-const { RangePicker } = DatePicker;
 type Props = {
   formFilter: FormInstance;
   onFilter: (event: TOrderFormSearch) => void;
@@ -22,7 +19,10 @@ type Props = {
 export const OrderFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
   function changeRangeDate(value: string): void {
     const range = getRangeDate(value);
-    formFilter.setFieldValue("createdAt", range);
+    if (range) {
+      formFilter.setFieldValue("startDate", range[0]);
+      formFilter.setFieldValue("endDate", range[1]);
+    }
   }
 
   return (
@@ -73,17 +73,12 @@ export const OrderFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
             />
           </Form.Item>
         </div>
-        <div>
-          <Form.Item<TOrderFormSearch>
-            label={`วันที่สั่งซื้อ`}
-            name={`createdAt`}
-            className="m-0"
-          >
-            <RangePicker
-              format={"DD/MM/YYYY HH:mm"}
-              showTime
-              className=" w-full"
-            />
+        <div className=" grid grid-cols-2 gap-2">
+          <Form.Item label="วันที่เริ่ม" name={"startDate"} className=" m-0">
+            <DatePicker className="w-full" allowClear />
+          </Form.Item>
+          <Form.Item label="วันที่สิ้นสุด" name={"endDate"} className=" m-0">
+            <DatePicker className="w-full" allowClear />
           </Form.Item>
         </div>
       </div>

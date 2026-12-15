@@ -9,8 +9,9 @@ import {
   GetProp,
   message,
   Button,
+  Modal,
 } from "antd";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { PlusOutlined } from "@ant-design/icons";
 import { RcFile } from "antd/es/upload";
 import { TdataBillPackImages } from "../common/bill-pack";
@@ -36,9 +37,94 @@ export const BillDetailImageForm: React.FC<Props> = ({
   const [previewImage, setPreviewImage] = useState("");
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [imageList, setImageList] = useState<TdataBillPackImages[]>([]);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   useEffect(() => {
     setImageList(images);
   }, [images]);
+
+  useEffect(() => {
+    return () => {
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+    };
+  }, []);
+
+  const attachStreamToVideo = (video: HTMLVideoElement) => {
+    const stream = streamRef.current;
+    if (!stream) return;
+    const track = stream.getVideoTracks()[0];
+    console.log("[camera] attaching stream, track settings:", track?.getSettings());
+    video.srcObject = stream;
+    video.muted = true;
+    video.onloadedmetadata = () =>
+      console.log("[camera] loadedmetadata, size:", video.videoWidth, "x", video.videoHeight);
+    video.onplaying = () => console.log("[camera] playing event fired");
+    video.play().catch((err) => console.error("[camera] video play failed", err));
+  };
+
+  const videoCallbackRef = (node: HTMLVideoElement | null) => {
+    videoRef.current = node;
+    if (node) {
+      console.log("[camera] video element mounted");
+      attachStreamToVideo(node);
+    }
+  };
+
+  const openCamera = async () => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      message.error(
+        "เบราว์เซอร์นี้ไม่รองรับกล้อง หรือหน้านี้ไม่ได้เปิดผ่าน HTTPS/localhost (กล้องต้องใช้การเชื่อมต่อที่ปลอดภัยเท่านั้น) กรุณาใช้ปุ่ม Upload/Camera แทน"
+      );
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+      });
+      console.log(
+        "[camera] getUserMedia success, tracks:",
+        stream.getVideoTracks().map((t) => t.label)
+      );
+      streamRef.current = stream;
+      setCameraOpen(true);
+    } catch (err) {
+      console.error("[camera] getUserMedia failed", err);
+      message.error("ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตการใช้งานกล้องในเบราว์เซอร์");
+    }
+  };
+
+  const closeCamera = () => {
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    setCameraOpen(false);
+  };
+
+  const captureFromCamera = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) return;
+        const file = Object.assign(
+          new File([blob], `camera-${Date.now()}.jpg`, { type: "image/jpeg" }),
+          { uid: `${Date.now()}` }
+        ) as RcFile;
+        handleSaveImage([
+          { uid: file.uid, name: file.name, status: "done", originFileObj: file },
+        ]);
+        closeCamera();
+      },
+      "image/jpeg",
+      0.9
+    );
+  };
   const handlePreview = async (file: UploadFile) => {
     if (!file.url && !file.preview) {
       file.preview = await getBase64(file.originFileObj as FileType);
@@ -132,7 +218,39 @@ export const BillDetailImageForm: React.FC<Props> = ({
         >
           {fileList.length >= 6 ? null : cameraButton}
         </Upload>
+        {fileList.length >= 6 ? null : (
+          <button
+            type="button"
+            onClick={openCamera}
+            className="w-[102px] h-[102px] border border-dashed border-gray-300 rounded-md flex flex-col items-center justify-center bg-gray-50"
+          >
+            <PlusOutlined />
+            <div style={{ marginTop: 8 }}>ถ่ายรูป</div>
+          </button>
+        )}
       </div>
+      <Modal
+        title="ถ่ายรูป"
+        open={cameraOpen}
+        onCancel={closeCamera}
+        destroyOnClose
+        footer={[
+          <Button key="cancel" onClick={closeCamera}>
+            ยกเลิก
+          </Button>,
+          <Button key="capture" type="primary" onClick={captureFromCamera}>
+            ถ่ายรูป
+          </Button>,
+        ]}
+      >
+        <video
+          ref={videoCallbackRef}
+          autoPlay
+          playsInline
+          muted
+          style={{ width: "100%", minHeight: 240, backgroundColor: "#ff00ff" }}
+        />
+      </Modal>
     </>
   );
 };

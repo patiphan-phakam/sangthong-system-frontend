@@ -11,6 +11,7 @@ export type TmanageData = {
 };
 
 export type TproductCreateDto = {
+  id: number;
   proId?: string;
   nameThai: string;
   nameEnglish?: string | null;

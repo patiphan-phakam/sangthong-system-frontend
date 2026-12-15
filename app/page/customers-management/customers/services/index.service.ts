@@ -4,7 +4,8 @@ export interface ITCustomerervices {
   findCustomers: (
     query: object,
     skip: number,
-    take: number
+    take: number,
+    sorter: { field: string; order: "asc" | "desc" }
   ) => Promise<{ data: ITCustomer[]; total: number }>;
   findCustomerByCustomerId: (customerId: string) => Promise<ITCustomer>;
   createCustomer: (createForm: ITCustomerForm) => Promise<ITCustomer>;
@@ -17,15 +18,16 @@ export interface ITCustomerervices {
     password: string;
   }) => Promise<ITCustomer>;
   findCustomerPrice: (custPriceNo: string) => Promise<any>;
+  findById: (customerId: string) => Promise<any>;
 }
 
 const CustomerServices = (axiosInstance: AxiosInstance): ITCustomerervices => {
   const customerUrl = "api/customer";
   return {
-    findCustomers: async (query, skip, take) => {
+    findCustomers: async (query, skip, take, sorter) => {
       return await axiosInstance
         .get(`${customerUrl}`, {
-          params: { query: query, skip: skip, take: take },
+          params: { query: query, skip: skip, take: take, sorter },
         })
         .then((res) => res.data);
     },
@@ -52,6 +54,11 @@ const CustomerServices = (axiosInstance: AxiosInstance): ITCustomerervices => {
     findCustomerPrice: async (priceNo) => {
       return await axiosInstance
         .get(`api/customers-price/${priceNo}`)
+        .then((res) => res.data);
+    },
+    findById: async (customerId) => {
+      return await axiosInstance
+        .get(`${customerUrl}/${customerId}`)
         .then((res) => res.data);
     },
   };

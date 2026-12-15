@@ -9,12 +9,16 @@ import {
 import { TdataBill } from "../../../common";
 import { UploadFile } from "antd";
 import { log } from "console";
+import { ExtendedDataBillCheckDetail } from "../components/bill-detail-scanner";
 
 export interface ITBillCheckServices {
   findCheckByBillCheckId: (billCheckId: string) => Promise<any>;
   findCheckByBillId: (billId: string) => Promise<any>;
   findCheckImageByBillCheckId: (billCheckId: string) => Promise<any>;
-
+  findCheckImageFormDriverDetail: (
+    frameId: string,
+    cusIdMembersoft: string
+  ) => Promise<any>;
   getBillCheckImageFileByBciId: (bciId: string) => Promise<any>;
   createBillCheck: (createForm: TdataBillCheckCreate) => Promise<TdataBill>;
   updateBillCheck: (
@@ -43,6 +47,7 @@ export interface ITBillCheckServices {
     billId: string;
     search: string | undefined;
     status: string | undefined;
+    pagination?: { skip: number; take: number };
   }) => Promise<{
     data: TBillCheckDetailMobile[];
     totalAll: number;
@@ -67,6 +72,16 @@ export interface ITBillCheckServices {
     billId: string,
     id: string
   ) => Promise<{ count: number | null }>;
+  listScans: (query: {
+    billId: string;
+    search: string | undefined;
+    status: string | undefined;
+  }) => Promise<[]>;
+  updateScanner: (
+    billId: string,
+    bcdId: string,
+    body: ExtendedDataBillCheckDetail
+  ) => Promise<any>;
 }
 
 const BillCheckServices = (
@@ -90,6 +105,13 @@ const BillCheckServices = (
     findCheckImageByBillCheckId: async (billCheckId) => {
       return await axiosInstance
         .get(`${billCheckImagesUrl}/bill/${billCheckId}`)
+        .then(({ data }) => data);
+    },
+    findCheckImageFormDriverDetail: async (frameId, cusIdMembersoft) => {
+      return await axiosInstance
+        .get(
+          `${billCheckImagesUrl}/driver-detail/${frameId}/${cusIdMembersoft}`
+        )
         .then(({ data }) => data);
     },
     getBillCheckImageFileByBciId: async (bciId: string) => {
@@ -196,6 +218,20 @@ const BillCheckServices = (
     searchProductBarCodeBillCheck: async (billId, id) => {
       return await axiosInstance
         .post(`${productBarcodeUrl}/billCheck/${billId}/${id}`)
+        .then((res) => res.data);
+    },
+    listScans: async (query) => {
+      return await axiosInstance
+        .get(`${billCheckDetailUrl}/mobile-scanner`, {
+          params: { query: query },
+        })
+        .then((res) => res.data);
+    },
+    updateScanner: async (billId, bcdId, body) => {
+      return await axiosInstance
+        .patch(`${billCheckDetailUrl}/update-bill-check/${billId}/${bcdId}`, {
+          body,
+        })
         .then((res) => res.data);
     },
   };

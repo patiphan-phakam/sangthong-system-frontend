@@ -1,0 +1,68 @@
+{
+  "data1": [
+    {
+      "key": 1,
+      "name": "Alice",
+      "score": 98,
+      "avatar": "https://i.pravatar.cc/100?img=1"
+    },
+    {
+      "key": 2,
+      "name": "Bob",
+      "score": 93,
+      "avatar": "https://i.pravatar.cc/100?img=2"
+    },
+    {
+      "key": 3,
+      "name": "Charlie",
+      "score": 88,
+      "avatar": "https://i.pravatar.cc/100?img=3"
+    },
+    {
+      "key": 4,
+      "name": "David",
+      "score": 82,
+      "avatar": "https://i.pravatar.cc/100?img=4"
+    }
+  ],
+  "data2": [
+    {
+      "key": 1,
+      "name": "Diana",
+      "score": 95,
+      "avatar": "https://i.pravatar.cc/100?img=5"
+    },
+    {
+      "key": 2,
+      "name": "Ethan",
+      "score": 90,
+      "avatar": "https://i.pravatar.cc/100?img=6"
+    },
+    {
+      "key": 3,
+      "name": "Fiona",
+      "score": 85,
+      "avatar": "https://i.pravatar.cc/100?img=7"
+    }
+  ],
+  "data3": [
+    {
+      "key": 1,
+      "name": "George",
+      "score": 92,
+      "avatar": "https://i.pravatar.cc/100?img=8"
+    },
+    {
+      "key": 2,
+      "name": "Hannah",
+      "score": 89,
+      "avatar": "https://i.pravatar.cc/100?img=9"
+    },
+    {
+      "key": 3,
+      "name": "Ian",
+      "score": 84,
+      "avatar": "https://i.pravatar.cc/100?img=10"
+    }
+  ]
+}

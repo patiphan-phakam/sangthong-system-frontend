@@ -1,29 +1,48 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Button,
   Card,
   Divider,
+  Form,
   message,
   Modal,
   Spin,
   TablePaginationConfig,
   UploadFile,
 } from "antd";
-import { useParams, useRouter } from "next/navigation";
-import { EuroOutlined, ExclamationCircleFilled } from "@ant-design/icons";
+import { useParams } from "next/navigation";
+import { ExclamationCircleFilled, PrinterOutlined } from "@ant-design/icons";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import FrameService from "../../services/index.service";
 import { FrameDetail } from "./components/frame-detail";
-import { ITFrameForm, TFrameCarImage, TFrameDetail } from "../../common";
+import {
+  FrameLogCreateManyInput,
+  ITFrameForm,
+  TFrameCarImage,
+  TFrameDetail,
+  TransportationRouteListCheckDetail,
+} from "../../common";
 import { FrameBillTable } from "./components/frame-bill-table";
 import BillServices from "../../../bill/services/bill.service";
-import { TdataBill, TmanagementData } from "../../common/index";
 import { useSession } from "next-auth/react";
+
+export type TmanagementDataCheckById = {
+  pagination: TablePaginationConfig;
+  loading: boolean;
+  titleModal: string;
+  statusModal: boolean;
+  data: TransportationRouteListCheckDetail[];
+  dataCount: number;
+};
 
 export default function PageCheckById() {
   const { data: session } = useSession();
-  const { checkid } = useParams();
+  const printRef = useRef<HTMLDivElement>(null);
+  const [formUpdate] = Form.useForm();
+  const params = useParams<{
+    checkid: string;
+  }>();
   const useAxiosAuth = UseAxiosAuth();
   const frameServices = FrameService(useAxiosAuth);
   const billServices = BillServices(useAxiosAuth);
@@ -32,54 +51,59 @@ export default function PageCheckById() {
   const [frameData, setFrameData] = useState<ITFrameForm | undefined>(
     undefined
   );
+  const [isModalOpenUpdateBill, setIsModalOpenUpdateBill] = useState(false);
   const [frameDetailData, setFrameDetailData] = useState<TFrameDetail[]>([]);
-  const [managementData, setManagementData] = useState<TmanagementData>({
-    pagination: {
-      total: 0,
-      current: 1,
-      pageSize: 10,
-    },
-    titleModal: "",
-    loading: true,
-    statusModal: false,
-    dataBill: [],
-    dataBillCount: 0,
-  });
+  const [managementData, setManagementData] =
+    useState<TmanagementDataCheckById>({
+      pagination: {
+        total: 0,
+        current: 1,
+        pageSize: 1000,
+      },
+      titleModal: "",
+      loading: true,
+      statusModal: false,
+      data: [],
+      dataCount: 0,
+    });
 
   useEffect(() => {
-    fetchData();
-  }, [checkid, managementData.loading]);
+    if (managementData.loading) {
+      fetchData();
+    }
+  }, [params.checkid, managementData.loading]);
 
   const fetchData = async () => {
-    console.log(checkid)
-    if (checkid) {
+    if (params.checkid) {
       const skip =
         (Number(managementData.pagination.current) - 1) *
         Number(managementData.pagination.pageSize);
       const take = Number(managementData.pagination.pageSize);
-      const frame = await frameServices.findFrameByFramelId(String(checkid));
-      setFrameData(frame);
-      const bills = await billServices.findBillsByFrameId(
-        String(checkid),
-        skip,
-        take
-      );
+      const listCheckDetail =
+        await frameServices.transportationRouteDetailListCheckDetailById(
+          String(params.checkid),
+          skip,
+          take,
+          "checkdetail"
+        );
       setManagementData({
         ...managementData,
-        dataBill: bills.data,
-        pagination: {
-          ...managementData.pagination,
-          total: bills.total,
-        },
+        data: listCheckDetail.data.map(
+          (item: TransportationRouteListCheckDetail, index: number) => ({
+            ...item,
+            id: index,
+          })
+        ),
         loading: false,
+        dataCount: listCheckDetail.total[0].count || 0,
       });
       // const frameCarImages = await frameServices.findFrameCarImagesByFramelId(
       //   String(frameid)
       // );
-      const frameDetail = await frameServices.findFrameDetail(String(checkid));
-      setFrameDetailData(frameDetail);
-      const billSuccess = frameDetail.map((detail) => detail.billId);
-      setBillSuccess(billSuccess);
+      // const frameDetail = await frameServices.findFrameDetail(String(checkid));
+      // setFrameDetailData(frameDetail);
+      // const billSuccess = frameDetail.map((detail) => detail.billId);
+      // setBillSuccess(billSuccess);
       // setImageCars(frameCarImages);
     }
   };
@@ -97,7 +121,7 @@ export default function PageCheckById() {
     status: string
   ): Promise<void> {
     const form = {
-      frameId: String(checkid),
+      frameId: String(params.checkid),
       billId,
       status,
       userId: session?.user.userId,
@@ -111,13 +135,12 @@ export default function PageCheckById() {
   }
 
   async function handleSaveImage(billId: number, fileList: UploadFile[]) {
-    // const billCheckId = managementData.dataBillCheck?.billCheckId;
-    if (checkid) {
+    if (params.checkid) {
       fileList.map(async (file, index) => {
         let formData: any = new FormData();
         formData.append("file", file.originFileObj);
         await frameServices.uploadFrameBillImages(
-          String(checkid),
+          String(params.checkid),
           String(billId),
           formData
         );
@@ -151,51 +174,185 @@ export default function PageCheckById() {
   }
   async function onClickBillModal(
     billId: number,
-    record: TdataBill
+    record: TransportationRouteListCheckDetail
   ): Promise<void> {
-    const query = { frameId: String(checkid), billId };
+    const query = { frameId: String(params.checkid), billId };
     const res = await frameServices.findFrameBillImage(query);
   }
+
+  const handleSubmit = async (record: any) => {
+    await frameServices.updateListCheck(
+      record.fdFrameId,
+      record.cusIdMembersoft,
+      {
+        checkStatus: "COMPLETE",
+        rowpri: record.rowpri ? record.rowpri.toString() : undefined,
+        rowsec: record.rowsec ? record.rowsec.toString() : undefined,
+        rowThree: record.rowThree ? record.rowThree.toString() : undefined,
+        rowFour: record.rowFour ? record.rowFour.toString() : undefined,
+        rowFive: record.rowFive ? record.rowFive.toString() : undefined,
+        readStatus: null,
+      }
+    );
+    message.success("สำเร็จ");
+    try {
+      setManagementData({
+        ...managementData,
+        loading: true,
+      });
+    } catch (error) {
+      console.warn("Validation failed for row", error);
+    }
+  };
+
+  const onConfrimFram = async () => {
+    if (params.checkid) {
+      const data = {
+        checkStatus: "COMPLETE",
+        checkUserId: session?.user.userId,
+        checkUserName: session?.user.fullName,
+      };
+      const dataLog = {
+        frameId: params.checkid,
+        userId: session?.user.userId,
+        username: session?.user.username,
+        action: "COMPLETE",
+        detail: "compete list check",
+      } as FrameLogCreateManyInput;
+      await frameServices.transportationRouteUpdate(params.checkid, data);
+      await frameServices.createFrameLog(dataLog);
+      message.success("สำเร็จ");
+    }
+  };
+
+  const handleUpdateNumberCrates = async () => {
+    const items = formUpdate.getFieldValue("items");
+    const dataUpdate = items.map(
+      (item: { numberCrates: string; billId: string }) => ({
+        where: { billId: item.billId },
+        data: {
+          numberCrates: item.numberCrates ? String(item.numberCrates) : "0",
+        },
+      })
+    );
+    await billServices.updateBillMany(dataUpdate);
+    setManagementData({
+      ...managementData,
+      loading: true,
+    });
+    setIsModalOpenUpdateBill(false);
+    message.success("สำเร็จ");
+  };
+
+  const handlePrint = async () => {
+    if (printRef.current) {
+      const printContent = printRef.current.innerHTML;
+      const printWindow = window.open("", "_blank");
+      if (printWindow) {
+        printWindow.document.open();
+        printWindow.document.write(`
+          <html>
+            <head>
+              <title>Print</title>
+              <style>
+                @media print {
+                  @page {
+                    size: A4;
+                    margin: 0;
+                  }
+                  body, html {
+                    width: 100%;
+                    height: 100%;
+                    margin: 10;
+                    padding: 0;
+                    font-family: Arial, sans-serif;
+                    display: flex;
+                    justify-content: center;
+                    align-items: flex-start; /* จัดให้ชิดขอบบน */
+                  }
+                  .print-section {
+                    width: 50mm; /* กำหนดความกว้างเท่ากับ 1/6 ของหน้ากระดาษ A4 */
+                    padding: 10px;
+                    border: 1px solid #000;
+                    box-sizing: border-box;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+                    font-size: 12px;
+                    margin-top: 2mm; /* เพิ่มระยะห่างจากขอบบนกระดาษเล็กน้อย */
+                  }
+                  .header {
+                    font-size: 16px;
+                    font-weight: bold;
+                    text-align: center;
+                  }
+                  .info-label {
+                    font-size: 12px;
+                    text-transform: uppercase;
+                  }
+                }
+              </style>
+            </head>
+            <body>
+                ${printContent}
+            </body>
+          </html>
+        `);
+        printWindow.document.close();
+        printWindow.print();
+      }
+    }
+  };
 
   return (
     <Spin spinning={managementData.loading} size="large">
       <Divider orientation="left" orientationMargin="0">
         <div className=" font-bold text-2xl ">จัดการการขึ้นโครง</div>
       </Divider>
-      <Card styles={{ body: { padding: 1 } }}>
+      <Card
+        styles={{ body: { padding: 1 } }}
+        title={
+          <div className=" flex justify-end">
+            <Button
+              size="small"
+              icon={<PrinterOutlined />}
+              onClick={handlePrint}
+              danger
+            >
+              พิมพ์
+            </Button>
+          </div>
+        }
+      >
         {frameData && (
           <FrameDetail frameData={frameData} imageCars={imageCars} key={1} />
         )}
-        {frameData && (
-          <FrameBillTable
-            key={2}
-            billSuccess={billSuccess}
-            frameData={frameData}
-            handdleSelectCar={function (carId: string): void {
-              throw new Error("Function not implemented.");
-            }}
-            handleSetImageCars={function (
-              newFileList: UploadFile<any>[]
-            ): void {
-              throw new Error("Function not implemented.");
-            }}
-            onChangePagination={onChangePagination}
-            managementData={managementData}
-            handleActionBill={handleActionBill}
-            onClickBillModal={onClickBillModal}
-            handleSaveImage={handleSaveImage}
-            handdleDeleteImage={handdleDeleteImage}
-            frameDetailData={frameDetailData}
-          />
-        )}
+        <FrameBillTable
+          key={2}
+          billSuccess={billSuccess}
+          handdleSelectCar={function (carId: string): void {
+            throw new Error("Function not implemented.");
+          }}
+          handleSetImageCars={function (newFileList: UploadFile<any>[]): void {
+            throw new Error("Function not implemented.");
+          }}
+          onChangePagination={onChangePagination}
+          managementData={managementData}
+          handleActionBill={handleActionBill}
+          onClickBillModal={onClickBillModal}
+          handleSaveImage={handleSaveImage}
+          handdleDeleteImage={handdleDeleteImage}
+          frameDetailData={frameDetailData}
+          handleSubmit={handleSubmit}
+          onConfrimFram={onConfrimFram}
+          formUpdate={formUpdate}
+          handleUpdateNumberCrates={handleUpdateNumberCrates}
+          setIsModalOpenUpdateBill={setIsModalOpenUpdateBill}
+          isModalOpenUpdateBill={isModalOpenUpdateBill}
+          printRef={printRef}
+          setManagementData={setManagementData}
+        />
       </Card>
-      {/* <FrameBillDetail
-        modalBillStatus={modalBillStatus}
-        setModalBillStatus={(state: boolean) => setModalBillStatus(state)}
-        handleSaveImage={handleSaveImage}
-        handdleDeleteImage={handdleDeleteImage}
-        images={[]}
-      /> */}
     </Spin>
   );
 }

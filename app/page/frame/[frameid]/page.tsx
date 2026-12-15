@@ -4,6 +4,7 @@ import {
   Button,
   Card,
   Divider,
+  Form,
   message,
   Modal,
   Spin,
@@ -17,7 +18,8 @@ import { EuroOutlined, ExclamationCircleFilled } from "@ant-design/icons";
 import { useForm } from "antd/es/form/Form";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import FrameService from "../services/index.service";
-import CarServices from "../../car-management/cars/services";import { FrameDetail } from "./components/frame-detail";
+import CarServices from "../../car-management/cars/services";
+import { FrameDetail } from "./components/frame-detail";
 import { ITypeCar } from "../../car-management/cars/common";
 import { TdataTransport } from "../../transportation-line/common";
 import { Cabin_Sketch } from "next/font/google";
@@ -26,28 +28,29 @@ import { FrameBillTable } from "./components/frame-bill-table";
 import BillServices from "../../bill/services/bill.service";
 import { TdataBill, TmanagementData } from "../common/index";
 import { useSession } from "next-auth/react";
+import { FrameBillEditLevel } from "./components/frame-bill-edit-level";
 
 export default function CreateUserPage() {
   const router = useRouter();
   const { data: session } = useSession();
-
+  const [form] = Form.useForm();
   const { frameid } = useParams();
   const useAxiosAuth = UseAxiosAuth();
   const frameServices = FrameService(useAxiosAuth);
   const billServices = BillServices(useAxiosAuth);
-
   const [billSuccess, setBillSuccess] = useState<string[]>([]);
   const [imageCars, setImageCars] = useState<TFrameCarImage[]>([]);
-
   const [frameData, setFrameData] = useState<ITFrameForm | undefined>(
     undefined
   );
+  const [dataLevel, setDataLevel] = useState();
   const [frameDetailData, setFrameDetailData] = useState<TFrameDetail[]>([]);
+  const [selectedFrames, setSelectedFrames] = useState<TdataBill[]>([]);
   const [managementData, setManagementData] = useState<TmanagementData>({
     pagination: {
       total: 0,
       current: 1,
-      pageSize: 10,
+      pageSize: 1000,
     },
     titleModal: "",
     loading: true,
@@ -55,9 +58,12 @@ export default function CreateUserPage() {
     dataBill: [],
     dataBillCount: 0,
   });
+  const [frameManagementStatus, setFrameManagementStatus] =
+    useState<boolean>(false);
+  const [framTotal, setFramTotal] = useState<number>(0);
 
   useEffect(() => {
-    fetchData();
+    if (managementData.loading) fetchData();
   }, [frameid, managementData.loading]);
 
   const fetchData = async () => {
@@ -81,15 +87,13 @@ export default function CreateUserPage() {
           total: bills.total,
         },
         loading: false,
+        dataBillCount: bills.total,
       });
-      // const frameCarImages = await frameServices.findFrameCarImagesByFramelId(
-      //   String(frameid)
-      // );
       const frameDetail = await frameServices.findFrameDetail(String(frameid));
+      setFramTotal(frameDetail.length);
       setFrameDetailData(frameDetail);
       const billSuccess = frameDetail.map((detail) => detail.billId);
       setBillSuccess(billSuccess);
-      // setImageCars(frameCarImages);
     }
   };
 
@@ -166,38 +170,77 @@ export default function CreateUserPage() {
     const res = await frameServices.findFrameBillImage(query);
   }
 
+  const handleSubmit = async (events: any, record: any) => {
+    await frameServices.updateFramDetail(
+      record.frameId,
+      record.cusIdMembersoft,
+      {
+        remark: events.remark,
+      }
+    );
+    message.success("สำเร็จ");
+    try {
+      setManagementData({
+        ...managementData,
+        loading: true,
+      });
+      form.resetFields();
+    } catch (error) {
+      console.warn("Validation failed for row", error);
+    }
+  };
+
   return (
     <Spin spinning={managementData.loading} size="large">
       <Divider orientation="left" orientationMargin="0">
         <div className=" font-bold text-2xl ">จัดการการขึ้นโครง</div>
       </Divider>
-      <Card styles={{ body: { padding: 1 } }}>
+      <Card styles={{ body: { padding: "15px" } }}>
         {frameData && (
-          <FrameDetail frameData={frameData} imageCars={imageCars} key={1} />
-        )}
-        {frameData && (
-          <FrameBillTable
-            key={2}
-            billSuccess={billSuccess}
+          <FrameDetail
             frameData={frameData}
-            handdleSelectCar={function (carId: string): void {
-              throw new Error("Function not implemented.");
-            }}
-            handleSetImageCars={function (
-              newFileList: UploadFile<any>[]
-            ): void {
-              throw new Error("Function not implemented.");
-            }}
-            onChangePagination={onChangePagination}
+            imageCars={imageCars}
+            key={1}
             managementData={managementData}
-            handleActionBill={handleActionBill}
-            onClickBillModal={onClickBillModal}
-            handleSaveImage={handleSaveImage}
-            handdleDeleteImage={handdleDeleteImage}
+            setManagementData={setManagementData}
             frameDetailData={frameDetailData}
+            setFrameManagementStatus={setFrameManagementStatus}
+            framTotal={framTotal}
           />
         )}
+        {frameData && (
+          <Form form={form}>
+            <FrameBillTable
+              key={2}
+              billSuccess={billSuccess}
+              frameData={frameData}
+              handdleSelectCar={function (carId: string): void {
+                throw new Error("Function not implemented.");
+              }}
+              handleSetImageCars={function (
+                newFileList: UploadFile<any>[]
+              ): void {
+                throw new Error("Function not implemented.");
+              }}
+              onChangePagination={onChangePagination}
+              managementData={managementData}
+              handleActionBill={handleActionBill}
+              onClickBillModal={onClickBillModal}
+              handleSaveImage={handleSaveImage}
+              handdleDeleteImage={handdleDeleteImage}
+              frameDetailData={frameDetailData}
+              form={form}
+              handleSubmit={handleSubmit}
+            />
+          </Form>
+        )}
       </Card>
+      <FrameBillEditLevel
+        selectedFrames={frameDetailData}
+        setSelectedFrames={setFrameDetailData}
+        setFrameManagementStatus={setFrameManagementStatus}
+        frameManagementStatus={frameManagementStatus}
+      />
       {/* <FrameBillDetail
         modalBillStatus={modalBillStatus}
         setModalBillStatus={(state: boolean) => setModalBillStatus(state)}
