@@ -365,7 +365,9 @@ export const MenuSider = [
     roles: [groupRolesConfig.finance, groupRolesConfig.admin],
     children: [
       { key: `finance/payables`, icon: <DollarOutlined />, label: tr("เจ้าหนี้ / จ่ายเงิน"), roles: [groupRolesConfig.financePayable, groupRolesConfig.admin] },
+      { key: `finance/billing-notes`, icon: <FileTextOutlined />, label: tr("ใบวางบิลผู้ขาย"), roles: [groupRolesConfig.financePayable, groupRolesConfig.admin] },
       { key: `finance/credits`, icon: <FileTextOutlined />, label: tr("CN บริษัท"), roles: [groupRolesConfig.financeCredit, groupRolesConfig.admin] },
+      { key: `finance/reports`, icon: <ControlOutlined />, label: tr("รายงานเจ้าหนี้"), roles: [groupRolesConfig.financePayable, groupRolesConfig.admin] },
       { key: `finance/budgets`, icon: <ControlOutlined />, label: tr("งบเงินสด"), roles: [groupRolesConfig.financeBudget, groupRolesConfig.admin] },
     ],
   },
