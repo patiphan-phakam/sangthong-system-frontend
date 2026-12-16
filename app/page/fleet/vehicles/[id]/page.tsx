@@ -9,7 +9,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { PageCard } from "@/app/lib/pif/page-card";
-import { AlertList, FleetBell, FleetFiles, FleetUpload, INCIDENT_KIND, LevelTag, OWNERSHIP, REPAIR_STATUS, VEHICLE_STATUS, fmtDate, fmtDateTime, fmtNum, todayTh, useFleetSettings } from "@/app/lib/pif/fleet-ui";
+import { AlertList, FleetFiles, FleetUpload, INCIDENT_KIND, LevelTag, OWNERSHIP, REPAIR_STATUS, VEHICLE_STATUS, fmtDate, fmtDateTime, fmtNum, todayTh, useFleetSettings } from "@/app/lib/pif/fleet-ui";
 import { VehicleForm } from "../vehicle-form";
 import { RepairDrawer } from "../../repairs/repair-drawer";
 
@@ -49,7 +49,6 @@ export default function VehicleDetailPage() {
         title={<Space><Link href="/page/fleet/vehicles">{tr("รถทั้งหมด")}</Link>/<span>{v.name}</span><Tag color={VEHICLE_STATUS[v.status]?.color}>{VEHICLE_STATUS[v.status]?.label}</Tag></Space>}
         extra={
           <Space wrap>
-            <FleetBell />
             {can("repair.request") && <Button icon={<ToolOutlined />} onClick={() => setModal("repair")}>{tr("แจ้งซ่อม")}</Button>}
             {can("vehicle.manage") && <Button icon={<EditOutlined />} onClick={() => setModal("edit")}>{tr("แก้ข้อมูลรถ")}</Button>}
           </Space>

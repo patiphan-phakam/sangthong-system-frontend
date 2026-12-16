@@ -23,10 +23,12 @@
 กลุ่มระบบรถ:
 
 - [page/fleet](page/fleet/README.md) — ระบบรถทั้งกลุ่ม: ภาพรวม/แจ้งเตือน, รถ, แจ้งซ่อม, คนขับ/ใบขับขี่, รายงาน, ตั้งค่า + การบล็อกรถซ่อมในหน้าขึ้นรถ
+- [แจ้งเตือนกลาง (กระดิ่ง)](page/notifications/README.md) — `/page/notifications`, ตั้งค่า, สายสด SSE
+- [page/products](page/products/README.md) — สินค้า (ระบบเดิม, ตาราง core) ช่วงเปลี่ยนผ่านไป master-data + จุดวางขายหน้าร้าน (shelf)
 
 ## หน้าที่ยังไม่มีเอกสาร
 
-ที่เหลือใน `app/page/` (bill, car-management, customers-management, dashboard, driver, order-list, products, report, transport-dashboard, transportation-line, users-management, wallboard, ...) — ยังไม่ได้เขียน อ่านจากโค้ดตรงๆ ไปก่อน
+ที่เหลือใน `app/page/` (bill, customers-management, dashboard, driver, order-list, report, transport-dashboard, transportation-line, users-management, wallboard, ...) — ยังไม่ได้เขียน อ่านจากโค้ดตรงๆ ไปก่อน
 
 ## กติกาเพิ่มเอกสารใหม่
 

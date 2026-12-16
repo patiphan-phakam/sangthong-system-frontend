@@ -1,5 +1,6 @@
 "use client";
 import { LangSwitch } from "@/app/lib/pif/lang-switch";
+import { NotifyBell } from "@/app/lib/pif/notify-bell";
 import Image from "next/image";
 import { Button, Drawer, Dropdown, Menu, Space } from "antd";
 import { Header } from "antd/es/layout/layout";
@@ -69,6 +70,7 @@ const Navigation: React.FC<Prop> = ({
 
         {user && (
           <div className="pr-8 flex items-center gap-4">
+            <NotifyBell />
             <LangSwitch />
             <Dropdown
               menu={{ items: MenuNav }}

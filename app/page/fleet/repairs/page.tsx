@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useLoad, usePif } from "@/app/lib/pif/api";
 import { PageCard } from "@/app/lib/pif/page-card";
-import { FleetBell, REPAIR_STATUS, fmtDateTime, fmtNum } from "@/app/lib/pif/fleet-ui";
+import { REPAIR_STATUS, fmtDateTime, fmtNum } from "@/app/lib/pif/fleet-ui";
 import { RepairDrawer } from "./repair-drawer";
 
 const FILTERS: Record<string, string | undefined> = { open: "pending,approved,in_repair", pending: "pending", in_repair: "in_repair", closed: "done,rejected,cancelled", all: undefined };
@@ -18,7 +18,7 @@ export default function RepairsPage() {
   const [openId, setOpenId] = useState<string>();
   return (
     <div>
-      <PageCard title={tr("แจ้งซ่อม / ใบซ่อม")} extra={<FleetBell />}>
+      <PageCard title={tr("แจ้งซ่อม / ใบซ่อม")}>
         <Segmented value={f} onChange={(v) => setF(String(v))} options={[{ value: "open", label: tr("ยังไม่ปิด") }, { value: "pending", label: tr("รออนุมัติ") }, { value: "in_repair", label: tr("กำลังซ่อม") }, { value: "closed", label: tr("ปิดแล้ว") }, { value: "all", label: tr("ทั้งหมด") }]} />
         <div style={{ color: "#888", marginTop: 8 }}>{tr("แจ้งซ่อมได้จากหน้ารถแต่ละคัน หรือจากการตรวจก่อนออกที่ไม่ผ่าน")}</div>
       </PageCard>

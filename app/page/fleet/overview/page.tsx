@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { PageCard } from "@/app/lib/pif/page-card";
-import { ALERT_KIND, AlertList, FleetAlert, FleetBell, fmtDateTime } from "@/app/lib/pif/fleet-ui";
+import { ALERT_KIND, AlertList, FleetAlert, fmtDateTime } from "@/app/lib/pif/fleet-ui";
 
 export default function FleetOverviewPage() {
   const api = usePif();
@@ -29,7 +29,7 @@ export default function FleetOverviewPage() {
     <div>
       <PageCard
         title={tr("ระบบรถ — ภาพรวม")}
-        extra={<Space><FleetBell />{can("vehicle.manage") && <Button icon={<SyncOutlined spin={syncing} />} onClick={sync} disabled={syncing}>{tr("ดึงจากระบบเดิม")}</Button>}</Space>}
+        extra={can("vehicle.manage") && <Button icon={<SyncOutlined spin={syncing} />} onClick={sync} disabled={syncing}>{tr("ดึงจากระบบเดิม")}</Button>}
       >
         <Row gutter={12}>
           <Col xs={12} md={6}><Card size="small"><Statistic title={tr("รถใช้งาน")} value={count("active")} /></Card></Col>

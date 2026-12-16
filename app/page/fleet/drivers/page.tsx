@@ -6,7 +6,7 @@ import dayjs from "dayjs";
 import { useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { PageCard } from "@/app/lib/pif/page-card";
-import { FleetBell, FleetFiles, FleetUpload, fmtDate } from "@/app/lib/pif/fleet-ui";
+import { FleetFiles, FleetUpload, fmtDate } from "@/app/lib/pif/fleet-ui";
 
 export default function DriversPage() {
   const api = usePif();
@@ -29,7 +29,7 @@ export default function DriversPage() {
   };
   return (
     <div>
-      <PageCard title={tr("คนขับ / ใบขับขี่")} extra={<FleetBell />}>
+      <PageCard title={tr("คนขับ / ใบขับขี่")}>
         <Space wrap>
           <Input.Search allowClear placeholder={tr("ชื่อ / ชื่อเล่น")} onSearch={setQ} style={{ width: 260 }} />
           <Select value={onlyLic ? "lic" : "all"} onChange={(v) => setOnlyLic(v === "lic")} style={{ width: 220 }} options={[{ value: "all", label: tr("ผู้ใช้ทั้งหมด") }, { value: "lic", label: tr("เฉพาะที่บันทึกใบขับขี่") }]} />

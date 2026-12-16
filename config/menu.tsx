@@ -180,7 +180,8 @@ export const MenuSider = [
   {
     key: `products`,
     icon: <DashboardOutlined />,
-    label: `Product`,
+    // ตาราง core เดิม — ช่วงเปลี่ยนผ่านไป master-data (ดู app/page/products/layout.tsx, VPACK-011)
+    label: tr("สินค้า (ระบบเดิม)"),
     roles: [groupRolesConfig.admin, groupRolesConfig.product],
     children: [
       {
@@ -204,7 +205,7 @@ export const MenuSider = [
       {
         key: `products/product-shelf`,
         icon: <ControlOutlined />,
-        label: "Product Shelf",
+        label: tr("จุดวางขายหน้าร้าน (Shelf)"),
         roles: [groupRolesConfig.admin, groupRolesConfig.productBarcode],
       },
       {
@@ -252,38 +253,6 @@ export const MenuSider = [
         icon: <FileTextOutlined />,
         label: "Customers",
         roles: [groupRolesConfig.customerDetail, groupRolesConfig.admin],
-      },
-    ],
-  },
-  {
-    key: `car-management`,
-    icon: <CarOutlined />,
-    label: `Car Management`,
-    roles: [groupRolesConfig.car, groupRolesConfig.admin],
-    children: [
-      {
-        key: `car-management/car-dashboard`,
-        icon: <FileTextOutlined />,
-        label: "Car Dashboard",
-        roles: [groupRolesConfig.carDashboard, groupRolesConfig.admin],
-      },
-      {
-        key: `car-management/cars`,
-        icon: <CarOutlined />,
-        label: "Cars",
-        roles: [groupRolesConfig.carDetail, groupRolesConfig.admin],
-      },
-      {
-        key: `car-management/cars-activity`,
-        icon: <CarOutlined />,
-        label: "Cars Activity",
-        roles: [groupRolesConfig.carActive, groupRolesConfig.admin],
-      },
-      {
-        key: `car-management/cars-activity-log`,
-        icon: <CarOutlined />,
-        label: "Cars Activity log",
-        roles: [groupRolesConfig.carActiveLog, groupRolesConfig.admin],
       },
     ],
   },
@@ -448,17 +417,18 @@ export const MenuSider = [
     ],
   },
   {
+    // แทนเมนู Car Management เดิม (2026-12-15) — ผู้ที่มีสิทธิ์เมนูรถเดิม (ca*) เห็นเมนูนี้ด้วยจนกว่าจะเพิ่ม module fl* ใน core
     key: `fleet`,
     icon: <CarOutlined />,
     label: tr("ระบบรถ"),
-    roles: [groupRolesConfig.fleet, groupRolesConfig.admin],
+    roles: [groupRolesConfig.fleet, groupRolesConfig.car, groupRolesConfig.admin],
     children: [
-      { key: `fleet/overview`, icon: <AlertOutlined />, label: tr("ภาพรวม / แจ้งเตือน"), roles: [groupRolesConfig.fleet, groupRolesConfig.admin] },
-      { key: `fleet/vehicles`, icon: <CarOutlined />, label: tr("รถทั้งหมด"), roles: [groupRolesConfig.fleetVehicle, groupRolesConfig.admin] },
-      { key: `fleet/repairs`, icon: <ControlOutlined />, label: tr("แจ้งซ่อม / ใบซ่อม"), roles: [groupRolesConfig.fleetRepair, groupRolesConfig.admin] },
-      { key: `fleet/drivers`, icon: <TeamOutlined />, label: tr("คนขับ / ใบขับขี่"), roles: [groupRolesConfig.fleetDriver, groupRolesConfig.admin] },
-      { key: `fleet/reports`, icon: <FileTextOutlined />, label: tr("รายงานรถ"), roles: [groupRolesConfig.fleetReport, groupRolesConfig.admin] },
-      { key: `fleet/settings`, icon: <ControlOutlined />, label: tr("ตั้งค่าระบบรถ"), roles: [groupRolesConfig.fleetSetting, groupRolesConfig.admin] },
+      { key: `fleet/overview`, icon: <AlertOutlined />, label: tr("ภาพรวม / แจ้งเตือน"), roles: [groupRolesConfig.fleet, groupRolesConfig.carDashboard, groupRolesConfig.admin] },
+      { key: `fleet/vehicles`, icon: <CarOutlined />, label: tr("รถทั้งหมด"), roles: [groupRolesConfig.fleetVehicle, groupRolesConfig.carDetail, groupRolesConfig.admin] },
+      { key: `fleet/repairs`, icon: <ControlOutlined />, label: tr("แจ้งซ่อม / ใบซ่อม"), roles: [groupRolesConfig.fleetRepair, groupRolesConfig.carDetail, groupRolesConfig.carActiveLog, groupRolesConfig.admin] },
+      { key: `fleet/drivers`, icon: <TeamOutlined />, label: tr("คนขับ / ใบขับขี่"), roles: [groupRolesConfig.fleetDriver, groupRolesConfig.carDetail, groupRolesConfig.admin] },
+      { key: `fleet/reports`, icon: <FileTextOutlined />, label: tr("รายงานรถ"), roles: [groupRolesConfig.fleetReport, groupRolesConfig.carDashboard, groupRolesConfig.admin] },
+      { key: `fleet/settings`, icon: <ControlOutlined />, label: tr("ตั้งค่าระบบรถ"), roles: [groupRolesConfig.fleetSetting, groupRolesConfig.carActive, groupRolesConfig.admin] },
     ],
   },
   {

@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { PageCard } from "@/app/lib/pif/page-card";
-import { FleetBell, LevelTag, OWNERSHIP, VEHICLE_STATUS, fmtNum, useFleetSettings } from "@/app/lib/pif/fleet-ui";
+import { LevelTag, OWNERSHIP, VEHICLE_STATUS, fmtNum, useFleetSettings } from "@/app/lib/pif/fleet-ui";
 import { VehicleForm } from "./vehicle-form";
 
 export default function VehiclesPage() {
@@ -23,7 +23,7 @@ export default function VehiclesPage() {
 
   return (
     <div>
-      <PageCard title={tr("รถทั้งหมด")} extra={<Space><FleetBell />{can("vehicle.manage") && <Button type="primary" icon={<PlusOutlined />} onClick={() => setAdding(true)}>{tr("เพิ่มรถ")}</Button>}</Space>}>
+      <PageCard title={tr("รถทั้งหมด")} extra={can("vehicle.manage") && <Button type="primary" icon={<PlusOutlined />} onClick={() => setAdding(true)}>{tr("เพิ่มรถ")}</Button>}>
         <Space wrap>
           <Input.Search allowClear placeholder={tr("ชื่อ ทะเบียน ยี่ห้อ รุ่น")} onSearch={setQ} style={{ width: 260 }} />
           <Select allowClear placeholder={tr("ประเภทรถ")} value={typeId} onChange={setTypeId} style={{ width: 220 }} options={(settings?.types || []).map((t: any) => ({ value: t.id, label: t.name }))} />

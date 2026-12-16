@@ -1,8 +1,8 @@
 "use client";
 // ส่วนที่ใช้ร่วมกันของหน้าระบบรถ (service fleet — /svc/fleet)
 import { tr } from "@/app/lib/pif/i18n";
-import { BellOutlined, FilePdfOutlined, LoadingOutlined, PaperClipOutlined } from "@ant-design/icons";
-import { Badge, Button, Empty, List, message, Popover, Space, Tag } from "antd";
+import { FilePdfOutlined, LoadingOutlined, PaperClipOutlined } from "@ant-design/icons";
+import { Button, Empty, List, message, Space, Tag } from "antd";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { run, usePif } from "./api";
@@ -63,32 +63,6 @@ export function AlertList({ alerts, showVehicle = true, empty = tr("ไม่ม
         </List.Item>
       )}
     />
-  );
-}
-
-// กระดิ่งแจ้งเตือนรถ (C-12: แจ้งเตือนในระบบ) — โหลดทุก 5 นาที
-export function FleetBell() {
-  const api = usePif();
-  const [data, setData] = useState<{ count: number; alerts: FleetAlert[] }>();
-  useEffect(() => {
-    if (!api.ready) return;
-    const load = () => api.fleet.get("/alerts").then((r) => setData(r.data)).catch(() => undefined);
-    load();
-    const t = setInterval(load, 5 * 60 * 1000);
-    return () => clearInterval(t);
-  }, [api]);
-  const urgent = (data?.alerts || []).filter((a) => a.level !== "info");
-  return (
-    <Popover
-      trigger="click"
-      placement="bottomRight"
-      title={<Space>{tr("แจ้งเตือนรถ")}<Link href="/page/fleet/overview">{tr("ดูทั้งหมด")}</Link></Space>}
-      content={<div style={{ width: 460, maxHeight: 420, overflow: "auto" }}><AlertList alerts={urgent.slice(0, 15)} /></div>}
-    >
-      <Badge count={data?.count || 0} size="small" overflowCount={99}>
-        <Button shape="circle" icon={<BellOutlined />} aria-label={tr("แจ้งเตือนรถ")} />
-      </Badge>
-    </Popover>
   );
 }
 
