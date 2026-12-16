@@ -5,6 +5,7 @@ import { CopyOutlined, EditOutlined, LinkOutlined, PlusOutlined } from "@ant-des
 import { Alert, Badge, Button, Card, DatePicker, Empty, Form, Input, InputNumber, message, Modal, Progress, Radio, Select, Space, Switch, Table, Tabs, Tag, Typography } from "antd";
 import dayjs from "dayjs";
 import { useMemo, useState } from "react";
+import { copyText } from "@/app/lib/pif/clipboard";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dealBody, dealForm, DealFormFields, dealText } from "@/app/lib/pif/deal-form";
 import { dateTime, day, money } from "@/app/lib/pif/labels";
@@ -312,7 +313,7 @@ export default function DealsPage() {
           {linkUrl && (
             <>
               <Input.TextArea value={linkUrl} autoSize readOnly />
-              <Button icon={<CopyOutlined />} onClick={() => navigator.clipboard.writeText(linkUrl).then(() => message.success(tr("คัดลอกแล้ว")))}>{tr("คัดลอกลิงก์")}</Button>
+              <Button icon={<CopyOutlined />} onClick={() => copyText(linkUrl).then(() => message.success(tr("คัดลอกแล้ว")))}>{tr("คัดลอกลิงก์")}</Button>
             </>
           )}
         </Space>

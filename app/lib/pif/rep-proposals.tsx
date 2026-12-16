@@ -13,7 +13,7 @@ const err = (e: any) => trMsg(e?.response?.data?.message) || tr("เกิดข
 const STATUS: Record<string, [string, string]> = { pending: [tr("รอร้านตรวจ"), "orange"], approved: [tr("ร้านรับไว้แล้ว"), "green"], rejected: [tr("ร้านไม่รับ"), "red"] };
 const KIND: Record<string, string> = { promotion: tr("โปรโมชั่น"), gimmick: tr("กิมมิกส่งเสริมการขาย"), other: tr("อื่น ๆ") };
 
-export function RepProposalCard({ token, poOptions, proIds, names, initial }: { token: string; poOptions?: { id: string; no: string }[]; proIds: string[]; names: Record<string, string>; initial?: any[] }) {
+export function RepProposalCard({ token, poOptions, proIds, names, initial, onSent }: { token: string; poOptions?: { id: string; no: string }[]; proIds: string[]; names: Record<string, string>; initial?: any[]; onSent?: () => void }) {
   const [form] = Form.useForm();
   const [files, setFiles] = useState<{ id: string; mime: string; name: string }[]>([]);
   const [list, setList] = useState<any[]>(initial || []);
@@ -43,6 +43,7 @@ export function RepProposalCard({ token, poOptions, proIds, names, initial }: { 
       form.resetFields();
       setFiles([]);
       load();
+      onSent?.();
     } catch (e) {
       message.error(err(e));
     }
