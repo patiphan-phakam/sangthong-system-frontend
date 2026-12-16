@@ -16,6 +16,7 @@ import { UnitsTab } from "./units-tab";
 import { AuditHistory } from "@/app/lib/pif/audit-history";
 import { DrugTab } from "./drug-tab";
 import { CategoriesTab } from "./categories-tab";
+import { ShelfPicker } from "./shelf-picker";
 
 function GeneralTab({ product, refs, canEdit, onSaved }: { product: any; refs: any; canEdit: boolean; onSaved: (p: any) => void }) {
   const api = usePif();
@@ -129,7 +130,12 @@ export default function MasterProductPage() {
             <Tag color={PRODUCT_STATUS[product.status]?.color}>{PRODUCT_STATUS[product.status]?.label}</Tag>
           </Space>
         }
-        extra={product.legacyCode && <Tag color="gold">{tr("Membersoft: {0}", product.legacyCode)}</Tag>}
+        extra={
+          <Space>
+            <ShelfPicker product={product} canEdit={can("shelf.manage")} onSaved={changed} />
+            {product.legacyCode && <Tag color="gold">{tr("Membersoft: {0}", product.legacyCode)}</Tag>}
+          </Space>
+        }
       >
         <Tabs
           activeKey={tab}

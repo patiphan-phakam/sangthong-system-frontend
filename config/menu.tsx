@@ -1,5 +1,6 @@
 import { tr } from "@/app/lib/pif/i18n";
 import {
+  ApiOutlined,
   AppstoreOutlined,
   GiftOutlined,
   HistoryOutlined,
@@ -205,7 +206,7 @@ export const MenuSider = [
       {
         key: `products/product-shelf`,
         icon: <ControlOutlined />,
-        label: tr("จุดวางขายหน้าร้าน (Shelf)"),
+        label: tr("จุดวางขาย (ระบบเดิม)"),
         roles: [groupRolesConfig.admin, groupRolesConfig.productBarcode],
       },
       {
@@ -394,6 +395,8 @@ export const MenuSider = [
     children: [
       { key: `cards`, icon: <IdcardOutlined />, label: tr("Card Data (ข้อมูลไขว้)"), roles: [groupRolesConfig.master, groupRolesConfig.admin] },
       { key: `master/products`, icon: <BarcodeOutlined />, label: tr("สินค้า หน่วย ราคา"), roles: [groupRolesConfig.masterProduct, groupRolesConfig.admin] },
+      { key: `master/shelves`, icon: <AppstoreOutlined />, label: tr("จุดวางขายหน้าร้าน"), roles: [groupRolesConfig.masterProduct, groupRolesConfig.admin] },
+      { key: `master/feeds`, icon: <ApiOutlined />, label: tr("ช่องส่งข้อมูลสินค้า (MemberSoft/ecommerce)"), roles: [groupRolesConfig.masterProduct, groupRolesConfig.admin] },
       { key: `master/special-prices`, icon: <TagsOutlined />, label: tr("ราคาพิเศษลูกค้า"), roles: [groupRolesConfig.masterSpecialPrice, groupRolesConfig.admin] },
       { key: `master/price-alerts`, icon: <AlertOutlined />, label: tr("แจ้งเตือนราคา"), roles: [groupRolesConfig.masterPriceAlert, groupRolesConfig.admin] },
       { key: `master/customers`, icon: <TeamOutlined />, label: tr("ลูกค้า"), roles: [groupRolesConfig.masterCustomer, groupRolesConfig.admin] },
