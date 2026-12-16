@@ -1,0 +1,92 @@
+"use client";
+// API ของ service จัดซื้อ (purchasing) / คลัง (inventory) / การเงิน (finance)
+// เรียกผ่าน /svc/<ชื่อ> (rewrite ใน next.config.js) แนบ token ของ core จาก session
+import { tr, trMsg } from "@/app/lib/pif/i18n";
+import axios, { AxiosInstance } from "axios";
+import { message } from "antd";
+import { useSession } from "next-auth/react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import config from "@/config";
+
+export type ServiceName = "purchasing" | "inventory" | "finance" | "returns" | "master" | "sales";
+
+function errorText(e: any): string {
+  const m = e?.response?.data?.message;
+  if (m) return trMsg(m);
+  if (e?.response?.status === 401) return tr("หมดเวลาเข้าสู่ระบบ — กรุณาเข้าสู่ระบบใหม่");
+  if (e?.response?.status === 403) return tr("ไม่มีสิทธิ์ทำรายการนี้");
+  return e?.message || tr("เกิดข้อผิดพลาด");
+}
+
+function make(baseURL: string, token?: string): AxiosInstance {
+  const inst = axios.create({ baseURL, headers: { "Content-Type": "application/json" } });
+  inst.interceptors.request.use((c) => {
+    if (token) c.headers["Authorization"] = `Bearer ${token}`;
+    return c;
+  });
+  return inst;
+}
+
+export function usePif() {
+  const { data: session } = useSession();
+  const token = (session?.user as any)?.accessToken as string | undefined;
+  return useMemo(
+    () => ({
+      purchasing: make("/svc/purchasing", token),
+      inventory: make("/svc/inventory", token),
+      finance: make("/svc/finance", token),
+      returns: make("/svc/returns", token),
+      master: make("/svc/master", token),
+      sales: make("/svc/sales", token),
+      core: make(config.backendUrl, token),
+      ready: !!token,
+    }),
+    [token]
+  );
+}
+
+// เรียก API แล้วแสดง error เป็นข้อความไทย — คืน undefined ถ้าไม่สำเร็จ
+export async function run<T>(p: Promise<{ data: T }>, ok?: string): Promise<T | undefined> {
+  try {
+    const r = await p;
+    if (ok) message.success(ok);
+    return r.data;
+  } catch (e) {
+    message.error(errorText(e));
+    return undefined;
+  }
+}
+
+// โหลดข้อมูลครั้งแรก + reload()
+export function useLoad<T>(fn: () => Promise<{ data: T }> | null, deps: any[] = []) {
+  const [data, setData] = useState<T | undefined>(undefined);
+  const [loading, setLoading] = useState(true);
+  const reload = useCallback(async () => {
+    const p = fn();
+    if (!p) return;
+    setLoading(true);
+    setData(await run(p));
+    setLoading(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+  useEffect(() => {
+    reload();
+  }, [reload]);
+  return { data, loading, reload, setData };
+}
+
+// สิทธิ์ของผู้ใช้ในแต่ละ service ตามหน้าตั้งค่าสิทธิ์ (ใช้ซ่อนปุ่ม — API ยังตรวจสิทธิ์เองทุกครั้ง)
+// can("po.approve") = ทำขั้นนั้นได้ ; ใส่หลายขั้น = ได้อย่างน้อยหนึ่งขั้น
+export function usePerms(service: ServiceName) {
+  const api = usePif();
+  const [me, setMe] = useState<{ username?: string; roles: string[]; permissions: string[]; loaded: boolean }>({ roles: [], permissions: [], loaded: false });
+  useEffect(() => {
+    if (!api.ready) return;
+    api[service]
+      .get("/me")
+      .then((r) => setMe({ username: r.data.username, roles: r.data.roles || [], permissions: r.data.permissions || [], loaded: true }))
+      .catch(() => setMe({ roles: [], permissions: [], loaded: true }));
+  }, [api, service]);
+  const can = useCallback((...keys: string[]) => keys.some((k) => me.permissions.includes(k)), [me]);
+  return { ...me, can };
+}

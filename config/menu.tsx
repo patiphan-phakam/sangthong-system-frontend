@@ -1,5 +1,23 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
+  AppstoreOutlined,
+  GiftOutlined,
+  HistoryOutlined,
+  SafetyOutlined,
+  LineChartOutlined,
+  SettingOutlined,
+  AlertOutlined,
+  AuditOutlined,
+  BarcodeOutlined,
   CarOutlined,
+  DatabaseOutlined,
+  DollarOutlined,
+  EnvironmentOutlined,
+  InboxOutlined,
+  RollbackOutlined,
+  ShopOutlined,
+  ShoppingCartOutlined,
+  TagsOutlined,
   ContainerOutlined,
   ControlOutlined,
   DashboardOutlined,
@@ -87,6 +105,49 @@ export const groupRolesConfig = {
   reportBillSummary: "rp-smr",
   reportBillSummaryBydate: "rp-smr-db",
   reportBillDetail: "rp-bd",
+  // จัดซื้อ / คลัง / การเงิน (service purchasing / inventory / finance) — ต้องเพิ่ม module เหล่านี้ใน core ก่อนให้ผู้ใช้ที่ไม่ใช่ admin เห็นเมนู
+  purchasing: "pc",
+  purchasingOverview: "pc-ov",
+  purchasingReorder: "pc-ro",
+  purchasingDeal: "pc-dl",
+  purchasingSupplier: "pc-s",
+  purchasingPo: "pc-po",
+  purchasingApproval: "pc-ap",
+  purchasingReceipt: "pc-rc",
+  purchasingSales: "pc-sr",
+  purchasingPromo: "pc-pm",
+  purchasingAudit: "pc-au",
+  purchasingSetting: "pc-st",
+  returns: "rt",
+  returnsOverview: "rt-ov",
+  returnsDriver: "rt-dr",
+  returnsInspect: "rt-in",
+  returnsSupplier: "rt-sr",
+  returnsCredit: "rt-cn",
+  returnsSearch: "rt-cs",
+  inventory: "iv",
+  inventoryStock: "iv-s",
+  inventoryBarcode: "iv-b",
+  inventoryLocation: "iv-l",
+  finance: "fn",
+  financePayable: "fn-p",
+  financeCredit: "fn-c",
+  financeBudget: "fn-b",
+  // ข้อมูลหลัก (service master-data) — สินค้า หน่วย บาร์โค้ด ราคา
+  master: "md",
+  masterProduct: "md-p",
+  masterSpecialPrice: "md-sp",
+  masterPriceAlert: "md-al",
+  masterCustomer: "md-c",
+  masterSupplier: "md-s",
+  masterReference: "md-r",
+  masterPins: "md-pin",
+  masterAudit: "md-log",
+  // ขายหน้าร้าน (service sales)
+  pos: "pos",
+  posSell: "pos-sell",
+  posSales: "pos-bill",
+  posSettings: "pos-set",
 };
 
 export const MenuSider = [
@@ -247,7 +308,7 @@ export const MenuSider = [
   {
     key: `frame`,
     icon: <FileTextOutlined />,
-    label: "ขึ้นโครง",
+    label: tr("ขึ้นโครง"),
     roles: [groupRolesConfig.frame, groupRolesConfig.admin],
     children: [
       {
@@ -288,6 +349,92 @@ export const MenuSider = [
   //   label: `Bill`,
   //   roles: [groupRolesConfig.bill, groupRolesConfig.admin],
   // },
+  {
+    key: `purchasing`,
+    icon: <ShoppingCartOutlined />,
+    label: tr("จัดซื้อ"),
+    roles: [groupRolesConfig.purchasing, groupRolesConfig.admin],
+    children: [
+      { key: `purchasing/overview`, icon: <DashboardOutlined />, label: tr("ภาพรวม"), roles: [groupRolesConfig.purchasingOverview, groupRolesConfig.admin] },
+      { key: `purchasing/reorder`, icon: <AlertOutlined />, label: tr("ถึงจุดสั่งซื้อ"), roles: [groupRolesConfig.purchasingReorder, groupRolesConfig.admin] },
+      { key: `purchasing/pos`, icon: <FileTextOutlined />, label: tr("ใบสั่งซื้อ (PO)"), roles: [groupRolesConfig.purchasingPo, groupRolesConfig.admin] },
+      { key: `purchasing/deals`, icon: <TagsOutlined />, label: tr("ดีลและเงื่อนไข"), roles: [groupRolesConfig.purchasingDeal, groupRolesConfig.admin] },
+      { key: `purchasing/approvals`, icon: <AuditOutlined />, label: tr("อนุมัติรับไม่ตรง"), roles: [groupRolesConfig.purchasingApproval, groupRolesConfig.admin] },
+      { key: `purchasing/receipts`, icon: <InboxOutlined />, label: tr("ประวัติรับ / ตีกลับ"), roles: [groupRolesConfig.purchasingReceipt, groupRolesConfig.admin] },
+      { key: `purchasing/suppliers`, icon: <ShopOutlined />, label: tr("ผู้ขาย"), roles: [groupRolesConfig.purchasingSupplier, groupRolesConfig.admin] },
+      { key: `purchasing/sales`, icon: <LineChartOutlined />, label: tr("รายงานยอดขาย"), roles: [groupRolesConfig.purchasingSales, groupRolesConfig.admin] },
+      { key: `purchasing/promotions`, icon: <GiftOutlined />, label: tr("โปรโมชั่นของแถม"), roles: [groupRolesConfig.purchasingPromo, groupRolesConfig.admin] },
+      { key: `purchasing/promo-claims`, icon: <GiftOutlined />, label: tr("ของแถมที่แจก / ใบเบิกคืน"), roles: [groupRolesConfig.purchasingPromo, groupRolesConfig.admin] },
+      { key: `purchasing/audit`, icon: <HistoryOutlined />, label: tr("ประวัติการทำงาน"), roles: [groupRolesConfig.purchasingAudit, groupRolesConfig.admin] },
+      { key: `purchasing/settings`, icon: <SettingOutlined />, label: tr("ตั้งค่าจัดซื้อ"), roles: [groupRolesConfig.purchasingSetting, groupRolesConfig.admin] },
+      { key: `purchasing/permissions`, icon: <SafetyOutlined />, label: tr("ตั้งค่าสิทธิ์"), roles: [groupRolesConfig.purchasingSetting, groupRolesConfig.admin] },
+    ],
+  },
+  {
+    key: `returns`,
+    icon: <RollbackOutlined />,
+    label: tr("คืนสินค้า"),
+    roles: [groupRolesConfig.returns, groupRolesConfig.admin],
+    children: [
+      { key: `returns/overview`, icon: <DashboardOutlined />, label: tr("ภาพรวม"), roles: [groupRolesConfig.returnsOverview, groupRolesConfig.admin] },
+      { key: `returns/driver`, icon: <CarOutlined />, label: tr("คนขับ: รับ/ส่งคืน"), roles: [groupRolesConfig.returnsDriver, groupRolesConfig.admin] },
+      { key: `returns/inspect`, icon: <AuditOutlined />, label: tr("รับเข้าและตรวจ"), roles: [groupRolesConfig.returnsInspect, groupRolesConfig.admin] },
+      { key: `returns/supplier`, icon: <ShopOutlined />, label: tr("ส่งคืนบริษัท"), roles: [groupRolesConfig.returnsSupplier, groupRolesConfig.admin] },
+      { key: `returns/credits`, icon: <DollarOutlined />, label: tr("CN ลูกค้า"), roles: [groupRolesConfig.returnsCredit, groupRolesConfig.admin] },
+      { key: `returns/search`, icon: <FileTextOutlined />, label: tr("ค้นหาเรื่องคืน"), roles: [groupRolesConfig.returnsSearch, groupRolesConfig.admin] },
+    ],
+  },
+  {
+    key: `inventory`,
+    icon: <DatabaseOutlined />,
+    label: tr("คลังสินค้า"),
+    roles: [groupRolesConfig.inventory, groupRolesConfig.admin],
+    children: [
+      { key: `inventory/stock`, icon: <DatabaseOutlined />, label: tr("สต๊อก"), roles: [groupRolesConfig.inventoryStock, groupRolesConfig.admin] },
+      { key: `inventory/barcodes`, icon: <BarcodeOutlined />, label: tr("บาร์โค้ด"), roles: [groupRolesConfig.inventoryBarcode, groupRolesConfig.admin] },
+      { key: `inventory/locations`, icon: <EnvironmentOutlined />, label: tr("จุดวาง"), roles: [groupRolesConfig.inventoryLocation, groupRolesConfig.admin] },
+    ],
+  },
+  {
+    key: `pos-menu`, // กลุ่มเมนู (ห้ามซ้ำกับ key ของหน้า /page/pos)
+    icon: <ShoppingCartOutlined />,
+    label: tr("ขายหน้าร้าน"),
+    roles: [groupRolesConfig.pos, groupRolesConfig.admin],
+    children: [
+      { key: `pos`, icon: <ShoppingCartOutlined />, label: tr("หน้าขาย (POS)"), roles: [groupRolesConfig.posSell, groupRolesConfig.admin] },
+      { key: `pos/sales`, icon: <FileTextOutlined />, label: tr("บิลขาย / กะ"), roles: [groupRolesConfig.posSales, groupRolesConfig.admin] },
+      { key: `pos/reports`, icon: <FileTextOutlined />, label: tr("รายงานขายหน้าร้าน"), roles: [groupRolesConfig.posSales, groupRolesConfig.admin] },
+      { key: `pos/controlled`, icon: <SafetyOutlined />, label: tr("บัญชียาควบคุม"), roles: [groupRolesConfig.posSales, groupRolesConfig.admin] },
+      { key: `pos/settings`, icon: <ControlOutlined />, label: tr("ตั้งค่าหน้าร้าน"), roles: [groupRolesConfig.posSettings, groupRolesConfig.admin] },
+    ],
+  },
+  {
+    key: `master`,
+    icon: <AppstoreOutlined />,
+    label: tr("ข้อมูลหลัก"),
+    roles: [groupRolesConfig.master, groupRolesConfig.admin],
+    children: [
+      { key: `master/products`, icon: <BarcodeOutlined />, label: tr("สินค้า หน่วย ราคา"), roles: [groupRolesConfig.masterProduct, groupRolesConfig.admin] },
+      { key: `master/special-prices`, icon: <TagsOutlined />, label: tr("ราคาพิเศษลูกค้า"), roles: [groupRolesConfig.masterSpecialPrice, groupRolesConfig.admin] },
+      { key: `master/price-alerts`, icon: <AlertOutlined />, label: tr("แจ้งเตือนราคา"), roles: [groupRolesConfig.masterPriceAlert, groupRolesConfig.admin] },
+      { key: `master/customers`, icon: <TeamOutlined />, label: tr("ลูกค้า"), roles: [groupRolesConfig.masterCustomer, groupRolesConfig.admin] },
+      { key: `master/suppliers`, icon: <ShopOutlined />, label: tr("ผู้ขาย"), roles: [groupRolesConfig.masterSupplier, groupRolesConfig.admin] },
+      { key: `master/reference`, icon: <ControlOutlined />, label: tr("ข้อมูลอ้างอิง / หมวด"), roles: [groupRolesConfig.masterReference, groupRolesConfig.admin] },
+      { key: `master/customer-pins`, icon: <EnvironmentOutlined />, label: tr("ปักหมุดลูกค้า"), roles: [groupRolesConfig.masterPins, groupRolesConfig.admin] },
+      { key: `master/audit`, icon: <HistoryOutlined />, label: tr("ประวัติการทำงาน"), roles: [groupRolesConfig.masterAudit, groupRolesConfig.admin] },
+    ],
+  },
+  {
+    key: `finance`,
+    icon: <DollarOutlined />,
+    label: tr("การเงิน"),
+    roles: [groupRolesConfig.finance, groupRolesConfig.admin],
+    children: [
+      { key: `finance/payables`, icon: <DollarOutlined />, label: tr("เจ้าหนี้ / จ่ายเงิน"), roles: [groupRolesConfig.financePayable, groupRolesConfig.admin] },
+      { key: `finance/credits`, icon: <FileTextOutlined />, label: tr("CN บริษัท"), roles: [groupRolesConfig.financeCredit, groupRolesConfig.admin] },
+      { key: `finance/budgets`, icon: <ControlOutlined />, label: tr("งบเงินสด"), roles: [groupRolesConfig.financeBudget, groupRolesConfig.admin] },
+    ],
+  },
   {
     key: `bill-mobile`,
     icon: <ContainerOutlined />,
@@ -372,11 +519,24 @@ export const menuSider = (user: any) => {
     return mapMenu;
   }
 
-  return mapMenu.filter((item) => {
-    if (user.module) {
-      return item.roles.some((role: any) => user.module?.includes(role));
-    }
-  });
+  // กลุ่มจัดซื้อ/คลัง/การเงิน กรองเมนูย่อยตาม module ด้วย (เมนูเดิมของระบบคงพฤติกรรมเดิม)
+  const filterChildren = ["purchasing", "inventory", "finance", "returns"];
+  return mapMenu
+    .filter((item) => {
+      if (user.module) {
+        return item.roles.some((role: any) => user.module?.includes(role));
+      }
+    })
+    .map((item: any) =>
+      filterChildren.includes(item.key) && item.children
+        ? {
+            ...item,
+            children: item.children.filter((c: IMenuChild) =>
+              c.roles.some((role) => user.module?.includes(role))
+            ),
+          }
+        : item
+    );
 };
 
 function replaceSpecialCharactersWithSpace(input: string): string {
@@ -389,11 +549,12 @@ export const itemBreadcrumbMenu = (pathname: string) => {
     (item: any) => {
       if (item.children && item.children.length > 1) {
         const currentPath = pathname.split("/")[3];
-
+        const childKey = pathname.split("/").slice(2, 4).join("/");
         const childPath = item?.children.find(
           (x: any) =>
+            x.key === childKey ||
             x.label.toLowerCase() ===
-            replaceSpecialCharactersWithSpace(currentPath.toLocaleLowerCase())
+              replaceSpecialCharactersWithSpace((currentPath ?? "").toLocaleLowerCase())
         );
         return [
           { title: <Link href={"/page"}>Home</Link> },

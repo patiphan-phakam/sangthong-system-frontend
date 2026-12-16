@@ -17,6 +17,13 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
+# ค่าที่ฝังตอน build (next.config.js) — ไม่ส่ง = ใช้ค่า production เดิมใน next.config.js
+# UAT: docker build --build-arg BACKEND_URL=https://uat.example.com/public --build-arg NEXTAUTH_URL=https://uat.example.com ...
+ARG BACKEND_URL=""
+ARG NEXTAUTH_URL=""
+ARG AUTH_SECRET_KEY=""
+ENV BACKEND_URL=$BACKEND_URL NEXTAUTH_URL=$NEXTAUTH_URL AUTH_SECRET_KEY=$AUTH_SECRET_KEY
+
 RUN yarn build
 
 FROM base AS runner

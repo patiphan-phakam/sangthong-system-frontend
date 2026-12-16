@@ -3,7 +3,8 @@
 import React, { useEffect, useState } from "react";
 import { redirect, usePathname } from "next/navigation";
 import Navigation from "@/components/Navigation";
-import { Layout, Menu, Breadcrumb, Spin, ConfigProvider } from "antd";
+import { Layout, Menu, Breadcrumb, Spin, ConfigProvider, Button } from "antd";
+import { PrinterOutlined } from "@ant-design/icons";
 import { itemBreadcrumbMenu, menuSider } from "@/config/menu";
 import { signIn, useSession } from "next-auth/react";
 import { UserProfileType } from "@/types";
@@ -64,7 +65,8 @@ export default function MainLayout({
           trigger={null}
           collapsible
           collapsed={collapsed}
-          className="hidden md:block  ">
+          className="hidden md:block no-print"
+        >
           <div className=" min-h-screen h-full bg-white">
             <div className="flex justify-center bg-white py-4 ">
               <Image
@@ -92,7 +94,7 @@ export default function MainLayout({
           </div>
         </Sider>
         <Layout>
-          <div className="w-full">
+          <div className="w-full no-print">
             <Navigation
               collapsed={collapsed}
               setCollapsed={setCollapsed}
@@ -100,9 +102,11 @@ export default function MainLayout({
               user={session.user as UserProfileType}
             />
           </div>
-          <div className="flext justify-col w-full h-14 bg-white shadow mb-3">
-            <div className="mt-2 ml-2">
+          <div className="flext justify-col w-full h-14 bg-white shadow mb-3 no-print">
+            <div className="mt-2 ml-2 mr-3 flex justify-between items-center">
               <Breadcrumb items={itemBreadcrumbMenu(pathname)} />
+              {/* ทุกหน้าพิมพ์รายงานได้ (ซ่อนเมนู/ปุ่มอัตโนมัติตอนพิมพ์ — ดู globals.css) */}
+              <Button size="small" icon={<PrinterOutlined />} onClick={() => window.print()}>พิมพ์รายงานหน้านี้</Button>
             </div>
           </div>
           <Content
