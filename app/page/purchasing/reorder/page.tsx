@@ -18,6 +18,7 @@ import { CartItem, CreateDrawer } from "./components/create-drawer";
 import { OpenPosModal } from "./components/open-pos-modal";
 import { ProductDrawer } from "./components/product-drawer";
 import { SettingModal } from "./components/setting-modal";
+import { ActiveSupplierCard, PickedSupplierBar } from "./components/supplier-card";
 
 const MAX_ITEMS = 500; // ตรงกับ POST /reorder/create-pos
 const PAGE = 50;
@@ -64,11 +65,15 @@ export default function ReorderPage() {
   const [setting, setSetting] = useState<any>(null);
   const [configOpen, setConfigOpen] = useState(false);
   const [detail, setDetail] = useState<any>(null);
+  // สินค้าที่เพิ่งเลือก → แสดงบริษัท/ผู้แทน + ปุ่มกรองคลิกเดียว
+  const [picked, setPicked] = useState<any>(null);
+  const filterTo = (r: any, dept: boolean) => { setSupplierId(r.supplier.id); setDepartmentId(dept ? r.departmentId || undefined : undefined); setPicked(null); };
 
   // สั่งเกินแนะนำ (สต๊อก + ที่สั่ง เกินเดือนที่ตั้ง) ต้องมีเหตุผลทุกสูตร · น้อยกว่า/ต่างจากสูตรที่เลือกก็ต้องมี
   const isOver = (c: CartItem) => c.units > (c.row.suggestedUnits || 0);
   const changed = (c: CartItem) => isOver(c) || suggestOf(c.row, mode) !== c.units;
-  const setUnits = (r: any, units: number | null, supplier?: { id: string; name: string; perBase: number | null }) =>
+  const setUnits = (r: any, units: number | null, supplier?: { id: string; name: string; perBase: number | null }) => {
+    if (units && units > 0 && !cart[r.proId] && r.supplier && (r.supplier.id !== supplierId || (r.departmentId && departmentId && r.departmentId !== departmentId))) setPicked(r);
     setCart((all) => {
       const { [r.proId]: cur, ...rest } = all;
       if (!units || units <= 0) return rest;
@@ -77,6 +82,7 @@ export default function ReorderPage() {
       const price = supplier && supplier.perBase !== null ? Math.round(supplier.perBase * (r.purchaseUnit?.num || 1) * 100) / 100 : cur?.price ?? lastPriceOf(r);
       return { ...all, [r.proId]: { row: r, units, price, reason: cur?.reason || "", auto: units === suggestOf(r, mode), supplier: supplier ? other : cur?.supplier } };
     });
+  };
   const patch = (proId: string, p: Partial<CartItem>) => setCart((all) => (all[proId] ? { ...all, [proId]: { ...all[proId], ...p } } : all));
 
   // เปลี่ยนสูตร: จำนวนที่มาจากสูตรเปลี่ยนตามสูตรใหม่ (สูตรใหม่ไม่มีข้อมูล = คงเดิม) ตัวที่แก้เองไม่แตะ
@@ -322,6 +328,8 @@ export default function ReorderPage() {
           </Space>
         )}
       >
+        {picked && <PickedSupplierBar row={picked} sup={supplierById[picked.supplier?.id]} onSupplier={() => filterTo(picked, false)} onDepartment={() => filterTo(picked, true)} onClose={() => setPicked(null)} />}
+        <ActiveSupplierCard sup={supplierId ? supplierById[supplierId] : undefined} departmentId={departmentId} onClear={() => { setSupplierId(undefined); setDepartmentId(undefined); }} />
         <Table
           rowKey="proId"
           loading={list.loading}
@@ -347,7 +355,7 @@ export default function ReorderPage() {
                     {r.deals > 0 && <Tag color="green" style={{ marginLeft: 6 }}>{r.deals}{" "}{tr("ดีล")}</Tag>}
                     <div style={{ ...small, color: "#8c8c8c" }}>{r.proId}{r.purchaseUnit && ` · ${r.purchaseUnit.name} (×${r.purchaseUnit.num})`}</div>
                     <div style={small}>
-                      {r.supplier ? <Typography.Text type="secondary" style={small}>{r.supplier.name}{r.supplierCount > 1 && <span style={{ color: "#00a191" }}> (+{r.supplierCount - 1})</span>}{r.department ? ` · ${r.department}` : ""}</Typography.Text> : <span style={{ color: "#cf1322" }}>{tr("ยังไม่ตั้งผู้ขาย")}</span>}
+                      {r.supplier ? <Typography.Text type="secondary" style={{ ...small, cursor: "pointer" }} title={tr("ดูข้อมูลบริษัท / กรองเฉพาะบริษัทนี้")} onClick={() => setPicked(r)}><u>{r.supplier.name}</u>{r.supplierCount > 1 && <span style={{ color: "#00a191" }}> (+{r.supplierCount - 1})</span>}{r.department ? ` · ${r.department}` : ""}</Typography.Text> : <span style={{ color: "#cf1322" }}>{tr("ยังไม่ตั้งผู้ขาย")}</span>}
                     </div>
                   </>
                 ),

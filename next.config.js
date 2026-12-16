@@ -10,6 +10,8 @@ const SERVICES = {
   returns: env("RETURNS_URL", "http://127.0.0.1:4500"),
   master: env("MASTER_URL", "http://127.0.0.1:4600"), // ข้อมูลหลัก: สินค้า หน่วย บาร์โค้ด ราคา ลูกค้า ผู้ขาย
   sales: env("SALES_URL", "http://127.0.0.1:4700"), // ขายหน้าร้าน (POS)
+  fleet: env("FLEET_URL", "http://127.0.0.1:4800"), // ระบบรถ
+  notify: env("NOTIFY_URL", "http://127.0.0.1:4900"), // แจ้งเตือนกลาง (กระดิ่งบนแถบด้านบน)
 };
 
 const nextConfig = {
@@ -17,6 +19,17 @@ const nextConfig = {
     BACKEND_URL: env("BACKEND_URL", "https://sangthongadmin.com/public"),
     NEXTAUTH_URL: env("NEXTAUTH_URL", "https://sangthongadmin.com"),
     AUTH_SECRET_KEY: env("AUTH_SECRET_KEY", "secretkeyveryverystrong"),
+  },
+  // เมนู Car Management เดิมถูกแทนด้วย "ระบบรถ" (2026-12-15) — ลิงก์/บุ๊กมาร์กเดิมพาไปหน้าใหม่
+  // ไฟล์ app/page/car-management/* ยังเก็บไว้ (services/common ถูกหน้าคนขับ/โครง/ขึ้นรถ import ใช้)
+  async redirects() {
+    return [
+      { source: "/page/car-management", destination: "/page/fleet/overview", permanent: false },
+      { source: "/page/car-management/car-dashboard", destination: "/page/fleet/overview", permanent: false },
+      { source: "/page/car-management/cars", destination: "/page/fleet/vehicles", permanent: false },
+      { source: "/page/car-management/cars-activity", destination: "/page/fleet/settings", permanent: false },
+      { source: "/page/car-management/cars-activity-log", destination: "/page/fleet/vehicles", permanent: false },
+    ];
   },
   async rewrites() {
     return Object.entries(SERVICES).map(([name, base]) => ({

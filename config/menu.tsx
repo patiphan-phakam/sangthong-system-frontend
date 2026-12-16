@@ -27,6 +27,7 @@ import {
   TeamOutlined,
   TruckOutlined,
   UserOutlined,
+  IdcardOutlined,
 } from "@ant-design/icons";
 import { MenuProps } from "antd";
 import { signOut } from "next-auth/react";
@@ -129,6 +130,13 @@ export const groupRolesConfig = {
   inventoryStock: "iv-s",
   inventoryBarcode: "iv-b",
   inventoryLocation: "iv-l",
+  // ระบบรถ (service fleet)
+  fleet: "fl",
+  fleetVehicle: "fl-v",
+  fleetRepair: "fl-r",
+  fleetDriver: "fl-d",
+  fleetReport: "fl-rp",
+  fleetSetting: "fl-st",
   finance: "fn",
   financePayable: "fn-p",
   financeCredit: "fn-c",
@@ -172,7 +180,8 @@ export const MenuSider = [
   {
     key: `products`,
     icon: <DashboardOutlined />,
-    label: `Product`,
+    // ตาราง core เดิม — ช่วงเปลี่ยนผ่านไป master-data (ดู app/page/products/layout.tsx, VPACK-011)
+    label: tr("สินค้า (ระบบเดิม)"),
     roles: [groupRolesConfig.admin, groupRolesConfig.product],
     children: [
       {
@@ -196,7 +205,7 @@ export const MenuSider = [
       {
         key: `products/product-shelf`,
         icon: <ControlOutlined />,
-        label: "Product Shelf",
+        label: tr("จุดวางขายหน้าร้าน (Shelf)"),
         roles: [groupRolesConfig.admin, groupRolesConfig.productBarcode],
       },
       {
@@ -244,38 +253,6 @@ export const MenuSider = [
         icon: <FileTextOutlined />,
         label: "Customers",
         roles: [groupRolesConfig.customerDetail, groupRolesConfig.admin],
-      },
-    ],
-  },
-  {
-    key: `car-management`,
-    icon: <CarOutlined />,
-    label: `Car Management`,
-    roles: [groupRolesConfig.car, groupRolesConfig.admin],
-    children: [
-      {
-        key: `car-management/car-dashboard`,
-        icon: <FileTextOutlined />,
-        label: "Car Dashboard",
-        roles: [groupRolesConfig.carDashboard, groupRolesConfig.admin],
-      },
-      {
-        key: `car-management/cars`,
-        icon: <CarOutlined />,
-        label: "Cars",
-        roles: [groupRolesConfig.carDetail, groupRolesConfig.admin],
-      },
-      {
-        key: `car-management/cars-activity`,
-        icon: <CarOutlined />,
-        label: "Cars Activity",
-        roles: [groupRolesConfig.carActive, groupRolesConfig.admin],
-      },
-      {
-        key: `car-management/cars-activity-log`,
-        icon: <CarOutlined />,
-        label: "Cars Activity log",
-        roles: [groupRolesConfig.carActiveLog, groupRolesConfig.admin],
       },
     ],
   },
@@ -359,6 +336,7 @@ export const MenuSider = [
       { key: `purchasing/reorder`, icon: <AlertOutlined />, label: tr("ถึงจุดสั่งซื้อ"), roles: [groupRolesConfig.purchasingReorder, groupRolesConfig.admin] },
       { key: `purchasing/pos`, icon: <FileTextOutlined />, label: tr("ใบสั่งซื้อ (PO)"), roles: [groupRolesConfig.purchasingPo, groupRolesConfig.admin] },
       { key: `purchasing/deals`, icon: <TagsOutlined />, label: tr("ดีลและเงื่อนไข"), roles: [groupRolesConfig.purchasingDeal, groupRolesConfig.admin] },
+      { key: `purchasing/receiving`, icon: <InboxOutlined />, label: tr("รอรับสินค้า"), roles: [groupRolesConfig.purchasingReceipt, groupRolesConfig.admin] },
       { key: `purchasing/approvals`, icon: <AuditOutlined />, label: tr("อนุมัติรับไม่ตรง"), roles: [groupRolesConfig.purchasingApproval, groupRolesConfig.admin] },
       { key: `purchasing/receipts`, icon: <InboxOutlined />, label: tr("ประวัติรับ / ตีกลับ"), roles: [groupRolesConfig.purchasingReceipt, groupRolesConfig.admin] },
       { key: `purchasing/suppliers`, icon: <ShopOutlined />, label: tr("ผู้ขาย"), roles: [groupRolesConfig.purchasingSupplier, groupRolesConfig.admin] },
@@ -414,6 +392,7 @@ export const MenuSider = [
     label: tr("ข้อมูลหลัก"),
     roles: [groupRolesConfig.master, groupRolesConfig.admin],
     children: [
+      { key: `cards`, icon: <IdcardOutlined />, label: tr("Card Data (ข้อมูลไขว้)"), roles: [groupRolesConfig.master, groupRolesConfig.admin] },
       { key: `master/products`, icon: <BarcodeOutlined />, label: tr("สินค้า หน่วย ราคา"), roles: [groupRolesConfig.masterProduct, groupRolesConfig.admin] },
       { key: `master/special-prices`, icon: <TagsOutlined />, label: tr("ราคาพิเศษลูกค้า"), roles: [groupRolesConfig.masterSpecialPrice, groupRolesConfig.admin] },
       { key: `master/price-alerts`, icon: <AlertOutlined />, label: tr("แจ้งเตือนราคา"), roles: [groupRolesConfig.masterPriceAlert, groupRolesConfig.admin] },
@@ -431,8 +410,25 @@ export const MenuSider = [
     roles: [groupRolesConfig.finance, groupRolesConfig.admin],
     children: [
       { key: `finance/payables`, icon: <DollarOutlined />, label: tr("เจ้าหนี้ / จ่ายเงิน"), roles: [groupRolesConfig.financePayable, groupRolesConfig.admin] },
+      { key: `finance/billing-notes`, icon: <FileTextOutlined />, label: tr("ใบวางบิลผู้ขาย"), roles: [groupRolesConfig.financePayable, groupRolesConfig.admin] },
       { key: `finance/credits`, icon: <FileTextOutlined />, label: tr("CN บริษัท"), roles: [groupRolesConfig.financeCredit, groupRolesConfig.admin] },
+      { key: `finance/reports`, icon: <ControlOutlined />, label: tr("รายงานเจ้าหนี้"), roles: [groupRolesConfig.financePayable, groupRolesConfig.admin] },
       { key: `finance/budgets`, icon: <ControlOutlined />, label: tr("งบเงินสด"), roles: [groupRolesConfig.financeBudget, groupRolesConfig.admin] },
+    ],
+  },
+  {
+    // แทนเมนู Car Management เดิม (2026-12-15) — ผู้ที่มีสิทธิ์เมนูรถเดิม (ca*) เห็นเมนูนี้ด้วยจนกว่าจะเพิ่ม module fl* ใน core
+    key: `fleet`,
+    icon: <CarOutlined />,
+    label: tr("ระบบรถ"),
+    roles: [groupRolesConfig.fleet, groupRolesConfig.car, groupRolesConfig.admin],
+    children: [
+      { key: `fleet/overview`, icon: <AlertOutlined />, label: tr("ภาพรวม / แจ้งเตือน"), roles: [groupRolesConfig.fleet, groupRolesConfig.carDashboard, groupRolesConfig.admin] },
+      { key: `fleet/vehicles`, icon: <CarOutlined />, label: tr("รถทั้งหมด"), roles: [groupRolesConfig.fleetVehicle, groupRolesConfig.carDetail, groupRolesConfig.admin] },
+      { key: `fleet/repairs`, icon: <ControlOutlined />, label: tr("แจ้งซ่อม / ใบซ่อม"), roles: [groupRolesConfig.fleetRepair, groupRolesConfig.carDetail, groupRolesConfig.carActiveLog, groupRolesConfig.admin] },
+      { key: `fleet/drivers`, icon: <TeamOutlined />, label: tr("คนขับ / ใบขับขี่"), roles: [groupRolesConfig.fleetDriver, groupRolesConfig.carDetail, groupRolesConfig.admin] },
+      { key: `fleet/reports`, icon: <FileTextOutlined />, label: tr("รายงานรถ"), roles: [groupRolesConfig.fleetReport, groupRolesConfig.carDashboard, groupRolesConfig.admin] },
+      { key: `fleet/settings`, icon: <ControlOutlined />, label: tr("ตั้งค่าระบบรถ"), roles: [groupRolesConfig.fleetSetting, groupRolesConfig.carActive, groupRolesConfig.admin] },
     ],
   },
   {
@@ -520,7 +516,7 @@ export const menuSider = (user: any) => {
   }
 
   // กลุ่มจัดซื้อ/คลัง/การเงิน กรองเมนูย่อยตาม module ด้วย (เมนูเดิมของระบบคงพฤติกรรมเดิม)
-  const filterChildren = ["purchasing", "inventory", "finance", "returns"];
+  const filterChildren = ["purchasing", "inventory", "finance", "returns", "fleet"];
   return mapMenu
     .filter((item) => {
       if (user.module) {

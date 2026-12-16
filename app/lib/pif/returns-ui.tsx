@@ -58,7 +58,7 @@ export const WHY: Record<string, string> = { cn_pct: tr("CN หัก %"), over_
 export const tag = (map: Record<string, [string, string]>, k: string) => <Tag color={map[k]?.[1]}>{map[k]?.[0] || k}</Tag>;
 
 // รูปจาก service (returns / purchasing) ต้องแนบ token — โหลดเป็น blob แล้วแสดง
-type FileService = "returns" | "purchasing";
+type FileService = "returns" | "purchasing" | "fleet";
 export function AuthImage({ id, size = 64, service = "returns" }: { id: string; size?: number; service?: FileService }) {
   const api = usePif();
   const [src, setSrc] = useState<string>();

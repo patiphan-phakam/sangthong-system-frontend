@@ -1,12 +1,13 @@
 "use client";
 // เจ้าหนี้ผู้ขาย + จ่ายเงิน (จ่าย 1 ครั้ง ตัดได้หลายใบของผู้ขายเดียวกัน)
 import { tr } from "@/app/lib/pif/i18n";
-import { DollarOutlined } from "@ant-design/icons";
-import { Alert, Button, DatePicker, Form, Input, InputNumber, Modal, Radio, Segmented, Space, Table, Tabs, Tag, Typography } from "antd";
+import { DollarOutlined, PaperClipOutlined } from "@ant-design/icons";
+import { Alert, Button, Modal, Segmented, Space, Table, Tabs, Tag, Typography } from "antd";
 import dayjs from "dayjs";
 import { useMemo, useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, day, money, PAY_METHOD, PAYABLE_STATUS } from "@/app/lib/pif/labels";
+import { Attachments, PayModal } from "@/app/lib/pif/finance-ui";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { SupplierSelect, useSuppliers } from "@/app/lib/pif/pickers";
 
@@ -25,37 +26,13 @@ export default function PayablesPage() {
   const payments = useLoad<any[]>(() => (api.ready ? api.finance.get("/payments", { params: { supplierId } }) : null), [api, supplierId]);
   const [selected, setSelected] = useState<string[]>([]);
   const [payOpen, setPayOpen] = useState(false);
-  const [form] = Form.useForm();
-  const alloc = Form.useWatch("alloc", form) || {};
+  const [proofOf, setProofOf] = useState<any>(null);
 
   const rows = list.data || [];
   const chosen = useMemo(() => rows.filter((r) => selected.includes(r.id)), [rows, selected]);
   const sameSupplier = new Set(chosen.map((c) => c.supplierId)).size <= 1;
-  const allocTotal = r2(chosen.reduce((s, c) => s + (Number(alloc[c.id]) || 0), 0));
   const today = dayjs().startOf("day");
-
-  const openPay = () => {
-    form.setFieldsValue({ method: "transfer", paidAt: dayjs(), alloc: Object.fromEntries(chosen.map((c) => [c.id, c.remaining])) });
-    setPayOpen(true);
-  };
-  const pay = async () => {
-    const v = await form.validateFields().catch(() => null);
-    if (!v) return;
-    const body = {
-      method: v.method,
-      amount: allocTotal,
-      paidAt: v.paidAt ? dayjs(v.paidAt).toISOString() : undefined,
-      note: v.note,
-      supplierId: chosen[0]?.supplierId,
-      allocations: chosen.map((c) => ({ payableId: c.id, amount: Number(v.alloc?.[c.id]) || 0 })).filter((a) => a.amount > 0),
-    };
-    if (await run(api.finance.post("/payments", body), tr("บันทึกจ่าย {0} แล้ว", money(allocTotal)))) {
-      setPayOpen(false);
-      setSelected([]);
-      list.reload();
-      payments.reload();
-    }
-  };
+  const openPay = () => setPayOpen(true);
 
   const sumRemaining = r2(rows.reduce((s, r) => s + Number(r.remaining || 0), 0));
   const overdue = r2(rows.filter((r) => dayjs(r.dueDate).isBefore(today)).reduce((s, r) => s + Number(r.remaining || 0), 0));
@@ -140,6 +117,7 @@ export default function PayablesPage() {
                     { title: tr("หมายเหตุ"), dataIndex: "note" },
                     { title: tr("จ่ายโดย"), dataIndex: "paidBy" },
                     { title: tr("เมื่อ"), dataIndex: "paidAt", render: dateTime },
+                    { title: tr("หลักฐาน"), dataIndex: "attachments", render: (v: number, p: any) => <Button size="small" icon={<PaperClipOutlined />} type={v ? "default" : "dashed"} danger={!v} onClick={() => setProofOf(p)}>{v ? tr("{0} ไฟล์", v) : tr("ยังไม่แนบ")}</Button> },
                   ]}
                 />
               ),
@@ -148,45 +126,16 @@ export default function PayablesPage() {
         />
       </PageCard>
 
-      <Modal title={tr("จ่ายเงิน · {0}", byId[chosen[0]?.supplierId]?.name || "")} open={payOpen} width={760} okText={tr("ยืนยันจ่าย {0}", money(allocTotal))} cancelText={tr("ยกเลิก")} onOk={pay} onCancel={() => setPayOpen(false)} destroyOnClose>
-        <Form form={form} layout="vertical">
-          <Space wrap>
-            <Form.Item name="method" label={tr("วิธีจ่าย")}>
-              <Radio.Group optionType="button" options={Object.entries(PAY_METHOD).map(([k, v]) => ({ value: k, label: v }))} />
-            </Form.Item>
-            <Form.Item name="paidAt" label={tr("วันที่จ่าย")}>
-              <DatePicker format="DD/MM/YYYY" />
-            </Form.Item>
-          </Space>
-          <Table
-            rowKey="id"
-            size="small"
-            pagination={false}
-            dataSource={chosen}
-            columns={[
-              { title: "Invoice", dataIndex: "invoiceNo" },
-              { title: tr("ครบกำหนด"), dataIndex: "dueDate", render: day },
-              { title: tr("ค้าง"), dataIndex: "remaining", align: "right", render: money },
-              {
-                title: tr("จ่ายครั้งนี้"),
-                render: (_, c: any) => (
-                  <Form.Item name={["alloc", c.id]} style={{ margin: 0 }} rules={[{ validator: (_, v) => (Number(v) > Number(c.remaining) + 0.005 ? Promise.reject(tr("เกินยอดค้าง")) : Promise.resolve()) }]}>
-                    <InputNumber min={0} max={Number(c.remaining)} style={{ width: 140 }} />
-                  </Form.Item>
-                ),
-              },
-            ]}
-            summary={() => (
-              <Table.Summary.Row>
-                <Table.Summary.Cell index={0} colSpan={3} align="right"><b>{tr("รวมจ่าย")}</b></Table.Summary.Cell>
-                <Table.Summary.Cell index={1}><b>{money(allocTotal)}</b></Table.Summary.Cell>
-              </Table.Summary.Row>
-            )}
-          />
-          <Form.Item name="note" label={tr("หมายเหตุ (เลขที่โอน / เลขเช็ค)")} style={{ marginTop: 12 }}>
-            <Input />
-          </Form.Item>
-        </Form>
+      <PayModal
+        open={payOpen}
+        supplierId={chosen[0]?.supplierId}
+        supplierName={byId[chosen[0]?.supplierId]?.name}
+        items={chosen.map((c) => ({ id: c.id, invoiceNo: c.invoiceNo, dueDate: c.dueDate, remaining: Number(c.remaining) }))}
+        onClose={() => setPayOpen(false)}
+        onDone={() => { setPayOpen(false); setSelected([]); list.reload(); payments.reload(); }}
+      />
+      <Modal title={tr("หลักฐานการจ่าย {0}", proofOf?.no || "")} open={!!proofOf} footer={null} width={720} onCancel={() => setProofOf(null)} destroyOnClose>
+        {proofOf && <Attachments entityType="payment" entityId={proofOf.id} canUpload={can("attachment.upload")} onChange={payments.reload} />}
       </Modal>
     </div>
   );

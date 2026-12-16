@@ -10,6 +10,7 @@ import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, day, money, qty } from "@/app/lib/pif/labels";
 import { ProductPicker, SupplierSelect, useProductNames, useSuppliers } from "@/app/lib/pif/pickers";
 import { Photos, PhotoUpload } from "@/app/lib/pif/returns-ui";
+import { ReceiptDrawer } from "./receipt-drawer";
 
 const KINDS: [string, string][] = [["product", tr("ของที่รับ")], ["invoice", tr("บิล")], ["location", tr("ที่เก็บ")]];
 
@@ -25,6 +26,7 @@ export function ReceiptReport() {
   const [adding, setAdding] = useState<any>(null);
   const [files, setFiles] = useState<string[]>([]);
   const [printing, setPrinting] = useState(false);
+  const [openId, setOpenId] = useState<string>();
   const from = range[0].format("YYYY-MM-DD"), to = range[1].format("YYYY-MM-DD");
   const list = useLoad<any[]>(
     () => (api.ready ? api.purchasing.get("/receipts", { params: { from, to, supplierId, proId } }) : null),
@@ -94,7 +96,7 @@ export function ReceiptReport() {
         scroll={printing ? undefined : { x: 1500 }}
         pagination={printing ? false : { pageSize: 30 }}
         columns={[
-          { title: tr("เวลา / ใบรับ"), width: 150, render: (_, r: any) => <>{dateTime(r.g.receivedAt)}<div>{r.g.no}</div></> },
+          { title: tr("เวลา / ใบรับ"), width: 150, render: (_, r: any) => <>{dateTime(r.g.receivedAt)}<div><a className="no-print-link" onClick={() => setOpenId(r.g.id)}>{r.g.no}</a></div>{r.first && r.g.editCount > 0 && <Tag color="orange">{tr("แก้ {0} ครั้ง", r.g.editCount)}</Tag>}</> },
           { title: tr("บริษัท"), width: 180, render: (_, r: any) => byId[r.g.supplierId]?.name || "-" },
           { title: tr("PO / บิล"), width: 140, render: (_, r: any) => <><Link href={`/page/purchasing/pos/${r.g.poId}`}>{r.g.po?.no}</Link><div>{r.g.invoiceNo || "-"}</div></> },
           { title: tr("สินค้า"), width: 220, render: (_, r: any) => <>{names[r.proId] || r.proId}<div style={{ fontSize: 12, color: "#888" }}>{tr("ล็อต")}{" "}{r.lotNo}{" "}{tr("· หมดอายุ")}{" "}{day(r.expDate)}</div></> },
@@ -118,6 +120,7 @@ export function ReceiptReport() {
           },
         ]}
       />
+      <ReceiptDrawer id={openId} open={!!openId} onClose={() => setOpenId(undefined)} onChanged={list.reload} />
       <Modal title={tr("แนบรูปที่จัดเก็บ {0}", adding?.no || "")} open={!!adding} onCancel={() => setAdding(null)} onOk={saveFiles} okText={tr("บันทึก")} cancelText={tr("ยกเลิก")} okButtonProps={{ disabled: !files.length }} destroyOnClose>
         <PhotoUpload service="purchasing" value={files} onChange={setFiles} />
       </Modal>
