@@ -26,7 +26,7 @@ export const ACTIONS: ActionDef[] = [
   { id: "label.print", scope: "main", group: "ร้านยา", label: "พิมพ์ฉลากยาของบิลนี้", keys: ["F11"] },
   { id: "label.last", scope: "main", group: "ร้านยา", label: "พิมพ์ฉลากยาของบิลล่าสุด", keys: [] },
   { id: "display.open", scope: "main", group: "ร้านยา", label: "เปิดจอลูกค้า", keys: [] },
-  { id: "member.new", scope: "main", group: "สมาชิก", label: "สมัครสมาชิก (ชื่อ + เบอร์)", keys: ["Alt+M"] },
+  { id: "member.new", scope: "main", group: "สมาชิก", label: "เพิ่มลูกค้า / สมัครสมาชิก", keys: ["Alt+M"] },
   { id: "points.redeem", scope: "main", group: "สมาชิก", label: "ใช้แต้มเป็นส่วนลด", keys: ["Alt+R"] },
   { id: "points.open", scope: "main", group: "สมาชิก", label: "ดูแต้ม/ประวัติแต้มของลูกค้า", keys: ["Alt+T"] },
   { id: "health.open", scope: "main", group: "สมาชิก", label: "ข้อมูลสุขภาพ (แพ้ยา/โรคประจำตัว)", keys: ["Alt+Y"] },

@@ -1,5 +1,5 @@
 "use client";
-// สมาชิกหน้าร้าน (service sales): สมัคร (ชื่อ + เบอร์), ข้อมูลสุขภาพ (แพ้ยา/โรคประจำตัว — เปิดดูลง log), แต้ม, ตั้งค่าโปรแกรม/กฎแต้ม
+// สมาชิกหน้าร้าน (service sales): สมัคร/เพิ่มลูกค้า (ชื่อ + เบอร์ บังคับ, ที่อยู่/เลขภาษี/อีเมล/LINE ไม่บังคับ), ข้อมูลสุขภาพ (แพ้ยา/โรคประจำตัว — เปิดดูลง log), แต้ม, ตั้งค่าโปรแกรม/กฎแต้ม
 import { tr } from "@/app/lib/pif/i18n";
 import { DeleteOutlined, MedicineBoxOutlined, PlusOutlined, PrinterOutlined } from "@ant-design/icons";
 import { Alert, AutoComplete, Button, Card, Checkbox, Col, Descriptions, Drawer, Empty, Form, Input, InputNumber, List, Modal, Radio, Row, Select, Space, Switch, Table, Tag, Typography, message } from "antd";
@@ -9,10 +9,12 @@ import { dateTime } from "@/app/lib/pif/labels";
 
 export const pts = (n: unknown) => Number(n || 0).toLocaleString("th-TH", { maximumFractionDigits: 2 });
 
-// ---------- สมัครสมาชิก ----------
+// ---------- สมัครสมาชิก / เพิ่มลูกค้า ----------
+// บังคับแค่ชื่อ + เบอร์ (Enter บันทึกได้เลย) — ข้อมูลอื่นไม่บังคับ: ประเภท, เลขภาษี/สาขา (ใช้ออกใบกำกับเต็มรูป), ผู้ติดต่อ, อีเมล, LINE, ที่อยู่, หมายเหตุ
 export function MemberSignup({ api, open, onClose, onDone, initial }: { api: any; open: boolean; onClose: () => void; onDone: (c: any) => void; initial?: string }) {
   const [form] = Form.useForm();
   const [busy, setBusy] = useState(false);
+  const kind = Form.useWatch("kind", form);
   useEffect(() => {
     if (!open) return;
     form.resetFields();
@@ -23,22 +25,43 @@ export function MemberSignup({ api, open, onClose, onDone, initial }: { api: any
   const submit = async () => {
     const v = await form.validateFields().catch(() => null);
     if (!v) return;
+    const addr = v.address || {};
+    const body = { ...v, address: Object.values(addr).some((x) => String(x ?? "").trim()) ? addr : undefined };
     setBusy(true);
-    const r = await run<any>(api.sales.post("/members", v));
+    const r = await run<any>(api.sales.post("/members", body));
     setBusy(false);
     if (!r) return;
-    if (r.created) message.success(tr("สมัครสมาชิกแล้ว {0}", r.customer.code));
-    else message.warning(tr("เบอร์นี้เป็นลูกค้าอยู่แล้ว: {0} {1} — เลือกให้แล้ว", r.customer.code, r.customer.displayName));
+    if (r.created) message.success(tr("เพิ่มลูกค้าแล้ว {0}", r.customer.code));
+    else message.warning(tr("เบอร์หรือเลขภาษีนี้เป็นลูกค้าอยู่แล้ว: {0} {1} — เลือกให้แล้ว", r.customer.code, r.customer.displayName));
     onDone(r.customer);
   };
+  const half = { xs: 24, sm: 12 };
   return (
-    <Modal open={open} onCancel={onClose} onOk={submit} confirmLoading={busy} okText={tr("สมัคร")} title={tr("สมัครสมาชิก")} destroyOnClose
-      afterOpenChange={(o) => o && setTimeout(() => (document.querySelector(".pos-member-form input") as HTMLInputElement | null)?.focus(), 0)}>
-      <Form form={form} layout="vertical" className="pos-member-form" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); submit(); } }}>
-        <Form.Item name="name" label={tr("ชื่อ")} rules={[{ required: true, message: tr("กรอกชื่อ") }]}><Input maxLength={250} /></Form.Item>
-        <Form.Item name="phone" label={tr("เบอร์โทร")} rules={[{ required: true, message: tr("กรอกเบอร์โทร") }, { pattern: /^[\d\s+-]{9,16}$/, message: tr("เบอร์โทร 9–10 หลัก") }]}><Input inputMode="tel" /></Form.Item>
+    <Modal open={open} onCancel={onClose} onOk={submit} confirmLoading={busy} okText={tr("บันทึก")} title={tr("เพิ่มลูกค้า / สมัครสมาชิก")} destroyOnClose width={720}
+      afterOpenChange={(o) => o && setTimeout(() => (document.querySelector(".pos-member-form input#name, .pos-member-form input") as HTMLInputElement | null)?.focus(), 0)}>
+      <Form form={form} layout="vertical" className="pos-member-form" initialValues={{ kind: "person" }}
+        onKeyDown={(e) => { if (e.key === "Enter" && !(e.target as HTMLElement).closest("textarea")) { e.preventDefault(); submit(); } }}>
+        <Row gutter={12}>
+          <Col {...half}><Form.Item name="name" label={kind === "org" ? tr("ชื่อร้าน / บริษัท") : tr("ชื่อ")} rules={[{ required: true, message: tr("กรอกชื่อ") }]}><Input maxLength={250} /></Form.Item></Col>
+          <Col {...half}><Form.Item name="phone" label={tr("เบอร์โทร")} rules={[{ required: true, message: tr("กรอกเบอร์โทร") }, { pattern: /^[\d\s+-]{9,16}$/, message: tr("เบอร์โทร 9–10 หลัก") }]}><Input inputMode="tel" /></Form.Item></Col>
+          <Col {...half}><Form.Item name="kind" label={tr("ประเภท")}><Radio.Group optionType="button" options={[{ value: "person", label: tr("บุคคล") }, { value: "org", label: tr("ร้าน / บริษัท") }]} /></Form.Item></Col>
+          <Col {...half}><Form.Item name="contactName" label={tr("ชื่อผู้ติดต่อ")} tooltip={tr("ว่าง = ใช้ชื่อลูกค้า")}><Input maxLength={150} /></Form.Item></Col>
+          <Col xs={16} sm={8}><Form.Item name="taxId" label={tr("เลขประจำตัวผู้เสียภาษี")} rules={[{ pattern: /^\d{13}$/, message: tr("ตัวเลข 13 หลัก") }]}><Input inputMode="numeric" maxLength={13} /></Form.Item></Col>
+          <Col xs={8} sm={4}><Form.Item name="branchNo" label={tr("สาขา")} tooltip={tr("00000 = สำนักงานใหญ่")} rules={[{ pattern: /^\d{5}$/, message: tr("5 หลัก") }]}><Input inputMode="numeric" maxLength={5} placeholder="00000" /></Form.Item></Col>
+          <Col xs={12} sm={6}><Form.Item name="email" label={tr("อีเมล")} rules={[{ type: "email", message: tr("อีเมลไม่ถูกต้อง") }]}><Input maxLength={150} /></Form.Item></Col>
+          <Col xs={12} sm={6}><Form.Item name="lineId" label="LINE ID"><Input maxLength={80} /></Form.Item></Col>
+        </Row>
+        <Typography.Text strong>{tr("ที่อยู่")}</Typography.Text>
+        <Row gutter={12} style={{ marginTop: 8 }}>
+          <Col span={24}><Form.Item name={["address", "line1"]} label={tr("บ้านเลขที่ / หมู่ / ถนน")}><Input maxLength={250} /></Form.Item></Col>
+          <Col {...half}><Form.Item name={["address", "subdistrict"]} label={tr("ตำบล / แขวง")}><Input maxLength={80} /></Form.Item></Col>
+          <Col {...half}><Form.Item name={["address", "district"]} label={tr("อำเภอ / เขต")}><Input maxLength={80} /></Form.Item></Col>
+          <Col {...half}><Form.Item name={["address", "province"]} label={tr("จังหวัด")}><Input maxLength={80} /></Form.Item></Col>
+          <Col {...half}><Form.Item name={["address", "postcode"]} label={tr("รหัสไปรษณีย์")} rules={[{ pattern: /^\d{5}$/, message: tr("ตัวเลข 5 หลัก") }]}><Input inputMode="numeric" maxLength={5} /></Form.Item></Col>
+          <Col span={24}><Form.Item name="note" label={tr("หมายเหตุ")}><Input.TextArea rows={2} maxLength={500} /></Form.Item></Col>
+        </Row>
       </Form>
-      <Typography.Text type="secondary" style={{ fontSize: 12 }}>{tr("เบอร์ซ้ำกับลูกค้าที่มีอยู่ = ไม่สร้างใหม่ เลือกลูกค้าเดิมให้")}</Typography.Text>
+      <Typography.Text type="secondary" style={{ fontSize: 12 }}>{tr("บังคับแค่ชื่อ + เบอร์ (กด Enter บันทึกได้เลย) · เบอร์หรือเลขภาษีซ้ำกับลูกค้าที่มีอยู่ = ไม่สร้างใหม่ เลือกลูกค้าเดิมให้ · แก้/เพิ่มทีหลังได้ที่ ข้อมูลหลัก → ลูกค้า")}</Typography.Text>
     </Modal>
   );
 }

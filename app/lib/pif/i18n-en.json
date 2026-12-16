@@ -3301,5 +3301,17 @@
  "🟠 รอส่งบริษัท": "🟠 Awaiting send to company",
  "🟡 รอตรวจ / รอระบุรายการ": "🟡 Awaiting inspection / identification",
  "🟢 รอของชดเชยจากบริษัท": "🟢 Awaiting compensation from company",
- "🟤 CN รอตรวจ / อนุมัติ": "🟤 CN awaiting check / approval"
+ "🟤 CN รอตรวจ / อนุมัติ": "🟤 CN awaiting check / approval",
+ "เพิ่มลูกค้าแล้ว {0}": "Customer added {0}",
+ "เบอร์หรือเลขภาษีนี้เป็นลูกค้าอยู่แล้ว: {0} {1} — เลือกให้แล้ว": "This phone or tax ID already belongs to {0} {1} — selected",
+ "เพิ่มลูกค้า / สมัครสมาชิก": "Add customer / member",
+ "ชื่อร้าน / บริษัท": "Shop / company name",
+ "ร้าน / บริษัท": "Shop / company",
+ "ว่าง = ใช้ชื่อลูกค้า": "Empty = customer name",
+ "5 หลัก": "5 digits",
+ "บ้านเลขที่ / หมู่ / ถนน": "House no. / moo / road",
+ "ตำบล / แขวง": "Subdistrict",
+ "อำเภอ / เขต": "District",
+ "บังคับแค่ชื่อ + เบอร์ (กด Enter บันทึกได้เลย) · เบอร์หรือเลขภาษีซ้ำกับลูกค้าที่มีอยู่ = ไม่สร้างใหม่ เลือกลูกค้าเดิมให้ · แก้/เพิ่มทีหลังได้ที่ ข้อมูลหลัก → ลูกค้า": "Only name + phone are required (Enter saves) · An existing phone or tax ID selects that customer instead · Edit later in Master data → Customers",
+ "บุคคล": "Individual"
 }
