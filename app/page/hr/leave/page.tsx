@@ -26,7 +26,7 @@ export default function MyLeave() {
 
   if (!bal.loading && !bal.data) return <PageCard title={tr("ลา")}><Alert type="warning" showIcon message={tr("ยังไม่มีทะเบียนพนักงานของผู้ใช้นี้ — แจ้ง HR")} /></PageCard>;
   return (
-    <PageCard title={tr("ลา (ของฉัน)")} extra={<Button type="primary" size="large" onClick={() => setOpen(true)}>{tr("ขอลา")}</Button>}>
+    <PageCard title={tr("ลา (ของฉัน)")} extra={<Space><Button href="/page/hr/leave-calendar">{tr("ปฏิทินการลา")}</Button><Button type="primary" size="large" onClick={() => setOpen(true)}>{tr("ขอลา")}</Button></Space>}>
       {!!approvals.data?.length && (
         <Card size="small" title={<Space>{tr("ใบลารอฉันอนุมัติ")}<Tag color="gold">{approvals.data.length}</Tag></Space>} style={{ marginBottom: 16 }}>
           <LeaveTable rows={approvals.data} mode="approve" onChanged={approvals.reload} />
