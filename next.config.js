@@ -12,6 +12,7 @@ const SERVICES = {
   sales: env("SALES_URL", "http://127.0.0.1:4700"), // ขายหน้าร้าน (POS)
   fleet: env("FLEET_URL", "http://127.0.0.1:4800"), // ระบบรถ
   notify: env("NOTIFY_URL", "http://127.0.0.1:4900"), // แจ้งเตือนกลาง (กระดิ่งบนแถบด้านบน)
+  hr: env("HR_URL", "http://127.0.0.1:5100"), // HR: ลงเวลา
 };
 
 const nextConfig = {

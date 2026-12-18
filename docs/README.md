@@ -23,8 +23,10 @@
 กลุ่มระบบรถ:
 
 - [page/fleet](page/fleet/README.md) — ระบบรถทั้งกลุ่ม: ภาพรวม/แจ้งเตือน, รถ, แจ้งซ่อม, คนขับ/ใบขับขี่, รายงาน, ตั้งค่า + การบล็อกรถซ่อมในหน้าขึ้นรถ
+- [page/hr](page/hr/README.md) — HR / ลงเวลา: ลงเวลามือถือ (ผูกเครื่อง + GPS + รูปหน้า), ภาพรวม/ลงแทน/ส่งออก, อนุมัติมือถือ/แก้เวลา, ตั้งค่าพนักงาน
 - [แจ้งเตือนกลาง (กระดิ่ง)](page/notifications/README.md) — `/page/notifications`, ตั้งค่า, สายสด SSE
 - [page/products](page/products/README.md) — สินค้า (ระบบเดิม, ตาราง core) ช่วงเปลี่ยนผ่านไป master-data + จุดวางขายหน้าร้าน (shelf)
+- [master/customer-requests](page/master/customer-requests/README.md) — ลูกค้ารออนุมัติจาก ecommerce + ส่งลูกค้ากลับระบบเดิม
 
 ## หน้าที่ยังไม่มีเอกสาร
 
