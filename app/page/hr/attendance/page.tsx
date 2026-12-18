@@ -63,7 +63,7 @@ export default function HrAttendance() {
       <Table
         size="small"
         rowKey={(r: any) => `${r.employee.id}:${r.date}`}
-        loading={day.loading || list.loading}
+        loading={range ? list.loading : day.loading}
         dataSource={rows}
         pagination={{ pageSize: 50 }}
         columns={[
