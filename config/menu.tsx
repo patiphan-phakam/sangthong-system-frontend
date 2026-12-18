@@ -454,6 +454,7 @@ export const MenuSider = [
     children: [
       { key: `hr/punch`, icon: <FieldTimeOutlined />, label: tr("ลงเวลา (ของฉัน)"), roles: [ANY_MODULE] },
       { key: `hr/leave`, icon: <CalendarOutlined />, label: tr("ลา (ของฉัน)"), roles: [ANY_MODULE] },
+      { key: `hr/leave-calendar`, icon: <CalendarOutlined />, label: tr("ปฏิทินการลา"), roles: [ANY_MODULE] },
       { key: `hr/attendance`, icon: <TeamOutlined />, label: tr("การลงเวลาวันนี้ / ย้อนหลัง"), roles: [groupRolesConfig.hr, groupRolesConfig.hrAttendance, groupRolesConfig.admin] },
       { key: `hr/requests`, icon: <AuditOutlined />, label: tr("อนุมัติ / ใบลา / ใบเตือน"), roles: [groupRolesConfig.hr, groupRolesConfig.hrRequests, groupRolesConfig.admin] },
       { key: `hr/settings`, icon: <ControlOutlined />, label: tr("ตั้งค่า HR / พนักงาน"), roles: [groupRolesConfig.hr, groupRolesConfig.hrSetting, groupRolesConfig.admin] },
