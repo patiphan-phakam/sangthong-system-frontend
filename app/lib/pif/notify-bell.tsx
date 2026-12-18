@@ -19,7 +19,7 @@ export const NOTIFY_LEVEL: Record<string, { label: string; color: string }> = {
   due: { label: tr("รอดำเนินการ"), color: "volcano" },
   soon: { label: tr("ใกล้ถึง"), color: "gold" },
 };
-export const NOTIFY_SERVICE: Record<string, string> = { purchasing: tr("จัดซื้อ"), finance: tr("การเงิน"), returns: tr("คืนสินค้า"), master: tr("ข้อมูลหลัก"), fleet: tr("ระบบรถ"), inventory: tr("คลัง"), sales: tr("หน้าร้าน") };
+export const NOTIFY_SERVICE: Record<string, string> = { purchasing: tr("จัดซื้อ"), finance: tr("การเงิน"), returns: tr("คืนสินค้า"), master: tr("ข้อมูลหลัก"), fleet: tr("ระบบรถ"), inventory: tr("คลัง"), sales: tr("หน้าร้าน"), hr: tr("HR") };
 
 export function ago(s: string) {
   const m = Math.max(0, Math.round((Date.now() - new Date(s).getTime()) / 60000));

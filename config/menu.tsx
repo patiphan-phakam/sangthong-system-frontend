@@ -1,5 +1,7 @@
 import { tr } from "@/app/lib/pif/i18n";
 import {
+  ApiOutlined,
+  FieldTimeOutlined,
   AppstoreOutlined,
   GiftOutlined,
   HistoryOutlined,
@@ -28,6 +30,7 @@ import {
   TruckOutlined,
   UserOutlined,
   IdcardOutlined,
+  UserAddOutlined,
 } from "@ant-design/icons";
 import { MenuProps } from "antd";
 import { signOut } from "next-auth/react";
@@ -52,6 +55,9 @@ const MenuNav: MenuProps["items"] = [
 ];
 
 export default MenuNav;
+
+// เมนูที่ผู้ใช้ทุกคนที่ล็อกอินเห็น (เช่น ลงเวลาของตัวเอง) — สิทธิ์จริงตรวจที่ API
+export const ANY_MODULE = "*";
 
 export interface IMenuChild {
   key: string;
@@ -137,6 +143,11 @@ export const groupRolesConfig = {
   fleetDriver: "fl-d",
   fleetReport: "fl-rp",
   fleetSetting: "fl-st",
+  // HR (service hr) — "ลงเวลา" ทุกคนเห็น (ANY_MODULE) · หน้าอื่นใช้ module hr-* ใน core หรือ admin
+  hr: "hr",
+  hrAttendance: "hr-at",
+  hrRequests: "hr-rq",
+  hrSetting: "hr-st",
   finance: "fn",
   financePayable: "fn-p",
   financeCredit: "fn-c",
@@ -205,7 +216,7 @@ export const MenuSider = [
       {
         key: `products/product-shelf`,
         icon: <ControlOutlined />,
-        label: tr("จุดวางขายหน้าร้าน (Shelf)"),
+        label: tr("จุดวางขาย (ระบบเดิม)"),
         roles: [groupRolesConfig.admin, groupRolesConfig.productBarcode],
       },
       {
@@ -394,9 +405,12 @@ export const MenuSider = [
     children: [
       { key: `cards`, icon: <IdcardOutlined />, label: tr("Card Data (ข้อมูลไขว้)"), roles: [groupRolesConfig.master, groupRolesConfig.admin] },
       { key: `master/products`, icon: <BarcodeOutlined />, label: tr("สินค้า หน่วย ราคา"), roles: [groupRolesConfig.masterProduct, groupRolesConfig.admin] },
+      { key: `master/shelves`, icon: <AppstoreOutlined />, label: tr("จุดวางขายหน้าร้าน"), roles: [groupRolesConfig.masterProduct, groupRolesConfig.admin] },
+      { key: `master/feeds`, icon: <ApiOutlined />, label: tr("ช่องส่งข้อมูลสินค้า (MemberSoft/ecommerce)"), roles: [groupRolesConfig.masterProduct, groupRolesConfig.admin] },
       { key: `master/special-prices`, icon: <TagsOutlined />, label: tr("ราคาพิเศษลูกค้า"), roles: [groupRolesConfig.masterSpecialPrice, groupRolesConfig.admin] },
       { key: `master/price-alerts`, icon: <AlertOutlined />, label: tr("แจ้งเตือนราคา"), roles: [groupRolesConfig.masterPriceAlert, groupRolesConfig.admin] },
       { key: `master/customers`, icon: <TeamOutlined />, label: tr("ลูกค้า"), roles: [groupRolesConfig.masterCustomer, groupRolesConfig.admin] },
+      { key: `master/customer-requests`, icon: <UserAddOutlined />, label: tr("ลูกค้ารออนุมัติ (ecommerce)"), roles: [groupRolesConfig.masterCustomer, groupRolesConfig.admin] },
       { key: `master/suppliers`, icon: <ShopOutlined />, label: tr("ผู้ขาย"), roles: [groupRolesConfig.masterSupplier, groupRolesConfig.admin] },
       { key: `master/reference`, icon: <ControlOutlined />, label: tr("ข้อมูลอ้างอิง / หมวด"), roles: [groupRolesConfig.masterReference, groupRolesConfig.admin] },
       { key: `master/customer-pins`, icon: <EnvironmentOutlined />, label: tr("ปักหมุดลูกค้า"), roles: [groupRolesConfig.masterPins, groupRolesConfig.admin] },
@@ -429,6 +443,18 @@ export const MenuSider = [
       { key: `fleet/drivers`, icon: <TeamOutlined />, label: tr("คนขับ / ใบขับขี่"), roles: [groupRolesConfig.fleetDriver, groupRolesConfig.carDetail, groupRolesConfig.admin] },
       { key: `fleet/reports`, icon: <FileTextOutlined />, label: tr("รายงานรถ"), roles: [groupRolesConfig.fleetReport, groupRolesConfig.carDashboard, groupRolesConfig.admin] },
       { key: `fleet/settings`, icon: <ControlOutlined />, label: tr("ตั้งค่าระบบรถ"), roles: [groupRolesConfig.fleetSetting, groupRolesConfig.carActive, groupRolesConfig.admin] },
+    ],
+  },
+  {
+    key: `hr`,
+    icon: <FieldTimeOutlined />,
+    label: tr("HR / ลงเวลา"),
+    roles: [ANY_MODULE],
+    children: [
+      { key: `hr/punch`, icon: <FieldTimeOutlined />, label: tr("ลงเวลา (ของฉัน)"), roles: [ANY_MODULE] },
+      { key: `hr/attendance`, icon: <TeamOutlined />, label: tr("การลงเวลาวันนี้ / ย้อนหลัง"), roles: [groupRolesConfig.hr, groupRolesConfig.hrAttendance, groupRolesConfig.admin] },
+      { key: `hr/requests`, icon: <AuditOutlined />, label: tr("อนุมัติมือถือ / แก้เวลา"), roles: [groupRolesConfig.hr, groupRolesConfig.hrRequests, groupRolesConfig.admin] },
+      { key: `hr/settings`, icon: <ControlOutlined />, label: tr("ตั้งค่า HR / พนักงาน"), roles: [groupRolesConfig.hr, groupRolesConfig.hrSetting, groupRolesConfig.admin] },
     ],
   },
   {
@@ -516,20 +542,19 @@ export const menuSider = (user: any) => {
   }
 
   // กลุ่มจัดซื้อ/คลัง/การเงิน กรองเมนูย่อยตาม module ด้วย (เมนูเดิมของระบบคงพฤติกรรมเดิม)
-  const filterChildren = ["purchasing", "inventory", "finance", "returns", "fleet"];
+  const filterChildren = ["purchasing", "inventory", "finance", "returns", "fleet", "hr"];
+  const allowed = (roles: string[]) => roles.includes(ANY_MODULE) || roles.some((role) => user.module?.includes(role));
   return mapMenu
     .filter((item) => {
       if (user.module) {
-        return item.roles.some((role: any) => user.module?.includes(role));
+        return allowed(item.roles);
       }
     })
     .map((item: any) =>
       filterChildren.includes(item.key) && item.children
         ? {
             ...item,
-            children: item.children.filter((c: IMenuChild) =>
-              c.roles.some((role) => user.module?.includes(role))
-            ),
+            children: item.children.filter((c: IMenuChild) => allowed(c.roles)),
           }
         : item
     );
