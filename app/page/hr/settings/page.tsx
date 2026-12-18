@@ -1,5 +1,6 @@
 "use client";
 // ตั้งค่า HR (สิทธิ์ hr.admin): พนักงาน (ดึงจากผู้ใช้ระบบเดิม), แผนก/ตำแหน่ง, เวลางาน, จุดลงเวลา, ค่าทั่วไป (วันเก็บรูป ฯลฯ)
+// การลา (hr.leave.manage): ประเภทการลา, สิทธิ์วันลารายคน, ขั้นอนุมัติ + ชั่วโมงต่อวัน/พักเที่ยง/เกณฑ์สาย
 import { tr } from "@/app/lib/pif/i18n";
 import { Alert, Button, Checkbox, DatePicker, Drawer, Form, Input, InputNumber, Modal, Select, Space, Switch, Table, Tabs, Tag, TimePicker, Typography } from "antd";
 import dayjs from "dayjs";
@@ -7,6 +8,7 @@ import { useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { getPosition } from "@/app/lib/pif/hr-ui";
+import { fmtDays, LeaveBalance, UNIT } from "@/app/lib/pif/leave-ui";
 
 const DAYS = [["1", "จ."], ["2", "อ."], ["3", "พ."], ["4", "พฤ."], ["5", "ศ."], ["6", "ส."], ["7", "อา."]];
 
@@ -21,6 +23,11 @@ export default function HrSettings() {
         { key: "s", label: tr("เวลางาน"), children: <Schedules /> },
         { key: "w", label: tr("จุดลงเวลา"), children: <Sites /> },
         { key: "g", label: tr("ค่าทั่วไป"), children: <General /> },
+        ...(can("hr.leave.manage") ? [
+          { key: "lt", label: tr("ประเภทการลา"), children: <LeaveTypes /> },
+          { key: "le", label: tr("สิทธิ์วันลารายคน"), children: <Entitlements /> },
+          { key: "lf", label: tr("ขั้นอนุมัติการลา"), children: <LeaveFlow /> },
+        ] : []),
       ]} />
     </PageCard>
   );
@@ -264,6 +271,162 @@ function General() {
       <Form.Item name="photoRetentionDays" label={tr("เก็บรูปหน้าตอนลงเวลา (วัน)")} extra={tr("เก่ากว่านี้ลบรูปอัตโนมัติ — รายการลงเวลายังอยู่")}><InputNumber min={1} max={3650} /></Form.Item>
       <Form.Item name="maxAccuracyM" label={tr("GPS คลาดเคลื่อนได้ไม่เกิน (เมตร)")} extra={tr("มากกว่านี้ = ไม่รับ ให้ไปที่โล่งแล้วลองใหม่")}><InputNumber min={10} max={1000} /></Form.Item>
       <Form.Item name="defaultScheduleId" label={tr("เวลางานค่าเริ่ม (คนที่ตำแหน่งไม่ได้ตั้ง)")}><Select allowClear options={opts(sch.data)} /></Form.Item>
+      <Button type="primary" onClick={save}>{tr("บันทึก")}</Button>
+    </Form>
+  );
+}
+
+// ประเภทการลา (H-06) — วันต่อปีว่าง = ไม่จำกัด/ยังไม่ตั้ง (รอ R15-H10) · พักร้อน 6 วันเมื่อครบ 1 ปี
+function LeaveTypes() {
+  const api = usePif();
+  const l = useLoad<any[]>(() => (api.ready ? api.hr.get("/leave-types?all=1") : null), [api]);
+  const [edit, setEdit] = useState<any>(null);
+  const [form] = Form.useForm();
+  const save = async () => {
+    const v = await form.validateFields();
+    const body = { ...v, daysPerYear: v.daysPerYear === null || v.daysPerYear === undefined ? null : v.daysPerYear };
+    if (edit.id) delete body.code;
+    if (await run(edit.id ? api.hr.patch(`/leave-types/${edit.id}`, body) : api.hr.post("/leave-types", body), tr("บันทึกแล้ว"))) { setEdit(null); l.reload(); }
+  };
+  return (
+    <>
+      <Button style={{ marginBottom: 12 }} onClick={() => setEdit({ units: ["full", "half", "hour"], paid: true, requireYears: 0, advanceDays: 0, backdateDays: 30, deductBonus: true, active: true, sort: 10 })}>{tr("เพิ่มประเภทการลา")}</Button>
+      <Table size="small" rowKey="id" loading={l.loading} dataSource={l.data || []} pagination={false} onRow={(r) => ({ onClick: () => setEdit({ ...r, daysPerYear: r.daysPerYear === null ? null : Number(r.daysPerYear) }), style: { cursor: "pointer" } })} columns={[
+        { title: tr("ชื่อ"), dataIndex: "name", render: (v, t: any) => <Space>{v}{!t.active && <Tag>{tr("ปิดใช้")}</Tag>}</Space> },
+        { title: tr("ลาแบบ"), dataIndex: "units", render: (u: string[]) => u.map((x) => tr(UNIT[x])).join(" / ") },
+        { title: tr("วัน/ปี"), dataIndex: "daysPerYear", render: (v) => (v === null ? <Typography.Text type="secondary">{tr("ไม่จำกัด")}</Typography.Text> : fmtDays(Number(v))) },
+        { title: tr("ต้องครบ (ปี)"), dataIndex: "requireYears", render: (v) => v || "" },
+        { title: tr("ขอล่วงหน้า (วัน)"), dataIndex: "advanceDays", render: (v) => v || "" },
+        { title: tr("ย้อนหลังได้ (วัน)"), dataIndex: "backdateDays" },
+        { title: tr("ได้ค่าจ้าง"), dataIndex: "paid", render: (v) => (v ? "✓" : "") },
+        { title: tr("หักโบนัส"), dataIndex: "deductBonus", render: (v) => (v ? "✓" : "") },
+      ]} />
+      <Modal open={!!edit} title={tr(edit?.id ? "แก้ประเภทการลา" : "เพิ่มประเภทการลา")} onCancel={() => setEdit(null)} onOk={save} destroyOnClose>
+        {edit && (
+          <Form form={form} layout="vertical" preserve={false} initialValues={edit}>
+            <Space wrap>
+              <Form.Item name="name" label={tr("ชื่อ")} rules={[{ required: true }]}><Input style={{ width: 200 }} /></Form.Item>
+              <Form.Item name="code" label={tr("รหัส (a-z)")} rules={[{ required: !edit.id, pattern: /^[a-z][a-z0-9_]{1,29}$/ }]}><Input style={{ width: 140 }} disabled={!!edit.id} /></Form.Item>
+            </Space>
+            <Form.Item name="units" label={tr("ลาได้แบบ")} rules={[{ required: true }]}><Checkbox.Group options={Object.entries(UNIT).map(([value, label]) => ({ value, label: tr(label) }))} /></Form.Item>
+            <Space wrap>
+              <Form.Item name="daysPerYear" label={tr("วันต่อปี (ว่าง = ไม่จำกัด)")}><InputNumber min={0} max={366} step={0.5} /></Form.Item>
+              <Form.Item name="requireYears" label={tr("ต้องทำงานครบ (ปี)")}><InputNumber min={0} max={50} /></Form.Item>
+            </Space>
+            <Space wrap>
+              <Form.Item name="advanceDays" label={tr("ต้องขอล่วงหน้า (วัน)")}><InputNumber min={0} max={365} /></Form.Item>
+              <Form.Item name="backdateDays" label={tr("ขอย้อนหลังได้ (วัน)")}><InputNumber min={0} max={365} /></Form.Item>
+              <Form.Item name="sort" label={tr("ลำดับ")}><InputNumber min={0} max={999} /></Form.Item>
+            </Space>
+            <Space wrap size="large">
+              <Form.Item name="paid" label={tr("ได้ค่าจ้าง")} valuePropName="checked"><Switch /></Form.Item>
+              <Form.Item name="deductBonus" label={tr("หักโบนัส")} valuePropName="checked"><Switch /></Form.Item>
+              <Form.Item name="active" label={tr("ใช้งาน")} valuePropName="checked"><Switch /></Form.Item>
+            </Space>
+          </Form>
+        )}
+      </Modal>
+    </>
+  );
+}
+
+// สิทธิ์วันลารายคน (ทับค่าของประเภท) — ต้องมีเหตุผล ลงประวัติ
+function Entitlements() {
+  const api = usePif();
+  const emps = useLoad<any[]>(() => (api.ready ? api.hr.get("/employees?status=active") : null), [api]);
+  const [emp, setEmp] = useState<string>();
+  const [year, setYear] = useState(dayjs().year());
+  const bal = useLoad<any>(() => (api.ready && emp ? api.hr.get(`/leave-balance?employeeId=${emp}&year=${year}`) : null), [api, emp, year]);
+  const setOne = (row: any) => {
+    let days: number | null = row.override?.days ?? row.allowance;
+    let reason = "";
+    Modal.confirm({
+      title: `${tr("ตั้งสิทธิ์")}${row.leaveType.name} ${tr("ปี")} ${year}`,
+      content: (
+        <Space direction="vertical" style={{ width: "100%" }}>
+          <InputNumber min={0} max={366} step={0.5} defaultValue={days ?? undefined} onChange={(v) => (days = v as number)} addonAfter={tr("วัน")} />
+          <Input.TextArea rows={2} maxLength={300} placeholder={tr("เหตุผล (จำเป็น)")} onChange={(e) => (reason = e.target.value)} />
+        </Space>
+      ),
+      onOk: async () => {
+        if (!reason.trim()) return Promise.reject(Modal.error({ title: tr("ต้องใส่เหตุผล") }));
+        if (await run(api.hr.put("/leave-entitlements", { employeeId: emp, leaveTypeId: row.leaveType.id, year, days, reason }), tr("บันทึกแล้ว"))) bal.reload();
+      },
+    });
+  };
+  const clear = async (row: any) => (await run(api.hr.put("/leave-entitlements", { employeeId: emp, leaveTypeId: row.leaveType.id, year, days: null, reason: "กลับไปใช้ค่าของประเภท" }), tr("ล้างแล้ว"))) && bal.reload();
+  return (
+    <>
+      <Space wrap style={{ marginBottom: 12 }}>
+        <Select showSearch optionFilterProp="label" placeholder={tr("เลือกพนักงาน")} style={{ minWidth: 260 }} value={emp} onChange={setEmp} options={(emps.data || []).map((e) => ({ value: e.id, label: `${e.displayName}${e.nickname ? ` (${e.nickname})` : ""}` }))} />
+        <Select value={year} onChange={setYear} options={[-1, 0, 1].map((k) => ({ value: dayjs().year() + k, label: String(dayjs().year() + k) }))} />
+      </Space>
+      {emp && bal.data && (
+        <>
+          {!bal.data.employee.startDate && <Alert type="warning" showIcon style={{ marginBottom: 12 }} message={tr("ยังไม่ได้ตั้งวันเริ่มงาน — ประเภทที่ต้องทำงานครบปี (พักร้อน) จะใช้ไม่ได้จนกว่าจะตั้ง หรือตั้งสิทธิ์รายคนที่นี่")} />}
+          <LeaveBalance data={bal.data} />
+          <Space wrap style={{ marginTop: 12 }}>
+            {bal.data.rows.map((r: any) => (
+              <Space key={r.leaveType.id} size={4}>
+                <Button size="small" onClick={() => setOne(r)}>{tr("ตั้ง")}{r.leaveType.name}</Button>
+                {r.source === "override" && <Button size="small" type="link" onClick={() => clear(r)}>{tr("ล้าง")}</Button>}
+              </Space>
+            ))}
+          </Space>
+        </>
+      )}
+    </>
+  );
+}
+
+// ขั้นอนุมัติการลา (H-07: ตั้งกี่ขั้นก็ได้ ค่าเริ่ม 1 ขั้น = หัวหน้า) + fallback (R15-H12) + ชั่วโมงต่อวัน/พักเที่ยง/เกณฑ์สาย
+function LeaveFlow() {
+  const api = usePif();
+  const st = useLoad<any>(() => (api.ready ? api.hr.get("/settings") : null), [api]);
+  const emps = useLoad<any[]>(() => (api.ready ? api.hr.get("/employees?status=active") : null), [api]);
+  const [form] = Form.useForm();
+  const empOpts = (emps.data || []).map((e) => ({ value: e.username, label: `${e.displayName} (${e.username})` }));
+  const save = async () => {
+    const v = await form.validateFields();
+    const body = {
+      leaveApproval: { steps: v.steps.map((x: any) => (x.who === "head" ? { kind: "head" } : { kind: "user", username: x.who })), fallback: v.fallback || null },
+      hoursPerDay: v.hoursPerDay,
+      lunch: { start: v.lunch[0].format("HH:mm"), end: v.lunch[1].format("HH:mm") },
+      lateBucketMinutes: v.lateBucketMinutes,
+    };
+    (await run(api.hr.put("/settings", body), tr("บันทึกแล้ว"))) && st.reload();
+  };
+  if (!st.data) return null;
+  const init = {
+    steps: st.data.leaveApproval.steps.map((x: any) => ({ who: x.kind === "head" ? "head" : x.username })),
+    fallback: st.data.leaveApproval.fallback,
+    hoursPerDay: st.data.hoursPerDay,
+    lunch: [dayjs(`2000-01-01T${st.data.lunch.start}`), dayjs(`2000-01-01T${st.data.lunch.end}`)],
+    lateBucketMinutes: st.data.lateBucketMinutes,
+  };
+  return (
+    <Form form={form} layout="vertical" initialValues={init} style={{ maxWidth: 520 }}>
+      <Typography.Paragraph type="secondary">{tr("ใบลาผ่านทีละขั้นตามลำดับ · ใบที่ยื่นแล้วใช้ขั้นตอนตอนที่ยื่น (แก้ตรงนี้ไม่กระทบใบเดิม)")}</Typography.Paragraph>
+      <Form.List name="steps">
+        {(fields, { add, remove }) => (
+          <>
+            {fields.map((f, i) => (
+              <Space key={f.key} align="baseline">
+                <Typography.Text>{tr("ขั้น")} {i + 1}</Typography.Text>
+                <Form.Item name={[f.name, "who"]} rules={[{ required: true }]}><Select style={{ width: 300 }} showSearch optionFilterProp="label" options={[{ value: "head", label: tr("หัวหน้า (รายคน หรือ หัวหน้าแผนก)") }, ...empOpts]} /></Form.Item>
+                {fields.length > 1 && <Button size="small" onClick={() => remove(f.name)}>{tr("ลบ")}</Button>}
+              </Space>
+            ))}
+            {fields.length < 5 && <Button size="small" style={{ marginBottom: 16 }} onClick={() => add({ who: "head" })}>{tr("เพิ่มขั้น")}</Button>}
+          </>
+        )}
+      </Form.List>
+      <Form.Item name="fallback" label={tr("ผู้อนุมัติแทน เมื่อไม่มีหัวหน้า หรือหัวหน้าลาเอง")} extra={tr("ว่าง = ผู้มีสิทธิ์จัดการการลา (HR)")}><Select allowClear showSearch optionFilterProp="label" options={empOpts} /></Form.Item>
+      <Space wrap>
+        <Form.Item name="hoursPerDay" label={tr("ชั่วโมงทำงานต่อวัน (ลารายชั่วโมง → วัน)")}><InputNumber min={1} max={24} step={0.5} /></Form.Item>
+        <Form.Item name="lunch" label={tr("พักเที่ยง (ลาครึ่งวัน)")}><TimePicker.RangePicker format="HH:mm" minuteStep={5} /></Form.Item>
+      </Space>
+      <Form.Item name="lateBucketMinutes" label={tr("รายงานแยกสาย 'ไม่เกิน / เกิน' กี่นาที")} extra={tr("ใช้ดูประกอบเบี้ยขยัน (H-08) — การหักเงินจริงอยู่ช่วงเงินเดือน")}><InputNumber min={0} max={120} /></Form.Item>
       <Button type="primary" onClick={save}>{tr("บันทึก")}</Button>
     </Form>
   );

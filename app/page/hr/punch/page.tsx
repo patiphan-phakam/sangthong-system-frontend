@@ -79,6 +79,7 @@ export default function HrPunch() {
             {t.schedule && <Typography.Text type="secondary">{tr("เวลางาน")} {t.schedule.startTime}–{t.schedule.endTime}</Typography.Text>}
             <Tag color={STATUS_COLOR[t.summary.status]}>{tr(STATUS_LABEL[t.summary.status])}</Tag>
             {t.summary.lateMinutes > 0 && <Tag color="orange">{tr("สาย")} {t.summary.lateMinutes} {tr("นาที")}</Tag>}
+            {(t.summary.leaves || []).map((x: string) => <Tag key={x} color="purple">{x}</Tag>)}
           </Space>
         </Card>
 
@@ -160,7 +161,7 @@ function History() {
           { title: tr("วันที่"), dataIndex: "date", render: (d) => dayjs(d).format("DD/MM") },
           { title: tr("เข้า"), dataIndex: "firstIn", render: hhmm },
           { title: tr("ออก"), dataIndex: "lastOut", render: hhmm },
-          { title: tr("สถานะ"), dataIndex: "status", render: (s, r: any) => <Tag color={STATUS_COLOR[s]}>{tr(STATUS_LABEL[s])}{r.lateMinutes ? ` · ${tr("สาย")} ${r.lateMinutes}′` : ""}</Tag> },
+          { title: tr("สถานะ"), dataIndex: "status", render: (s, r: any) => <Space size={4} wrap><Tag color={STATUS_COLOR[s]}>{tr(STATUS_LABEL[s])}{r.lateMinutes ? ` · ${tr("สาย")} ${r.lateMinutes}′` : ""}</Tag>{(r.leaves || []).map((x: string) => <Tag key={x} color="purple">{x}</Tag>)}</Space> },
         ]} />
       </Card>
       {!!mine.data?.length && (

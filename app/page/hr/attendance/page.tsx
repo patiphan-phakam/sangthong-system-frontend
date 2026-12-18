@@ -1,7 +1,7 @@
 "use client";
-// การลงเวลาของทุกคน (สิทธิ์ hr.attendance.view): วันนี้/วันที่เลือก, ช่วงวันที่, ส่งออก CSV, ลงแทน (hr.punch.proxy — H-03)
+// การลงเวลาของทุกคน (สิทธิ์ hr.attendance.view): วันนี้/วันที่เลือก, ช่วงวันที่ (รายวัน หรือ สรุปต่อคน: สาย/ขาด/ลา — H-08), ส่งออก CSV, ลงแทน (hr.punch.proxy — H-03)
 import { tr } from "@/app/lib/pif/i18n";
-import { Alert, Button, Card, DatePicker, Image, Modal, Select, Space, Statistic, Table, Tag, Typography } from "antd";
+import { Alert, Button, Card, DatePicker, Image, Modal, Segmented, Select, Space, Statistic, Table, Tag, Typography } from "antd";
 import dayjs, { Dayjs } from "dayjs";
 import { useEffect, useRef, useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
@@ -17,7 +17,10 @@ export default function HrAttendance() {
   const depts = useLoad<any[]>(() => (api.ready ? api.hr.get("/departments") : null), [api]);
   const q = dept ? `&departmentId=${dept}` : "";
   const day = useLoad<any>(() => (api.ready && !range ? api.hr.get(`/attendance/day?date=${date.format("YYYY-MM-DD")}${q}`) : null), [api, date, dept, range]);
-  const list = useLoad<any[]>(() => (api.ready && range ? api.hr.get(`/attendance?from=${range[0].format("YYYY-MM-DD")}&to=${range[1].format("YYYY-MM-DD")}${q}`) : null), [api, range, dept]);
+  const [view, setView] = useState<"days" | "summary">("days");
+  const rq = range ? `from=${range[0].format("YYYY-MM-DD")}&to=${range[1].format("YYYY-MM-DD")}${q}` : "";
+  const list = useLoad<any[]>(() => (api.ready && range && view === "days" ? api.hr.get(`/attendance?${rq}`) : null), [api, rq, view]);
+  const summary = useLoad<any>(() => (api.ready && range && view === "summary" ? api.hr.get(`/attendance/summary?${rq}`) : null), [api, rq, view]);
   const [proxy, setProxy] = useState(false);
   const [photo, setPhoto] = useState<string | null>(null);
 
@@ -49,6 +52,7 @@ export default function HrAttendance() {
         <Typography.Text type="secondary">{tr("หรือช่วง")}</Typography.Text>
         <DatePicker.RangePicker value={range as any} format="DD/MM/YYYY" onChange={(v) => setRange(v && v[0] && v[1] ? [v[0], v[1]] : null)} />
         <Select allowClear placeholder={tr("ทุกแผนก")} style={{ minWidth: 160 }} value={dept} onChange={setDept} options={(depts.data || []).map((d) => ({ value: d.id, label: d.name }))} />
+        {range && <Segmented value={view} onChange={(v) => setView(v as any)} options={[{ value: "days", label: tr("รายวัน") }, { value: "summary", label: tr("สรุปต่อคน") }]} />}
       </Space>
       {!range && tot && (
         <Space wrap size="large" style={{ marginBottom: 12 }}>
@@ -58,9 +62,10 @@ export default function HrAttendance() {
           <Statistic title={tr("ยังไม่มา")} value={tot.notYet} />
           <Statistic title={tr("ขาด")} value={tot.absent} valueStyle={{ color: tot.absent ? "#cf1322" : undefined }} />
           <Statistic title={tr("ไม่ได้ลงออก")} value={tot.incomplete} />
+          <Statistic title={tr("ลา")} value={tot.leave ?? 0} />
         </Space>
       )}
-      <Table
+      {range && view === "summary" ? <Summary data={summary.data} loading={summary.loading} /> : <Table
         size="small"
         rowKey={(r: any) => `${r.employee.id}:${r.date}`}
         loading={range ? list.loading : day.loading}
@@ -69,7 +74,7 @@ export default function HrAttendance() {
         columns={[
           ...(range ? [{ title: tr("วันที่"), dataIndex: "date", render: (d: string) => dayjs(d).format("DD/MM/YY") }] : []),
           { title: tr("พนักงาน"), render: (_: any, r: any) => <Space direction="vertical" size={0}><Typography.Text>{r.employee.nickname || r.employee.displayName}</Typography.Text><Typography.Text type="secondary" style={{ fontSize: 12 }}>{r.employee.department || ""}</Typography.Text></Space> },
-          { title: tr("สถานะ"), dataIndex: "status", render: (s: string, r: any) => <Space size={4}><Tag color={STATUS_COLOR[s]}>{tr(STATUS_LABEL[s])}</Tag>{r.lateMinutes > 0 && (s === "late" ? <Typography.Text type="warning">{r.lateMinutes} {tr("นาที")}</Typography.Text> : <Tag color="orange">{tr("สาย")} {r.lateMinutes} {tr("นาที")}</Tag>)}</Space> },
+          { title: tr("สถานะ"), dataIndex: "status", render: (s: string, r: any) => <Space size={4}><Tag color={STATUS_COLOR[s]}>{tr(STATUS_LABEL[s])}</Tag>{r.lateMinutes > 0 && (s === "late" ? <Typography.Text type="warning">{r.lateMinutes} {tr("นาที")}</Typography.Text> : <Tag color="orange">{tr("สาย")} {r.lateMinutes} {tr("นาที")}</Tag>)}{(r.leaves || []).map((x: string) => <Tag key={x} color="purple">{x}</Tag>)}</Space> },
           { title: tr("เข้า"), dataIndex: "firstIn", render: hhmm },
           { title: tr("ออก"), dataIndex: "lastOut", render: hhmm },
           { title: tr("พัก (นาที)"), dataIndex: "breakMinutes", render: (v: number) => v || "" },
@@ -86,10 +91,29 @@ export default function HrAttendance() {
             ),
           },
         ]}
-      />
+      />}
       <Modal open={!!photo} footer={null} onCancel={() => setPhoto(null)} title={tr("รูปตอนลงเวลา")}>{photo && <Image src={photo} alt="punch" preview={false} />}</Modal>
-      <ProxyModal open={proxy} onClose={() => setProxy(false)} onDone={() => (range ? list.reload() : day.reload())} />
+      <ProxyModal open={proxy} onClose={() => setProxy(false)} onDone={() => (range ? (view === "days" ? list.reload() : summary.reload()) : day.reload())} />
     </PageCard>
+  );
+}
+
+// สรุปต่อคนในช่วง — สายแยก "ไม่เกิน N นาที" / "เกิน" (ค่าตั้ง) ไว้คิดเบี้ยขยันช่วงเงินเดือน · วันลานับเฉพาะใบที่อนุมัติ
+function Summary({ data, loading }: { data?: any; loading: boolean }) {
+  const b = data?.lateBucketMinutes ?? 5;
+  return (
+    <Table size="small" rowKey={(r: any) => r.employee.id} loading={loading} dataSource={data?.rows || []} pagination={{ pageSize: 50 }} columns={[
+      { title: tr("พนักงาน"), render: (_: any, r: any) => <Space direction="vertical" size={0}><span>{r.employee.nickname || r.employee.displayName}</span><Typography.Text type="secondary" style={{ fontSize: 12 }}>{r.employee.department || ""}</Typography.Text></Space> },
+      { title: tr("วันทำงาน"), dataIndex: "workdays" },
+      { title: tr("มา"), dataIndex: "present" },
+      { title: tr("สาย (ครั้ง)"), dataIndex: "late", render: (v: number) => (v ? <Typography.Text type="warning">{v}</Typography.Text> : "") },
+      { title: `${tr("สายไม่เกิน")} ${b} ${tr("นาที")}`, dataIndex: "lateWithin", render: (v: number) => v || "" },
+      { title: `${tr("สายเกิน")} ${b} ${tr("นาที")}`, dataIndex: "lateOver", render: (v: number) => (v ? <Typography.Text type="danger">{v}</Typography.Text> : "") },
+      { title: tr("สายรวม (นาที)"), dataIndex: "lateMinutes", render: (v: number) => v || "" },
+      { title: tr("ขาด"), dataIndex: "absent", render: (v: number) => (v ? <Typography.Text type="danger">{v}</Typography.Text> : "") },
+      { title: tr("ไม่ได้ลงออก"), dataIndex: "incomplete", render: (v: number) => v || "" },
+      { title: tr("ลา (วัน)"), render: (_: any, r: any) => <Space wrap size={4}>{Object.entries(r.leaveByType).map(([k, v]) => <Tag key={k} color="purple">{k} {String(v)}</Tag>)}{r.pendingLeaves > 0 && <Tag color="magenta">{tr("รออนุมัติ")} {r.pendingLeaves} {tr("ใบ")}</Tag>}</Space> },
+    ]} />
   );
 }
 

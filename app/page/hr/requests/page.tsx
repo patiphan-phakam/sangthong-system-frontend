@@ -1,13 +1,15 @@
 "use client";
-// อนุมัติ: มือถือที่ใช้ลงเวลา (hr.device.approve — 1 คน 1 เครื่อง) และคำขอแก้เวลา (hr.correction.approve — H-03)
+// อนุมัติ: ใบลา (H-07 — คิวของฉัน / ผู้จัดการการลาเห็นทุกใบ + ลาแทน + ยกเลิกใบอนุมัติแล้ว), มือถือที่ใช้ลงเวลา (hr.device.approve — 1 คน 1 เครื่อง),
+// คำขอแก้เวลา (hr.correction.approve — H-03), ใบเตือน (hr.warning — H-18)
 import { tr } from "@/app/lib/pif/i18n";
-import { Button, Input, Modal, Segmented, Space, Table, Tabs, Tag, Typography } from "antd";
+import { Button, DatePicker, Form, Input, Modal, Segmented, Select, Space, Table, Tabs, Tag, Typography } from "antd";
 import dayjs from "dayjs";
 import { useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { hhmm, KIND_LABEL } from "@/app/lib/pif/hr-ui";
+import { LeaveApprovals, LeaveForm, LeaveTable } from "@/app/lib/pif/leave-ui";
 
 const ST: Record<string, [string, string]> = { pending: ["รอ", "gold"], active: ["ใช้อยู่", "green"], approved: ["อนุมัติ", "green"], rejected: ["ไม่อนุมัติ", "red"], revoked: ["ยกเลิก", "default"], cancelled: ["ผู้ขอยกเลิก", "default"] };
 const tag = (s: string) => <Tag color={ST[s]?.[1]}>{tr(ST[s]?.[0] || s)}</Tag>;
@@ -27,10 +29,13 @@ const askReason = (title: string) =>
 export default function HrRequests() {
   const { can } = usePerms("hr");
   return (
-    <PageCard title={tr("อนุมัติมือถือ / คำขอแก้เวลา")}>
+    <PageCard title={tr("อนุมัติ / ใบลา / ใบเตือน")}>
       <Tabs items={[
+        { key: "l", label: tr("ใบลารออนุมัติ"), children: <LeaveApprovals /> },
+        ...(can("hr.leave.manage", "hr.attendance.view") ? [{ key: "la", label: tr("ใบลาทั้งหมด"), children: <AllLeaves canManage={can("hr.leave.manage")} /> }] : []),
         ...(can("hr.correction.approve") ? [{ key: "c", label: tr("คำขอแก้เวลา"), children: <Corrections /> }] : []),
         ...(can("hr.device.approve") ? [{ key: "d", label: tr("มือถือลงเวลา"), children: <Devices /> }] : []),
+        ...(can("hr.warning") ? [{ key: "w", label: tr("ใบเตือน"), children: <Warnings /> }] : []),
       ]} />
     </PageCard>
   );
@@ -79,6 +84,75 @@ function Devices() {
         { title: tr("สถานะ"), render: (_, d: any) => <Space direction="vertical" size={0}>{tag(d.status)}{d.decidedBy && <Typography.Text type="secondary" style={{ fontSize: 12 }}>{d.decidedBy}{d.reason ? `: ${d.reason}` : ""}</Typography.Text>}</Space> },
         { render: (_, d: any) => <Space>{d.status === "pending" && <Button type="primary" size="small" onClick={() => approve(d.id)}>{tr("อนุมัติ")}</Button>}{["pending", "active"].includes(d.status) && <Button danger size="small" onClick={() => reject(d)}>{tr(d.status === "active" ? "ยกเลิกเครื่อง" : "ไม่อนุมัติ")}</Button>}</Space> },
       ]} />
+    </>
+  );
+}
+
+// ใบลาทุกคนตามช่วงวันที่ (ปฏิทินว่าใครลาวันไหน) · ผู้จัดการการลา: ยื่นลาแทน / ยกเลิกใบที่อนุมัติแล้ว
+function AllLeaves({ canManage }: { canManage: boolean }) {
+  const api = usePif();
+  const [range, setRange] = useState<[dayjs.Dayjs, dayjs.Dayjs]>([dayjs().startOf("month"), dayjs().endOf("month")]);
+  const [status, setStatus] = useState("all");
+  const [open, setOpen] = useState(false);
+  const l = useLoad<any[]>(() => (api.ready ? api.hr.get(`/leaves?scope=all&status=${status}&from=${range[0].format("YYYY-MM-DD")}&to=${range[1].format("YYYY-MM-DD")}`) : null), [api, range, status]);
+  const emps = useLoad<any[]>(() => (api.ready && canManage ? api.hr.get("/employees?status=active") : null), [api, canManage]);
+  return (
+    <>
+      <Space wrap style={{ marginBottom: 12 }}>
+        <DatePicker.RangePicker value={range} format="DD/MM/YYYY" allowClear={false} onChange={(v) => v && v[0] && v[1] && setRange([v[0], v[1]])} />
+        <Segmented value={status} onChange={(v) => setStatus(String(v))} options={[{ value: "all", label: tr("ทั้งหมด") }, { value: "pending", label: tr("รออนุมัติ") }, { value: "approved", label: tr("อนุมัติ") }, { value: "cancelled", label: tr("ยกเลิก") }, { value: "rejected", label: tr("ไม่อนุมัติ") }]} />
+        {canManage && <Button onClick={() => setOpen(true)}>{tr("ยื่นลาแทนพนักงาน")}</Button>}
+      </Space>
+      <LeaveTable rows={l.data || []} loading={l.loading} mode="all" canManage={canManage} onChanged={l.reload} />
+      {canManage && <LeaveForm open={open} onClose={() => setOpen(false)} onDone={l.reload} employees={emps.data || []} />}
+    </>
+  );
+}
+
+const WARN: Record<string, string> = { verbal: "ตักเตือนด้วยวาจา", written: "หนังสือเตือน", final: "เตือนครั้งสุดท้าย" };
+
+// ใบเตือน (H-18): ออก / ยกเลิกพร้อมเหตุผล — แก้ไม่ได้ (ใช้หักโบนัสช่วงที่ 3)
+function Warnings() {
+  const api = usePif();
+  const [year, setYear] = useState(dayjs().year());
+  const l = useLoad<any[]>(() => (api.ready ? api.hr.get(`/warnings?year=${year}`) : null), [api, year]);
+  const emps = useLoad<any[]>(() => (api.ready ? api.hr.get("/employees?status=active") : null), [api]);
+  const [open, setOpen] = useState(false);
+  const [form] = Form.useForm();
+  const create = async () => {
+    const v = await form.validateFields();
+    if (await run(api.hr.post("/warnings", { ...v, date: v.date.format("YYYY-MM-DD") }), tr("ออกใบเตือนแล้ว"))) { setOpen(false); l.reload(); }
+  };
+  const voidIt = async (id: string) => {
+    const reason = await askReason(tr("ยกเลิกใบเตือน"));
+    if (reason && (await run(api.hr.post(`/warnings/${id}/void`, { reason }), tr("ยกเลิกแล้ว")))) l.reload();
+  };
+  return (
+    <>
+      <Space wrap style={{ marginBottom: 12 }}>
+        <Select value={year} onChange={setYear} options={[0, 1, 2].map((k) => ({ value: dayjs().year() - k, label: String(dayjs().year() - k) }))} />
+        <Button type="primary" onClick={() => setOpen(true)}>{tr("ออกใบเตือน")}</Button>
+      </Space>
+      <Table size="small" rowKey="id" loading={l.loading} dataSource={l.data || []} columns={[
+        { title: tr("วันที่"), dataIndex: "date", render: (d: string) => dayjs(d).format("DD/MM/YYYY") },
+        { title: tr("พนักงาน"), render: (_, w: any) => w.employee.nickname || w.employee.displayName },
+        { title: tr("ระดับ"), dataIndex: "level", render: (v: string) => tr(WARN[v] || v) },
+        { title: tr("เรื่อง"), dataIndex: "subject" },
+        { title: tr("รายละเอียด"), dataIndex: "detail" },
+        { title: tr("ออกโดย"), dataIndex: "issuedBy" },
+        { render: (_, w: any) => (w.voidedAt ? <Tag>{tr("ยกเลิกแล้ว")} ({w.voidedBy}): {w.voidReason}</Tag> : <Button size="small" danger onClick={() => voidIt(w.id)}>{tr("ยกเลิก")}</Button>) },
+      ]} />
+      <Modal open={open} title={tr("ออกใบเตือน")} onCancel={() => setOpen(false)} onOk={create} destroyOnClose>
+        <Form form={form} layout="vertical" preserve={false} initialValues={{ date: dayjs(), level: "verbal" }}>
+          <Form.Item name="employeeId" label={tr("พนักงาน")} rules={[{ required: true }]}><Select showSearch optionFilterProp="label" options={(emps.data || []).map((e) => ({ value: e.id, label: `${e.displayName}${e.nickname ? ` (${e.nickname})` : ""}` }))} /></Form.Item>
+          <Space wrap>
+            <Form.Item name="date" label={tr("วันที่")} rules={[{ required: true }]}><DatePicker format="DD/MM/YYYY" /></Form.Item>
+            <Form.Item name="level" label={tr("ระดับ")}><Select style={{ width: 180 }} options={Object.entries(WARN).map(([value, label]) => ({ value, label: tr(label) }))} /></Form.Item>
+          </Space>
+          <Form.Item name="subject" label={tr("เรื่อง")} rules={[{ required: true, whitespace: true }]}><Input maxLength={200} /></Form.Item>
+          <Form.Item name="detail" label={tr("รายละเอียด")}><Input.TextArea rows={3} maxLength={2000} /></Form.Item>
+        </Form>
+      </Modal>
     </>
   );
 }
