@@ -766,7 +766,7 @@ export default function PosPage() {
                     <AutoComplete style={{ width: "100%" }} filterOption={false} options={custOpts} onSearch={searchCustomer} onSelect={(_: any, o: any) => { setCustomer({ id: o.c.id, code: o.c.code, name: o.c.displayName }); setCustOpts([]); backToSearch(); }}>
                       <Input ref={custRef} placeholder={tr("ลูกค้าทั่วไป — ค้นชื่อ / เบอร์ / รหัส")} allowClear />
                     </AutoComplete>
-                    <Tooltip title={withKey(tr("สมัครสมาชิก"), "member.new")}><Button icon={<UserAddOutlined />} onClick={() => setSignupOpen(true)} /></Tooltip>
+                    <Tooltip title={withKey(tr("เพิ่มลูกค้า / สมัครสมาชิก"), "member.new")}><Button icon={<UserAddOutlined />} onClick={() => setSignupOpen(true)} /></Tooltip>
                   </Space.Compact>
                 )}
               </Form.Item>
