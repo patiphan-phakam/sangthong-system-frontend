@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useLoad, usePif } from "@/app/lib/pif/api";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { LeaveBalance, LeaveForm, LeaveTable } from "@/app/lib/pif/leave-ui";
+import { HolidayList } from "@/app/lib/pif/holiday-ui";
 
 const WARN: Record<string, string> = { verbal: "ตักเตือนด้วยวาจา", written: "หนังสือเตือน", final: "เตือนครั้งสุดท้าย" };
 
@@ -33,6 +34,9 @@ export default function MyLeave() {
       )}
       <Card size="small" title={`${tr("วันลาปี")} ${year}`} style={{ marginBottom: 16 }}>
         <LeaveBalance data={bal.data} />
+      </Card>
+      <Card size="small" title={`${tr("วันหยุดบริษัทปี")} ${year}`} style={{ marginBottom: 16 }}>
+        <HolidayList year={year} />
       </Card>
       <Card size="small" title={tr("ใบลาของฉัน")} extra={<Select size="small" value={status} onChange={setStatus} style={{ width: 130 }} options={[{ value: "all", label: tr("ทั้งหมด") }, { value: "pending", label: tr("รออนุมัติ") }, { value: "approved", label: tr("อนุมัติ") }]} />} style={{ marginBottom: 16 }}>
         <LeaveTable rows={mine.data || []} loading={mine.loading} mode="mine" onChanged={reload} />

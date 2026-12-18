@@ -54,6 +54,7 @@ export default function HrAttendance() {
         <Select allowClear placeholder={tr("ทุกแผนก")} style={{ minWidth: 160 }} value={dept} onChange={setDept} options={(depts.data || []).map((d) => ({ value: d.id, label: d.name }))} />
         {range && <Segmented value={view} onChange={(v) => setView(v as any)} options={[{ value: "days", label: tr("รายวัน") }, { value: "summary", label: tr("สรุปต่อคน") }]} />}
       </Space>
+      {!range && day.data?.holiday && <Alert style={{ marginBottom: 12 }} type="info" showIcon message={`${tr("วันหยุดบริษัท")}: ${day.data.holiday}`} />}
       {!range && tot && (
         <Space wrap size="large" style={{ marginBottom: 12 }}>
           <Statistic title={tr("พนักงาน")} value={tot.employees} />
@@ -105,6 +106,7 @@ function Summary({ data, loading }: { data?: any; loading: boolean }) {
     <Table size="small" rowKey={(r: any) => r.employee.id} loading={loading} dataSource={data?.rows || []} pagination={{ pageSize: 50 }} columns={[
       { title: tr("พนักงาน"), render: (_: any, r: any) => <Space direction="vertical" size={0}><span>{r.employee.nickname || r.employee.displayName}</span><Typography.Text type="secondary" style={{ fontSize: 12 }}>{r.employee.department || ""}</Typography.Text></Space> },
       { title: tr("วันทำงาน"), dataIndex: "workdays" },
+      { title: tr("วันหยุดบริษัท"), dataIndex: "holidays", render: (v: number, r: any) => (v ? `${v}${r.holidayWorked ? ` (${tr("มาทำ")} ${r.holidayWorked})` : ""}` : "") },
       { title: tr("มา"), dataIndex: "present" },
       { title: tr("สาย (ครั้ง)"), dataIndex: "late", render: (v: number) => (v ? <Typography.Text type="warning">{v}</Typography.Text> : "") },
       { title: `${tr("สายไม่เกิน")} ${b} ${tr("นาที")}`, dataIndex: "lateWithin", render: (v: number) => v || "" },
