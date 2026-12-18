@@ -9,6 +9,7 @@ import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { getPosition } from "@/app/lib/pif/hr-ui";
 import { fmtDays, LeaveBalance, UNIT } from "@/app/lib/pif/leave-ui";
+import { HolidaysAdmin } from "@/app/lib/pif/holiday-ui";
 
 const DAYS = [["1", "จ."], ["2", "อ."], ["3", "พ."], ["4", "พฤ."], ["5", "ศ."], ["6", "ส."], ["7", "อา."]];
 
@@ -23,6 +24,7 @@ export default function HrSettings() {
         { key: "s", label: tr("เวลางาน"), children: <Schedules /> },
         { key: "w", label: tr("จุดลงเวลา"), children: <Sites /> },
         { key: "g", label: tr("ค่าทั่วไป"), children: <General /> },
+        ...(can("hr.holiday") ? [{ key: "h", label: tr("วันหยุดบริษัท"), children: <HolidaysAdmin /> }] : []),
         ...(can("hr.leave.manage") ? [
           { key: "lt", label: tr("ประเภทการลา"), children: <LeaveTypes /> },
           { key: "le", label: tr("สิทธิ์วันลารายคน"), children: <Entitlements /> },
