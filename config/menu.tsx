@@ -31,6 +31,7 @@ import {
   UserOutlined,
   IdcardOutlined,
   UserAddOutlined,
+  CalendarOutlined,
 } from "@ant-design/icons";
 import { MenuProps } from "antd";
 import { signOut } from "next-auth/react";
@@ -452,8 +453,9 @@ export const MenuSider = [
     roles: [ANY_MODULE],
     children: [
       { key: `hr/punch`, icon: <FieldTimeOutlined />, label: tr("ลงเวลา (ของฉัน)"), roles: [ANY_MODULE] },
+      { key: `hr/leave`, icon: <CalendarOutlined />, label: tr("ลา (ของฉัน)"), roles: [ANY_MODULE] },
       { key: `hr/attendance`, icon: <TeamOutlined />, label: tr("การลงเวลาวันนี้ / ย้อนหลัง"), roles: [groupRolesConfig.hr, groupRolesConfig.hrAttendance, groupRolesConfig.admin] },
-      { key: `hr/requests`, icon: <AuditOutlined />, label: tr("อนุมัติมือถือ / แก้เวลา"), roles: [groupRolesConfig.hr, groupRolesConfig.hrRequests, groupRolesConfig.admin] },
+      { key: `hr/requests`, icon: <AuditOutlined />, label: tr("อนุมัติ / ใบลา / ใบเตือน"), roles: [groupRolesConfig.hr, groupRolesConfig.hrRequests, groupRolesConfig.admin] },
       { key: `hr/settings`, icon: <ControlOutlined />, label: tr("ตั้งค่า HR / พนักงาน"), roles: [groupRolesConfig.hr, groupRolesConfig.hrSetting, groupRolesConfig.admin] },
     ],
   },
