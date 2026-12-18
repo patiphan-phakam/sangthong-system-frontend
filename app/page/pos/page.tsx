@@ -254,7 +254,7 @@ export default function PosPage() {
           product: p,
           label: (
             <div>
-              <b>{p.nameTh}</b> <Typography.Text type="secondary">{p.code}</Typography.Text>
+              <b>{p.nameTh}</b> <Typography.Text type="secondary">{p.code}</Typography.Text>{p.shelfLocation && <Tag color="blue" style={{ marginLeft: 6 }}>📍 {p.shelfLocation.name}</Tag>}
               <div style={{ fontSize: 12, color: "#888" }}>{unitsOf(p.units).map((u) => u.name).join(" · ")}</div>
             </div>
           ),
@@ -826,7 +826,7 @@ export default function PosPage() {
         ) : (
           <List dataSource={picking?.list || []} renderItem={(p: any, i: number) => (
             <List.Item actions={[<Button key="a" autoFocus={i === 0} icon={<PlusOutlined />} onClick={() => pickProduct(p, picking.qty)}>{tr("เลือก")}</Button>]}>
-              <List.Item.Meta title={<span>{i < 9 && <Tag>{i + 1}</Tag>}{p.nameTh}</span>} description={`${p.code} · ${unitsOf(p.units).map((u) => u.name).join(" · ")}`} />
+              <List.Item.Meta title={<span>{i < 9 && <Tag>{i + 1}</Tag>}{p.nameTh}{p.shelfLocation && <Tag color="blue" style={{ marginLeft: 6 }}>📍 {p.shelfLocation.name}</Tag>}</span>} description={`${p.code} · ${unitsOf(p.units).map((u) => u.name).join(" · ")}`} />
             </List.Item>
           )} />
         )}
