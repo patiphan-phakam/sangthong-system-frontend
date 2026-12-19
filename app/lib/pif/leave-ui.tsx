@@ -152,8 +152,14 @@ export function LeaveBalance({ data }: { data?: any }) {
   const notYet = (r: any) => !!r.eligibleFrom && (r.eligibleFrom === "unknown" || r.eligibleFrom > dayjs().format("YYYY-MM-DD"));
   return (
     <Table size="small" rowKey={(r: any) => r.leaveType.id} pagination={false} dataSource={data.rows} columns={[
-      { title: tr("ประเภท"), render: (_: any, r: any) => r.leaveType.name },
-      { title: tr("สิทธิ์ปีนี้"), render: (_: any, r: any) => (notYet(r) ? <Typography.Text type="secondary">{tr("ใช้ได้ตั้งแต่")} {r.eligibleFrom === "unknown" ? tr("(ยังไม่ได้ตั้งวันเริ่มงาน)") : dayjs(r.eligibleFrom).format("DD/MM/YYYY")}</Typography.Text> : r.allowance === null ? <Typography.Text type="secondary">{tr("ไม่จำกัด")}</Typography.Text> : <span>{fmtDays(r.allowance)}{r.source === "override" && <Tag style={{ marginLeft: 4 }}>{tr("ตั้งรายคน")}</Tag>}</span>) },
+      { title: tr("ประเภท"), render: (_: any, r: any) => (
+        <span>
+          {r.leaveType.name}
+          {r.period?.basis === "anniversary" && <Typography.Text type="secondary" style={{ display: "block", fontSize: 12 }}>{tr("รอบ")} {dayjs(r.period.from).format("DD/MM/YYYY")}–{dayjs(r.period.to).format("DD/MM/YYYY")}</Typography.Text>}
+          {r.leaveType.paidDaysPerYear !== null && r.leaveType.paidDaysPerYear !== undefined && <Typography.Text type="secondary" style={{ display: "block", fontSize: 12 }}>{tr("ได้ค่าจ้าง")} {fmtDays(r.leaveType.paidDaysPerYear)}</Typography.Text>}
+        </span>
+      ) },
+      { title: tr("สิทธิ์"), render: (_: any, r: any) => (notYet(r) ? <Typography.Text type="secondary">{tr("ใช้ได้ตั้งแต่")} {r.eligibleFrom === "unknown" ? tr("(ยังไม่ได้ตั้งวันเริ่มงาน)") : dayjs(r.eligibleFrom).format("DD/MM/YYYY")}</Typography.Text> : r.allowance === null ? <Typography.Text type="secondary">{tr("ไม่จำกัด")}</Typography.Text> : <span>{fmtDays(r.allowance)}{r.source === "override" && <Tag style={{ marginLeft: 4 }}>{tr("ตั้งรายคน")}</Tag>}</span>) },
       { title: tr("ใช้แล้ว"), dataIndex: "used", render: fmtDays },
       { title: tr("รออนุมัติ"), dataIndex: "pending", render: (v: number) => (v ? fmtDays(v) : "") },
       { title: tr("คงเหลือ"), dataIndex: "remaining", render: (v: number | null, r: any) => (v === null || notYet(r) ? "" : <Typography.Text strong>{fmtDays(v)}</Typography.Text>) },

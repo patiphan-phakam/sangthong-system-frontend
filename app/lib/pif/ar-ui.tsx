@@ -12,6 +12,8 @@ import { Attachments, ProofPicker, uploadAttachments } from "@/app/lib/pif/finan
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
+// ผู้ยืนยันของเงินสดหน้าร้าน (ตัดทันที) ส่งมาเป็นค่าระบบ
+export const confirmerLabel = (v?: string | null) => (v === "auto:cash_counter" ? tr("ออกทันที (เงินสดหน้าร้าน)") : v || "");
 export const AR_METHOD: Record<string, string> = { cash_driver: tr("เงินสดคนขับ"), transfer: tr("โอน + สลิป"), cheque: tr("เช็ค"), cash_counter: tr("เงินสดหน้าร้าน") };
 export const RECEIPT_STATUS: Record<string, { label: string; color: string }> = {
   recorded: { label: tr("รอยืนยัน"), color: "gold" },
@@ -76,14 +78,15 @@ export function ReceiveModal({ open, customerCode, customerName, invoices, onClo
     if (r && files.length && PROOF_OF[v.method]) await uploadAttachments(api, "ar_receipt", r.id, PROOF_OF[v.method]!, files);
     setBusy(false);
     if (r) {
-      message.success(tr("บันทึก {0} แล้ว — รอผู้ยืนยันเงินเข้า", r.draftNo));
+      if (r.status === "confirmed") message.success(tr("ออกใบเสร็จ {0} แล้ว — ตัดหนี้ทันที (เงินสดหน้าร้าน)", r.no));
+      else message.success(tr("บันทึก {0} แล้ว — รอผู้ยืนยันเงินเข้า", r.draftNo));
       if (r.overlap?.length) message.warning(tr("มีรายการอื่นที่รอยืนยันและตัดบิลเดียวกัน: {0}", r.overlap.join(", ")), 8);
       onDone();
     }
   };
   return (
     <Modal title={tr("รับเงิน — {0}", customerName || customerCode || "")} open={open} onCancel={onClose} onOk={submit} okText={tr("บันทึกรับเงิน")} confirmLoading={busy} width={860} zIndex={1100} destroyOnClose>
-      <Alert type="info" showIcon style={{ marginBottom: 12 }} message={tr("บันทึกแล้วหนี้ยังไม่ถูกตัด จนกว่าผู้ยืนยันเงินเข้า (คนละคนกับผู้บันทึก) กดยืนยัน")} />
+      <Alert type="info" showIcon style={{ marginBottom: 12 }} message={tr("เงินสดหน้าร้าน = ออกใบเสร็จและตัดหนี้ทันที · ช่องทางอื่นหนี้ยังไม่ถูกตัด จนกว่าผู้ยืนยันเงินเข้า (คนละคนกับผู้บันทึก) กดยืนยัน")} />
       <Form form={form} layout="vertical">
         <Space wrap align="start">
           <Form.Item name="method" label={tr("ช่องทาง")} rules={[{ required: true }]}>
@@ -150,7 +153,7 @@ export function ReceiptModal({ id, onClose, onChange }: { id?: string; onClose: 
             <Descriptions.Item label={tr("อ้างอิง")}>{x.ref || "-"}</Descriptions.Item>
             {x.method === "cheque" && <Descriptions.Item label={tr("เช็ค")} span={2}>{x.chequeBank} · {x.chequeNo} · {day(x.chequeDate)}</Descriptions.Item>}
             <Descriptions.Item label={tr("บันทึกโดย")}>{x.recordedBy} · {dateTime(x.recordedAt)}</Descriptions.Item>
-            <Descriptions.Item label={tr("ยืนยัน/ตัดสินโดย")}>{x.confirmedBy ? `${x.confirmedBy} · ${dateTime(x.confirmedAt)}` : x.status === "rejected" ? dateTime(x.confirmedAt) : "-"}</Descriptions.Item>
+            <Descriptions.Item label={tr("ยืนยัน/ตัดสินโดย")}>{x.confirmedBy ? `${confirmerLabel(x.confirmedBy)} · ${dateTime(x.confirmedAt)}` : x.status === "rejected" ? dateTime(x.confirmedAt) : "-"}</Descriptions.Item>
             {x.rejectReason && <Descriptions.Item label={tr("เหตุที่ไม่ผ่าน")} span={2}>{x.rejectReason}</Descriptions.Item>}
             {x.voidReason && <Descriptions.Item label={tr("เหตุที่ยกเลิก")} span={2}>{x.voidReason}{x.voidedBy ? ` (${x.voidedBy} · ${dateTime(x.voidedAt)})` : ""}</Descriptions.Item>}
             {x.note && <Descriptions.Item label={tr("หมายเหตุ")} span={2}>{x.note}</Descriptions.Item>}
