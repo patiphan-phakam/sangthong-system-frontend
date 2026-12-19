@@ -14,6 +14,7 @@ import {
   CarOutlined,
   DatabaseOutlined,
   DollarOutlined,
+  WalletOutlined,
   EnvironmentOutlined,
   InboxOutlined,
   RollbackOutlined,
@@ -153,6 +154,10 @@ export const groupRolesConfig = {
   financePayable: "fn-p",
   financeCredit: "fn-c",
   financeBudget: "fn-b",
+  // ลูกหนี้ (service finance /ar) — ต้องเพิ่ม module ใน core ก่อนให้ผู้ใช้ที่ไม่ใช่ admin เห็นเมนู
+  ar: "ar",
+  arReceipt: "ar-r",
+  arOpening: "ar-o",
   // ข้อมูลหลัก (service master-data) — สินค้า หน่วย บาร์โค้ด ราคา
   master: "md",
   masterProduct: "md-p",
@@ -447,6 +452,18 @@ export const MenuSider = [
     ],
   },
   {
+    key: `ar`,
+    icon: <WalletOutlined />,
+    label: tr("ลูกหนี้"),
+    // ผู้ที่มี module การเงิน (fn) เห็นด้วย — API ตรวจสิทธิ์ลูกหนี้ (ar.*) เองทุกครั้ง
+    roles: [groupRolesConfig.ar, groupRolesConfig.arReceipt, groupRolesConfig.arOpening, groupRolesConfig.finance, groupRolesConfig.admin],
+    children: [
+      { key: `ar/customers`, icon: <TeamOutlined />, label: tr("ลูกหนี้ต่อร้าน / รับเงิน"), roles: [groupRolesConfig.ar, groupRolesConfig.finance, groupRolesConfig.admin] },
+      { key: `ar/receipts`, icon: <DollarOutlined />, label: tr("รับเงิน / ยืนยันเงินเข้า"), roles: [groupRolesConfig.ar, groupRolesConfig.arReceipt, groupRolesConfig.finance, groupRolesConfig.admin] },
+      { key: `ar/opening`, icon: <FileTextOutlined />, label: tr("ยอดยกมา (MemberSoft)"), roles: [groupRolesConfig.arOpening, groupRolesConfig.finance, groupRolesConfig.admin] },
+    ],
+  },
+  {
     key: `hr`,
     icon: <FieldTimeOutlined />,
     label: tr("HR / ลงเวลา"),
@@ -545,7 +562,7 @@ export const menuSider = (user: any) => {
   }
 
   // กลุ่มจัดซื้อ/คลัง/การเงิน กรองเมนูย่อยตาม module ด้วย (เมนูเดิมของระบบคงพฤติกรรมเดิม)
-  const filterChildren = ["purchasing", "inventory", "finance", "returns", "fleet", "hr"];
+  const filterChildren = ["purchasing", "inventory", "finance", "ar", "returns", "fleet", "hr"];
   const allowed = (roles: string[]) => roles.includes(ANY_MODULE) || roles.some((role) => user.module?.includes(role));
   return mapMenu
     .filter((item) => {
