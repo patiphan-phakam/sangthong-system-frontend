@@ -7,7 +7,7 @@ import { useSession } from "next-auth/react";
 import { useEffect } from "react";
 import { useLoad, usePif } from "@/app/lib/pif/api";
 import { dateTime, day, money } from "@/app/lib/pif/labels";
-import { AR_METHOD } from "@/app/lib/pif/ar-ui";
+import { AR_METHOD, confirmerLabel } from "@/app/lib/pif/ar-ui";
 
 export default function ArReceiptPrint() {
   const { id } = useParams() as { id: string };
@@ -56,7 +56,7 @@ export default function ArReceiptPrint() {
       <div className="small">{tr("เอกสารนี้ไม่ใช่ใบกำกับภาษี")}</div>
       <div className="sign">
         <div>............................................<br />{tr("ผู้รับเงิน")} ({r.recordedBy})</div>
-        <div>............................................<br />{tr("ผู้ตรวจรับเงิน")} ({r.confirmedBy})</div>
+        <div>............................................<br />{tr("ผู้ตรวจรับเงิน")} ({confirmerLabel(r.confirmedBy)})</div>
       </div>
     </div>
   );

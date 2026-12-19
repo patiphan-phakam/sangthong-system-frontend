@@ -8,7 +8,7 @@ import { useState } from "react";
 import { useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, day, money } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
-import { AR_METHOD, AR_SOURCE, INVOICE_STATUS, RECEIPT_STATUS, ReceiptModal, ReceiveModal } from "@/app/lib/pif/ar-ui";
+import { AR_METHOD, confirmerLabel, AR_SOURCE, INVOICE_STATUS, RECEIPT_STATUS, ReceiptModal, ReceiveModal } from "@/app/lib/pif/ar-ui";
 
 const red = (v: number) => (v > 0 ? "#cf1322" : undefined);
 
@@ -114,7 +114,7 @@ export default function ArCustomersPage() {
                         { title: tr("ยอด"), dataIndex: "amount", align: "right", render: money },
                         { title: tr("ตัดบิล"), render: (_, r: any) => r.allocations.filter((a: any) => Number(a.amount) > 0).map((a: any) => a.invoice?.docNo).join(", ") || "-" },
                         { title: tr("สถานะ"), dataIndex: "status", render: (v) => <Tag color={RECEIPT_STATUS[v]?.color}>{RECEIPT_STATUS[v]?.label}</Tag> },
-                        { title: tr("บันทึก / ยืนยัน"), render: (_, r: any) => `${r.recordedBy}${r.confirmedBy ? ` / ${r.confirmedBy}` : ""}` },
+                        { title: tr("บันทึก / ยืนยัน"), render: (_, r: any) => `${r.recordedBy}${r.confirmedBy ? ` / ${confirmerLabel(r.confirmedBy)}` : ""}` },
                       ]}
                     />
                   ),

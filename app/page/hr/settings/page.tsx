@@ -286,17 +286,20 @@ function LeaveTypes() {
   const [form] = Form.useForm();
   const save = async () => {
     const v = await form.validateFields();
-    const body = { ...v, daysPerYear: v.daysPerYear === null || v.daysPerYear === undefined ? null : v.daysPerYear };
+    const nul = (x: any) => (x === null || x === undefined ? null : x);
+    const body = { ...v, daysPerYear: nul(v.daysPerYear), paidDaysPerYear: nul(v.paidDaysPerYear) };
     if (edit.id) delete body.code;
     if (await run(edit.id ? api.hr.patch(`/leave-types/${edit.id}`, body) : api.hr.post("/leave-types", body), tr("บันทึกแล้ว"))) { setEdit(null); l.reload(); }
   };
   return (
     <>
-      <Button style={{ marginBottom: 12 }} onClick={() => setEdit({ units: ["full", "half", "hour"], paid: true, requireYears: 0, advanceDays: 0, backdateDays: 30, deductBonus: true, active: true, sort: 10 })}>{tr("เพิ่มประเภทการลา")}</Button>
-      <Table size="small" rowKey="id" loading={l.loading} dataSource={l.data || []} pagination={false} onRow={(r) => ({ onClick: () => setEdit({ ...r, daysPerYear: r.daysPerYear === null ? null : Number(r.daysPerYear) }), style: { cursor: "pointer" } })} columns={[
+      <Button style={{ marginBottom: 12 }} onClick={() => setEdit({ units: ["full", "half", "hour"], paid: true, yearBasis: "calendar", requireYears: 0, advanceDays: 0, backdateDays: 30, deductBonus: true, active: true, sort: 10 })}>{tr("เพิ่มประเภทการลา")}</Button>
+      <Table size="small" rowKey="id" loading={l.loading} dataSource={l.data || []} pagination={false} onRow={(r) => ({ onClick: () => setEdit({ ...r, daysPerYear: r.daysPerYear === null ? null : Number(r.daysPerYear), paidDaysPerYear: r.paidDaysPerYear === null ? null : Number(r.paidDaysPerYear) }), style: { cursor: "pointer" } })} columns={[
         { title: tr("ชื่อ"), dataIndex: "name", render: (v, t: any) => <Space>{v}{!t.active && <Tag>{tr("ปิดใช้")}</Tag>}</Space> },
         { title: tr("ลาแบบ"), dataIndex: "units", render: (u: string[]) => u.map((x) => tr(UNIT[x])).join(" / ") },
         { title: tr("วัน/ปี"), dataIndex: "daysPerYear", render: (v) => (v === null ? <Typography.Text type="secondary">{tr("ไม่จำกัด")}</Typography.Text> : fmtDays(Number(v))) },
+        { title: tr("ได้ค่าจ้าง (วัน/ปี)"), dataIndex: "paidDaysPerYear", render: (v) => (v === null ? "" : fmtDays(Number(v))) },
+        { title: tr("ปีนับ"), dataIndex: "yearBasis", render: (v) => (v === "anniversary" ? tr("รอบวันเริ่มงาน") : tr("ปีปฏิทิน")) },
         { title: tr("ต้องครบ (ปี)"), dataIndex: "requireYears", render: (v) => v || "" },
         { title: tr("ขอล่วงหน้า (วัน)"), dataIndex: "advanceDays", render: (v) => v || "" },
         { title: tr("ย้อนหลังได้ (วัน)"), dataIndex: "backdateDays" },
@@ -313,7 +316,9 @@ function LeaveTypes() {
             <Form.Item name="units" label={tr("ลาได้แบบ")} rules={[{ required: true }]}><Checkbox.Group options={Object.entries(UNIT).map(([value, label]) => ({ value, label: tr(label) }))} /></Form.Item>
             <Space wrap>
               <Form.Item name="daysPerYear" label={tr("วันต่อปี (ว่าง = ไม่จำกัด)")}><InputNumber min={0} max={366} step={0.5} /></Form.Item>
+              <Form.Item name="paidDaysPerYear" label={tr("ได้ค่าจ้างไม่เกิน (วัน/ปี — ว่าง = ตามสวิตช์ได้ค่าจ้าง)")}><InputNumber min={0} max={366} step={0.5} /></Form.Item>
               <Form.Item name="requireYears" label={tr("ต้องทำงานครบ (ปี)")}><InputNumber min={0} max={50} /></Form.Item>
+              <Form.Item name="yearBasis" label={tr("ปีนับสิทธิ์")}><Select style={{ width: 180 }} options={[{ value: "calendar", label: tr("ปีปฏิทิน (ม.ค.–ธ.ค.)") }, { value: "anniversary", label: tr("รอบวันเริ่มงาน") }]} /></Form.Item>
             </Space>
             <Space wrap>
               <Form.Item name="advanceDays" label={tr("ต้องขอล่วงหน้า (วัน)")}><InputNumber min={0} max={365} /></Form.Item>
