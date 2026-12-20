@@ -1,9 +1,9 @@
 "use client";
 // ไฟล์แนบ (รูป / PDF): แสดง, อัปโหลด, ผูกกับเอกสาร (ข้อตกลง, rebate, PO) — ใช้ endpoint กลาง /attachments ของ purchasing
+import { repApi, repUrl } from "@/app/lib/pif/rep-api";
 import { tr } from "@/app/lib/pif/i18n";
 import { DeleteOutlined, FilePdfOutlined, LoadingOutlined, PaperClipOutlined } from "@ant-design/icons";
 import { Button, Image, message, Popconfirm, Space, Tag } from "antd";
-import axios from "axios";
 import { useRef, useState } from "react";
 import { run, usePif } from "./api";
 import { AuthImage } from "./returns-ui";
@@ -61,7 +61,7 @@ export function FilePicker({ onUploaded, label = tr("แนบรูป / เอ
       fd.append("file", f);
       try {
         const r = publicToken
-          ? await axios.post(`/svc/purchasing/public/rep-files/${publicToken}`, fd)
+          ? await repApi.post(repUrl("rep-files", publicToken), fd)
           : await api.purchasing.post("/files", fd, { headers: { "Content-Type": "multipart/form-data" } });
         out.push({ id: r.data.id, mime: r.data.mime, name: f.name });
       } catch (e: any) {

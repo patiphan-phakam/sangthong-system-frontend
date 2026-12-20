@@ -13,6 +13,7 @@ const SERVICES = {
   fleet: env("FLEET_URL", "http://127.0.0.1:4800"), // ระบบรถ
   notify: env("NOTIFY_URL", "http://127.0.0.1:4900"), // แจ้งเตือนกลาง (กระดิ่งบนแถบด้านบน)
   hr: env("HR_URL", "http://127.0.0.1:5100"), // HR: ลงเวลา
+  partner: env("PARTNER_URL", "http://127.0.0.1:5200"), // ระบบผู้แทน (หน้า /partner + จัดการบัญชีผู้แทน)
 };
 
 const nextConfig = {

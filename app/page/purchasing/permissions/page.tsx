@@ -15,6 +15,7 @@ const SERVICES: { key: ServiceName; label: string }[] = [
   { key: "finance", label: tr("การเงิน") },
   { key: "inventory", label: tr("คลังสินค้า") },
   { key: "master", label: tr("ข้อมูลหลัก (สินค้า/ราคา)") },
+  { key: "partner", label: tr("ระบบผู้แทน") },
 ];
 
 interface Role { key: string; label: string; users: string[] }

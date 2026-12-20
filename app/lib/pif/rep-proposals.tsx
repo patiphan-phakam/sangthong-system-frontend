@@ -1,14 +1,13 @@
 "use client";
+import { repApi, repUrl } from "@/app/lib/pif/rep-api";
 // ผู้แทน (ไม่ต้อง login) เสนอโปรโมชั่น / กิมมิกส่งเสริมการขายให้ร้าน + แนบรูป/เอกสาร — ใช้ในลิงก์ PO / ดีล / ดูสต๊อก
 import { tr, trMsg } from "@/app/lib/pif/i18n";
 import { Alert, Button, Card, DatePicker, Form, Input, message, Radio, Select, Space, Table, Tag } from "antd";
-import axios from "axios";
 import dayjs from "dayjs";
 import { useCallback, useEffect, useState } from "react";
 import { FilePicker, FileTags } from "./attachments";
 import { dateTime, day } from "./labels";
 
-const api = axios.create({ baseURL: "/svc/purchasing/public" });
 const err = (e: any) => trMsg(e?.response?.data?.message) || tr("เกิดข้อผิดพลาด");
 const STATUS: Record<string, [string, string]> = { pending: [tr("รอร้านตรวจ"), "orange"], approved: [tr("ร้านรับไว้แล้ว"), "green"], rejected: [tr("ร้านไม่รับ"), "red"] };
 const KIND: Record<string, string> = { promotion: tr("โปรโมชั่น"), gimmick: tr("กิมมิกส่งเสริมการขาย"), other: tr("อื่น ๆ") };
@@ -19,7 +18,7 @@ export function RepProposalCard({ token, poOptions, proIds, names, initial, onSe
   const [list, setList] = useState<any[]>(initial || []);
   const [busy, setBusy] = useState(false);
   const load = useCallback(() => {
-    api.get(`/rep-proposals/${token}`).then((r) => setList(r.data)).catch(() => undefined);
+    repApi.get(repUrl("rep-proposals", token, ``)).then((r) => setList(r.data)).catch(() => undefined);
   }, [token]);
   useEffect(() => { if (!initial) load(); }, [initial, load]);
   useEffect(() => { if (initial) setList(initial); }, [initial]);
@@ -29,7 +28,7 @@ export function RepProposalCard({ token, poOptions, proIds, names, initial, onSe
     if (!v) return;
     setBusy(true);
     try {
-      await api.post(`/rep-proposals/${token}`, {
+      await repApi.post(repUrl("rep-proposals", token, ``), {
         kind: v.kind,
         title: v.title,
         detail: v.detail,

@@ -1,13 +1,12 @@
 "use client";
+import { repApi, repUrl } from "@/app/lib/pif/rep-api";
 // สินค้าคืนค้างของบริษัท ในหน้าลิงก์ผู้แทน — ต้องกดยืนยันว่าดูแล้วก่อนส่งคำตอบ PO
 import { tr, trMsg } from "@/app/lib/pif/i18n";
 import { Alert, Button, Card, Image, message, Space, Table, Tag, Typography } from "antd";
-import axios from "axios";
 import { useCallback, useEffect, useState } from "react";
 import { dateTime, day, money, qty } from "@/app/lib/pif/labels";
 import { useProductNames } from "@/app/lib/pif/pickers";
 
-const api = axios.create({ baseURL: "/svc/purchasing/public" });
 const STATUS: Record<string, [string, string]> = {
   wait_supplier: [tr("รอส่งให้บริษัท"), "orange"],
   at_supplier: [tr("ส่งบริษัทแล้ว"), "blue"],
@@ -20,14 +19,14 @@ export function RepReturnsCard({ token }: { token: string }) {
   const [data, setData] = useState<any>(null);
   const [busy, setBusy] = useState(false);
   const load = useCallback(() => {
-    api.get(`/rep-returns/${token}`).then((r) => setData(r.data)).catch(() => setData({ available: false, rows: [], acked: true }));
+    repApi.get(repUrl("rep-returns", token, ``)).then((r) => setData(r.data)).catch(() => setData({ available: false, rows: [], acked: true }));
   }, [token]);
   useEffect(load, [load]);
   const names = useProductNames((data?.rows || []).map((r: any) => r.proId));
   const ack = async () => {
     setBusy(true);
     try {
-      await api.post(`/rep-returns/${token}/ack`, { lineIds: data.rows.map((r: any) => r.lineId) });
+      await repApi.post(repUrl("rep-returns", token, `/ack`), { lineIds: data.rows.map((r: any) => r.lineId) });
       message.success(tr("บันทึกการยืนยันแล้ว"));
     } catch (e: any) {
       message.error(trMsg(e?.response?.data?.message) || tr("บันทึกไม่ได้"));
@@ -57,7 +56,7 @@ export function RepReturnsCard({ token }: { token: string }) {
               { title: tr("จำนวน"), width: 90, align: "right", render: (_, r: any) => `${qty(r.qtyBase / (r.unitNum || 1))} ${r.unitName || ""}` },
               { title: tr("ราคาทุน"), width: 90, align: "right", render: (_, r: any) => (r.cost === null ? "-" : money(r.cost)) },
               { title: tr("สถานะ"), width: 150, render: (_, r: any) => <><Tag color={STATUS[r.status]?.[1]}>{STATUS[r.status]?.[0] || r.status}</Tag>{r.srNo && <div style={{ fontSize: 12 }}>{r.srNo}</div>}</> },
-              { title: tr("รูป (กดเพื่อขยาย)"), width: 200, render: (_, r: any) => (r.photoIds.length ? <Image.PreviewGroup><Space size={4} wrap>{r.photoIds.map((id: string) => <Image key={id} width={48} height={48} style={{ objectFit: "cover" }} src={`/svc/purchasing/public/rep-returns/${token}/photos/${id}`} alt="" />)}</Space></Image.PreviewGroup> : "-") },
+              { title: tr("รูป (กดเพื่อขยาย)"), width: 200, render: (_, r: any) => (r.photoIds.length ? <Image.PreviewGroup><Space size={4} wrap>{r.photoIds.map((id: string) => <Image key={id} width={48} height={48} style={{ objectFit: "cover" }} src={repUrl("rep-returns", token, `/photos/${id}`)} alt="" />)}</Space></Image.PreviewGroup> : "-") },
             ]}
           />
           <div style={{ marginTop: 12 }}>
