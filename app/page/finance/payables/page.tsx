@@ -1,13 +1,14 @@
 "use client";
 // เจ้าหนี้ผู้ขาย + จ่ายเงิน (จ่าย 1 ครั้ง ตัดได้หลายใบของผู้ขายเดียวกัน)
 import { tr } from "@/app/lib/pif/i18n";
-import { DollarOutlined, PaperClipOutlined } from "@ant-design/icons";
-import { Alert, Button, Modal, Segmented, Space, Table, Tabs, Tag, Typography } from "antd";
+import { DollarOutlined, EditOutlined, PaperClipOutlined, PrinterOutlined } from "@ant-design/icons";
+import { Alert, Button, Input, Modal, Segmented, Space, Table, Tabs, Tag, Typography, } from "antd";
 import dayjs from "dayjs";
 import { useMemo, useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, day, money, PAY_METHOD, PAYABLE_STATUS } from "@/app/lib/pif/labels";
 import { Attachments, PayModal } from "@/app/lib/pif/finance-ui";
+import { SignaturePad } from "@/app/lib/pif/signature-pad";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { SupplierSelect, useSuppliers } from "@/app/lib/pif/pickers";
 
@@ -19,14 +20,31 @@ export default function PayablesPage() {
   const { byId } = useSuppliers();
   const [supplierId, setSupplierId] = useState<string>();
   const [status, setStatus] = useState<string>("outstanding");
+  // ค้นเลข Invoice ทุกผู้ขาย (SRC-0101 B2) — ติ๊กได้ทีละผู้ขายเหมือนเดิม
+  const [qText, setQText] = useState("");
+  const [q, setQ] = useState("");
   const list = useLoad<any[]>(
-    () => (api.ready ? api.finance.get("/payables", { params: { supplierId, status: status === "outstanding" ? undefined : status } }) : null),
-    [api, supplierId, status]
+    () => (api.ready ? api.finance.get("/payables", { params: { supplierId, status: status === "outstanding" ? undefined : status, q: q || undefined } }) : null),
+    [api, supplierId, status, q]
   );
   const payments = useLoad<any[]>(() => (api.ready ? api.finance.get("/payments", { params: { supplierId } }) : null), [api, supplierId]);
   const [selected, setSelected] = useState<string[]>([]);
   const [payOpen, setPayOpen] = useState(false);
   const [proofOf, setProofOf] = useState<any>(null);
+  const [signFor, setSignFor] = useState<any>(null);
+  const [proofKey, setProofKey] = useState(0);
+  const saveSignature = async (file: File, signer: string) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("entityType", "payment");
+    fd.append("entityId", signFor.id);
+    fd.append("kind", "signature");
+    fd.append("label", signer);
+    const ok = await run(api.finance.post("/attachments", fd, { headers: { "Content-Type": "multipart/form-data" } }), tr("บันทึกลายเซ็นแล้ว"));
+    if (ok) { payments.reload(); setProofKey((k) => k + 1); }
+    return !!ok;
+  };
+  const printConfirm = (id: string) => window.open(`/print/payment-confirm/${id}`, "_blank");
 
   const rows = list.data || [];
   const chosen = useMemo(() => rows.filter((r) => selected.includes(r.id)), [rows, selected]);
@@ -50,6 +68,7 @@ export default function PayablesPage() {
       >
         <Space wrap>
           <SupplierSelect allowClear activeOnly={false} value={supplierId} onChange={(v) => { setSupplierId(v); setSelected([]); }} style={{ width: 320 }} />
+          <Input.Search allowClear placeholder={tr("ค้นเลข Invoice")} style={{ width: 220 }} value={qText} onChange={(e) => { setQText(e.target.value); if (!e.target.value) { setQ(""); setSelected([]); } }} onSearch={(v) => { setQ(v.trim()); setSelected([]); }} />
           <Segmented
             value={status}
             onChange={(v) => { setStatus(String(v)); setSelected([]); }}
@@ -118,6 +137,15 @@ export default function PayablesPage() {
                     { title: tr("จ่ายโดย"), dataIndex: "paidBy" },
                     { title: tr("เมื่อ"), dataIndex: "paidAt", render: dateTime },
                     { title: tr("หลักฐาน"), dataIndex: "attachments", render: (v: number, p: any) => <Button size="small" icon={<PaperClipOutlined />} type={v ? "default" : "dashed"} danger={!v} onClick={() => setProofOf(p)}>{v ? tr("{0} ไฟล์", v) : tr("ยังไม่แนบ")}</Button> },
+                    {
+                      title: tr("ผู้แทนเซ็นรับ"),
+                      render: (_, p: any) => (
+                        <Space size={4}>
+                          {can("attachment.upload") && <Button size="small" icon={<EditOutlined />} onClick={() => setSignFor(p)}>{tr("เซ็นรับเงิน")}</Button>}
+                          <Button size="small" icon={<PrinterOutlined />} onClick={() => printConfirm(p.id)}>{tr("ใบยืนยัน")}</Button>
+                        </Space>
+                      ),
+                    },
                   ]}
                 />
               ),
@@ -135,8 +163,15 @@ export default function PayablesPage() {
         onDone={() => { setPayOpen(false); setSelected([]); list.reload(); payments.reload(); }}
       />
       <Modal title={tr("หลักฐานการจ่าย {0}", proofOf?.no || "")} open={!!proofOf} footer={null} width={720} onCancel={() => setProofOf(null)} destroyOnClose>
-        {proofOf && <Attachments entityType="payment" entityId={proofOf.id} canUpload={can("attachment.upload")} onChange={payments.reload} />}
+        {proofOf && <Attachments key={proofKey} entityType="payment" entityId={proofOf.id} canUpload={can("attachment.upload")} onChange={payments.reload} />}
+        {proofOf && (
+          <Space style={{ marginTop: 8 }}>
+            {can("attachment.upload") && <Button icon={<EditOutlined />} onClick={() => setSignFor(proofOf)}>{tr("ให้ผู้แทนเซ็นรับเงิน")}</Button>}
+            <Button icon={<PrinterOutlined />} onClick={() => printConfirm(proofOf.id)}>{tr("พิมพ์ใบยืนยันการชำระ")}</Button>
+          </Space>
+        )}
       </Modal>
+      <SignaturePad open={!!signFor} title={tr("ผู้แทนเซ็นรับเงิน {0}", signFor?.no || "")} onClose={() => setSignFor(null)} onSave={saveSignature} />
     </div>
   );
 }

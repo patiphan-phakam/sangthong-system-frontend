@@ -9,7 +9,7 @@ import { run, useLoad, usePif } from "@/app/lib/pif/api";
 import { day, money, PAY_METHOD } from "@/app/lib/pif/labels";
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
-export const PROOF_KIND: Record<string, string> = { slip: tr("สลิปโอน"), cheque: tr("รูปเช็ค"), receipt: tr("ใบเสร็จรับเงิน"), billing_note: tr("ใบวางบิล"), cn_doc: tr("เอกสาร CN"), other: tr("อื่น ๆ") };
+export const PROOF_KIND: Record<string, string> = { slip: tr("สลิปโอน"), cheque: tr("รูปเช็ค"), receipt: tr("ใบเสร็จรับเงิน"), billing_note: tr("ใบวางบิล"), cn_doc: tr("เอกสาร CN"), wht_cert: tr("หนังสือรับรองหัก ณ ที่จ่าย"), refund_slip: tr("หลักฐานคืนเงิน"), signature: tr("ลายเซ็นผู้รับเงิน"), other: tr("อื่น ๆ") };
 
 // ส่งไฟล์ขึ้นหลังสร้างเอกสารแล้ว (ต้องมี id ของเอกสารก่อน)
 export async function uploadAttachments(api: any, entityType: string, entityId: string, kind: string, files: File[]) {
@@ -60,7 +60,7 @@ function AttachmentThumb({ a }: { a: any }) {
     api.finance.get(`/attachments/${a.id}/file`, { responseType: "blob" }).then((r) => { u = URL.createObjectURL(r.data); setUrl(u); }).catch(() => undefined);
     return () => { if (u) URL.revokeObjectURL(u); };
   }, [api, a.id]);
-  const label = `${tr(PROOF_KIND[a.kind] || a.kind)} · ${a.uploadedBy} · ${dayjs(a.uploadedAt).format("DD/MM/YY HH:mm")}`;
+  const label = `${tr(PROOF_KIND[a.kind] || a.kind)}${a.label ? ` (${a.label})` : ""} · ${a.uploadedBy} · ${dayjs(a.uploadedAt).format("DD/MM/YY HH:mm")}`;
   if (!url) return <Typography.Text type="secondary">{label}</Typography.Text>;
   return a.contentType === "application/pdf" ? (
     <a href={url} target="_blank" rel="noreferrer"><FileOutlined /> {label}</a>

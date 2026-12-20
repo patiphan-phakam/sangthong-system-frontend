@@ -4,7 +4,7 @@
 // ↑↓ เลือกรายการ → Alt+Q/U/P/L แก้จำนวน/หน่วย/ราคา/ส่วนลด → Enter กลับช่องค้น · หน้าต่างเลือกหน่วย/บิลที่พัก กดเลข 1–9
 import { tr } from "@/app/lib/pif/i18n";
 import { DeleteOutlined, DesktopOutlined, GiftOutlined, MedicineBoxOutlined, PauseCircleOutlined, PlusOutlined, PrinterOutlined, RollbackOutlined, SettingOutlined, ThunderboltOutlined, UnorderedListOutlined, UserAddOutlined, UserOutlined, WalletOutlined, WarningOutlined } from "@ant-design/icons";
-import { Alert, AutoComplete, Badge, Button, Card, Col, Descriptions, Drawer, Empty, Form, Input, InputNumber, List, Modal, QRCode, Row, Select, Space, Table, Tabs, Tag, Tooltip, Typography, message } from "antd";
+import { Alert, AutoComplete, Badge, Button, Card, Col, Descriptions, Drawer, Empty, Form, Input, InputNumber, List, Modal, QRCode, Row, Select, Space, Table, Tabs, Tag, Tooltip, Typography, message, notification } from "antd";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
@@ -16,6 +16,7 @@ import { HealthDrawer, MemberSignup, PointsDrawer, pts } from "@/app/lib/pif/pos
 import { TaxInvoiceModal } from "@/app/lib/pif/pos-tax";
 import { openReturnPrint, ReturnFromPos } from "@/app/lib/pif/pos-return";
 import { promptPayPayload } from "@/app/lib/pif/promptpay";
+import { ProofPicker } from "@/app/lib/pif/finance-ui";
 import { ControlForm, controlMissing, DrugSetPicker, LEGAL_CLASS_TAG, openLabels, useCustomerDisplay } from "@/app/lib/pif/pos-pharmacy";
 
 interface Unit { id: string; name: string; factor: number }
@@ -99,6 +100,20 @@ export default function PosPage() {
   const qLine = (i: number) => (qMine.length === bill.lines.length ? qMine[i] : null);
   const autoLines: any[] = qMine.length === bill.lines.length ? (quote?.lines || []).filter((l: any) => l.autoApplied) : [];
   const P = quote?.promo;
+  // Pop up โปรของสินค้าที่เพิ่งคีย์ (SRC-0101 P3): โปรที่เพิ่งเริ่มนับในบิลนี้ แจ้งครั้งเดียวต่อบิล — ไม่ขวางการขาย
+  const promoSeen = useRef<{ bill: string; ids: Set<string> }>({ bill: "", ids: new Set() });
+  useEffect(() => {
+    if (promoSeen.current.bill !== bill.key) promoSeen.current = { bill: bill.key, ids: new Set() };
+    for (const r of P?.results || []) {
+      if (promoSeen.current.ids.has(r.id)) continue;
+      promoSeen.current.ids.add(r.id);
+      notification.open({
+        key: `promo-${bill.key}-${r.id}`, placement: "topRight", duration: 6, icon: <GiftOutlined style={{ color: "#c41d7f" }} />,
+        message: tr("สินค้านี้มีโปร: {0}", `${r.no || ""} ${r.name}`.trim()),
+        description: r.applied ? tr("ได้ของแถม {0} ชุดแล้ว", r.sets) : r.sets > 0 ? tr("ครบเงื่อนไข — ใช้ได้ทีละโปร กดที่โปรในกรอบของแถมเพื่อเลือก") : tr("ตอนนี้ {0} จาก {1} — ซื้อเพิ่มอีก {2} ถึงโปร", r.progress, r.threshold, Math.max(0, Math.round((r.threshold - r.progress) * 1000) / 1000)),
+      });
+    }
+  }, [P?.results, bill.key]); // eslint-disable-line react-hooks/exhaustive-deps
   // ---------- โปรของแถม (spec sales-promo 4B) ----------
   const [promoDrop, setPromoDrop] = useState<{ promotionId: string; proId: string; name: string; value: string } | null>(null);
   const promoName = (id: string) => P?.results?.find((r: any) => r.id === id)?.name || P?.applied?.find((r: any) => r.id === id)?.name || "";
@@ -123,6 +138,8 @@ export default function PosPage() {
   const [pointsOpen, setPointsOpen] = useState(false);
   const [custText, setCustText] = useState("");
   const setCustomer = (c: { id: string; code: string; name: string } | null) => patch({ customer: c, redeemPoints: 0 });
+  // ประเภทลูกค้า + ระดับราคา (SRC-0101 P4) จากข้อมูลหลัก
+  const custInfo = useLoad<any>(() => (api.ready && bill.customer?.id ? api.master.get(`/customers/${bill.customer.id}`) : null), [api, bill.customer?.id]);
   const requote = () => patch((b) => ({ lines: [...b.lines] })); // คำนวณใหม่ (หลังแก้ข้อมูลสุขภาพ/แต้ม)
   // ---------- ร้านยา ----------
   const [setOpen, setSetOpen] = useState(false);
@@ -342,6 +359,7 @@ export default function PosPage() {
   const [paying, setPaying] = useState(false);
   const [pays, setPays] = useState<{ method: string; amount: number | null; ref?: string }[]>([]);
   const [seller, setSeller] = useState<string>("");
+  const [slips, setSlips] = useState<File[]>([]); // รูปสลิปโอน (ไม่บังคับ — SRC-0101 P8) ส่งหลังรับชำระ
   const [done, setDone] = useState<any>(null);
   const methodOf = (code: string) => methods.find((m: any) => m.code === code);
   const openPay = (split = false) => {
@@ -363,6 +381,7 @@ export default function PosPage() {
     setCtl({});
     setPays(split ? [{ method: "CASH", amount: null }, { method: "TRANSFER", amount: null }] : [{ method: "CASH", amount: quote?.cashPayable ?? totals.total }]);
     setSeller(username || "");
+    setSlips([]);
     setPaying(true);
   };
   const received = pays.reduce((s, p) => s + (Number(p.amount) || 0), 0);
@@ -386,6 +405,16 @@ export default function PosPage() {
       })
     );
     if (!r) return;
+    if (slips.length) {
+      let ok = 0;
+      for (const f of slips) {
+        const fd = new FormData();
+        fd.append("file", f);
+        fd.append("kind", "slip");
+        if (await api.sales.post(`/sales/${r.id}/attachments`, fd, { headers: { "Content-Type": "multipart/form-data" } }).then(() => true).catch(() => false)) ok++;
+      }
+      if (ok < slips.length) message.warning(tr("แนบสลิปได้ {0} จาก {1} ไฟล์ — แนบเพิ่มได้ที่หน้าบิลขาย", ok, slips.length), 8);
+    }
     const hadDrugs = drugLines().length > 0;
     if (eff.customer_display) display.post({ shop: setup.data?.branches?.[0]?.name, done: { total: Number(r.total), received: Number(r.received), change: Number(r.change), pointsEarned: Number(r.pointsEarned) || 0 } });
     if (hadDrugs && eff.label_auto) openLabels({ saleId: r.id });
@@ -753,7 +782,7 @@ export default function PosPage() {
               <Form.Item label={<span><UserOutlined /> {withKey(tr("ลูกค้า"), "customer.focus")}</span>} style={{ marginBottom: 8 }}>
                 {bill.customer ? (
                   <div>
-                    <Space wrap size={4}><Tag color="purple">{bill.customer.code} {bill.customer.name}</Tag><Button size="small" type="link" onClick={() => setCustomer(null)}>{withKey(tr("ลูกค้าทั่วไป"), "customer.general")}</Button></Space>
+                    <Space wrap size={4}><Tag color="purple">{bill.customer.code} {bill.customer.name}</Tag>{custInfo.data?.customerType && <Tag color="geekblue">{custInfo.data.customerType.name}</Tag>}{custInfo.data?.priceLevel && <Tag>{custInfo.data.priceLevel.name}</Tag>}<Button size="small" type="link" onClick={() => setCustomer(null)}>{withKey(tr("ลูกค้าทั่วไป"), "customer.general")}</Button></Space>
                     <Space wrap size={4} style={{ marginTop: 4 }}>
                       {L?.eligible && <Tag color="gold" icon={<GiftOutlined />} style={{ cursor: "pointer" }} onClick={() => setPointsOpen(true)}>{tr("แต้ม {0}", pts(L.balance))}{L.earn > 0 ? ` · +${pts(L.earn)}` : ""}</Tag>}
                       {H?.hasAllergy && <Tag color="red" icon={<MedicineBoxOutlined />} style={{ cursor: can("health.view") ? "pointer" : undefined }} onClick={() => can("health.view") && setHealthOpen(true)}>{tr("แพ้ยา")}</Tag>}
@@ -853,6 +882,12 @@ export default function PosPage() {
             </Row>
           );
         })}
+        {pays.some((p) => Number(p.amount) > 0 && methodOf(p.method)?.kind !== "cash") && (
+          <div style={{ margin: "6px 0" }}>
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>{tr("รูปสลิปโอน (ไม่บังคับ)")}</Typography.Text>
+            <ProofPicker value={slips} onChange={setSlips} max={5} />
+          </div>
+        )}
         {qrPayload && (
           <div style={{ display: "flex", gap: 12, alignItems: "center", margin: "8px 0" }}>
             <QRCode value={qrPayload} size={150} bordered={false} />
