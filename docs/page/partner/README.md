@@ -1,6 +1,6 @@
 # ระบบผู้แทน — หน้าร้าน `app/page/partner/*` + หน้าผู้แทน `app/partner/*` (เพิ่ม 2026-12-20, ช่วงที่ 1)
 
-ผู้แทน/เซลล์ของบริษัทยาเข้าใช้เว็บแยกที่ `/partner` ด้วย**บัญชีผู้แทน** (ไม่ใช่บัญชีพนักงาน — ไม่ผ่าน next-auth) ใช้ได้ทั้งมือถือและคอม · ข้อมูลชุดเดียวกับระบบหลัก (service `partner` ผ่าน `/svc/partner/*`)
+ผู้แทน/เซลล์ของบริษัทยาเข้าใช้เว็บแยกที่ **`rep.sangthongadmin.com`** (UAT: `uat-rep.sangthongadmin.com`) — โดเมนนี้ `/` = `/partner`, `/login` = `/partner/login` ฯลฯ และเปิดได้แค่หน้าผู้แทน + `/svc/partner/*` (หน้าพนักงาน `/page/*`, `/api/*`, `/svc/<อื่น>` = 404 ที่ `next.config.js` และ nginx) · โดเมนหลักยังเข้า `/partner` ได้ · ลิงก์ตั้งรหัสที่ร้านส่งใช้ `REP_PORTAL_URL` (ฝังตอน build, ไม่ตั้ง = `https://rep.sangthongadmin.com`; localhost ใช้ `<ที่อยู่ปัจจุบัน>/partner`) · เข้าด้วย**บัญชีผู้แทน** (ไม่ใช่บัญชีพนักงาน — ไม่ผ่าน next-auth) ใช้ได้ทั้งมือถือและคอม · ข้อมูลชุดเดียวกับระบบหลัก (service `partner` ผ่าน `/svc/partner/*`)
 
 ## หน้าผู้แทน (`app/partner/*` — ไม่ใช้ login พนักงาน)
 

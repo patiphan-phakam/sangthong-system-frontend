@@ -51,9 +51,15 @@ export default function PartnerAccountsPage() {
       if (detail) openDetail(r.id);
     }
   };
+  // ที่อยู่เว็บผู้แทน: โดเมนแยก (REP_PORTAL_URL ตอน build) — เครื่อง dev (localhost) ใช้ที่อยู่ปัจจุบัน/partner
+  const portal = () => {
+    if (typeof window === "undefined") return "";
+    const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
+    return local || !process.env.REP_PORTAL_URL ? `${window.location.origin}/partner` : String(process.env.REP_PORTAL_URL).replace(/\/$/, "");
+  };
   const invite = async (a: any) => {
     const r = await run<any>(api.partner.post(`/accounts/${a.id}/invite`));
-    if (r) setLink({ url: `${window.location.origin}${r.path}`, expiresAt: r.expiresAt, username: r.username });
+    if (r) setLink({ url: `${portal()}${String(r.path).replace(/^\/partner/, "")}`, expiresAt: r.expiresAt, username: r.username });
   };
   const setDisabled = (a: any, disabled: boolean) => {
     let reason = "";
@@ -76,7 +82,7 @@ export default function PartnerAccountsPage() {
   return (
     <div>
       <PageCard title={tr("บัญชีผู้แทน")} extra={canManage && <Button type="primary" icon={<PlusOutlined />} onClick={() => openEdit("new")}>{tr("สร้างบัญชีผู้แทน")}</Button>}>
-        <Alert type="info" showIcon style={{ marginBottom: 12 }} message={tr("ผู้แทนเข้าที่ {0}/partner ด้วยบัญชีนี้ (ไม่ใช่บัญชีพนักงาน) — เห็นงานของเซลล์ที่ผูกไว้ รวมแผนกย่อย", typeof window === "undefined" ? "" : window.location.origin)} description={tr("ตั้งแผนกแม่/แผนกย่อยได้ที่หน้า จัดซื้อ → ผู้ขาย (เปิดแถวบริษัท)")} />
+        <Alert type="info" showIcon style={{ marginBottom: 12 }} message={tr("ผู้แทนเข้าที่ {0} ด้วยบัญชีนี้ (ไม่ใช่บัญชีพนักงาน) — เห็นงานของเซลล์ที่ผูกไว้ รวมแผนกย่อย", portal())} description={tr("ตั้งแผนกแม่/แผนกย่อยได้ที่หน้า จัดซื้อ → ผู้ขาย (เปิดแถวบริษัท)")} />
         <Space wrap>
           <Input.Search allowClear placeholder={tr("ค้นชื่อ / ชื่อผู้ใช้ / เบอร์ / บริษัท")} style={{ width: 300 }} onSearch={setQ} />
           <Select allowClear placeholder={tr("สถานะ")} style={{ width: 160 }} value={status} onChange={setStatus} options={Object.entries(STATUS).map(([k, [l]]) => ({ value: k, label: l }))} />

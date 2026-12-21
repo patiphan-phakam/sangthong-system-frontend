@@ -21,6 +21,8 @@ const nextConfig = {
     BACKEND_URL: env("BACKEND_URL", "https://sangthongadmin.com/public"),
     NEXTAUTH_URL: env("NEXTAUTH_URL", "https://sangthongadmin.com"),
     AUTH_SECRET_KEY: env("AUTH_SECRET_KEY", "secretkeyveryverystrong"),
+    // เว็บผู้แทน (โดเมนแยก) — ใช้ทำลิงก์ตั้งรหัสผ่านที่ร้านส่งให้ผู้แทน · UAT: https://uat-rep.sangthongadmin.com
+    REP_PORTAL_URL: env("REP_PORTAL_URL", "https://rep.sangthongadmin.com"),
   },
   // เมนู Car Management เดิมถูกแทนด้วย "ระบบรถ" (2026-12-15) — ลิงก์/บุ๊กมาร์กเดิมพาไปหน้าใหม่
   // ไฟล์ app/page/car-management/* ยังเก็บไว้ (services/common ถูกหน้าคนขับ/โครง/ขึ้นรถ import ใช้)
@@ -34,10 +36,24 @@ const nextConfig = {
     ];
   },
   async rewrites() {
-    return Object.entries(SERVICES).map(([name, base]) => ({
-      source: `/svc/${name}/:path*`,
-      destination: `${base}/api/${name}/:path*`,
-    }));
+    // โดเมนเว็บผู้แทน (rep.* / uat-rep.*): หน้าแรกและทุก path = หน้า /partner/* (ที่อยู่สั้น เช่น rep.sangthongadmin.com/login)
+    // ไม่แตะ /partner/*, /_next/* และไฟล์ที่มีจุด (รูป/ไอคอน) · โดเมนหลักยังเข้า /partner ได้เหมือนเดิม
+    // โดเมนผู้แทนเข้าได้แค่ /svc/partner/* — หน้าพนักงาน (/page/*), login พนักงาน (/api/*) และ /svc/<อื่น> = 404
+    const repHost = [{ type: "host", value: "(?:uat-)?rep\\..+" }];
+    return {
+      beforeFiles: [
+        // ช่อง /internal/ ของทุก service ไว้คุยกันเองในเครื่อง — ไม่เปิดผ่านหน้าเว็บ (nginx ก็ปิดอีกชั้น)
+        { source: "/svc/:svc/internal/:path*", destination: "/partner/_not-found" },
+        { source: "/", has: repHost, destination: "/partner" },
+        { source: "/:p(page|api)/:path*", has: repHost, destination: "/partner/_not-found" },
+        { source: "/svc/:svc((?!partner/)[^/]+)/:path*", has: repHost, destination: "/partner/_not-found" },
+        { source: "/:path((?!partner(?:/|$)|_next/|svc/|api/|page/)[^.]*)", has: repHost, destination: "/partner/:path" },
+      ],
+      afterFiles: Object.entries(SERVICES).map(([name, base]) => ({
+        source: `/svc/${name}/:path*`,
+        destination: `${base}/api/${name}/:path*`,
+      })),
+    };
   },
   webpack: (config) => {
     config.externals = [...config.externals, "jsdom"];
