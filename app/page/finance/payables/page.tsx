@@ -54,6 +54,11 @@ export default function PayablesPage() {
 
   const sumRemaining = r2(rows.reduce((s, r) => s + Number(r.remaining || 0), 0));
   const overdue = r2(rows.filter((r) => dayjs(r.dueDate).isBefore(today)).reduce((s, r) => s + Number(r.remaining || 0), 0));
+  // อายุบิลนับจากวันที่บิล 1 เดือน = 30 วัน (R20-B1): 1 / 2 / 3 / เกิน 3 เดือน
+  const ageDays = (r: any) => Math.max(0, today.diff(dayjs(r.invoiceDate).startOf("day"), "day"));
+  const ageMonth = (r: any) => Math.min(3, Math.floor(Math.max(0, ageDays(r) - 1) / 30));
+  const AGE_LABEL = [tr("1 เดือน"), tr("2 เดือน"), tr("3 เดือน"), tr("เกิน 3 เดือน")];
+  const byMonth = [0, 1, 2, 3].map((m) => r2(rows.filter((r) => Number(r.remaining) > 0.005 && ageMonth(r) === m).reduce((s, r) => s + Number(r.remaining || 0), 0)));
 
   return (
     <div>
@@ -79,6 +84,11 @@ export default function PayablesPage() {
           />
           {status === "outstanding" && (
             <Typography.Text>{tr("ค้างรวม")}{" "}<b>{money(sumRemaining)}</b>{" "}{tr("· เกินกำหนด")}{" "}<b style={{ color: overdue ? "#cf1322" : undefined }}>{money(overdue)}</b>
+            </Typography.Text>
+          )}
+          {status === "outstanding" && (
+            <Typography.Text type="secondary">
+              {tr("อายุบิล:")} {AGE_LABEL.map((l, i) => <span key={l} style={{ marginLeft: 8, color: i === 3 && byMonth[i] ? "#cf1322" : undefined }}>{l} <b>{money(byMonth[i])}</b></span>)}
             </Typography.Text>
           )}
         </Space>
@@ -108,6 +118,12 @@ export default function PayablesPage() {
                       dataIndex: "dueDate",
                       render: (v, r: any) => <span style={{ color: r.status !== "paid" && dayjs(v).isBefore(today) ? "#cf1322" : undefined }}>{day(v)}</span>,
                       sorter: (a: any, b: any) => dayjs(a.dueDate).valueOf() - dayjs(b.dueDate).valueOf(),
+                    },
+                    {
+                      title: tr("อายุบิล"),
+                      key: "age",
+                      render: (_, r: any) => (Number(r.remaining) > 0.005 ? <Tag color={["default", "gold", "orange", "red"][ageMonth(r)]}>{AGE_LABEL[ageMonth(r)]} · {ageDays(r)} {tr("วัน")}</Tag> : "-"),
+                      sorter: (a: any, b: any) => ageDays(a) - ageDays(b),
                     },
                     { title: tr("ก่อน VAT"), dataIndex: "subtotal", align: "right", render: money },
                     { title: tr("ส่วนลดเงินสด"), dataIndex: "cashDisc", align: "right", render: money },
