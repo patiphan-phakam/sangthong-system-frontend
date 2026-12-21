@@ -1,10 +1,10 @@
 "use client";
 // อายุหนี้ลูกหนี้ (R17-A9, VAL-0021 R20-A1): ต่อร้าน — ยอดค้างแยกช่องตามอายุบิล (นับจากวันที่บิล, ช่วงตั้งได้ที่หน้า "หักเครดิต / คืนเงิน / ปัดเศษ")
 // เกินกำหนดแสดงสีแดง · ณ วันนี้เท่านั้น
-// API: GET /ar/reports/aging?salesRep (service finance)
+// API: GET /ar/reports/aging?salesRep&channel=pos|other (service finance) — channel pos = ขายเชื่อ/รับคืนหน้าร้าน
 import { tr } from "@/app/lib/pif/i18n";
 import { DownloadOutlined } from "@ant-design/icons";
-import { Button, Checkbox, Input, Space, Statistic, Table, Typography } from "antd";
+import { Button, Checkbox, Input, Segmented, Space, Statistic, Table, Typography } from "antd";
 import { useMemo, useState } from "react";
 import { useLoad, usePif } from "@/app/lib/pif/api";
 import { day, money } from "@/app/lib/pif/labels";
@@ -26,7 +26,8 @@ export default function ArAgingPage() {
   const api = usePif();
   const [q, setQ] = useState("");
   const [overdueOnly, setOverdueOnly] = useState(false);
-  const r = useLoad<any>(() => (api.ready ? api.finance.get("/ar/reports/aging") : null), [api]);
+  const [channel, setChannel] = useState("");
+  const r = useLoad<any>(() => (api.ready ? api.finance.get("/ar/reports/aging", { params: { channel: channel || undefined } }) : null), [api, channel]);
   const d = r.data;
   const labels: string[] = d?.labels || [];
   const rows = useMemo(() => {
@@ -57,6 +58,7 @@ export default function ArAgingPage() {
         )}
         <Space wrap style={{ marginTop: 12 }}>
           <Input.Search allowClear placeholder={tr("ชื่อร้าน / รหัส / ผู้ดูแลร้าน")} value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 320 }} />
+          <Segmented value={channel} onChange={(v) => setChannel(String(v))} options={[{ value: "", label: tr("ทุกช่องทาง") }, { value: "pos", label: tr("หน้าร้าน") }, { value: "other", label: tr("ช่องทางอื่น") }]} />
           <Checkbox checked={overdueOnly} onChange={(e) => setOverdueOnly(e.target.checked)}>{tr("เฉพาะร้านที่เกินกำหนด")}</Checkbox>
           <Button
             icon={<DownloadOutlined />} disabled={!rows.length}
