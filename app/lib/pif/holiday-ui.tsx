@@ -44,13 +44,13 @@ export function HolidaysAdmin() {
 
   const add = async () => {
     const v = await form.validateFields();
-    const body = { from: v.range[0].format("YYYY-MM-DD"), to: v.range[1].format("YYYY-MM-DD"), name: v.name, note: v.note || null, reason: v.reason || undefined };
+    const body = { from: v.range[0].format("YYYY-MM-DD"), to: v.range[1].format("YYYY-MM-DD"), name: v.name, note: v.note || null, reason: v.reason || undefined, payMultiplier: v.payMultiplier ?? undefined };
     const r: any = await run(api.hr.post("/holidays", body), tr("เพิ่มวันหยุดแล้ว"));
     if (r) { setAdding(false); l.reload(); showLeaves(r.leaves, "เพิ่ม"); }
   };
   const saveEdit = async () => {
     const v = await editForm.validateFields();
-    if (await run(api.hr.patch(`/holidays/${edit.id}`, { name: v.name, note: v.note || null }), tr("บันทึกแล้ว"))) { setEdit(null); l.reload(); }
+    if (await run(api.hr.patch(`/holidays/${edit.id}`, { name: v.name, note: v.note || null, payMultiplier: v.payMultiplier }), tr("บันทึกแล้ว"))) { setEdit(null); l.reload(); }
   };
   const remove = (h: any) => {
     const past = h.date < today();
@@ -110,6 +110,7 @@ export function HolidaysAdmin() {
       <Table size="small" rowKey="id" loading={l.loading} dataSource={d?.items || []} pagination={false} columns={[
         { title: tr("วันที่"), dataIndex: "date", render: (v: string, r: any) => <Space>{thDate(v)}<Typography.Text type={r.weekday === 7 ? "danger" : "secondary"}>{tr(WD[r.weekday])}</Typography.Text></Space> },
         { title: tr("ชื่อ"), dataIndex: "name" },
+        { title: tr("มาทำงานได้"), dataIndex: "payMultiplier", render: (v: number) => (v > 1 ? <Tag color="volcano">{v} {tr("แรง")}</Tag> : <Typography.Text type="secondary">{tr("1 แรง")}</Typography.Text>) },
         { title: tr("หมายเหตุ"), dataIndex: "note" },
         { title: tr("ตั้งโดย"), dataIndex: "createdBy", render: (v: string, r: any) => (r.updatedBy ? `${v} · ${tr("แก้")} ${r.updatedBy}` : v) },
         { title: "", width: 140, render: (_: any, r: any) => <Space><Button size="small" onClick={() => setEdit(r)}>{tr("แก้")}</Button><Button size="small" danger onClick={() => remove(r)}>{tr("ลบ")}</Button></Space> },
@@ -119,6 +120,7 @@ export function HolidaysAdmin() {
           <Form.Item name="range" label={tr("วันที่ (เลือกวันเดียวหรือช่วง ไม่เกิน 31 วัน)")} rules={[{ required: true }]}><DatePicker.RangePicker format="DD/MM/YYYY" /></Form.Item>
           <Form.Item name="name" label={tr("ชื่อวันหยุด")} rules={[{ required: true, whitespace: true }]}><Input maxLength={120} placeholder={tr("เช่น หยุดปีใหม่, หยุดสงกรานต์")} /></Form.Item>
           <Form.Item name="note" label={tr("หมายเหตุ")}><Input maxLength={300} /></Form.Item>
+          <Form.Item name="payMultiplier" label={tr("มาทำงานวันนี้ได้กี่แรง (ว่าง = วันแรงงาน 1 พ.ค. 2 แรง วันอื่น 1)")}><InputNumber min={1} max={3} step={0.5} /></Form.Item>
           {pastAdd && <Form.Item name="reason" label={tr("เหตุผล (วันที่ผ่านไปแล้ว — สรุปขาด/สายย้อนหลังจะเปลี่ยน)")} rules={[{ required: true, whitespace: true }]}><Input maxLength={300} /></Form.Item>}
         </Form>
       </Modal>
@@ -127,6 +129,7 @@ export function HolidaysAdmin() {
           <Form form={editForm} layout="vertical" preserve={false} initialValues={edit}>
             <Form.Item name="name" label={tr("ชื่อวันหยุด")} rules={[{ required: true, whitespace: true }]}><Input maxLength={120} /></Form.Item>
             <Form.Item name="note" label={tr("หมายเหตุ")}><Input maxLength={300} /></Form.Item>
+            <Form.Item name="payMultiplier" label={tr("มาทำงานวันนี้ได้กี่แรง")} rules={[{ required: true }]}><InputNumber min={1} max={3} step={0.5} /></Form.Item>
             <Typography.Text type="secondary">{tr("ย้ายวัน = ลบแล้วเพิ่มใหม่")}</Typography.Text>
           </Form>
         )}

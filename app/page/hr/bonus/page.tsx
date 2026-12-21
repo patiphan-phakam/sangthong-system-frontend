@@ -46,7 +46,7 @@ export default function HrBonus() {
     const from = rounds.data?.suggestFrom;
     setForm({ name: "", periodFrom: from ? dayjs(from) : null, periodTo: null, payDate: null, ...rounds.data?.defaults });
   };
-  const editRound = () => setForm({ id: R.id, name: R.name, periodFrom: dayjs(R.periodFrom), periodTo: dayjs(R.periodTo), payDate: dayjs(R.payDate), dailyRate: R.dailyRate, fullDays: R.fullDays, warningDays: R.warningDays, note: R.note });
+  const editRound = () => setForm({ id: R.id, name: R.name, periodFrom: dayjs(R.periodFrom), periodTo: dayjs(R.periodTo), payDate: dayjs(R.payDate), dailyRate: R.dailyRate, fullDays: R.fullDays, warningDays: R.warningDays, poolDays: R.poolDays, poolRequireYears: R.poolRequireYears, note: R.note });
 
   const lines: any[] = detail.data?.lines || [];
   const eligible = lines.filter((l) => l.eligible).length;
@@ -66,6 +66,7 @@ export default function HrBonus() {
               <Statistic title={tr("วันจ่าย")} value={dmy(R.payDate)} valueStyle={{ fontSize: 16 }} />
               <Statistic title={tr("ยอดเต็ม/คน")} value={`${baht(R.dailyRate * R.fullDays)} (${baht(R.dailyRate)} × ${R.fullDays})`} valueStyle={{ fontSize: 16 }} />
               <Statistic title={tr("ใบเตือนหัก")} value={`${R.warningDays} ${tr("วัน/ใบ")}`} valueStyle={{ fontSize: 16 }} />
+              <Statistic title={tr("สิทธิ์ลารวม (ไม่หัก)")} value={`${R.poolDays} ${tr("วัน")} · ${tr("ครบ")} ${R.poolRequireYears} ${tr("ปี")}`} valueStyle={{ fontSize: 16 }} />
               <Statistic title={tr("ได้รับ / ทั้งหมด")} value={`${eligible} / ${lines.length}`} valueStyle={{ fontSize: 16 }} />
               <Statistic title={tr("ยอดรวม")} value={baht(detail.data.total)} suffix={tr("บาท")} valueStyle={{ fontSize: 16 }} />
             </Space>
@@ -108,7 +109,7 @@ export default function HrBonus() {
               { title: tr("หัก (บาท)"), dataIndex: "deduction", align: "right", render: baht },
               { title: tr("ปรับ"), dataIndex: "adjust", align: "right", render: (v: number, l: any) => (v ? <span title={l.adjustReason}>{baht(v)}</span> : "-") },
               { title: tr("ยอดจ่าย"), dataIndex: "amount", align: "right", render: (v: number) => <b>{baht(v)}</b> },
-              { title: tr("พักร้อนเหลือ"), align: "right", render: (_: any, l: any) => l.detail?.vacationRemaining ?? "-" },
+              { title: tr("สิทธิ์ลาเหลือ (คืนเงิน)"), align: "right", render: (_: any, l: any) => { const p = l.detail?.pool; if (!p) return "-"; if (!p.eligible) return <Typography.Text type="secondary">{tr("ไม่มีสิทธิ์")}</Typography.Text>; return <span>{p.left}{p.over > 0 && <Typography.Text type="danger"> ({tr("เกิน")} {p.over})</Typography.Text>}</span>; } },
               { title: tr("ใบลารอ"), align: "right", render: (_: any, l: any) => (l.detail?.pendingLeaves ? <Tag color="gold">{l.detail.pendingLeaves}</Tag> : "") },
               ...(draft ? [{ render: (_: any, l: any) => <Button size="small" onClick={() => setAdj({ id: l.id, name: l.displayName, base: l.base, adjust: l.adjust, reason: l.adjustReason || "" })}>{tr("ปรับ")}</Button> }] : []),
             ]}
@@ -167,6 +168,10 @@ function RoundForm({ value, onClose, onSaved }: { value: any | null; onClose: ()
           <Form.Item name="fullDays" label={tr("จำนวนวันเต็ม")} rules={[{ required: true }]}><InputNumber min={1} max={366} /></Form.Item>
         </Space>
         <Form.Item name="warningDays" label={tr("ใบเตือนหักใบละกี่วัน")} rules={[{ required: true }]}><InputNumber min={0} max={30} /></Form.Item>
+        <Space wrap>
+          <Form.Item name="poolDays" label={tr("สิทธิ์ลารวมต่อรอบ (วัน) — ลาไม่เกินนี้ไม่หัก เหลือจ่ายคืน")} rules={[{ required: true }]}><InputNumber min={0} max={60} step={0.5} /></Form.Item>
+          <Form.Item name="poolRequireYears" label={tr("มีสิทธิ์เมื่อทำงานครบ (ปี) ณ วันลา")} rules={[{ required: true }]}><InputNumber min={0} max={10} /></Form.Item>
+        </Space>
         <Form.Item name="note" label={tr("หมายเหตุ")}><Input.TextArea rows={2} maxLength={500} /></Form.Item>
       </Form>
       <Typography.Paragraph type="secondary" style={{ fontSize: 12 }}>
