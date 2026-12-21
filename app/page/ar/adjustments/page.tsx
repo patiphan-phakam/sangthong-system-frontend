@@ -2,7 +2,7 @@
 // เอกสารตัดหนี้ลูกหนี้ (ช่วงที่ 2): คำขอคืนเงินรออนุมัติ (พี่แจ็ค) · หักเครดิต · ปัดเศษ · หนี้สูญ · เช็คคืน — กดแถวดู/อนุมัติ/ยกเลิก
 // API: GET /ar/settlements, GET/PUT /ar/settings (service finance)
 import { tr } from "@/app/lib/pif/i18n";
-import { Button, InputNumber, Segmented, Select, Space, Table, Tag, Typography } from "antd";
+import { Button, Input, InputNumber, Segmented, Select, Space, Table, Tag, Typography } from "antd";
 import { useEffect, useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, money } from "@/app/lib/pif/labels";
@@ -17,7 +17,8 @@ export default function ArAdjustmentsPage() {
   const list = useLoad<any[]>(() => (api.ready ? api.finance.get("/ar/settlements", { params: { status: status === "all" ? undefined : status, kind } }) : null), [api, status, kind]);
   const settings = useLoad<any>(() => (api.ready ? api.finance.get("/ar/settings") : null), [api]);
   const [max, setMax] = useState<number>();
-  useEffect(() => { if (settings.data) setMax(settings.data.roundingMax); }, [settings.data]);
+  const [edges, setEdges] = useState("");
+  useEffect(() => { if (settings.data) { setMax(settings.data.roundingMax); setEdges((settings.data.agingEdges || []).join(", ")); } }, [settings.data]);
   const [openId, setOpenId] = useState<string>();
   return (
     <div>
@@ -47,6 +48,12 @@ export default function ArAdjustmentsPage() {
           {tr("ปัดเศษส่วนขาดได้ไม่เกิน")}
           <InputNumber min={0} max={1000} value={max} onChange={(v) => setMax(Number(v ?? 0))} disabled={!can("ar.settings")} style={{ width: 120 }} /> {tr("บาท")}
           {can("ar.settings") && <Button onClick={async () => { if (await run(api.finance.put("/ar/settings", { roundingMax: max }), tr("บันทึกแล้ว"))) settings.reload(); }}>{tr("บันทึก")}</Button>}
+        </Space>
+        <Space wrap style={{ marginTop: 12 }}>
+          {tr("ช่วงอายุหนี้ (ขอบบนแต่ละช่อง วัน นับจากวันที่บิล)")}
+          <Input value={edges} onChange={(e) => setEdges(e.target.value)} disabled={!can("ar.settings")} placeholder="7, 14, 21, 30" style={{ width: 200 }} />
+          {can("ar.settings") && <Button onClick={async () => { const agingEdges = edges.split(/[,\s]+/).filter(Boolean).map(Number); if (await run(api.finance.put("/ar/settings", { agingEdges }), tr("บันทึกแล้ว"))) settings.reload(); }}>{tr("บันทึก")}</Button>}
+          <Typography.Text type="secondary">{tr("เช่น 7, 14, 21, 30 → 1–7 / 8–14 / 15–21 / 22–30 / เกิน 30 วัน")}</Typography.Text>
         </Space>
       </PageCard>
       <SettlementModal id={openId} onClose={() => setOpenId(undefined)} onChange={() => list.reload()} />

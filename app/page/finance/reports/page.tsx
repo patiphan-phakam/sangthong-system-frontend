@@ -44,41 +44,50 @@ function Aging({ onStatement }: { onStatement: (id: string) => void }) {
   const api = usePif();
   const { byId } = useSuppliers();
   const [asOf, setAsOf] = useState(dayjs());
+  const [view, setView] = useState<"due" | "month">("due");
   const r = useLoad<any>(() => (api.ready ? api.finance.get("/reports/aging", { params: { asOf: asOf.format("YYYY-MM-DD") } }) : null), [api, asOf.format("YYYY-MM-DD")]);
   const d = r.data;
   const name = (id: string) => (byId[id] ? `${byId[id].code} · ${byId[id].name}` : id);
-  const cols = ["notDue", "d1_30", "d31_60", "d61_90", "d90p"];
-  const head: Record<string, string> = { notDue: tr("ยังไม่ถึงกำหนด"), d1_30: tr("เกิน 1–30 วัน"), d31_60: tr("31–60 วัน"), d61_90: tr("61–90 วัน"), d90p: tr("เกิน 90 วัน") };
+  // view due = ตามวันเกินกำหนด · month = อายุบิลนับจากวันที่บิล 1 / 2 / 3 / เกิน 3 เดือน (1 เดือน = 30 วัน — R20-B1)
+  const monthLabels: string[] = d?.monthLabels || [];
+  const withMonths = (x: any) => (x ? { ...x, ...Object.fromEntries((x.months || []).map((v: number, i: number) => [`m${i}`, v])) } : x);
+  const dueCols = ["notDue", "d1_30", "d31_60", "d61_90", "d90p"];
+  const monthCols = monthLabels.map((_, i) => `m${i}`);
+  const cols = view === "due" ? dueCols : monthCols;
+  const head: Record<string, string> = { notDue: tr("ยังไม่ถึงกำหนด"), d1_30: tr("เกิน 1–30 วัน"), d31_60: tr("31–60 วัน"), d61_90: tr("61–90 วัน"), d90p: tr("เกิน 90 วัน"), ...Object.fromEntries(monthLabels.map((l, i) => [`m${i}`, tr("อายุ {0}", l)])) };
+  const rows = (d?.rows || []).map(withMonths);
+  const totals = withMonths(d?.totals);
   return (
     <>
       <Space wrap style={{ marginBottom: 8 }}>
         <span>{tr("ณ วันที่")}</span>
         <DatePicker format="DD/MM/YYYY" allowClear={false} value={asOf} onChange={(v) => v && setAsOf(v)} />
-        <Button icon={<DownloadOutlined />} disabled={!d?.rows?.length} onClick={() => csv(`ap-aging-${d.asOf}.csv`, [[tr("ผู้ขาย"), ...cols.map((c) => head[c]), tr("รวมค้าง"), tr("CN ยังไม่หัก"), tr("สุทธิ"), tr("ใบ"), tr("ครบกำหนดเก่าสุด")], ...d.rows.map((x: any) => [name(x.supplierId), ...cols.map((c) => x[c]), x.total, x.creditLeft, x.net, x.invoices, x.oldestDue])])}>CSV</Button>
+        <Segmented value={view} onChange={(v) => setView(v as any)} options={[{ value: "due", label: tr("ตามวันเกินกำหนด") }, { value: "month", label: tr("ตามอายุบิล (เดือน)") }]} />
+        <Button icon={<DownloadOutlined />} disabled={!d?.rows?.length} onClick={() => csv(`ap-aging-${d.asOf}.csv`, [[tr("ผู้ขาย"), ...cols.map((c) => head[c]), tr("รวมค้าง"), tr("CN ยังไม่หัก"), tr("สุทธิ"), tr("ใบ"), tr("ครบกำหนดเก่าสุด")], ...rows.map((x: any) => [name(x.supplierId), ...cols.map((c) => x[c]), x.total, x.creditLeft, x.net, x.invoices, x.oldestDue])])}>CSV</Button>
       </Space>
       <Table
         size="small"
         rowKey="supplierId"
         loading={r.loading}
-        dataSource={d?.rows || []}
+        dataSource={rows}
         pagination={false}
         scroll={{ x: 1100 }}
         columns={[
           { title: tr("ผู้ขาย"), dataIndex: "supplierId", fixed: "left", width: 260, render: (v: string) => <a onClick={() => onStatement(v)}>{name(v)}</a> },
-          { title: tr(head.notDue), dataIndex: "notDue", align: "right", render: money },
-          ...cols.slice(1).map((c) => ({ title: tr(head[c]), dataIndex: c, align: "right" as const, render: red, sorter: (a: any, b: any) => a[c] - b[c] })),
+          ...(view === "due" ? [{ title: tr(head.notDue), dataIndex: "notDue", align: "right" as const, render: money }] : []),
+          ...(view === "due" ? cols.slice(1) : cols).map((c, i) => ({ title: tr(head[c]), dataIndex: c, align: "right" as const, render: view === "due" || i === cols.length - 1 ? red : money, sorter: (a: any, b: any) => a[c] - b[c] })),
           { title: tr("รวมค้าง"), dataIndex: "total", align: "right", render: (v: number) => <b>{money(v)}</b>, sorter: (a: any, b: any) => a.total - b.total, defaultSortOrder: "descend" as const },
           { title: tr("CN ยังไม่หัก"), dataIndex: "creditLeft", align: "right", render: (v: number) => (v ? <span style={{ color: "#389e0d" }}>−{money(v)}</span> : "-") },
           { title: tr("สุทธิ"), dataIndex: "net", align: "right", render: money },
           { title: tr("ใบ"), dataIndex: "invoices", align: "right" },
         ]}
         summary={() =>
-          d?.totals ? (
+          totals ? (
             <Table.Summary fixed>
               <Table.Summary.Row>
                 <Table.Summary.Cell index={0}><b>{tr("รวม")}</b></Table.Summary.Cell>
                 {[...cols, "total", "creditLeft", "net", "invoices"].map((c, i) => (
-                  <Table.Summary.Cell key={c} index={i + 1} align="right"><b>{c === "invoices" ? d.totals[c] : money(d.totals[c])}</b></Table.Summary.Cell>
+                  <Table.Summary.Cell key={c} index={i + 1} align="right"><b>{c === "invoices" ? totals[c] : money(totals[c])}</b></Table.Summary.Cell>
                 ))}
               </Table.Summary.Row>
             </Table.Summary>
