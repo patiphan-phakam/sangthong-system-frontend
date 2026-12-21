@@ -1,6 +1,7 @@
 "use client";
 // โต้ตอบเรื่อง PO ระหว่างร้านกับผู้แทน (spec 4.2): เทียบต้นฉบับ/รอบก่อน/ล่าสุด, ลำดับเหตุการณ์, กล่องข้อความ+รูป
 // ใช้ชุดเดียวกันทั้งหน้าร้าน (login) และหน้าผู้แทน (ส่ง token มา)
+import { repUrl } from "@/app/lib/pif/rep-api";
 import { tr, trMsg } from "@/app/lib/pif/i18n";
 import { FilePdfOutlined, SendOutlined } from "@ant-design/icons";
 import { Button, Image, Input, Space, Table, Tag, Timeline, Typography } from "antd";
@@ -80,7 +81,7 @@ export function CompareRounds({ rounds, names }: { rounds: any[]; names: Names }
 function Files({ files, token }: { files?: any[]; token?: string }) {
   if (!files?.length) return null;
   if (!token) return <div style={{ marginTop: 4 }}><AttachmentList items={files} size={72} /></div>;
-  const url = (id: string) => `/svc/purchasing/public/rep/${token}/files/${id}`;
+  const url = (id: string) => repUrl("rep", token, `/files/${id}`);
   return (
     <div style={{ marginTop: 4 }}>
       <Image.PreviewGroup>

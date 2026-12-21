@@ -151,7 +151,7 @@ export interface Supplier {
   vat: boolean;
   minExpiryMonths: number;
   active: boolean;
-  departments: { id: string; name: string; code?: string; reps: { id: string; name: string; phone?: string; lineId?: string }[] }[];
+  departments: { id: string; name: string; code?: string; parentId?: string | null; reps: { id: string; name: string; phone?: string; lineId?: string }[] }[];
 }
 
 export function useSuppliers() {

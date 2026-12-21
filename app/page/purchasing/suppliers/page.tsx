@@ -66,6 +66,17 @@ export default function SuppliersPage() {
     });
   };
 
+  // แผนกแม่ (ซ้อนหลายชั้น) — ผู้แทนเห็นงานแผนกตัวเอง + แผนกย่อย (ระบบผู้แทน)
+  const setParent = async (deptId: string, parentId: string | null) => (await run(api.purchasing.patch(`/departments/${deptId}`, { parentId }), tr("บันทึกแล้ว"))) && reload();
+  // เรียงแบบ tree: แม่ก่อน ลูกเยื้องเข้าไป
+  const deptTree = (ds: Supplier["departments"]) => {
+    const out: { d: Supplier["departments"][number]; depth: number }[] = [];
+    const walk = (parent: string | null, depth: number) => ds.filter((d) => (d.parentId || null) === parent && !out.some((o) => o.d.id === d.id)).forEach((d) => { out.push({ d, depth }); walk(d.id, depth + 1); });
+    walk(null, 0);
+    ds.filter((d) => !out.some((o) => o.d.id === d.id)).forEach((d) => out.push({ d, depth: 0 }));
+    return out;
+  };
+
   const rows = list.filter((s) => !q || `${s.code} ${s.name}`.toLowerCase().includes(q.toLowerCase()));
 
   return (
@@ -96,13 +107,18 @@ export default function SuppliersPage() {
                       {canEdit && <Button size="small" icon={<PlusOutlined />} onClick={() => addDept(s)}>{tr("เพิ่มแผนก")}</Button>}
                     </Space>
                   }
-                  dataSource={s.departments}
+                  dataSource={deptTree(s.departments)}
                   locale={{ emptyText: tr("ยังไม่มีแผนก") }}
-                  renderItem={(d) => (
+                  renderItem={({ d, depth }) => (
                     <List.Item
-                      actions={canRep ? [<a key="rep" onClick={() => addRep(d.id, d.name)}>{tr("เพิ่มเซลล์")}</a>] : []}
+                      style={{ paddingLeft: 16 + depth * 24 }}
+                      actions={[
+                        ...(canEdit ? [<Select key="parent" size="small" style={{ width: 190 }} allowClear placeholder={tr("อยู่ใต้แผนก…")} value={d.parentId || undefined} onChange={(v) => setParent(d.id, v || null)} options={s.departments.filter((x) => x.id !== d.id).map((x) => ({ value: x.id, label: tr("อยู่ใต้ {0}", x.name) }))} />] : []),
+                        ...(canRep ? [<a key="rep" onClick={() => addRep(d.id, d.name)}>{tr("เพิ่มเซลล์")}</a>] : []),
+                      ]}
                     >
                       <Space wrap>
+                        {depth > 0 && <Typography.Text type="secondary">└</Typography.Text>}
                         <b>{d.name}</b>
                         {d.reps.map((r) => (
                           <Tag key={r.id}>
