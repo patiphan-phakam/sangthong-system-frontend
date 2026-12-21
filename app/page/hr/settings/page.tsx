@@ -265,11 +265,13 @@ function General() {
   const [form] = Form.useForm();
   const save = async () => {
     const v = await form.validateFields();
-    (await run(api.hr.put("/settings", v), tr("บันทึกแล้ว"))) && st.reload();
+    const body = { ...v, attendanceStart: v.attendanceStart ? v.attendanceStart.format("YYYY-MM-DD") : null };
+    (await run(api.hr.put("/settings", body), tr("บันทึกแล้ว"))) && st.reload();
   };
   if (!st.data) return null;
   return (
-    <Form form={form} layout="vertical" initialValues={st.data} style={{ maxWidth: 420 }}>
+    <Form form={form} layout="vertical" initialValues={{ ...st.data, attendanceStart: st.data.attendanceStart ? dayjs(st.data.attendanceStart) : null }} style={{ maxWidth: 420 }}>
+      <Form.Item name="attendanceStart" label={tr("วันเริ่มใช้ลงเวลาจริง")} extra={tr("ก่อนวันนี้ไม่นับขาด/สายจากการไม่ลงเวลา (ข้อมูลก่อนเปิดใช้ให้ HR บันทึกเอง) · ว่าง = นับตั้งแต่วันเริ่มงาน")}><DatePicker format="DD/MM/YYYY" allowClear /></Form.Item>
       <Form.Item name="photoRetentionDays" label={tr("เก็บรูปหน้าตอนลงเวลา (วัน)")} extra={tr("เก่ากว่านี้ลบรูปอัตโนมัติ — รายการลงเวลายังอยู่")}><InputNumber min={1} max={3650} /></Form.Item>
       <Form.Item name="maxAccuracyM" label={tr("GPS คลาดเคลื่อนได้ไม่เกิน (เมตร)")} extra={tr("มากกว่านี้ = ไม่รับ ให้ไปที่โล่งแล้วลองใหม่")}><InputNumber min={10} max={1000} /></Form.Item>
       <Form.Item name="defaultScheduleId" label={tr("เวลางานค่าเริ่ม (คนที่ตำแหน่งไม่ได้ตั้ง)")}><Select allowClear options={opts(sch.data)} /></Form.Item>
