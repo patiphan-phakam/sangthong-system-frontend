@@ -3,7 +3,7 @@
 import { LangSwitch } from "@/app/lib/pif/lang-switch";
 import { tr } from "@/app/lib/pif/i18n";
 import { partnerApi } from "@/app/lib/pif/rep-api";
-import { HomeOutlined, LogoutOutlined, UserOutlined } from "@ant-design/icons";
+import { CalendarOutlined, HomeOutlined, LogoutOutlined, UserOutlined } from "@ant-design/icons";
 import { Button, Grid, Space, Spin, Typography } from "antd";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -45,6 +45,7 @@ export function PartnerShell({ children }: { children: ReactNode }) {
   if (!me) return <Spin size="large" style={{ display: "block", margin: "120px auto" }} />;
   const nav = [
     { href: "/partner", icon: <HomeOutlined />, label: tr("หน้าแรก") },
+    { href: "/partner/appointments", icon: <CalendarOutlined />, label: tr("นัดหมาย") },
     { href: "/partner/profile", icon: <UserOutlined />, label: tr("ข้อมูลของฉัน") },
   ];
   return (
