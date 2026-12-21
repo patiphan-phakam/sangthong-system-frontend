@@ -1,5 +1,5 @@
 "use client";
-// ลา (ของฉัน) — ทุกคนเห็น: ยอดวันลาคงเหลือ, ขอลา (เต็มวัน/ครึ่งวัน/รายชั่วโมง — H-06), ใบลาของฉัน, ใบเตือนของฉัน
+// ลา (ของฉัน) — ทุกคนเห็น: โบนัสของฉัน (ประมาณการ/ยอดจริง — H-16), ยอดวันลาคงเหลือ, ขอลา (เต็มวัน/ครึ่งวัน/รายชั่วโมง — H-06), ใบลาของฉัน, ใบเตือนของฉัน
 // และคิว "รอฉันอนุมัติ" สำหรับหัวหน้า/คนที่ตั้งในขั้นอนุมัติ (H-07) — แสดงเมื่อมีใบรอ
 import { tr } from "@/app/lib/pif/i18n";
 import { Alert, Button, Card, Select, Space, Table, Tag, Typography } from "antd";
@@ -9,6 +9,7 @@ import { useLoad, usePif } from "@/app/lib/pif/api";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { LeaveBalance, LeaveForm, LeaveTable } from "@/app/lib/pif/leave-ui";
 import { HolidayList } from "@/app/lib/pif/holiday-ui";
+import { MyBonus } from "@/app/lib/pif/bonus-ui";
 
 const WARN: Record<string, string> = { verbal: "ตักเตือนด้วยวาจา", written: "หนังสือเตือน", final: "เตือนครั้งสุดท้าย" };
 
@@ -32,6 +33,7 @@ export default function MyLeave() {
           <LeaveTable rows={approvals.data} mode="approve" onChanged={approvals.reload} />
         </Card>
       )}
+      <MyBonus />
       <Card size="small" title={`${tr("วันลาปี")} ${year}`} style={{ marginBottom: 16 }}>
         <LeaveBalance data={bal.data} />
       </Card>
