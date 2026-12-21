@@ -4,11 +4,12 @@
 // API: GET /svc/partner/rep/appt/slots?from&to&hostId, GET …/mine, POST …/rep/appt, POST …/:id/cancel, POST …/:id/ack
 import { tr, trMsg } from "@/app/lib/pif/i18n";
 import { partnerApi } from "@/app/lib/pif/rep-api";
-import { CalendarOutlined, EnvironmentOutlined, LeftOutlined, ReloadOutlined, RightOutlined } from "@ant-design/icons";
-import { Alert, Button, Card, Empty, Form, Input, Modal, Segmented, Select, Space, Spin, Typography, message } from "antd";
+import { CalendarOutlined, ClockCircleOutlined, EnvironmentOutlined, HistoryOutlined, LeftOutlined, ReloadOutlined, RightOutlined } from "@ant-design/icons";
+import { Alert, Button, Col, Empty, Form, Input, Modal, Row, Segmented, Select, Spin, Typography, message } from "antd";
 import dayjs from "dayjs";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PartnerShell, useRepMe } from "../shell";
+import { BRAND, PageHeader, Section } from "../ui";
 import { ApptLine, ApptNotice, dayLabel, hm } from "@/app/lib/pif/rep-appt";
 
 const DAYS = 7;
@@ -80,47 +81,53 @@ function Appointments() {
   const past = (mine || []).filter((x) => !upcoming.includes(x)).slice(0, 20);
   return (
     <>
+      <PageHeader icon={<CalendarOutlined />} title={tr("นัดหมายกับร้าน")} subtitle={tr("กดเวลาที่ว่าง = นัดได้ทันที ไม่ต้องรออนุมัติ")} extra={<Button icon={<ReloadOutlined />} loading={busy} onClick={load}>{tr("รีเฟรช")}</Button>} />
       {notices.map((x) => <ApptNotice key={x.id} x={x} onAck={ack} />)}
-      <Card size="small" title={<Space><CalendarOutlined />{tr("จองนัดกับร้าน")}</Space>} extra={<Button size="small" icon={<ReloadOutlined />} loading={busy} onClick={load}>{tr("รีเฟรช")}</Button>} style={{ marginBottom: 12 }}>
-        <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 12 }}>
-          <span style={{ whiteSpace: "nowrap" }}>{tr("นัดในนาม")}</span>
-          <Select style={{ flex: 1, minWidth: 0, maxWidth: 420 }} value={repId} onChange={setRepId} options={me.reps.map((r) => ({ value: r.repId, label: `${r.supplierName} · ${r.departmentName}` }))} />
-        </div>
-        {data && (data.hosts.length > 1 ? (
-          <div style={{ marginBottom: 12, overflowX: "auto" }}>
-            <Segmented value={hostId} onChange={(v) => setHostId(String(v))} options={[{ value: "", label: tr("ทุกคน") }, ...data.hosts.map((h: any) => ({ value: h.id, label: h.displayName }))]} />
-          </div>
-        ) : null)}
-        {data?.hosts.filter((h: any) => h.note && (!hostId || h.id === hostId)).map((h: any) => <Typography.Paragraph key={h.id} type="secondary" style={{ fontSize: 12, marginBottom: 4 }}>{h.displayName}: {h.note}</Typography.Paragraph>)}
-        <Space style={{ marginBottom: 8 }}>
-          <Button size="small" icon={<LeftOutlined />} disabled={!start.isAfter(dayjs(), "day")} onClick={() => setStart(start.subtract(DAYS, "day"))} />
-          <Typography.Text>{dayLabel(from)} – {dayLabel(to)}</Typography.Text>
-          <Button size="small" icon={<RightOutlined />} disabled={!!data && start.add(DAYS, "day").isAfter(dayjs().add(data.settings.maxAdvanceDays, "day"))} onClick={() => setStart(start.add(DAYS, "day"))} />
-        </Space>
-        {!data ? <Spin style={{ display: "block", margin: 24 }} /> : !data.hosts.length ? <Empty description={tr("ร้านยังไม่เปิดให้นัด")} /> : (
-          <>
-            {days.map((d) => {
-              const list = byDay.get(d) || [];
-              return (
-                <div key={d} style={{ padding: "6px 0", borderBottom: "1px solid #f0f0f0", display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                  <Typography.Text strong style={{ minWidth: 110 }}>{dayLabel(d)}</Typography.Text>
-                  {!list.length ? <Typography.Text type="secondary" style={{ fontSize: 12 }}>{tr("ไม่มีช่องว่าง")}</Typography.Text> : list.map((s) => (
-                    <Button key={s.hostId + s.startAt} size="small" onClick={() => { form.resetFields(); setPick(s); }}>{hm(s.startAt)}{!hostId && data.hosts.length > 1 ? ` · ${hostName(s.hostId)}` : ""}</Button>
-                  ))}
-                </div>
-              );
-            })}
-            <Typography.Text type="secondary" style={{ display: "block", marginTop: 8, fontSize: 12 }}>{tr("จองได้ล่วงหน้าไม่เกิน {0} วัน และก่อนเวลานัดอย่างน้อย {1} ชม. · กดเวลา = นัดได้ทันที ไม่ต้องรออนุมัติ", data.settings.maxAdvanceDays, data.settings.minLeadHours)}</Typography.Text>
-          </>
-        )}
-      </Card>
-      <Card size="small" title={tr("นัดที่จะถึง")} style={{ marginBottom: 12 }}>
-        {!upcoming.length ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={tr("ยังไม่มีนัด")} /> : upcoming.map((x) => (
-          <ApptLine key={x.id} x={x} extra={dayjs(x.startAt).isAfter(dayjs()) && <Button size="small" danger onClick={() => { form.resetFields(); setCancel(x); }}>{tr("ยกเลิก")}</Button>} />
-        ))}
-      </Card>
-      {!!past.length && <Card size="small" title={tr("นัดที่ผ่านมา / ยกเลิก (60 วัน)")}>{past.map((x) => <ApptLine key={x.id} x={x} />)}</Card>}
-
+      <Row gutter={16}>
+        <Col xs={24} lg={15}>
+          <Section title={tr("เลือกเวลาที่ว่าง")} icon={<ClockCircleOutlined />}>
+            <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 12 }}>
+              <span style={{ whiteSpace: "nowrap", color: BRAND.muted }}>{tr("นัดในนาม")}</span>
+              <Select style={{ flex: 1, minWidth: 0, maxWidth: 420 }} value={repId} onChange={setRepId} options={me.reps.map((r) => ({ value: r.repId, label: `${r.supplierName} · ${r.departmentName}` }))} />
+            </div>
+            {data && (data.hosts.length > 1 ? (
+              <div style={{ marginBottom: 12, overflowX: "auto" }}>
+                <Segmented value={hostId} onChange={(v) => setHostId(String(v))} options={[{ value: "", label: tr("ทุกคน") }, ...data.hosts.map((h: any) => ({ value: h.id, label: h.displayName }))]} />
+              </div>
+            ) : null)}
+            {data?.hosts.filter((h: any) => h.note && (!hostId || h.id === hostId)).map((h: any) => <Typography.Paragraph key={h.id} type="secondary" style={{ fontSize: 12, marginBottom: 4 }}>{h.displayName}: {h.note}</Typography.Paragraph>)}
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: BRAND.bg, borderRadius: 10, padding: "6px 8px", marginBottom: 8 }}>
+              <Button type="text" icon={<LeftOutlined />} disabled={!start.isAfter(dayjs(), "day")} onClick={() => setStart(start.subtract(DAYS, "day"))} />
+              <Typography.Text strong>{dayLabel(from)} – {dayLabel(to)}</Typography.Text>
+              <Button type="text" icon={<RightOutlined />} disabled={!!data && start.add(DAYS, "day").isAfter(dayjs().add(data.settings.maxAdvanceDays, "day"))} onClick={() => setStart(start.add(DAYS, "day"))} />
+            </div>
+            {!data ? <Spin style={{ display: "block", margin: 24 }} /> : !data.hosts.length ? <Empty description={tr("ร้านยังไม่เปิดให้นัด")} /> : (
+              <>
+                {days.map((d) => {
+                  const list = byDay.get(d) || [];
+                  return (
+                    <div key={d} style={{ padding: "10px 0", borderBottom: "1px solid #f0f3f2", display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", opacity: list.length ? 1 : 0.55 }}>
+                      <Typography.Text strong style={{ minWidth: 110 }}>{dayLabel(d)}</Typography.Text>
+                      {!list.length ? <Typography.Text type="secondary" style={{ fontSize: 12 }}>{tr("ไม่มีช่องว่าง")}</Typography.Text> : list.map((s) => (
+                        <Button key={s.hostId + s.startAt} shape="round" style={{ borderColor: BRAND.primary, color: BRAND.primary }} onClick={() => { form.resetFields(); setPick(s); }}>{hm(s.startAt)}{!hostId && data.hosts.length > 1 ? ` · ${hostName(s.hostId)}` : ""}</Button>
+                      ))}
+                    </div>
+                  );
+                })}
+                <Typography.Text type="secondary" style={{ display: "block", marginTop: 10, fontSize: 12 }}>{tr("จองได้ล่วงหน้าไม่เกิน {0} วัน และก่อนเวลานัดอย่างน้อย {1} ชม. · กดเวลา = นัดได้ทันที ไม่ต้องรออนุมัติ", data.settings.maxAdvanceDays, data.settings.minLeadHours)}</Typography.Text>
+              </>
+            )}
+          </Section>
+        </Col>
+        <Col xs={24} lg={9}>
+          <Section title={tr("นัดที่จะถึง")} icon={<CalendarOutlined />}>
+            {!upcoming.length ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={tr("ยังไม่มีนัด")} /> : upcoming.map((x) => (
+              <ApptLine key={x.id} x={x} extra={dayjs(x.startAt).isAfter(dayjs()) && <Button size="small" type="text" danger onClick={() => { form.resetFields(); setCancel(x); }}>{tr("ยกเลิก")}</Button>} />
+            ))}
+          </Section>
+          {!!past.length && <Section title={tr("นัดที่ผ่านมา / ยกเลิก (60 วัน)")} icon={<HistoryOutlined />}>{past.map((x) => <ApptLine key={x.id} x={x} />)}</Section>}
+        </Col>
+      </Row>
       <Modal open={!!pick} title={tr("ยืนยันนัด")} onCancel={() => setPick(null)} onOk={book} okText={tr("นัดเลย")} cancelText={tr("ยกเลิก")}>
         {pick && (
           <>

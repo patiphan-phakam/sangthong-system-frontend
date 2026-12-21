@@ -21,19 +21,31 @@ export function ApptNotice({ x, onAck }: { x: any; onAck: (id: string) => void }
   );
 }
 
+const MON = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+
+// นัด 1 แถว: กล่องวันที่ด้านซ้าย + เวลา/สถานะ/เรื่อง/สถานที่
 export function ApptLine({ x, extra }: { x: any; extra?: React.ReactNode }) {
+  const d = dayjs(x.startAt);
+  const off = x.status === "cancelled";
   return (
-    <div style={{ padding: "8px 0", borderBottom: "1px solid #f0f0f0" }}>
-      <Space wrap size={4} style={{ width: "100%", justifyContent: "space-between" }}>
-        <Space wrap size={4}>
-          <Typography.Text strong>{dayLabel(x.startAt)} {hm(x.startAt)}–{hm(x.endAt)}</Typography.Text>
-          <Tag color={STATUS[x.status]?.[1]}>{tr(STATUS[x.status]?.[0] || x.status)}</Tag>
-          {x.rescheduleCount > 0 && <Tag color="purple">{tr("ร้านเลื่อนแล้ว")}</Tag>}
+    <div style={{ display: "flex", gap: 12, padding: "10px 0", borderBottom: "1px solid #f0f3f2", opacity: off ? 0.6 : 1 }}>
+      <div style={{ width: 52, flex: "none", textAlign: "center", borderRadius: 10, background: off ? "#f0f2f1" : "#e6f3f0", color: off ? "#5d6b68" : "#0f7f6b", padding: "6px 0", lineHeight: 1.15 }}>
+        <div style={{ fontSize: 11 }}>{tr(WD[d.day()])}</div>
+        <div style={{ fontSize: 20, fontWeight: 700 }}>{d.date()}</div>
+        <div style={{ fontSize: 11 }}>{tr(MON[d.month()])}</div>
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <Space wrap size={4} style={{ width: "100%", justifyContent: "space-between" }}>
+          <Space wrap size={4}>
+            <Typography.Text strong>{hm(x.startAt)}–{hm(x.endAt)}</Typography.Text>
+            <Tag color={STATUS[x.status]?.[1]} style={{ marginInlineEnd: 0 }}>{tr(STATUS[x.status]?.[0] || x.status)}</Tag>
+            {x.rescheduleCount > 0 && <Tag color="purple">{tr("ร้านเลื่อนแล้ว")}</Tag>}
+          </Space>
+          {extra}
         </Space>
-        {extra}
-      </Space>
-      <div><Typography.Text>{x.topic}</Typography.Text> <Typography.Text type="secondary">· {x.supplierName} · {tr("พบ")} {x.hostName}</Typography.Text></div>
-      <Typography.Text type="secondary" style={{ fontSize: 12 }}><EnvironmentOutlined /> {x.location}{x.cancelReason ? ` · ${x.cancelledBy === "rep" ? tr("คุณยกเลิก") : tr("ร้านยกเลิก")}: ${x.cancelReason}` : ""}</Typography.Text>
+        <div><Typography.Text>{x.topic}</Typography.Text></div>
+        <Typography.Text type="secondary" style={{ fontSize: 12 }}>{x.supplierName} · {tr("พบ")} {x.hostName} · <EnvironmentOutlined /> {x.location}{x.cancelReason ? ` · ${x.cancelledBy === "rep" ? tr("คุณยกเลิก") : tr("ร้านยกเลิก")}: ${x.cancelReason}` : ""}</Typography.Text>
+      </div>
     </div>
   );
 }

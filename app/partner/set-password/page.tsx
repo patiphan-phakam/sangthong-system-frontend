@@ -3,7 +3,7 @@
 import { tr, trMsg } from "@/app/lib/pif/i18n";
 import { partnerApi } from "@/app/lib/pif/rep-api";
 import { dateTime } from "@/app/lib/pif/labels";
-import { Alert, Button, Card, Form, Input, Result, Spin, Typography } from "antd";
+import { Alert, Button, Form, Input, Result, Spin, Typography } from "antd";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PartnerPlain } from "../shell";
@@ -35,7 +35,7 @@ export default function SetPassword() {
   if (!info) return <Spin size="large" style={{ display: "block", margin: "120px auto" }} />;
   return (
     <PartnerPlain>
-      <Card>
+      <>
         <Typography.Title level={4} style={{ marginTop: 0 }}>{tr("ตั้งรหัสผ่าน")}</Typography.Title>
         <Typography.Paragraph>{info.displayName} — {tr("ชื่อผู้ใช้")} <b>{info.username}</b></Typography.Paragraph>
         <Typography.Paragraph type="secondary" style={{ fontSize: 13 }}>{tr("ลิงก์นี้ใช้ได้ครั้งเดียว ถึง {0}", dateTime(info.expiresAt))}</Typography.Paragraph>
@@ -49,7 +49,7 @@ export default function SetPassword() {
           </Form.Item>
           <Button type="primary" htmlType="submit" block size="large" loading={busy}>{tr("ตั้งรหัสผ่านและเข้าสู่ระบบ")}</Button>
         </Form>
-      </Card>
+      </>
     </PartnerPlain>
   );
 }
