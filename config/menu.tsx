@@ -359,6 +359,7 @@ export const MenuSider = [
       { key: `purchasing/receipts`, icon: <InboxOutlined />, label: tr("ประวัติรับ / ตีกลับ"), roles: [groupRolesConfig.purchasingReceipt, groupRolesConfig.admin] },
       { key: `purchasing/suppliers`, icon: <ShopOutlined />, label: tr("ผู้ขาย"), roles: [groupRolesConfig.purchasingSupplier, groupRolesConfig.admin] },
       { key: `partner/accounts`, icon: <TeamOutlined />, label: tr("บัญชีผู้แทน (ระบบผู้แทน)"), roles: [groupRolesConfig.purchasingSupplier, groupRolesConfig.admin] },
+      { key: `partner/appointments`, icon: <CalendarOutlined />, label: tr("ตารางนัดผู้แทน"), roles: [groupRolesConfig.purchasingSupplier, groupRolesConfig.admin] },
       { key: `partner/announcements`, icon: <NotificationOutlined />, label: tr("ประกาศถึงผู้แทน"), roles: [groupRolesConfig.purchasingSupplier, groupRolesConfig.admin] },
       { key: `purchasing/sales`, icon: <LineChartOutlined />, label: tr("รายงานยอดขาย"), roles: [groupRolesConfig.purchasingSales, groupRolesConfig.admin] },
       { key: `purchasing/promotions`, icon: <GiftOutlined />, label: tr("โปรโมชั่นของแถม"), roles: [groupRolesConfig.purchasingPromo, groupRolesConfig.admin] },

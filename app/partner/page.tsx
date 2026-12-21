@@ -3,11 +3,12 @@
 import { tr } from "@/app/lib/pif/i18n";
 import { dateTime } from "@/app/lib/pif/labels";
 import { partnerApi } from "@/app/lib/pif/rep-api";
-import { NotificationOutlined, PushpinFilled, ReloadOutlined } from "@ant-design/icons";
+import { CalendarOutlined, NotificationOutlined, PushpinFilled, ReloadOutlined } from "@ant-design/icons";
 import { Alert, Badge, Button, Card, Col, Empty, Modal, Row, Space, Spin, Statistic, Tag, Typography } from "antd";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { PartnerShell } from "./shell";
+import { ApptLine, ApptNotice } from "@/app/lib/pif/rep-appt";
 
 function Counter({ label, value, warn, href }: { label: string; value: number | null; warn?: boolean; href: string }) {
   return (
@@ -55,6 +56,10 @@ function Dashboard() {
             </div>
           ))
         )}
+      </Card>
+      <Card size="small" style={{ marginBottom: 12 }} title={<Space><CalendarOutlined />{tr("นัดกับร้าน")}{data.appointments?.notices.length > 0 && <Badge count={data.appointments.notices.length} />}</Space>} extra={<Link href="/partner/appointments"><Button size="small" type="primary">{tr("จองนัด")}</Button></Link>}>
+        {(data.appointments?.notices || []).map((x: any) => <ApptNotice key={x.id} x={x} onAck={(id) => partnerApi.post(`/appt/${id}/ack`).then(load)} />)}
+        {!data.appointments?.upcoming.length ? <Typography.Text type="secondary">{tr("ยังไม่มีนัดที่จะถึง")}</Typography.Text> : data.appointments.upcoming.map((x: any) => <ApptLine key={x.id} x={x} />)}
       </Card>
       {!data.groups.length && <Alert type="info" showIcon message={tr("บัญชีนี้ยังไม่ได้ผูกกับบริษัท — ติดต่อร้าน")} />}
       {data.groups.map((g: any) => {
