@@ -293,7 +293,7 @@ function LeaveTypes() {
   };
   return (
     <>
-      <Button style={{ marginBottom: 12 }} onClick={() => setEdit({ units: ["full", "half", "hour"], paid: true, yearBasis: "calendar", requireYears: 0, advanceDays: 0, backdateDays: 30, deductBonus: true, active: true, sort: 10 })}>{tr("เพิ่มประเภทการลา")}</Button>
+      <Button style={{ marginBottom: 12 }} onClick={() => setEdit({ units: ["full", "half", "hour"], paid: true, yearBasis: "calendar", requireYears: 0, advanceDays: 0, backdateDays: 30, deductBonus: true, inPool: true, active: true, sort: 10 })}>{tr("เพิ่มประเภทการลา")}</Button>
       <Table size="small" rowKey="id" loading={l.loading} dataSource={l.data || []} pagination={false} onRow={(r) => ({ onClick: () => setEdit({ ...r, daysPerYear: r.daysPerYear === null ? null : Number(r.daysPerYear), paidDaysPerYear: r.paidDaysPerYear === null ? null : Number(r.paidDaysPerYear) }), style: { cursor: "pointer" } })} columns={[
         { title: tr("ชื่อ"), dataIndex: "name", render: (v, t: any) => <Space>{v}{!t.active && <Tag>{tr("ปิดใช้")}</Tag>}</Space> },
         { title: tr("ลาแบบ"), dataIndex: "units", render: (u: string[]) => u.map((x) => tr(UNIT[x])).join(" / ") },
@@ -304,7 +304,8 @@ function LeaveTypes() {
         { title: tr("ขอล่วงหน้า (วัน)"), dataIndex: "advanceDays", render: (v) => v || "" },
         { title: tr("ย้อนหลังได้ (วัน)"), dataIndex: "backdateDays" },
         { title: tr("ได้ค่าจ้าง"), dataIndex: "paid", render: (v) => (v ? "✓" : "") },
-        { title: tr("หักโบนัส"), dataIndex: "deductBonus", render: (v) => (v ? "✓" : "") },
+        { title: tr("สิทธิ์ลารวม 6 วัน"), dataIndex: "inPool", render: (v) => (v ? "✓" : "") },
+        { title: tr("หักโบนัส (นอกสิทธิ์รวม)"), dataIndex: "deductBonus", render: (v, r: any) => (r.inPool ? <Typography.Text type="secondary">-</Typography.Text> : v ? "✓" : "") },
       ]} />
       <Modal open={!!edit} title={tr(edit?.id ? "แก้ประเภทการลา" : "เพิ่มประเภทการลา")} onCancel={() => setEdit(null)} onOk={save} destroyOnClose>
         {edit && (
@@ -327,7 +328,8 @@ function LeaveTypes() {
             </Space>
             <Space wrap size="large">
               <Form.Item name="paid" label={tr("ได้ค่าจ้าง")} valuePropName="checked"><Switch /></Form.Item>
-              <Form.Item name="deductBonus" label={tr("หักโบนัส")} valuePropName="checked"><Switch /></Form.Item>
+              <Form.Item name="inPool" label={tr("นับในสิทธิ์ลารวมต่อรอบโบนัส (เกินสิทธิ์ = หักโบนัส/เบี้ยขยัน)")} valuePropName="checked"><Switch /></Form.Item>
+              <Form.Item name="deductBonus" label={tr("หักโบนัส (ใช้เมื่อไม่นับในสิทธิ์รวม)")} valuePropName="checked"><Switch /></Form.Item>
               <Form.Item name="active" label={tr("ใช้งาน")} valuePropName="checked"><Switch /></Form.Item>
             </Space>
           </Form>

@@ -43,7 +43,7 @@ function Breakdown({ x, round }: { x: any; round: any }) {
         <Typography.Text type="secondary"> ({tr("ขาด")} {x.absentDays} · {tr("ลา")} {x.leaveDays} · {tr("ใบเตือน")} {x.warningCount})</Typography.Text>
       </Descriptions.Item>
       {!!x.adjust && <Descriptions.Item label={tr("ปรับโดย HR")}>{baht(x.adjust)} {x.adjustReason ? `— ${x.adjustReason}` : ""}</Descriptions.Item>}
-      {x.detail?.vacationRemaining !== undefined && x.detail?.vacationRemaining !== null && <Descriptions.Item label={tr("พักร้อนคงเหลือ")}>{x.detail.vacationRemaining} {tr("วัน")}</Descriptions.Item>}
+      {(x.pool || x.detail?.pool) && <Descriptions.Item label={tr("สิทธิ์ลารวม")}><PoolText p={x.pool || x.detail.pool} /></Descriptions.Item>}
     </Descriptions>
   );
 }
@@ -77,5 +77,16 @@ export function MyBonus() {
         locale={{ emptyText: <Empty description={tr("ยังไม่มีรอบโบนัส")} /> }}
       />
     </Card>
+  );
+}
+
+// สิทธิ์ลารวม 6 วันต่อรอบโบนัส (ลาทุกประเภทที่ตั้งให้รวม) — เกินสิทธิ์หักโบนัส · เหลือจ่ายคืนเป็นเงิน
+export function PoolText({ p }: { p: { days: number; used: number; over: number; left: number; eligible: boolean } }) {
+  if (!p.eligible) return <Typography.Text type="secondary">{tr("ยังไม่มีสิทธิ์ (ทำงานไม่ครบปี) — ลาวันไหนก็หัก")}{p.over ? ` · ${tr("ลา")} ${p.over} ${tr("วัน")}` : ""}</Typography.Text>;
+  return (
+    <span>
+      {tr("ใช้")} {p.used} / {p.days} {tr("วัน")} · {tr("เหลือ")} <b>{p.left}</b> {tr("วัน (จ่ายคืนเป็นเงิน)")}
+      {p.over > 0 && <Typography.Text type="danger"> · {tr("เกินสิทธิ์")} {p.over} {tr("วัน")}</Typography.Text>}
+    </span>
   );
 }
