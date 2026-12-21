@@ -469,6 +469,7 @@ export const MenuSider = [
     children: [
       { key: `ar/customers`, icon: <TeamOutlined />, label: tr("ลูกหนี้ต่อร้าน / รับเงิน"), roles: [groupRolesConfig.ar, groupRolesConfig.finance, groupRolesConfig.admin] },
       { key: `ar/receipts`, icon: <DollarOutlined />, label: tr("รับเงิน / ยืนยันเงินเข้า"), roles: [groupRolesConfig.ar, groupRolesConfig.arReceipt, groupRolesConfig.finance, groupRolesConfig.admin] },
+      { key: `ar/aging`, icon: <FieldTimeOutlined />, label: tr("อายุหนี้"), roles: [groupRolesConfig.ar, groupRolesConfig.finance, groupRolesConfig.admin] },
       { key: `ar/adjustments`, icon: <ControlOutlined />, label: tr("หักเครดิต / คืนเงิน / ปัดเศษ"), roles: [groupRolesConfig.ar, groupRolesConfig.finance, groupRolesConfig.admin] },
       { key: `ar/opening`, icon: <FileTextOutlined />, label: tr("ยอดยกมา (MemberSoft)"), roles: [groupRolesConfig.arOpening, groupRolesConfig.finance, groupRolesConfig.admin] },
     ],
