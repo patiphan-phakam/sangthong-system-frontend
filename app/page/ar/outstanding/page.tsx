@@ -4,11 +4,13 @@
 // API: GET /ar/reports/outstanding (service finance)
 import { tr } from "@/app/lib/pif/i18n";
 import { DownloadOutlined, PrinterOutlined } from "@ant-design/icons";
-import { Alert, Button, Checkbox, Input, Segmented, Select, Space, Statistic, Typography } from "antd";
+import { Alert, Button, Checkbox, Empty, Input, Segmented, Select, Space, Typography } from "antd";
 import { useState } from "react";
 import { useLoad, usePif } from "@/app/lib/pif/api";
 import { day, money } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
+import { LoadState } from "@/app/lib/pif/load-state";
+import { StatRow } from "@/app/lib/pif/stat-row";
 import { cleanFilter, OutstandingFilter, OutstandingTable, outstandingCsv } from "@/app/lib/pif/ar-outstanding";
 
 const RED = "#cf1322";
@@ -29,13 +31,16 @@ export default function ArOutstandingPage() {
         extra={<Typography.Text type="secondary">{tr("ณ {0} · เกินกำหนดนับจากวันครบกำหนด", day(d?.asOf))}</Typography.Text>}
       >
         {d?.warning && <Alert type="warning" showIcon message={d.warning} style={{ marginBottom: 12 }} />}
-        <Space wrap size={24}>
-          <Statistic title={tr("ร้าน")} value={t?.customers ?? 0} />
-          <Statistic title={tr("บิล")} value={t?.bills ?? 0} />
-          <Statistic title={tr("ยอดค้างสุทธิ")} value={money(t?.total ?? 0)} />
-          <Statistic title={tr("ในกำหนด")} value={money(t?.notDue ?? 0)} />
-          <Statistic title={tr("เกินกำหนด")} value={money(t?.overdue ?? 0)} valueStyle={{ color: t?.overdue > 0 ? RED : undefined }} />
-        </Space>
+        <StatRow
+          loading={r.loading}
+          items={[
+            { title: tr("ยอดค้างสุทธิ"), value: money(t?.total ?? 0), major: true },
+            { title: tr("เกินกำหนด"), value: money(t?.overdue ?? 0), major: true, tone: t?.overdue > 0 ? "danger" : undefined },
+            { title: tr("ในกำหนด"), value: money(t?.notDue ?? 0) },
+            { title: tr("ร้าน"), value: t?.customers ?? 0 },
+            { title: tr("บิล"), value: t?.bills ?? 0 },
+          ]}
+        />
         <Space wrap style={{ marginTop: 12 }}>
           <Input.Search allowClear placeholder={tr("รหัสลูกค้า / ชื่อร้าน")} value={q} onChange={(e) => setQ(e.target.value)} onSearch={(v) => set("q", v.trim())} style={{ width: 240 }} />
           <Select allowClear placeholder={tr("ประเภทลูกค้า")} style={{ width: 180 }} value={f.customerType} onChange={(v) => set("customerType", v)} options={opt(o?.types)} />
@@ -51,8 +56,11 @@ export default function ArOutstandingPage() {
           {tr("เครดิตที่ยังไม่หัก (ใบลดหนี้ / รับล่วงหน้า) แสดงเป็นยอดติดลบสีเขียว · สายส่งยังเป็นรหัสจากที่อยู่ลูกค้า · ช่องเกินกำหนดตั้งได้ที่หน้า หักเครดิต / คืนเงิน / ปัดเศษ")}
         </Typography.Paragraph>
       </PageCard>
-      <PageCard title=" ">
-        {r.loading ? <Typography.Text type="secondary">{tr("กำลังโหลด…")}</Typography.Text> : t?.bills ? <div style={{ overflowX: "auto" }}><OutstandingTable d={d} /></div> : <Typography.Text type="secondary">{tr("ไม่มียอดค้าง")}</Typography.Text>}
+      <PageCard>
+        {/* โหลดครั้งแรก = Skeleton · ผิดพลาด = ลองใหม่ · ไม่มีบิล = ข้อความว่าง (ไม่ปนกัน) */}
+        <LoadState load={{ ...r, data: t?.bills ? d : undefined }} empty={<Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={tr("ไม่มียอดค้างตามเงื่อนไขนี้")} />}>
+          {(x) => <div style={{ overflowX: "auto", opacity: r.loading ? 0.5 : 1 }}><OutstandingTable d={x} /></div>}
+        </LoadState>
       </PageCard>
     </div>
   );

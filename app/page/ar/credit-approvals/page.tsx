@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, money } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
+import { openRow, tableEmpty } from "@/app/lib/pif/table-ui";
 
 const STATUS: Record<string, { label: string; color: string }> = {
   requested: { label: "รออนุมัติ", color: "gold" }, approved: { label: "อนุมัติ (ยังใช้ได้)", color: "green" }, used: { label: "ใช้แล้ว", color: "default" },
@@ -39,8 +40,8 @@ export default function ArCreditApprovalsPage() {
         <Segmented style={{ marginBottom: 12 }} value={status} onChange={(v) => setStatus(String(v))}
           options={[{ value: "requested", label: tr("รออนุมัติ") }, { value: "approved", label: tr("อนุมัติ (ยังใช้ได้)") }, { value: "used,rejected,revoked", label: tr("ปิดแล้ว") }, { value: "all", label: tr("ทั้งหมด") }]} />
         <Table
-          rowKey="id" loading={list.loading} dataSource={list.data || []} pagination={{ pageSize: 50 }}
-          onRow={(r: any) => ({ onClick: () => r.status === "requested" && canApprove && setOpen(r), style: { cursor: r.status === "requested" && canApprove ? "pointer" : undefined } })}
+          rowKey="id" loading={list.loading} dataSource={list.data || []} pagination={{ pageSize: 50 }} scroll={{ x: "max-content" }} locale={tableEmpty(list, tr("ไม่มีคำขอขายเชื่อ"))}
+          rowClassName={(r: any) => (r.status === "requested" && canApprove ? "row-clickable" : "")} onRow={(r: any) => (r.status === "requested" && canApprove ? openRow(() => setOpen(r)) : {})}
           columns={[
             { title: tr("ร้าน"), render: (_, r: any) => <><b>{r.customerName}</b><br /><Typography.Text type="secondary">{r.customerCode}</Typography.Text></> },
             { title: tr("ขอเมื่อ"), render: (_, r: any) => (r.requestedAt ? <>{dateTime(r.requestedAt)}<br /><Typography.Text type="secondary">{r.requestedBy} · {r.source === "pos" ? tr("หน้าร้าน") : r.source}</Typography.Text></> : <Typography.Text type="secondary">{tr("ผู้อนุมัติเปิดเอง")}</Typography.Text>) },

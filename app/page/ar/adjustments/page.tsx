@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, money } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
+import { openRow, tableEmpty } from "@/app/lib/pif/table-ui";
 import { SETTLE_KIND, SETTLE_STATUS, SettlementModal } from "@/app/lib/pif/ar-ui";
 
 export default function ArAdjustmentsPage() {
@@ -29,8 +30,8 @@ export default function ArAdjustmentsPage() {
           <Select allowClear placeholder={tr("ทุกชนิด")} value={kind} onChange={setKind} style={{ width: 200 }} options={Object.entries(SETTLE_KIND).map(([value, label]) => ({ value, label }))} />
         </Space>
         <Table
-          rowKey="id" loading={list.loading} dataSource={list.data || []} pagination={{ pageSize: 50 }}
-          onRow={(r: any) => ({ onClick: () => setOpenId(r.id), style: { cursor: "pointer" } })}
+          rowKey="id" loading={list.loading} dataSource={list.data || []} pagination={{ pageSize: 50 }} scroll={{ x: "max-content" }} locale={tableEmpty(list, tr("ยังไม่มีเอกสารตัดหนี้"))}
+          rowClassName={() => "row-clickable"} onRow={(r: any) => openRow(() => setOpenId(r.id))}
           columns={[
             { title: tr("เลขที่"), dataIndex: "no" },
             { title: tr("ชนิด"), dataIndex: "kind", render: (v) => SETTLE_KIND[v] || v },

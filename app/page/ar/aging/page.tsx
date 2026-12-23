@@ -4,11 +4,14 @@
 // API: GET /ar/reports/aging?salesRep&channel=pos|other (service finance) — channel pos = ขายเชื่อ/รับคืนหน้าร้าน
 import { tr } from "@/app/lib/pif/i18n";
 import { DownloadOutlined } from "@ant-design/icons";
-import { Button, Checkbox, Input, Segmented, Space, Statistic, Table, Typography } from "antd";
+import { Button, Checkbox, Input, Segmented, Space, Table, Typography } from "antd";
 import { useMemo, useState } from "react";
 import { useLoad, usePif } from "@/app/lib/pif/api";
 import { day, money } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
+import { tableEmpty } from "@/app/lib/pif/table-ui";
+import { StatRow } from "@/app/lib/pif/stat-row";
+import { UI } from "@/config/theme";
 
 const RED = "#cf1322";
 const redMoney = (v: number) => (v > 0.005 ? <span style={{ color: RED }}>{money(v)}</span> : <Typography.Text type="secondary">-</Typography.Text>);
@@ -39,19 +42,22 @@ export default function ArAgingPage() {
   return (
     <div>
       <PageCard title={tr("อายุหนี้ลูกหนี้")} extra={<Typography.Text type="secondary">{tr("ณ {0} · นับอายุจากวันที่บิล", day(d?.asOf))}</Typography.Text>}>
-        <Space wrap size={24}>
-          <Statistic title={tr("ร้านที่มียอดค้าง")} value={t?.customers ?? 0} />
-          <Statistic title={tr("ยอดค้าง")} value={money(t?.total ?? 0)} />
-          <Statistic title={tr("เกินกำหนด")} value={money(t?.overdue ?? 0)} valueStyle={{ color: t?.overdue > 0 ? RED : undefined }} />
-          <Statistic title={tr("เครดิตคงเหลือ (CN / ล่วงหน้า)")} value={money(t?.credit ?? 0)} />
-          <Statistic title={tr("สุทธิ")} value={money(t?.net ?? 0)} />
-        </Space>
+        <StatRow
+          loading={r.loading}
+          items={[
+            { title: tr("ยอดค้าง"), value: money(t?.total ?? 0), major: true },
+            { title: tr("เกินกำหนด"), value: money(t?.overdue ?? 0), major: true, tone: t?.overdue > 0 ? "danger" : undefined },
+            { title: tr("ร้านที่มียอดค้าง"), value: t?.customers ?? 0 },
+            { title: tr("เครดิตคงเหลือ (CN / ล่วงหน้า)"), value: money(t?.credit ?? 0) },
+            { title: tr("สุทธิ"), value: money(t?.net ?? 0) },
+          ]}
+        />
         {t && (
           <Space wrap size={8} style={{ marginTop: 12 }}>
             {labels.map((l, i) => (
               <div key={l} style={{ padding: "6px 12px", borderRadius: 8, background: i === labels.length - 1 ? "#fff1f0" : "#fafafa", border: "1px solid #f0f0f0", minWidth: 120 }}>
-                <div style={{ fontSize: 12, color: "#8c8c8c" }}>{l}</div>
-                <b style={{ color: i === labels.length - 1 && t.buckets[i] > 0 ? RED : undefined }}>{money(t.buckets[i])}</b>
+                <div style={{ fontSize: 12, color: UI.textSecondary }}>{l}</div>
+                <b className="tnum" style={{ color: i === labels.length - 1 && t.buckets[i] > 0 ? RED : undefined }}>{money(t.buckets[i])}</b>
               </div>
             ))}
           </Space>
@@ -69,9 +75,9 @@ export default function ArAgingPage() {
           >CSV</Button>
         </Space>
       </PageCard>
-      <PageCard title=" ">
+      <PageCard>
         <Table
-          size="small" rowKey="customerCode" loading={r.loading} dataSource={rows} pagination={{ pageSize: 50 }} scroll={{ x: 1200 }}
+          size="small" rowKey="customerCode" loading={r.loading} dataSource={rows} pagination={{ pageSize: 50 }} scroll={{ x: 1200 }} locale={tableEmpty(r, q || overdueOnly ? tr("ไม่พบร้านตามเงื่อนไขนี้ — ลองล้างคำค้นหรือตัวกรอง") : tr("ไม่มีร้านที่มียอดค้าง"))}
           columns={[
             { title: tr("ร้าน"), fixed: "left", width: 240, render: (_, x: any) => <><b>{x.customerName}</b><br /><Typography.Text type="secondary">{x.customerCode}{x.salesRep ? ` · ${x.salesRep}` : ""}</Typography.Text></> },
             ...labels.map((l, i) => ({ title: l, key: `b${i}`, align: "right" as const, render: (_: any, x: any) => (i === labels.length - 1 ? redMoney(x.buckets[i]) : plain(x.buckets[i])), sorter: (a: any, b: any) => a.buckets[i] - b.buckets[i] })),
