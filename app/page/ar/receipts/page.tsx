@@ -9,6 +9,7 @@ import { useState } from "react";
 import { useLoad, usePif } from "@/app/lib/pif/api";
 import { dateTime, money } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
+import { openRow, tableEmpty } from "@/app/lib/pif/table-ui";
 import { AR_METHOD, RECEIPT_STATUS, ReceiptModal } from "@/app/lib/pif/ar-ui";
 
 export default function ArReceiptsPage() {
@@ -42,8 +43,8 @@ export default function ArReceiptsPage() {
                     <Typography.Text>{tr("{0} รายการ · รวม", rows.length)} <b>{money(rows.reduce((s, r) => s + Number(r.amount), 0))}</b></Typography.Text>
                   </Space>
                   <Table
-                    rowKey="id" loading={list.loading} dataSource={rows} pagination={{ pageSize: 50 }}
-                    onRow={(r: any) => ({ onClick: () => setOpenId(r.id), style: { cursor: "pointer" } })}
+                    rowKey="id" loading={list.loading} dataSource={rows} pagination={{ pageSize: 50 }} scroll={{ x: "max-content" }} locale={tableEmpty(list, tr("ไม่มีรายการรับเงินในเงื่อนไขนี้"))}
+                    rowClassName={() => "row-clickable"} onRow={(r: any) => openRow(() => setOpenId(r.id))}
                     columns={[
                       { title: tr("เลขที่"), render: (_, r: any) => <>{r.no || r.draftNo}{r.no && <><br /><Typography.Text type="secondary">{r.draftNo}</Typography.Text></>}</> },
                       { title: tr("ร้าน"), render: (_, r: any) => <>{r.customerName}<br /><Typography.Text type="secondary">{r.customerCode}</Typography.Text></> },
@@ -69,7 +70,7 @@ export default function ArReceiptsPage() {
                     <Typography.Text>{tr("ยืนยันแล้ว")} <b>{money(daily.data?.totals.confirmed ?? 0)}</b> · {tr("รอยืนยัน")} <b>{money(daily.data?.totals.recorded ?? 0)}</b> · {tr("ไม่ผ่าน")} <b>{money(daily.data?.totals.rejected ?? 0)}</b></Typography.Text>
                   </Space>
                   <Table
-                    size="small" rowKey={(r: any) => `${r.method}|${r.recordedBy}`} loading={daily.loading} dataSource={daily.data?.rows || []} pagination={false}
+                    size="small" rowKey={(r: any) => `${r.method}|${r.recordedBy}`} loading={daily.loading} dataSource={daily.data?.rows || []} pagination={false} scroll={{ x: "max-content" }} locale={tableEmpty(daily, tr("ไม่มีรายการรับเงินของวันที่เลือก"))}
                     columns={[
                       { title: tr("ช่องทาง"), dataIndex: "method", render: (v) => AR_METHOD[v] },
                       { title: tr("คนบันทึก (คนขับ/หน้าร้าน)"), dataIndex: "recordedBy" },

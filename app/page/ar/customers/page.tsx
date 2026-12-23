@@ -3,12 +3,15 @@
 // ช่วงที่ 2: หักเครดิต · ขอคืนเงิน · ปัดเศษ/หนี้สูญ · แท็บเอกสารตัดหนี้ (AJ)
 // API: GET /ar/summary?channel=pos|other, GET /ar/customers/:code (service finance) — channel pos = ขายเชื่อ/รับคืนหน้าร้าน
 import { tr } from "@/app/lib/pif/i18n";
-import { DollarOutlined, InteractionOutlined, RollbackOutlined, ScissorOutlined, SearchOutlined } from "@ant-design/icons";
-import { Button, Checkbox, Drawer, Input, Segmented, Space, Statistic, Table, Tabs, Tag, Typography } from "antd";
+import { DollarOutlined, InteractionOutlined, RightOutlined, RollbackOutlined, ScissorOutlined, SearchOutlined } from "@ant-design/icons";
+import { Button, Checkbox, Drawer, Input, Segmented, Space, Table, Tabs, Tag, Typography } from "antd";
 import { useState } from "react";
 import { useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, day, money } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
+import { StatRow } from "@/app/lib/pif/stat-row";
+import { openRow, tableEmpty } from "@/app/lib/pif/table-ui";
+import { UI } from "@/config/theme";
 import { AR_METHOD, confirmerLabel, AR_SOURCE, CreditApplyModal, INVOICE_STATUS, RECEIPT_STATUS, ReceiptModal, ReceiveModal, RefundModal, SETTLE_KIND, SETTLE_STATUS, SettlementModal, WriteoffModal } from "@/app/lib/pif/ar-ui";
 
 const red = (v: number) => (v > 0 ? "#cf1322" : undefined);
@@ -35,23 +38,28 @@ export default function ArCustomersPage() {
   return (
     <div>
       <PageCard title={tr("ลูกหนี้ (ยอดค้างต่อร้าน)")} extra={<Typography.Text type="secondary">{tr("ณ {0}", day(list.data?.asOf))}</Typography.Text>}>
-        <Space wrap size={24}>
-          <Statistic title={tr("ร้านที่มียอดค้าง")} value={t?.customers ?? 0} />
-          <Statistic title={tr("ยอดค้าง")} value={money(t?.balance ?? 0)} />
-          <Statistic title={tr("เกินกำหนด")} value={money(t?.overdue ?? 0)} valueStyle={{ color: red(t?.overdue) }} />
-          <Statistic title={tr("เครดิตคงเหลือ (CN / ล่วงหน้า)")} value={money(t?.credit ?? 0)} />
-          <Statistic title={tr("รอยืนยันเงินเข้า")} value={money(t?.pending ?? 0)} />
-        </Space>
+        <StatRow
+          loading={list.loading}
+          items={[
+            { title: tr("ยอดค้าง"), value: money(t?.balance ?? 0), major: true },
+            { title: tr("เกินกำหนด"), value: money(t?.overdue ?? 0), major: true, tone: t?.overdue > 0 ? "danger" : undefined },
+            { title: tr("ร้านที่มียอดค้าง"), value: t?.customers ?? 0 },
+            { title: tr("เครดิตคงเหลือ (CN / ล่วงหน้า)"), value: money(t?.credit ?? 0) },
+            { title: tr("รอยืนยันเงินเข้า"), value: money(t?.pending ?? 0), tone: t?.pending > 0 ? "warning" : undefined },
+          ]}
+        />
         <Space wrap style={{ marginTop: 12 }}>
           <Input.Search allowClear placeholder={tr("ชื่อร้าน / รหัส / รหัส MemberSoft / เลขที่บิล")} value={q} onChange={(e) => setQ(e.target.value)} onSearch={(v) => setQuery(v.trim())} enterButton={<SearchOutlined />} style={{ width: 380 }} />
           <Segmented value={channel} onChange={(v) => setChannel(String(v))} options={[{ value: "", label: tr("ทุกช่องทาง") }, { value: "pos", label: tr("หน้าร้าน") }, { value: "other", label: tr("ช่องทางอื่น") }]} />
           <Checkbox checked={overdue} onChange={(e) => setOverdue(e.target.checked)}>{tr("เฉพาะร้านที่เกินกำหนด (รายชื่อโทรตาม)")}</Checkbox>
         </Space>
       </PageCard>
-      <PageCard title=" ">
+      <PageCard>
         <Table
-          rowKey="customerCode" loading={list.loading} dataSource={list.data?.rows || []} pagination={{ pageSize: 50 }}
-          onRow={(r: any) => ({ onClick: () => { setCode(r.customerCode); setAll(false); }, style: { cursor: "pointer" } })}
+          rowKey="customerCode" loading={list.loading} dataSource={list.data?.rows || []} pagination={{ pageSize: 50 }} scroll={{ x: "max-content" }}
+          rowClassName={() => "row-clickable"}
+          locale={tableEmpty(list, overdue || query || channel ? tr("ไม่พบร้านตามเงื่อนไขนี้ — ลองล้างคำค้นหรือตัวกรอง") : tr("ไม่มีร้านที่มียอดค้าง"))}
+          onRow={(r: any) => openRow(() => { setCode(r.customerCode); setAll(false); })}
           columns={[
             { title: tr("ร้าน"), render: (_, r: any) => <><b>{r.customerName}</b><br /><Typography.Text type="secondary">{r.customerCode}{r.legacyCode && r.legacyCode !== r.customerCode ? ` · MS ${r.legacyCode}` : ""}{!r.customerId ? ` · ${tr("ยังไม่พบในข้อมูลหลัก")}` : ""}</Typography.Text></> },
             { title: tr("ผู้ดูแลร้าน"), dataIndex: "salesRep", render: (v) => v || "-" },
@@ -61,12 +69,13 @@ export default function ArCustomersPage() {
             { title: tr("นานสุด (วัน)"), dataIndex: "maxDaysOver", align: "right", render: (v) => (v ? <span style={{ color: "#cf1322" }}>{v}</span> : "-"), sorter: (a: any, b: any) => a.maxDaysOver - b.maxDaysOver },
             { title: tr("CN ยังไม่หัก"), dataIndex: "credit", align: "right", render: (v) => (v ? money(v) : "-") },
             { title: tr("รอยืนยัน"), dataIndex: "pending", align: "right", render: (v, r: any) => (v ? <Tag color="gold">{money(v)} ({r.pendingCount})</Tag> : "-") },
+            { key: "open", width: 32, align: "center", render: () => <RightOutlined style={{ color: UI.textSecondary }} aria-hidden /> },
           ]}
         />
       </PageCard>
 
       <Drawer
-        width={1000} open={!!code} onClose={() => setCode(undefined)} destroyOnClose
+        width="min(1000px, 100vw)" open={!!code} onClose={() => setCode(undefined)} destroyOnClose
         title={c ? `${c.customer.customerName} · ${c.customer.customerCode}` : code}
         extra={c && (
           <Space wrap>
@@ -79,14 +88,16 @@ export default function ArCustomersPage() {
       >
         {c && (
           <>
-            <Space wrap size={24}>
-              <Statistic title={tr("ยอดค้าง")} value={money(c.totals.balance)} />
-              <Statistic title={tr("เกินกำหนด")} value={money(c.totals.overdue)} valueStyle={{ color: red(c.totals.overdue) }} />
-              <Statistic title={tr("เครดิตคงเหลือ (CN / ล่วงหน้า)")} value={money(c.totals.credit)} />
-              <Statistic title={tr("รอยืนยัน")} value={money(c.totals.pending)} />
-              {c.customer.credit && <Statistic title={tr("เครดิต (ข้อมูลหลัก)")} value={`${c.customer.credit.creditDays ?? 0} ${tr("วัน")}`} suffix={c.customer.credit.billingCycle === "monthly" ? tr("· วางบิลรายเดือน") : ""} />}
-              {c.customer.credit?.creditLimit != null && <Statistic title={tr("วงเงิน")} value={money(c.customer.credit.creditLimit)} />}
-            </Space>
+            <StatRow
+              items={[
+                { title: tr("ยอดค้าง"), value: money(c.totals.balance), major: true },
+                { title: tr("เกินกำหนด"), value: money(c.totals.overdue), major: true, tone: c.totals.overdue > 0 ? "danger" : undefined },
+                { title: tr("เครดิตคงเหลือ (CN / ล่วงหน้า)"), value: money(c.totals.credit) },
+                { title: tr("รอยืนยัน"), value: money(c.totals.pending), tone: c.totals.pending > 0 ? "warning" : undefined },
+                ...(c.customer.credit ? [{ title: tr("เครดิต (ข้อมูลหลัก)"), value: `${c.customer.credit.creditDays ?? 0} ${tr("วัน")}`, hint: c.customer.credit.billingCycle === "monthly" ? tr("วางบิลรายเดือน") : undefined }] : []),
+                ...(c.customer.credit?.creditLimit != null ? [{ title: tr("วงเงิน"), value: money(c.customer.credit.creditLimit) }] : []),
+              ]}
+            />
             <Tabs
               style={{ marginTop: 12 }}
               items={[
@@ -116,7 +127,8 @@ export default function ArCustomersPage() {
                   children: (
                     <Table
                       size="small" rowKey="id" dataSource={c.receipts} pagination={{ pageSize: 20 }}
-                      onRow={(r: any) => ({ onClick: () => setReceiptId(r.id), style: { cursor: "pointer" } })}
+                      rowClassName={() => "row-clickable"}
+                      onRow={(r: any) => openRow(() => setReceiptId(r.id))}
                       columns={[
                         { title: tr("เลขที่"), render: (_, r: any) => r.no || r.draftNo },
                         { title: tr("รับเมื่อ"), dataIndex: "receivedAt", render: dateTime },
@@ -134,7 +146,8 @@ export default function ArCustomersPage() {
                   children: (
                     <Table
                       size="small" rowKey="id" dataSource={c.settlements || []} pagination={{ pageSize: 20 }}
-                      onRow={(r: any) => ({ onClick: () => setSettleId(r.id), style: { cursor: "pointer" } })}
+                      rowClassName={() => "row-clickable"}
+                      onRow={(r: any) => openRow(() => setSettleId(r.id))}
                       columns={[
                         { title: tr("เลขที่"), dataIndex: "no" },
                         { title: tr("ชนิด"), dataIndex: "kind", render: (v) => SETTLE_KIND[v] || v },

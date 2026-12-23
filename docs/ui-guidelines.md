@@ -13,6 +13,8 @@
 | เมนู + หาเมนูของหน้าปัจจุบัน | `config/menu.tsx` (`findMenuFor`, `menuKeysFor`, `itemBreadcrumbMenu`) |
 | หัวการ์ดหน้า | `app/lib/pif/page-card.tsx` (`PageCard`) |
 | สถานะโหลด | `app/lib/pif/api.ts` (`useLoad` → `error`, `errorStatus`), `app/lib/pif/load-state.tsx` |
+| ตัวเลขสรุปหัวหน้า | `app/lib/pif/stat-row.tsx` (`StatRow` — `major` ตัวใหญ่, `tone` danger/warning) |
+| ตัวช่วยตาราง | `app/lib/pif/table-ui.tsx` (`openRow` แถวกดเปิด + คีย์บอร์ด, `tableEmpty` ว่าง/โหลดพลาด) |
 | CSS กลาง | `app/globals.css` หัวข้อ "แนวกลาง UI" |
 
 ## สี
@@ -68,12 +70,16 @@ if (!today.data) return <LoadState load={today} empty={<Alert message="ยัง
 - โหลดครั้งแรก → Skeleton · โหลดซ้ำตอนมีข้อมูลอยู่แล้ว → แสดงข้อมูลเดิมต่อ
 - ผิดพลาด → "โหลดข้อมูลไม่สำเร็จ" + ข้อความจาก API + ปุ่ม "ลองใหม่"
 - ว่าง หรือ API ตอบ 404 (และส่ง `empty` มา) → `empty` — บอกว่าต้องทำอะไรต่อ ไม่ใช่แค่ "ไม่มีข้อมูล"
-- ตาราง: `loading={x.loading}` ตามเดิม แต่ถ้า `x.error` ให้แสดง `<LoadError>` แทนตารางว่าง
+- ตาราง: `loading={x.loading}` ตามเดิม + `locale={tableEmpty(x, "ข้อความตอนว่าง")}` — ถ้า `x.error` จะแสดง `<LoadError>` แทนตารางว่าง
+
+## ตัวเลขสรุป
+
+ใช้ `StatRow` — ตัวเลขที่ต้องตัดสินใจ (เช่น ยอดค้าง, เกินกำหนด) เป็น `major` ไม่เกิน 2 ตัว ที่เหลือตัวเล็ก · สีแดงเฉพาะค่าที่ผิด/ค้างจริง (> 0)
 
 ## ตาราง
 
 - `size="small"`, ตัวเลขชิดขวา, ตารางกว้างใส่ `scroll={{ x: "max-content" }}` ให้เลื่อนแนวนอนบนมือถือ
-- แถวที่คลิกเปิดรายละเอียด: `rowClassName="row-clickable"` และใน `onRow` ใส่ `tabIndex: 0` + `onKeyDown` (Enter = เปิด) ให้ใช้คีย์บอร์ดได้
+- แถวที่คลิกเปิดรายละเอียด: `rowClassName={() => "row-clickable"}` + `onRow={(r) => openRow(() => เปิด(r))}` (Enter/Space เปิดได้)
 - ข้อความตอนว่างบอกสิ่งที่ทำต่อได้ เช่น "ยังไม่มีรายการ — ยิงบาร์โค้ดหรือค้นชื่อสินค้า"
 
 ## ปุ่ม
