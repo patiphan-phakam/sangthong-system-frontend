@@ -19,6 +19,18 @@ export interface Loadable<T> {
   reload: () => void;
 }
 
+// ไม่มีสิทธิ์ดูหน้านี้ — บอกว่าต้องใช้สิทธิ์อะไร และให้ขอจากใคร (แทนข้อความลอยๆ ว่า "ไม่มีสิทธิ์")
+export function NoAccess({ what, perm }: { what: string; perm: string }) {
+  return (
+    <Result
+      status="info"
+      title={tr("ไม่มีสิทธิ์ดู{0}", what)}
+      subTitle={tr("ต้องใช้สิทธิ์ {0} — ขอได้จากผู้จัดการร้านหรือผู้ดูแลระบบ", perm)}
+      style={{ padding: "24px 12px" }}
+    />
+  );
+}
+
 export function LoadError({ error, onRetry }: { error: string; onRetry?: () => void }) {
   return (
     <Result

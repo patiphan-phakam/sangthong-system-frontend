@@ -3,13 +3,17 @@
 // กราฟแท่งทำด้วย div (ไม่มีไลบรารีกราฟใน repo) · เทียบช่วงก่อนหน้า = ยาวเท่ากัน ติดกันก่อนวันเริ่ม
 // วันที่ = วันที่ชำระ (เวลาไทย) · บิลยกเลิกไม่รวมในยอด แสดงแยก · ทุน = ทุนเฉลี่ย ณ ตอนขาย (ก่อน VAT)
 import { tr } from "@/app/lib/pif/i18n";
-import { DownloadOutlined, PrinterOutlined } from "@ant-design/icons";
-import { Alert, Button, Card, Checkbox, Col, DatePicker, Input, Radio, Row, Select, Space, Statistic, Table, Typography } from "antd";
+import { DownloadOutlined } from "@ant-design/icons";
+import { Alert, Button, Checkbox, DatePicker, Input, Radio, Select, Space, Table, Typography } from "antd";
 import dayjs, { Dayjs } from "dayjs";
 import { useState } from "react";
 import { useLoad, usePerms, usePif } from "@/app/lib/pif/api";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { baht } from "@/app/lib/pif/pos";
+import { StatRow } from "@/app/lib/pif/stat-row";
+import { tableEmpty } from "@/app/lib/pif/table-ui";
+import { NoAccess } from "@/app/lib/pif/load-state";
+import { UI } from "@/config/theme";
 
 const GROUPS = [
   { value: "day", label: "วัน" }, { value: "month", label: "เดือน" }, { value: "hour", label: "ชั่วโมง" }, { value: "weekday", label: "วันในสัปดาห์" },
@@ -27,11 +31,12 @@ function Bars({ rows, label }: { rows: any[]; label: (r: any) => string }) {
     <div style={{ marginBottom: 12 }}>
       {rows.map((r) => (
         <div key={r.key} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, lineHeight: "20px" }}>
-          <div style={{ width: 180, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textAlign: "right" }} title={label(r)}>{label(r)}</div>
-          <div style={{ flex: 1, background: "#f5f5f5", height: 14, borderRadius: 2 }}>
-            <div style={{ width: `${(Math.abs(Number(r.total) || 0) / max) * 100}%`, height: "100%", background: "#4f9d8c", borderRadius: 2 }} />
+          {/* ป้ายกว้างสูงสุด 180px แต่หดได้บนจอแคบ ไม่ดันกราฟล้นจอ */}
+          <div style={{ flex: "0 1 180px", minWidth: 72, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textAlign: "right" }} title={label(r)}>{label(r)}</div>
+          <div style={{ flex: 1, minWidth: 40, background: UI.bgLayout, height: 14, borderRadius: 2 }}>
+            <div style={{ width: `${(Math.abs(Number(r.total) || 0) / max) * 100}%`, height: "100%", background: Number(r.total) < 0 ? UI.danger : UI.primary, borderRadius: 2 }} />
           </div>
-          <div style={{ width: 110, textAlign: "right" }}>{baht(r.total)}</div>
+          <div className="tnum" style={{ flex: "0 0 96px", textAlign: "right" }}>{baht(r.total)}</div>
         </div>
       ))}
     </div>
@@ -40,9 +45,9 @@ function Bars({ rows, label }: { rows: any[]; label: (r: any) => string }) {
 // เปลี่ยนแปลงเทียบช่วงก่อน (%)
 const delta = (cur: number, prev?: number) => {
   if (prev === undefined || prev === null) return null;
-  if (!prev) return cur ? <span style={{ fontSize: 12, color: "#389e0d" }}>{tr("ใหม่")}</span> : null;
+  if (!prev) return cur ? <span style={{ fontSize: 12, color: UI.success }}>{tr("ใหม่")}</span> : null;
   const p = ((cur - prev) / Math.abs(prev)) * 100;
-  return <span style={{ fontSize: 12, color: p >= 0 ? "#389e0d" : "#cf1322" }}>{p >= 0 ? "▲" : "▼"} {Math.abs(p).toFixed(1)}%</span>;
+  return <span style={{ fontSize: 12, color: p >= 0 ? UI.success : UI.danger }}>{p >= 0 ? "▲" : "▼"} {Math.abs(p).toFixed(1)}% {tr("จากช่วงก่อน")}</span>;
 };
 const WEEKDAY = ["", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์", "อาทิตย์"];
 const PRESETS: { label: string; value: [Dayjs, Dayjs] }[] = [
@@ -69,7 +74,7 @@ export default function PosReports() {
     () => (api.ready && can("pos.report") ? api.sales.get("/reports/sales", { params: { from: range[0].format("YYYY-MM-DD"), to: range[1].format("YYYY-MM-DD"), groupBy, terminalId, seller: seller.trim() || undefined, categoryType: groupBy === "category" ? categoryType : undefined, compare: compare ? "prev" : undefined } }) : null),
     [api, range, groupBy, terminalId, seller, categoryType, compare, loaded]
   );
-  if (loaded && !can("pos.report")) return <PageCard title={tr("รายงานขายหน้าร้าน")}><Typography.Text type="secondary">{tr("ไม่มีสิทธิ์ดูรายงานขายหน้าร้าน")}</Typography.Text></PageCard>;
+  if (loaded && !can("pos.report")) return <PageCard title={tr("รายงานขายหน้าร้าน")}><NoAccess what={tr("รายงานขายหน้าร้าน")} perm="pos.report" /></PageCard>;
   const d = rep.data;
   const t = d?.totals || {};
   const pt0 = d?.previous ? { total: 0, bills: 0, profit: 0, ...d.previous.totals } : undefined;
@@ -91,7 +96,7 @@ export default function PosReports() {
     ...(!isMethod ? [{ title: tr("ส่วนลด"), dataIndex: "discount", align: "right", render: money }] : []),
     ...(!isMethod && !isProduct ? [{ title: tr("ลดจากแต้ม"), dataIndex: "pointsDiscount", align: "right", render: money }] : []),
     ...(hasRounding ? [{ title: tr("ปัดเศษ"), dataIndex: "rounding", align: "right", render: money }] : []),
-    ...(!isMethod ? [{ title: tr("ทุน"), dataIndex: "cost", align: "right", render: (v: any, r: any) => <span>{money(v)}{r.costMissing ? " *" : ""}</span> }, { title: tr("ทุนของแถม"), dataIndex: "freeCost", align: "right", render: (v: any) => (v ? money(v) : "-") }, { title: tr("กำไรขั้นต้น"), dataIndex: "profit", align: "right", render: (v: any) => <span style={{ color: v < 0 ? "#cf1322" : undefined }}>{money(v)}</span> }] : []),
+    ...(!isMethod ? [{ title: tr("ทุน"), dataIndex: "cost", align: "right", render: (v: any, r: any) => <span>{money(v)}{r.costMissing ? " *" : ""}</span> }, { title: tr("ทุนของแถม"), dataIndex: "freeCost", align: "right", render: (v: any) => (v ? money(v) : "-") }, { title: tr("กำไรขั้นต้น"), dataIndex: "profit", align: "right", render: (v: any) => <span style={{ color: v < 0 ? UI.danger : undefined }}>{money(v)}</span> }] : []),
     ...(!isProduct && !isMethod ? [{ title: tr("เฉลี่ย/บิล"), dataIndex: "avgBill", align: "right", render: money }] : []),
     ...(!isProduct ? [{ title: tr("ยกเลิก"), render: (_: any, r: any) => (r.voided ? `${r.voided} · ${baht(r.voidedTotal)}` : "-"), align: "right" }] : []),
   ];
@@ -107,7 +112,7 @@ export default function PosReports() {
     a.click();
   };
   return (
-    <PageCard title={tr("รายงานขายหน้าร้าน")} extra={<Space><Button icon={<PrinterOutlined />} onClick={() => window.print()}>{tr("พิมพ์")}</Button><Button icon={<DownloadOutlined />} disabled={!d?.rows?.length} onClick={exportCsv}>CSV</Button></Space>}>
+    <PageCard title={tr("รายงานขายหน้าร้าน")} extra={<Button icon={<DownloadOutlined />} disabled={!d?.rows?.length} onClick={exportCsv}>{tr("ส่งออก CSV")}</Button>}>
       <Space wrap style={{ marginBottom: 12 }}>
         <DatePicker.RangePicker value={range} allowClear={false} format="DD/MM/YYYY" onChange={(v) => v && setRange(v as [Dayjs, Dayjs])} presets={PRESETS.map((p) => ({ label: tr(p.label), value: p.value }))} />
         <Select allowClear placeholder={tr("ทุกเครื่อง")} style={{ width: 180 }} value={terminalId} onChange={setTerminalId} options={(setup.data?.terminals || []).map((x: any) => ({ value: x.id, label: `${x.code} ${x.name}` }))} />
@@ -116,19 +121,23 @@ export default function PosReports() {
         <Checkbox checked={chart} onChange={(e) => setChart(e.target.checked)}>{tr("กราฟ")}</Checkbox>
       </Space>
       <div style={{ marginBottom: 12, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+        <Typography.Text type="secondary">{tr("ดูยอดตาม")}</Typography.Text>
         {/* ปุ่มขึ้นบรรทัดใหม่ได้ (Segmented ล้นจอแคบ) */}
         <Radio.Group optionType="button" buttonStyle="solid" value={groupBy} onChange={(e) => setGroupBy(e.target.value)} style={{ display: "flex", flexWrap: "wrap", rowGap: 4 }} options={GROUPS.map((g) => ({ value: g.value, label: tr(g.label) }))} />
         {groupBy === "category" && <Select style={{ width: 180 }} value={categoryType} onChange={setCategoryType} options={CATEGORY_TYPES.map((c) => ({ value: c.value, label: tr(c.label) }))} />}
       </div>
       {pt && <Typography.Paragraph type="secondary" style={{ fontSize: 12, marginBottom: 8 }}>{tr("เทียบกับ {0} – {1}", dayjs(d.previous.from).format("DD/MM/YYYY"), dayjs(d.previous.to).format("DD/MM/YYYY"))}</Typography.Paragraph>}
-      <Row gutter={12} style={{ marginBottom: 12 }}>
-        <Col xs={12} md={4}><Card size="small"><Statistic title={tr("ยอดขาย")} value={t.total ?? 0} precision={2} />{delta(t.total ?? 0, pt?.total)}</Card></Col>
-        <Col xs={12} md={4}><Card size="small"><Statistic title={tr("จำนวนบิล")} value={t.bills ?? 0} />{delta(t.bills ?? 0, pt?.bills)}</Card></Col>
-        <Col xs={12} md={4}><Card size="small"><Statistic title={tr("เฉลี่ย/บิล")} value={t.avgBill ?? (t.bills ? (t.total || 0) / t.bills : 0)} precision={2} />{delta(t.avgBill ?? 0, pt?.avgBill)}</Card></Col>
-        <Col xs={12} md={4}><Card size="small"><Statistic title={tr("กำไรขั้นต้น")} value={t.profit ?? 0} precision={2} valueStyle={{ color: (t.profit ?? 0) < 0 ? "#cf1322" : undefined }} />{delta(t.profit ?? 0, pt?.profit)}{t.freeCost > 0 && <Typography.Text type="secondary" style={{ fontSize: 12, display: "block" }}>{tr("หักต้นทุนของแถม {0} แล้ว", baht(t.freeCost))}</Typography.Text>}</Card></Col>
-        <Col xs={12} md={4}><Card size="small"><Statistic title={tr("ส่วนลดรวม")} value={(t.discount ?? 0) + (t.pointsDiscount ?? 0)} precision={2} /></Card></Col>
-        <Col xs={12} md={4}><Card size="small"><Statistic title={tr("บิลยกเลิก")} value={t.voided ?? 0} suffix={t.voidedTotal ? <span style={{ fontSize: 13 }}>({baht(t.voidedTotal)})</span> : null} /></Card></Col>
-      </Row>
+      {/* ยอดขาย + กำไรขั้นต้นเป็นตัวหลัก ที่เหลือตัวรอง (ไม่ให้ 6 ตัวเด่นเท่ากัน) */}
+      <div style={{ marginBottom: 16 }}>
+        <StatRow loading={rep.loading} items={[
+          { title: tr("ยอดขาย (บาท)"), value: baht(t.total ?? 0), major: true, hint: delta(t.total ?? 0, pt?.total) },
+          { title: tr("กำไรขั้นต้น (บาท)"), value: baht(t.profit ?? 0), major: true, tone: (t.profit ?? 0) < 0 ? "danger" : undefined, hint: <>{delta(t.profit ?? 0, pt?.profit)}{t.freeCost > 0 && <div>{tr("หักต้นทุนของแถม {0} แล้ว", baht(t.freeCost))}</div>}</> },
+          { title: tr("จำนวนบิล"), value: (t.bills ?? 0).toLocaleString(), hint: delta(t.bills ?? 0, pt?.bills) },
+          { title: tr("เฉลี่ย/บิล"), value: baht(t.avgBill ?? (t.bills ? (t.total || 0) / t.bills : 0)), hint: delta(t.avgBill ?? 0, pt?.avgBill) },
+          { title: tr("ส่วนลดรวม"), value: baht((t.discount ?? 0) + (t.pointsDiscount ?? 0)) },
+          { title: tr("บิลยกเลิก"), value: (t.voided ?? 0).toLocaleString(), hint: t.voidedTotal ? tr("{0} บาท", baht(t.voidedTotal)) : undefined },
+        ]} />
+      </div>
       {t.returns?.count > 0 && <Alert type="warning" showIcon style={{ marginBottom: 8 }} message={tr("รับคืนสินค้า {0} ใบ คืนเงิน {1} บาท (ตามวันที่ออกใบคืน — ยังไม่หักในตาราง)", t.returns.count, baht(t.returns.total))} description={t.totalAfterReturns !== undefined ? tr("ยอดขายหลังหักคืน {0} บาท", baht(t.totalAfterReturns)) + (t.profitAfterReturns !== undefined ? ` · ${tr("กำไรขั้นต้นหลังหักคืน {0} บาท", baht(t.profitAfterReturns))}` : "") : undefined} />}
       {isMethod && <Alert type="info" showIcon style={{ marginBottom: 8 }} message={tr("ยอดตามช่องทางชำระ = เงินที่ตัดบิล (เงินสดไม่รวมเงินทอน) — กำไร/ทุนดูที่มุมมองอื่น")} />}
       {isProduct && <Alert type="info" showIcon style={{ marginBottom: 8 }} message={tr("ยอดรายสินค้า = หลังส่วนลดรายแถว ยังไม่หักส่วนลดท้ายบิล/แต้ม จึงอาจมากกว่ายอดขายรวมเล็กน้อย")} />}
@@ -136,7 +145,8 @@ export default function PosReports() {
       {hasRounding && <Typography.Paragraph type="secondary" style={{ fontSize: 12 }}>{tr("ปัดเศษเงินสด = เงินที่รับจริงต่างจากยอดขาย (ยอดขาย/VAT ไม่เปลี่ยน) — เงินสดรับจริง = ยอดขาย + ปัดเศษ")}</Typography.Paragraph>}
       {chart && <Bars rows={TIME_GROUPS.includes(groupBy) ? d?.rows || [] : [...(d?.rows || [])].sort((a: any, b: any) => b.total - a.total).slice(0, 20)} label={(r) => (groupBy === "product" ? r.label : label(r))} />}
       {t.costMissing && <Typography.Paragraph type="secondary" style={{ fontSize: 12 }}>{tr("* มีรายการที่ไม่มีทุนเฉลี่ยตอนขาย (คลังยังไม่มีต้นทุน) — นับทุนเป็น 0 กำไรจึงสูงกว่าจริง")}</Typography.Paragraph>}
-      <Table size="small" rowKey="key" loading={rep.loading} dataSource={d?.rows || []} columns={cols} pagination={{ pageSize: 100, hideOnSinglePage: true }} scroll={{ x: true }}
+      <Table size="small" rowKey="key" loading={rep.loading} dataSource={d?.rows || []} columns={cols} pagination={{ pageSize: 100, hideOnSinglePage: true }} scroll={{ x: "max-content" }}
+        locale={tableEmpty(rep, tr("ไม่มีการขายในช่วงนี้ — ลองเปลี่ยนช่วงวันที่ เครื่อง หรือพนักงาน"))}
         summary={() => d?.rows?.length ? (
           <Table.Summary.Row style={{ fontWeight: 600 }}>
             {cols.map((c, i) => <Table.Summary.Cell key={i} index={i} align={c.align}>{i === 0 ? tr("รวม") : c.dataIndex === "bills" ? t.bills : c.dataIndex === "qtyBase" ? t.qtyBase : c.dataIndex && t[c.dataIndex] !== undefined ? baht(t[c.dataIndex]) : !c.dataIndex && !isProduct && t.voided !== undefined ? `${t.voided} · ${baht(t.voidedTotal)}` : ""}</Table.Summary.Cell>)}

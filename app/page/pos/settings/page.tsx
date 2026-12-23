@@ -2,12 +2,15 @@
 // ตั้งค่าหน้าร้าน (สิทธิ์ pos.settings): รูปแบบเลขที่เอกสาร (เลือกเองได้ + ดูตัวอย่าง), ค่าตั้งสาขา/เครื่อง, เครื่องขาย, ช่องทางชำระ, ช่วงกะ, หัวใบกำกับภาษี
 // ทุกการแก้บันทึกลงประวัติ (แท็บ "ประวัติ")
 import { tr } from "@/app/lib/pif/i18n";
-import { Alert, Button, Card, Col, Descriptions, Form, Input, InputNumber, Modal, Row, Select, Space, Switch, Table, Tabs, Tag, Typography } from "antd";
+import { Alert, Button, Card, Col, Descriptions, Form, Grid, Input, InputNumber, Modal, Row, Select, Space, Switch, Table, Tabs, Tag, Typography } from "antd";
+import { PlusOutlined } from "@ant-design/icons";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
+import { LoadState, NoAccess } from "@/app/lib/pif/load-state";
+import { UI } from "@/config/theme";
 import { DOC_TOKEN_HELP, PAY_KIND, SEQ_RESET, SEQ_SCOPE } from "@/app/lib/pif/pos";
 import { KeymapEditor, KeymapSheet, useKeymap } from "@/app/lib/pif/pos-keys";
 import { ConsentSettings, LoyaltySettings } from "@/app/lib/pif/pos-member";
@@ -48,7 +51,7 @@ function SeriesEditor({ api, setup, docType, onSaved }: any) {
             <Input value={v.pattern} onChange={(e) => setV({ ...v, pattern: e.target.value })} style={{ fontFamily: "monospace" }} status={pv?.errors?.length ? "error" : undefined} />
           </Form.Item>
           <Space wrap size={4}>
-            {DOC_TOKEN_HELP.map(([t, h]) => <Tag key={t} style={{ cursor: "pointer", fontFamily: "monospace" }} title={h} onClick={() => setV({ ...v, pattern: v.pattern + t })}>{t} <span style={{ fontFamily: "sans-serif", color: "#888" }}>{h}</span></Tag>)}
+            {DOC_TOKEN_HELP.map(([t, h]) => <Tag key={t} style={{ cursor: "pointer", fontFamily: "monospace" }} title={h} onClick={() => setV({ ...v, pattern: v.pattern + t })}>{t} <span style={{ fontFamily: "inherit", color: UI.textSecondary }}>{h}</span></Tag>)}
           </Space>
         </Col>
         <Col xs={12} md={4}>
@@ -90,10 +93,12 @@ export default function PosSettingsPage() {
   const methods = useMemo(() => (setup.data?.paymentMethods || []).filter((m: any) => m.active), [setup.data]);
   const km = useKeymap(methods, username);
   const [editKeys, setEditKeys] = useState(false);
+  const screens = Grid.useBreakpoint();
   const reload = () => { setup.reload(); audit.reload(); };
-  if (loaded && !can("pos.settings")) return <PageCard title={tr("ตั้งค่าหน้าร้าน")}><Alert type="warning" message={tr("ต้องมีสิทธิ์ pos.settings (ผู้จัดการร้าน)")} /></PageCard>;
+  if (loaded && !can("pos.settings")) return <PageCard title={tr("ตั้งค่าหน้าร้าน")}><NoAccess what={tr("ตั้งค่าหน้าร้าน")} perm="pos.settings" /></PageCard>;
   const S = setup.data;
-  if (!S) return <PageCard title={tr("ตั้งค่าหน้าร้าน")}>{tr("กำลังโหลด…")}</PageCard>;
+  // เดิมขึ้น "กำลังโหลด…" ค้างตลอดถ้าโหลดไม่สำเร็จ → Skeleton / บอกสาเหตุ + ลองใหม่
+  if (!S) return <PageCard title={tr("ตั้งค่าหน้าร้าน")}><LoadState load={setup} rows={8}>{() => null}</LoadState></PageCard>;
   const branch = S.branches[0];
   const val = (scopeType: string, scopeId: string, key: string) => S.settings.find((x: any) => x.scopeType === scopeType && x.scopeId === scopeId && x.key === key);
   const putSetting = async (scopeType: string, scopeId: string, key: string, value: any) => { if (await run(api.sales.put("/settings", { scopeType, scopeId, key, value }), tr("บันทึกแล้ว"))) reload(); };
@@ -107,12 +112,19 @@ export default function PosSettingsPage() {
     const r = row ? await run(api.sales.patch(`${path}/${row.id}`, v), tr("บันทึกแล้ว")) : await run(api.sales.post(path, { branchId: branch.id, ...v }), tr("เพิ่มแล้ว"));
     if (r) { setEdit(null); reload(); }
   };
-  const toggle = async (path: string, row: any) => { if (await run(api.sales.patch(`${path}/${row.id}`, { active: !row.active }))) reload(); };
+  const toggle = async (path: string, row: any) => { if (await run(api.sales.patch(`${path}/${row.id}`, { active: !row.active }), row.active ? tr("ปิดใช้งาน {0} แล้ว", row.name) : tr("เปิดใช้งาน {0} แล้ว", row.name))) reload(); };
+  const EDIT_TITLE: Record<string, [string, string]> = {
+    terminal: [tr("เพิ่มเครื่องขาย"), tr("แก้ไขเครื่องขาย")],
+    method: [tr("เพิ่มช่องทางชำระ"), tr("แก้ไขช่องทางชำระ")],
+    template: [tr("เพิ่มช่วงกะ"), tr("แก้ไขช่วงกะ")],
+    branch: [tr("เพิ่มสาขา"), tr("แก้ไขหัวใบเสร็จ / สาขา")],
+  };
 
   return (
     <div>
       <PageCard title={tr("ตั้งค่าหน้าร้าน")} extra={<Link href="/page/pos"><Button>{tr("กลับหน้าขาย")}</Button></Link>}>
-        <Tabs items={[
+        {/* 14 หัวข้อ: จอใหญ่เป็นรายการแนวตั้งด้านซ้าย (อ่านครบในตาเดียว) · มือถือเป็นแท็บเลื่อนด้านบน */}
+        <Tabs tabPosition={screens.md ? "left" : "top"} items={[
           {
             key: "doc", label: tr("เลขที่เอกสาร"),
             children: <>
@@ -159,35 +171,35 @@ export default function PosSettingsPage() {
           },
           {
             key: "terminals", label: tr("เครื่องขาย"),
-            children: <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={false} dataSource={S.terminals} title={() => <Button onClick={() => openEdit("terminal")}>{tr("+ เพิ่มเครื่อง")}</Button>}
+            children: <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={false} dataSource={S.terminals} title={() => <Button icon={<PlusOutlined />} onClick={() => openEdit("terminal")}>{tr("เพิ่มเครื่อง")}</Button>}
               columns={[
                 { title: tr("รหัส"), dataIndex: "code" }, { title: tr("ชื่อ"), dataIndex: "name" },
                 { title: tr("ใช้งาน"), render: (_, t: any) => <Switch checked={t.active} onChange={() => toggle("/terminals", t)} /> },
-                { render: (_, t: any) => <Button size="small" onClick={() => openEdit("terminal", t)}>{tr("แก้")}</Button> },
+                { render: (_, t: any) => <Button size="small" onClick={() => openEdit("terminal", t)}>{tr("แก้ไข")}</Button> },
               ]} />,
           },
           {
             key: "methods", label: tr("ช่องทางชำระ"),
-            children: <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={false} dataSource={S.paymentMethods} title={() => <Button onClick={() => openEdit("method")}>{tr("+ เพิ่มช่องทาง")}</Button>}
+            children: <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={false} dataSource={S.paymentMethods} title={() => <Button icon={<PlusOutlined />} onClick={() => openEdit("method")}>{tr("เพิ่มช่องทาง")}</Button>}
               columns={[
                 { title: tr("รหัส"), dataIndex: "code" }, { title: tr("ชื่อ"), dataIndex: "name" }, { title: tr("ประเภท"), dataIndex: "kind", render: (v) => PAY_KIND[v] },
                 { title: tr("ต้องมีเลขอ้างอิง"), dataIndex: "needsRef", render: (v) => (v ? tr("ต้องกรอก") : "-") }, { title: tr("ลำดับ"), dataIndex: "sortOrder" },
                 { title: tr("ใช้งาน"), render: (_, m: any) => <Switch checked={m.active} onChange={() => toggle("/payment-methods", m)} /> },
-                { render: (_, m: any) => <Button size="small" onClick={() => openEdit("method", m)}>{tr("แก้")}</Button> },
+                { render: (_, m: any) => <Button size="small" onClick={() => openEdit("method", m)}>{tr("แก้ไข")}</Button> },
               ]} />,
           },
           {
             key: "shifts", label: tr("ช่วงกะ"),
-            children: <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={false} dataSource={S.shiftTemplates} title={() => <Space><Button onClick={() => openEdit("template")}>{tr("+ เพิ่มช่วงกะ")}</Button><Typography.Text type="secondary">{tr("ใช้เมื่อค่าตั้ง \"รูปแบบกะ\" = ตามช่วงเวลา")}</Typography.Text></Space>}
+            children: <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={false} dataSource={S.shiftTemplates} title={() => <Space><Button icon={<PlusOutlined />} onClick={() => openEdit("template")}>{tr("เพิ่มช่วงกะ")}</Button><Typography.Text type="secondary">{tr("ใช้เมื่อค่าตั้ง \"รูปแบบกะ\" = ตามช่วงเวลา")}</Typography.Text></Space>}
               columns={[
                 { title: tr("ชื่อ"), dataIndex: "name" }, { title: tr("เริ่ม"), dataIndex: "startTime" }, { title: tr("ถึง"), dataIndex: "endTime" }, { title: tr("ลำดับ"), dataIndex: "sortOrder" },
                 { title: tr("ใช้งาน"), render: (_, t: any) => <Switch checked={t.active} onChange={() => toggle("/shift-templates", t)} /> },
-                { render: (_, t: any) => <Button size="small" onClick={() => openEdit("template", t)}>{tr("แก้")}</Button> },
+                { render: (_, t: any) => <Button size="small" onClick={() => openEdit("template", t)}>{tr("แก้ไข")}</Button> },
               ]} />,
           },
           {
             key: "branch", label: tr("หัวใบเสร็จ / สาขา"),
-            children: <Descriptions size="small" column={1} bordered extra={<Button onClick={() => openEdit("branch", branch)}>{tr("แก้")}</Button>}>
+            children: <Descriptions size="small" column={1} bordered extra={<Button onClick={() => openEdit("branch", branch)}>{tr("แก้ไข")}</Button>}>
               <Descriptions.Item label={tr("ชื่อร้าน/สาขา")}>{branch.name}</Descriptions.Item>
               <Descriptions.Item label={tr("ชื่อผู้ประกอบการ (ใบกำกับภาษี)")}>{branch.legalName || "-"}</Descriptions.Item>
               <Descriptions.Item label={tr("เลขประจำตัวผู้เสียภาษี")}>{branch.taxId || "-"}</Descriptions.Item>
@@ -244,7 +256,7 @@ export default function PosSettingsPage() {
         ]} />
       </PageCard>
 
-      <Modal open={!!edit} onCancel={() => setEdit(null)} onOk={saveEdit} title={edit?.row ? tr("แก้ไข") : tr("เพิ่ม")}>
+      <Modal open={!!edit} onCancel={() => setEdit(null)} onOk={saveEdit} okText={tr("บันทึก")} title={edit ? EDIT_TITLE[edit.kind]?.[edit.row ? 1 : 0] : ""}>
         <Form form={form} layout="vertical">
           {edit?.kind === "terminal" && <>
             {!edit.row && <Form.Item name="code" label={tr("รหัสเครื่อง (ใช้ใน {TERMINAL})")} rules={[{ required: true, pattern: /^[A-Za-z0-9]{1,10}$/ }]}><Input /></Form.Item>}

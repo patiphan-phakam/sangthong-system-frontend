@@ -8,12 +8,15 @@ import { Button, DatePicker, Descriptions, Drawer, Input, Modal, Segmented, Spac
 import dayjs from "dayjs";
 import Link from "next/link";
 import { useState } from "react";
+import { RightOutlined } from "@ant-design/icons";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { MultiTaxInvoiceModal, TaxInvoiceList } from "@/app/lib/pif/pos-tax";
 import { activeReturns, hasReturnable, openReturnPrint, ReturnList, ReturnModal } from "@/app/lib/pif/pos-return";
 import { dateTime } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { baht, SaleStatusTag, VAT_MODE } from "@/app/lib/pif/pos";
+import { openRow, tableEmpty } from "@/app/lib/pif/table-ui";
+import { UI } from "@/config/theme";
 
 export default function PosSalesPage() {
   const api = usePif();
@@ -36,7 +39,13 @@ export default function PosSalesPage() {
   const [retOpen, setRetOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
 
-  const show = async (id: string) => setOpen(await run(api.sales.get(`/sales/${id}`)));
+  // เปิดบิล: แถวที่กดแสดงกำลังโหลด (กันกดซ้ำ/ไม่รู้ว่ากดติด)
+  const [opening, setOpening] = useState<string | null>(null);
+  const show = async (id: string) => {
+    if (opening) return;
+    setOpening(id);
+    try { setOpen(await run(api.sales.get(`/sales/${id}`))); } finally { setOpening(null); }
+  };
   const voidSale = (s: any) => {
     let reason = "";
     Modal.confirm({
@@ -60,7 +69,7 @@ export default function PosSalesPage() {
 
   return (
     <div>
-      <PageCard title={tr("บิลขายหน้าร้าน / กะ")} extra={<Space><Button onClick={() => setMultiTi(true)}>{tr("ใบกำกับภาษีรวมหลายบิล")}</Button><Link href="/page/pos"><Button type="primary">{tr("กลับหน้าขาย")}</Button></Link></Space>}>
+      <PageCard title={tr("บิลขายหน้าร้าน / กะ")} extra={<Space><Button onClick={() => setMultiTi(true)}>{tr("ใบกำกับภาษีรวมหลายบิล")}</Button><Link href="/page/pos"><Button>{tr("กลับหน้าขาย")}</Button></Link></Space>}>
         <Tabs activeKey={tab} onChange={setTab} items={[{ key: "sales", label: tr("บิลขาย") }, { key: "shifts", label: tr("กะ") }]} />
         {tab === "sales" && (
           <>
@@ -70,14 +79,19 @@ export default function PosSalesPage() {
               <Input.Search allowClear placeholder={tr("เลขที่ / ลูกค้า / พนักงาน")} onSearch={(v) => { setPage(1); setQ(v.trim()); }} style={{ width: 260 }} />
             </Space>
             <Typography.Paragraph type="secondary" style={{ margin: "0 0 8px" }}>
-              {tr("{0} บิล · ยอดชำระแล้ว {1} บาท", list.data?.total ?? 0, baht((list.data?.rows || []).filter((s) => s.status === "paid").reduce((a, s) => a + Number(s.total), 0)))}
+              {/* ยอดรวมคิดจากบิลในหน้านี้เท่านั้น (ทีละ 50) — เกิน 1 หน้าต้องบอก ไม่งั้นเข้าใจผิดว่าเป็นยอดทั้งช่วง · ยอดทั้งช่วงดูที่รายงานขาย */}
+              {(list.data?.total ?? 0) > 50
+                ? tr("{0} บิล · ยอดชำระแล้วเฉพาะหน้านี้ {1} บาท (ยอดทั้งช่วงดูที่รายงานขาย)", list.data?.total ?? 0, baht((list.data?.rows || []).filter((s) => s.status === "paid").reduce((a, s) => a + Number(s.total), 0)))
+                : tr("{0} บิล · ยอดชำระแล้ว {1} บาท", list.data?.total ?? 0, baht((list.data?.rows || []).filter((s) => s.status === "paid").reduce((a, s) => a + Number(s.total), 0)))}
             </Typography.Paragraph>
             <Table scroll={{ x: "max-content" }}
               size="small" rowKey="id" loading={list.loading} dataSource={list.data?.rows || []}
               pagination={{ current: page, pageSize: 50, total: list.data?.total || 0, onChange: setPage, showSizeChanger: false }}
-              onRow={(s) => ({ onClick: () => show(s.id), style: { cursor: "pointer" } })}
+              locale={tableEmpty(list, q || status !== "all" ? tr("ไม่พบบิลตามเงื่อนไขนี้ — ลองล้างคำค้นหรือเปลี่ยนสถานะ") : tr("ไม่มีบิลในช่วงวันที่นี้"))}
+              rowClassName={() => "row-clickable"}
+              onRow={(s) => openRow(() => show(s.id))}
               columns={[
-                { title: tr("เลขที่"), dataIndex: "docNo", render: (v, s: any) => <><b>{v}</b>{s.docKind === "delivery" && <Tag color="blue" style={{ marginLeft: 4 }}>{tr("ใบส่งสินค้า")}</Tag>}{s.voidDocNo && <div style={{ fontSize: 12, color: "#cf1322" }}>{s.voidDocNo}</div>}</> },
+                { title: tr("เลขที่"), dataIndex: "docNo", render: (v, s: any) => <><b>{v}</b>{opening === s.id && <Typography.Text type="secondary" style={{ marginLeft: 6, fontSize: 12 }}>{tr("กำลังเปิด…")}</Typography.Text>}{s.docKind === "delivery" && <Tag color="blue" style={{ marginLeft: 4 }}>{tr("ใบส่งสินค้า")}</Tag>}{s.voidDocNo && <div style={{ fontSize: 12, color: UI.danger }}>{s.voidDocNo}</div>}</> },
                 { title: tr("เวลา"), dataIndex: "paidAt", render: dateTime },
                 { title: tr("เครื่อง"), dataIndex: "terminalId", render: tName },
                 { title: tr("ลูกค้า"), dataIndex: "customerName", render: (v, s: any) => (v ? `${s.customerCode ? `${s.customerCode} ` : ""}${v}` : tr("ลูกค้าทั่วไป")) },
@@ -85,6 +99,7 @@ export default function PosSalesPage() {
                 { title: tr("ยอด"), dataIndex: "total", align: "right", render: (v) => <b>{baht(v)}</b> },
                 { title: tr("พนักงาน"), dataIndex: "seller" },
                 { title: tr("สถานะ"), dataIndex: "status", render: (v, s: any) => <><SaleStatusTag s={v} />{s.returns?.length > 0 && <Tag color="orange">{tr("คืน {0} บาท", baht(s.returns.reduce((a: number, r: any) => a + Number(r.total), 0)))}</Tag>}</> },
+                { key: "go", width: 32, render: () => <RightOutlined style={{ color: UI.textSecondary }} aria-hidden /> },
               ]}
             />
           </>
@@ -92,22 +107,25 @@ export default function PosSalesPage() {
         {tab === "shifts" && (
           <Table scroll={{ x: "max-content" }}
             size="small" rowKey="id" loading={shifts.loading} dataSource={shifts.data || []}
-            onRow={(s) => ({ onClick: async () => setShiftOpen(await run(api.sales.get(`/shifts/${s.id}`))), style: { cursor: "pointer" } })}
+            locale={tableEmpty(shifts, tr("ยังไม่มีกะ — เปิดกะได้ที่หน้าขาย"))}
+            rowClassName={() => "row-clickable"}
+            onRow={(s) => openRow(async () => setShiftOpen(await run(api.sales.get(`/shifts/${s.id}`))))}
             columns={[
               { title: tr("เครื่อง"), dataIndex: "terminalId", render: tName },
               { title: tr("เปิด"), render: (_, s: any) => `${dateTime(s.openedAt)} · ${s.openedBy}` },
               { title: tr("ปิด"), render: (_, s: any) => (s.closedAt ? `${dateTime(s.closedAt)} · ${s.closedBy}` : <Tag color="green">{tr("เปิดอยู่")}</Tag>) },
               { title: tr("เงินตั้งต้น"), dataIndex: "openingCash", align: "right", render: baht },
-              { title: tr("ส่วนต่าง"), dataIndex: "diffTotal", align: "right", render: (v) => (v == null ? "-" : <b style={{ color: Number(v) < 0 ? "#cf1322" : Number(v) > 0 ? "#d48806" : undefined }}>{baht(v)}</b>) },
+              { title: tr("ส่วนต่าง"), dataIndex: "diffTotal", align: "right", render: (v) => (v == null ? "-" : <b style={{ color: Number(v) < 0 ? UI.danger : Number(v) > 0 ? UI.warning : undefined }}>{baht(v)}</b>) },
               { title: tr("หมายเหตุ"), dataIndex: "note" },
+              { key: "go", width: 32, render: () => <RightOutlined style={{ color: UI.textSecondary }} aria-hidden /> },
             ]}
           />
         )}
       </PageCard>
       <MultiTaxInvoiceModal api={api} open={multiTi} onClose={() => setMultiTi(false)} />
 
-      <Drawer open={!!open} onClose={() => setOpen(null)} width={720} title={open ? <>{open.docNo} {open.revision > 0 && <Tag color="purple">{tr("แก้ไขครั้งที่ {0}", open.revision)}</Tag>}</> : ""} extra={open && (
-        <Space>
+      <Drawer open={!!open} onClose={() => setOpen(null)} width="min(720px, 100vw)" title={open ? <>{open.docNo} {open.revision > 0 && <Tag color="purple">{tr("แก้ไขครั้งที่ {0}", open.revision)}</Tag>}</> : ""} extra={open && (
+        <Space wrap style={{ justifyContent: "flex-end" }}>
           {open.status === "paid" && can("sale.edit") && !activeReturns(open).length && <Button onClick={() => setEditOpen(true)}>{tr("แก้ไขบิล")}</Button>}
           {open.docKind === "delivery"
             ? <Button icon={<PrinterOutlined />} onClick={() => openDeliveryNote(open.id)}>{tr("พิมพ์ใบส่งสินค้า")}</Button>
@@ -118,7 +136,7 @@ export default function PosSalesPage() {
       )}>
         {open && (
           <>
-            <Descriptions size="small" column={2} bordered>
+            <Descriptions size="small" column={{ xs: 1, sm: 2 }} bordered>
               <Descriptions.Item label={tr("สถานะ")}><SaleStatusTag s={open.status} /></Descriptions.Item>
               <Descriptions.Item label={tr("เวลา")}>{dateTime(open.paidAt)}</Descriptions.Item>
               <Descriptions.Item label={tr("เครื่อง")}>{open.terminal?.code} {open.terminal?.name}</Descriptions.Item>
@@ -164,7 +182,7 @@ export default function PosSalesPage() {
       {open && <ReturnModal api={api} sale={open} setup={setup.data} open={retOpen} onClose={() => setRetOpen(false)}
         onDone={async (r) => { setRetOpen(false); openReturnPrint(r.id); setOpen(await run(api.sales.get(`/sales/${open.id}`))); list.reload(); }} />}
 
-      <Drawer open={!!shiftOpen} onClose={() => setShiftOpen(null)} width={520} title={tr("สรุปกะ")}
+      <Drawer open={!!shiftOpen} onClose={() => setShiftOpen(null)} width="min(520px, 100vw)" title={tr("สรุปกะ")}
         extra={shiftOpen && <Button icon={<PrinterOutlined />} onClick={() => window.open(`/print/pos-shift/${shiftOpen.shift.id}`, "_blank", "width=420,height=700")}>{tr("พิมพ์รายงานกะ")}</Button>}>
         {shiftOpen && (
           <Descriptions size="small" column={1} bordered>
