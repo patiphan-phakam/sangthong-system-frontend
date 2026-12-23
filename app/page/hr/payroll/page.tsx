@@ -92,7 +92,7 @@ export default function HrPayroll() {
                   </Popconfirm>
                 )}
                 {!!detail.data?.lines?.length && <Button onClick={() => download("summary")}>{tr("สรุป CSV")}</Button>}
-                {!draft && <Button onClick={() => download("bank")}>{tr("ไฟล์โอนธนาคาร")}</Button>}
+                {!draft && <Button onClick={() => download("bank")}>{tr("ไฟล์โอน ttb")}</Button>}
                 {!draft && <Button onClick={() => download("cash")}>{tr("รายชื่อรับเงินสด")}</Button>}
                 {R.half === 2 && !!detail.data?.lines?.length && <Button onClick={() => download("sso")}>{tr("ประกันสังคม")}</Button>}
                 {draft && manage && (
@@ -106,7 +106,7 @@ export default function HrPayroll() {
             {R.approvedAt && <Typography.Paragraph type="secondary" style={{ fontSize: 12, marginTop: 8, marginBottom: 0 }}>{tr("อนุมัติ")} {R.approvedBy} {dayjs(R.approvedAt).format("DD/MM/YYYY HH:mm")}{R.paidAt ? ` · ${tr("จ่ายแล้ว")} ${R.paidBy} ${dayjs(R.paidAt).format("DD/MM/YYYY HH:mm")}` : ""}</Typography.Paragraph>}
             {draft && !R.calculatedAt && <Alert style={{ marginTop: 8 }} type="info" showIcon message={tr("ยังไม่ได้คำนวณ")} />}
             {!!roundWarnings.length && <Alert style={{ marginTop: 8 }} type="warning" showIcon message={roundWarnings.map((w, i) => <div key={i}>{w}</div>)} />}
-            {!draft && <Typography.Paragraph type="secondary" style={{ fontSize: 12, marginTop: 8, marginBottom: 0 }}>{tr("ไฟล์โอนธนาคาร/ประกันสังคม ยังเป็นรูปแบบชั่วคราว — จะปรับตามไฟล์ตัวอย่างจริงจากบัญชี")}</Typography.Paragraph>}
+            {!draft && <Typography.Paragraph type="secondary" style={{ fontSize: 12, marginTop: 8, marginBottom: 0 }}>{tr("ไฟล์โอน ttb: เปิดไฟล์ เลือกตั้งแต่แถว 2 ทั้งหมด แล้ววางที่ช่อง B5 ของชีต Transaction ในไฟล์ ttb Excel Convert · ไฟล์ประกันสังคม: 6 ช่องแบบเดิม เปิดแล้ว Save As .xls ได้")}</Typography.Paragraph>}
           </Card>
           <Input.Search allowClear placeholder={tr("ค้นหาชื่อ / แผนก")} style={{ maxWidth: 300, marginBottom: 8 }} onChange={(e) => setQ(e.target.value)} />
           <Table
