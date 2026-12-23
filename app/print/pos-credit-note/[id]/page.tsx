@@ -46,6 +46,7 @@ export default function PosCreditNote() {
       <table className="meta"><tbody>
         <tr>
           <td className="buyer">
+            {r.sale?.customerCode && <div><b>{tr("รหัสลูกค้า")}</b> {r.sale.customerCode}</div>}
             <div><b>{tr("ผู้ซื้อ")}</b> {f.buyerName}</div>
             <div>{f.buyerAddress}</div>
             <div>{f.buyerTaxId ? `${tr("เลขประจำตัวผู้เสียภาษี")} ${f.buyerTaxId} ${branchText(f.buyerBranchNo)}` : ""}</div>
