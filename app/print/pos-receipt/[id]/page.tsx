@@ -37,6 +37,7 @@ export default function PosReceipt() {
         {s.status === "voided" && <div className="c void">{tr("*** ยกเลิกแล้ว {0} ***", s.voidDocNo)}</div>}
         <div className="row"><span>{tr("เลขที่")} {s.docNo}</span><span>{s.terminal?.code}</span></div>
         <div className="row"><span>{dateTime(s.paidAt)}</span><span>{tr("พนักงาน")} {s.seller}</span></div>
+        {s.revision > 0 && <div className="row"><span>{tr("แก้ไขครั้งที่ {0}", s.revision)}</span><span>{dateTime(s.editedAt)}</span></div>}
         {s.customerName && <div>{tr("ลูกค้า")} {s.customerCode ? `${s.customerCode} ` : ""}{s.customerName}</div>}
         <hr />
         {s.lines.map((l: any) => (

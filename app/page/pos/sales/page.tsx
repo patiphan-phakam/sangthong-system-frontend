@@ -1,6 +1,7 @@
 "use client";
-// บิลขายหน้าร้าน + กะ — ดูบิล พิมพ์ซ้ำ ยกเลิกบิล (สิทธิ์ sale.void: คืนสต๊อก + ออกใบยกเลิก), รับคืนบางรายการ (สิทธิ์ sale.return: ใบลดหนี้ + คืนเงิน) · พนักงานขายเห็นเฉพาะบิลของตัวเอง
+// บิลขายหน้าร้าน + กะ — ดูบิล พิมพ์ซ้ำ แก้ไขบิล (สิทธิ์ sale.edit: เลขเดิม + ประวัติ + ใบลดหนี้/เพิ่มหนี้) ยกเลิกบิล (สิทธิ์ sale.void: คืนสต๊อก + ออกใบยกเลิก), รับคืนบางรายการ (สิทธิ์ sale.return: ใบลดหนี้ + คืนเงิน) · พนักงานขายเห็นเฉพาะบิลของตัวเอง
 import { openDeliveryNote } from "@/app/lib/pif/pos-delivery";
+import { BillEditModal, RevisionList } from "@/app/lib/pif/pos-edit";
 import { tr } from "@/app/lib/pif/i18n";
 import { PrinterOutlined } from "@ant-design/icons";
 import { Button, DatePicker, Descriptions, Drawer, Input, Modal, Segmented, Space, Table, Tabs, Tag, Typography } from "antd";
@@ -33,6 +34,7 @@ export default function PosSalesPage() {
   const [shiftOpen, setShiftOpen] = useState<any>(null);
   const [multiTi, setMultiTi] = useState(false);
   const [retOpen, setRetOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
 
   const show = async (id: string) => setOpen(await run(api.sales.get(`/sales/${id}`)));
   const voidSale = (s: any) => {
@@ -104,8 +106,9 @@ export default function PosSalesPage() {
       </PageCard>
       <MultiTaxInvoiceModal api={api} open={multiTi} onClose={() => setMultiTi(false)} />
 
-      <Drawer open={!!open} onClose={() => setOpen(null)} width={720} title={open ? `${open.docNo} ` : ""} extra={open && (
+      <Drawer open={!!open} onClose={() => setOpen(null)} width={720} title={open ? <>{open.docNo} {open.revision > 0 && <Tag color="purple">{tr("แก้ไขครั้งที่ {0}", open.revision)}</Tag>}</> : ""} extra={open && (
         <Space>
+          {open.status === "paid" && can("sale.edit") && !activeReturns(open).length && <Button onClick={() => setEditOpen(true)}>{tr("แก้ไขบิล")}</Button>}
           {open.docKind === "delivery"
             ? <Button icon={<PrinterOutlined />} onClick={() => openDeliveryNote(open.id)}>{tr("พิมพ์ใบส่งสินค้า")}</Button>
             : <Button icon={<PrinterOutlined />} onClick={() => window.open(`/print/pos-receipt/${open.id}`, "_blank", "width=420,height=700")}>{tr("พิมพ์ซ้ำ")}</Button>}
@@ -146,6 +149,9 @@ export default function PosSalesPage() {
               {Number(open.rounding) !== 0 && <Descriptions.Item label={tr("ปัดเศษเงินสด")}>{baht(open.rounding)}</Descriptions.Item>}
               <Descriptions.Item label={tr("รับมา / ทอน")}>{baht(open.received)} / {baht(open.change)}</Descriptions.Item>
             </Descriptions>
+            {open.revision > 0 && <Typography.Paragraph type="secondary" style={{ marginTop: 8 }}>{tr("แก้ไขล่าสุด {0} โดย {1}", dateTime(open.editedAt), open.editedBy)}</Typography.Paragraph>}
+            <Typography.Title level={5} style={{ marginTop: 16 }}>{tr("ประวัติการแก้ไขบิล")}</Typography.Title>
+            <RevisionList api={api} sale={open} />
             <Typography.Title level={5} style={{ marginTop: 16 }}>{tr("ใบกำกับภาษีเต็มรูป")}</Typography.Title>
             <TaxInvoiceList api={api} sale={open} canVoid={can("sale.void")} onChanged={async () => setOpen(await run(api.sales.get(`/sales/${open.id}`)))} />
             <Typography.Title level={5} style={{ marginTop: 16 }}>{tr("รับคืนสินค้า / ใบลดหนี้")}</Typography.Title>
@@ -153,6 +159,8 @@ export default function PosSalesPage() {
           </>
         )}
       </Drawer>
+      {open && <BillEditModal api={api} sale={open} setup={setup.data} open={editOpen} onClose={() => setEditOpen(false)}
+        onDone={async () => { setEditOpen(false); setOpen(await run(api.sales.get(`/sales/${open.id}`))); list.reload(); }} />}
       {open && <ReturnModal api={api} sale={open} setup={setup.data} open={retOpen} onClose={() => setRetOpen(false)}
         onDone={async (r) => { setRetOpen(false); openReturnPrint(r.id); setOpen(await run(api.sales.get(`/sales/${open.id}`))); list.reload(); }} />}
 
@@ -165,6 +173,7 @@ export default function PosSalesPage() {
             <Descriptions.Item label={tr("ปิด")}>{shiftOpen.shift.closedAt ? `${dateTime(shiftOpen.shift.closedAt)} · ${shiftOpen.shift.closedBy}` : "-"}</Descriptions.Item>
             <Descriptions.Item label={tr("บิล")}>{shiftOpen.bills} ({tr("ยกเลิก {0}", shiftOpen.voided)})</Descriptions.Item>
             <Descriptions.Item label={tr("ยอดขาย / VAT")}>{baht(shiftOpen.total)} / {baht(shiftOpen.vat)}</Descriptions.Item>
+            {shiftOpen.edits?.count > 0 && <Descriptions.Item label={tr("แก้ไขบิล (ส่วนต่าง)")}>{tr("{0} ครั้ง · รับเพิ่ม {1} · คืนเงิน {2}", shiftOpen.edits.count, baht(shiftOpen.edits.collect), baht(shiftOpen.edits.refund))}</Descriptions.Item>}
             {shiftOpen.returns?.count > 0 && <Descriptions.Item label={tr("รับคืน / คืนเงิน")}>{tr("{0} ใบ · {1} บาท (VAT {2})", shiftOpen.returns.count, baht(shiftOpen.returns.total), baht(shiftOpen.returns.vat))}</Descriptions.Item>}
             {Object.entries(shiftOpen.byMethod).map(([k, v]: any) => (
               <Descriptions.Item key={k} label={v.name}>{baht(v.amount)} ({tr("{0} รายการ", v.count)}){v.refund ? ` · ${tr("หักคืนเงิน {0}", baht(v.refund))}` : ""}{shiftOpen.shift.counted?.[k] !== undefined && k !== "CASH" ? ` · ${tr("นับได้")} ${baht(shiftOpen.shift.counted[k])}` : ""}</Descriptions.Item>

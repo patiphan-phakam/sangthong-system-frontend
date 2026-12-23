@@ -62,6 +62,7 @@ export default function DeliveryNote() {
             <div><b>{tr("วันที่")}</b> {d(s.paidAt)}</div>
             <div><b>{tr("ครบกำหนดชำระ")}</b> {d(s.dueDate) || "-"}</div>
             <div><b>{tr("ผู้ขาย")}</b> {s.seller}</div>
+            {s.revision > 0 && <div><b>{tr("แก้ไขครั้งที่ {0}", s.revision)}</b> {d(s.editedAt)}</div>}
           </td>
         </tr>
       </tbody></table>
