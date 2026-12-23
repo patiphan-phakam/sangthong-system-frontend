@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Form, FormInstance, Input, Space } from "antd";
 import React from "react";
 import { TdataRoleCreateDto } from "../common";
@@ -34,7 +35,7 @@ export const RoleFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
         <Form.Item className="m-0 pt-1">
           <Space>
             <Button type="primary" htmlType="submit">
-              Submit
+              {tr("ยืนยัน")}
             </Button>
           </Space>
         </Form.Item>

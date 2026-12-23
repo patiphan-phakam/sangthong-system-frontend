@@ -5,7 +5,7 @@ import { CloseOutlined, FilterOutlined, PhoneOutlined } from "@ant-design/icons"
 import { Button, Card, Space, Tag, Typography } from "antd";
 import { Supplier } from "@/app/lib/pif/pickers";
 
-const PAY: Record<string, string> = { transfer: "โอน", cheque: "เช็ค", cash: "เงินสด" };
+const PAY: Record<string, string> = { transfer: tr("โอน"), cheque: tr("เช็ค"), cash: tr("เงินสด") };
 const small = { fontSize: 12 } as const;
 
 export function SupplierInfo({ sup, departmentId, compact }: { sup: Supplier; departmentId?: string | null; compact?: boolean }) {

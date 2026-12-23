@@ -5,8 +5,8 @@ import { Button, Descriptions, Form, Input, InputNumber, Popconfirm, Select, Spa
 import dayjs from "dayjs";
 import { baht, dmy } from "@/app/lib/pif/bonus-ui";
 
-export const ROUND_STATUS: Record<string, [string, string]> = { draft: ["ร่าง — ยังแก้ได้", "gold"], approved: ["อนุมัติแล้ว", "blue"], paid: ["จ่ายแล้ว", "green"] };
-export const ADV_STATUS: Record<string, [string, string]> = { pending: ["รออนุมัติ", "gold"], approved: ["อนุมัติ", "green"], rejected: ["ไม่อนุมัติ", "red"], cancelled: ["ยกเลิก", "default"] };
+export const ROUND_STATUS: Record<string, [string, string]> = { draft: [tr("ร่าง — ยังแก้ได้"), "gold"], approved: [tr("อนุมัติแล้ว"), "blue"], paid: [tr("จ่ายแล้ว"), "green"] };
+export const ADV_STATUS: Record<string, [string, string]> = { pending: [tr("รออนุมัติ"), "gold"], approved: [tr("อนุมัติ"), "green"], rejected: [tr("ไม่อนุมัติ"), "red"], cancelled: [tr("ยกเลิก"), "default"] };
 export const advTag = (s: string) => <Tag color={ADV_STATUS[s]?.[1]}>{tr(ADV_STATUS[s]?.[0] || s)}</Tag>;
 
 // รายการรับ/หัก + รายละเอียดที่มา (สาย ลา เตือน) ของหนึ่งคนในรอบ

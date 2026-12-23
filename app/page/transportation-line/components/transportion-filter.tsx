@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Form,
@@ -21,7 +22,7 @@ export const TransportFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
       <div className=" grid md:grid-cols-4   gap-2">
         <div>
           <Form.Item<TdataTransportCreateDto>
-            label={`ชื่อสายขนส่ง`}
+            label={tr("ชื่อสายขนส่ง")}
             name={`name`}
             className="m-0"
           >
@@ -43,9 +44,7 @@ export const TransportFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
       <div className=" flex justify-end">
         <Form.Item className="m-0 pt-1">
           <Space>
-            <Button type="primary" htmlType="submit">
-              ค้นหา
-            </Button>
+            <Button type="primary" htmlType="submit">{tr("ค้นหา")}</Button>
           </Space>
         </Form.Item>
       </div>

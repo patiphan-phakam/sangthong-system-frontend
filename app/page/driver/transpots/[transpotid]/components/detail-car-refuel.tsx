@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Card,
@@ -34,18 +35,18 @@ const DetailCarRefuel: React.FC<props> = ({
 }): React.ReactElement => {
   return (
     <>
-      <div className=" text-[15px] font-bold">{`ข้อมูลการเติมน้ำมัน`}</div>
+      <div className=" text-[15px] font-bold">{tr("ข้อมูลการเติมน้ำมัน")}</div>
       <Form form={refuelForm} onFinish={onChangeRefuel} layout="vertical">
         <div className=" grid md:grid-cols-4 sm:grid-cols-1 xs:grid-cols-1 md:gap-10">
           <div>
             <Form.Item
               name={"price"}
-              label={"ราคาน้ำมัน"}
+              label={tr("ราคาน้ำมัน")}
               labelCol={{ xs: 8, md: 10 }}
             >
               <InputNumber
                 min={0}
-                placeholder="กรุณากรอกราคา"
+                placeholder={tr("กรุณากรอกราคา")}
                 className=" w-full"
                 formatter={(value) =>
                   `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
@@ -58,7 +59,7 @@ const DetailCarRefuel: React.FC<props> = ({
           </div>
           <div>
             <Form.Item
-              label="รูปภาพ"
+              label={tr("รูปภาพ")}
               // name="image"
               className="col-span-1 sm:col-span-2"
               // rules={[
@@ -83,9 +84,7 @@ const DetailCarRefuel: React.FC<props> = ({
                   showUploadList={false}
                   // showUploadList={false}
                 >
-                  <Button type="primary" className=" w-20">
-                    เลือกรูป
-                  </Button>
+                  <Button type="primary" className=" w-20">{tr("เลือกรูป")}</Button>
                 </Upload>
                 <Upload
                   accept="image/png, image/jpeg"
@@ -99,9 +98,7 @@ const DetailCarRefuel: React.FC<props> = ({
                   listType="picture"
                 >
                   {/* {imageFilesRefuel.length >= 6 ? null : cameraButton} */}
-                  <Button type="primary" className=" w-20">
-                    ถ่ายรูป
-                  </Button>
+                  <Button type="primary" className=" w-20">{tr("ถ่ายรูป")}</Button>
                 </Upload>
               </div>
             </Form.Item>
@@ -109,9 +106,7 @@ const DetailCarRefuel: React.FC<props> = ({
               imageFilesRefuel.map(() => <div></div>)}
           </div>
           <div>
-            <Button type="primary" htmlType="submit">
-              อัพเดท
-            </Button>
+            <Button type="primary" htmlType="submit">{tr("อัพเดท")}</Button>
           </div>
         </div>
       </Form>
@@ -119,7 +114,7 @@ const DetailCarRefuel: React.FC<props> = ({
         <Table scroll={{ x: "max-content" }}
           columns={[
             {
-              title: "รูปภาพ",
+              title: tr("รูปภาพ"),
               dataIndex: "image",
               key: "image",
               width: "200px",
@@ -138,20 +133,20 @@ const DetailCarRefuel: React.FC<props> = ({
             {
               key: "updatedAt",
               dataIndex: "updatedAt",
-              title: "เวลา",
+              title: tr("เวลา"),
               render: (value) => formatDateTimeTh(value),
             },
             {
               key: "lastMiles",
               dataIndex: "lastMiles",
-              title: "เลขไมค์",
+              title: tr("เลขไมค์"),
               align: "right",
               render: (value) => formatNumberWithCommas(value),
             },
             {
               key: "price",
               dataIndex: "price",
-              title: "ราคาน้ำมัน (บาท)",
+              title: tr("ราคาน้ำมัน (บาท)"),
               align: "right",
               render: (value) => formatNumberWithCommas(value),
             },

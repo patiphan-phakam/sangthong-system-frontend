@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { TDriverDetail, TDriverDetailForm } from "@/app/page/driver/common";
 import { formatNumberWithCommas } from "@/utils";
 // import Signature, { SignatureRef } from "@uiw/react-signature";
@@ -49,13 +50,13 @@ const DriverDetailForm: React.FC<props> = ({
   onDeleteDriverImage,
 }): React.ReactElement => {
   const returnTypes = [
-    "ไม่ได้สั่ง",
-    "หมดอายุ",
-    "ชำรุด",
-    "สั่งผิด",
-    "ของเกิน",
-    "ของผิด",
-    "อายุสั้น",
+    tr("ไม่ได้สั่ง"),
+    tr("หมดอายุ"),
+    tr("ชำรุด"),
+    tr("สั่งผิด"),
+    tr("ของเกิน"),
+    tr("ของผิด"),
+    tr("อายุสั้น"),
   ];
   // const refSignature = useRef<SignatureRef>(null);
   // const handdleClearSignature = (e: any) => {
@@ -123,7 +124,7 @@ const DriverDetailForm: React.FC<props> = ({
         labelCol={{ sm: 24, md: 5 }}
       >
         {/* <Form.Item label={"รหัสบิล"}>{actionDriverDetail}</Form.Item> */}
-        <Form.Item label={"ราคารวม"}>
+        <Form.Item label={tr("ราคารวม")}>
           {actionDriverDetail.billPrice
             ? formatNumberWithCommas(Number(actionDriverDetail.billPrice))
             : ""}
@@ -142,11 +143,11 @@ const DriverDetailForm: React.FC<props> = ({
             ]}
           />
         </Form.Item> */}
-        <div className=" font-bold">จำนวนเงินที่ชำระ</div>
-        <Form.Item label={"เงินสด"} name={["payment", "cash"]}>
+        <div className=" font-bold">{tr("จำนวนเงินที่ชำระ")}</div>
+        <Form.Item label={tr("เงินสด")} name={["payment", "cash"]}>
           <InputNumber
             className=" w-full"
-            placeholder="จำนวนเงิน"
+            placeholder={tr("จำนวนเงิน")}
             min={0}
             precision={2}
             formatter={(value) =>
@@ -157,10 +158,10 @@ const DriverDetailForm: React.FC<props> = ({
             }
           />
         </Form.Item>
-        <Form.Item label={"เช็ค"} name={["payment", "check"]}>
+        <Form.Item label={tr("เช็ค")} name={["payment", "check"]}>
           <InputNumber
             className=" w-full"
-            placeholder="จำนวนเงิน"
+            placeholder={tr("จำนวนเงิน")}
             min={0}
             precision={2}
             formatter={(value) =>
@@ -171,10 +172,10 @@ const DriverDetailForm: React.FC<props> = ({
             }
           />
         </Form.Item>
-        <Form.Item label={"โอน"} name={["payment", "transfer"]}>
+        <Form.Item label={tr("โอน")} name={["payment", "transfer"]}>
           <InputNumber
             className=" w-full"
-            placeholder="จำนวนเงิน"
+            placeholder={tr("จำนวนเงิน")}
             precision={2}
             min={0}
             formatter={(value) =>
@@ -185,10 +186,10 @@ const DriverDetailForm: React.FC<props> = ({
             }
           />
         </Form.Item>
-        <Form.Item label={"เครดิต"} name={["payment", "credit"]}>
+        <Form.Item label={tr("เครดิต")} name={["payment", "credit"]}>
           <InputNumber
             className=" w-full"
-            placeholder="จำนวนเงิน"
+            placeholder={tr("จำนวนเงิน")}
             min={0}
             precision={2}
             formatter={(value) =>
@@ -199,7 +200,7 @@ const DriverDetailForm: React.FC<props> = ({
             }
           />
         </Form.Item>
-        <Form.Item label={"กรอกคืนของ"} name={"returnSelect"}>
+        <Form.Item label={tr("กรอกคืนของ")} name={"returnSelect"}>
           <Select
             mode="multiple"
             options={returnTypes.map((data) => ({
@@ -207,20 +208,18 @@ const DriverDetailForm: React.FC<props> = ({
             }))}
           />
         </Form.Item>
-        <Form.Item label={"กรอกคืนของ อื่นๆ"} name={"return"}>
-          <TextArea style={{ width: "100%" }} placeholder="ข้อมูลการคืนของ" />
+        <Form.Item label={tr("กรอกคืนของ อื่นๆ")} name={"return"}>
+          <TextArea style={{ width: "100%" }} placeholder={tr("ข้อมูลการคืนของ")} />
         </Form.Item>
 
         <div className=" text-right">
-          <Button htmlType="submit" type="primary">
-            บันทึก
-          </Button>
+          <Button htmlType="submit" type="primary">{tr("บันทึก")}</Button>
         </div>
       </Form>
       <Divider />
       <div className=" mt-5">
         <div className=" flex  justify-between">
-          <div className=" text-lg font-bold">รูปส่งของ</div>
+          <div className=" text-lg font-bold">{tr("รูปส่งของ")}</div>
           <div className=" flex gap-2">
             <Upload
               accept="image/png, image/jpeg"
@@ -232,7 +231,7 @@ const DriverDetailForm: React.FC<props> = ({
               maxCount={3}
               listType="picture"
             >
-              <Button type="primary">เลือกรูป</Button>
+              <Button type="primary">{tr("เลือกรูป")}</Button>
             </Upload>
 
             <Upload
@@ -246,7 +245,7 @@ const DriverDetailForm: React.FC<props> = ({
               maxCount={3}
               listType="picture"
             >
-              <Button type="primary">ถ่ายรูป</Button>
+              <Button type="primary">{tr("ถ่ายรูป")}</Button>
             </Upload>
             {/* <Upload
               accept="image/png, image/jpeg"
@@ -291,9 +290,7 @@ const DriverDetailForm: React.FC<props> = ({
                     type="primary"
                     danger
                     onClick={() => onDeleteDriverImage(img.ddbiId, "bill")}
-                  >
-                    ลบ
-                  </Button>
+                  >{tr("ลบ")}</Button>
                 </div>
               </div>
             ))}
@@ -301,7 +298,7 @@ const DriverDetailForm: React.FC<props> = ({
       </div>
       <div className=" mt-5">
         <div className=" flex  justify-between">
-          <div className=" text-lg font-bold">รูปรับเงิน</div>{" "}
+          <div className=" text-lg font-bold">{tr("รูปรับเงิน")}</div>{" "}
           <div className=" flex gap-2">
             <Upload
               accept="image/png, image/jpeg"
@@ -313,7 +310,7 @@ const DriverDetailForm: React.FC<props> = ({
               maxCount={3}
               listType="picture"
             >
-              <Button type="primary">เลือกรูป</Button>
+              <Button type="primary">{tr("เลือกรูป")}</Button>
             </Upload>
 
             <Upload
@@ -327,7 +324,7 @@ const DriverDetailForm: React.FC<props> = ({
               maxCount={3}
               listType="picture"
             >
-              <Button type="primary">ถ่ายรูป</Button>
+              <Button type="primary">{tr("ถ่ายรูป")}</Button>
             </Upload>
             {/* <Upload
               accept="image/png, image/jpeg"
@@ -372,9 +369,7 @@ const DriverDetailForm: React.FC<props> = ({
                     type="primary"
                     danger
                     onClick={() => onDeleteDriverImage(img.ddpiId, "payment")}
-                  >
-                    ลบ
-                  </Button>
+                  >{tr("ลบ")}</Button>
                 </div>
               </div>
             ))}
@@ -382,7 +377,7 @@ const DriverDetailForm: React.FC<props> = ({
       </div>
       <div className=" mt-5">
         <div className=" flex  justify-between">
-          <div className=" text-lg font-bold">รูปของคืน</div>{" "}
+          <div className=" text-lg font-bold">{tr("รูปของคืน")}</div>{" "}
           <div className=" flex gap-2">
             <Upload
               accept="image/png, image/jpeg"
@@ -394,7 +389,7 @@ const DriverDetailForm: React.FC<props> = ({
               maxCount={3}
               listType="picture"
             >
-              <Button type="primary">เลือกรูป</Button>
+              <Button type="primary">{tr("เลือกรูป")}</Button>
             </Upload>
 
             <Upload
@@ -408,7 +403,7 @@ const DriverDetailForm: React.FC<props> = ({
               maxCount={3}
               listType="picture"
             >
-              <Button type="primary">ถ่ายรูป</Button>
+              <Button type="primary">{tr("ถ่ายรูป")}</Button>
             </Upload>
             {/* <Upload
               accept="image/png, image/jpeg"
@@ -453,9 +448,7 @@ const DriverDetailForm: React.FC<props> = ({
                     type="primary"
                     danger
                     onClick={() => onDeleteDriverImage(img.ddriId, "return")}
-                  >
-                    ลบ
-                  </Button>
+                  >{tr("ลบ")}</Button>
                 </div>
               </div>
             ))}

@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   formatDateTh,
   formatDateTime,
@@ -18,12 +19,12 @@ export interface props {
 const TablePage: React.FC<props> = ({ data }) => {
   const columns: any = [
     {
-      title: "ทะเบียนรถ",
+      title: tr("ทะเบียนรถ"),
       dataIndex: "carRegistration",
       key: "carRegistration",
     },
     {
-      title: "ยี่ห้อ / รุ่น",
+      title: tr("ยี่ห้อ / รุ่น"),
       dataIndex: "brand",
       key: "carBrand",
       render: (e: string, record: ITypeDashboardCar, index: number) => {
@@ -31,7 +32,7 @@ const TablePage: React.FC<props> = ({ data }) => {
       },
     },
     {
-      title: "วันตรวจล่าสุด",
+      title: tr("วันตรวจล่าสุด"),
       dataIndex: "lastCheckedAt",
       key: "lastCheckedAt",
       render: (e: string) => {
@@ -42,18 +43,18 @@ const TablePage: React.FC<props> = ({ data }) => {
       },
     },
     {
-      title: "กำหนดถัดไป",
+      title: tr("กำหนดถัดไป"),
       dataIndex: "nextCheck",
       key: "nextCheck",
       render: (_: string, record: ITypeDashboardCar) => {
         if (!record.type) return "-";
         return record.type && record.type === "month"
           ? `${formatDateTime(record.nextDue as any)}`
-          : `${formatNumber(record.nextCheck as number)} กิโลเมตร`;
+          : tr("{0} กิโลเมตร", formatNumber(record.nextCheck as number));
       },
     },
     {
-      title: "สถานะ",
+      title: tr("สถานะ"),
       dataIndex: "nextCheck",
       key: "nextCheck",
       align: "center",

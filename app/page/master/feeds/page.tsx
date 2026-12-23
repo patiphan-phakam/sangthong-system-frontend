@@ -39,7 +39,7 @@ export default function FeedSettingsPage() {
       <PageCard title={tr("MemberSoft")} extra={<KeyTag set={d?.membersoftKeySet} />}>
         <Descriptions size="small" column={1} bordered style={{ marginBottom: 16 }}>
           <Descriptions.Item label={tr("ดึงทั้งหมด")}><Typography.Text code copyable>{`${base}/feed/membersoft/products?key=<KEY>`}</Typography.Text></Descriptions.Item>
-          <Descriptions.Item label={tr("เฉพาะที่เปลี่ยน")}><Typography.Text code copyable>{`${base}/feed/membersoft/products?key=<KEY>&since=<เวลาที่ดึงครั้งก่อน>`}</Typography.Text></Descriptions.Item>
+          <Descriptions.Item label={tr("เฉพาะที่เปลี่ยน")}><Typography.Text code copyable>{tr("{0}/feed/membersoft/products?key=<KEY>&since=<เวลาที่ดึงครั้งก่อน>", base)}</Typography.Text></Descriptions.Item>
           <Descriptions.Item label={tr("เวลาเซิร์ฟเวอร์")}><Typography.Text code copyable>{`${base}/feed/membersoft/time?key=<KEY>`}</Typography.Text> <Typography.Text type="secondary">{tr("— ดึงก่อนดึงสินค้า แล้วใช้เป็น since รอบถัดไป (มีใน header X-Server-Time ด้วย)")}</Typography.Text></Descriptions.Item>
           <Descriptions.Item label={tr("บังคับรูปแบบ")}><Typography.Text type="secondary">{tr("ใส่ &fmt=csv หรือ &fmt=json ทับค่าที่ตั้งด้านล่างได้")}</Typography.Text></Descriptions.Item>
         </Descriptions>

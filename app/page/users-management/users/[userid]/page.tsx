@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import React, { useEffect, useState } from "react";
 import {
   Button,
@@ -75,11 +76,11 @@ export default function DetailUserPage() {
     await userServices
       .updateUser(params.userid, updateForm)
       .then(() => {
-        message.success("อัพเดท User สำเร็จ");
+        message.success(tr("อัพเดท User สำเร็จ"));
         setLoading(true);
       })
       .catch(() => {
-        message.error("ผิดพลาด กรุณาลองใหม่");
+        message.error(tr("ผิดพลาด กรุณาลองใหม่"));
       });
   }
 
@@ -87,10 +88,10 @@ export default function DetailUserPage() {
     await userServices
       .AssignRole(params.userid, event)
       .then(() => {
-        message.success("อัพเดท User สำเร็จ");
+        message.success(tr("อัพเดท User สำเร็จ"));
       })
       .catch(() => {
-        message.error("ผิดพลาด กรุณาลองใหม่");
+        message.error(tr("ผิดพลาด กรุณาลองใหม่"));
       });
   };
 
@@ -99,10 +100,10 @@ export default function DetailUserPage() {
       await userServices
         .resetPasswordByUserId({ username: userName, password: form.password })
         .then((data) => {
-          message.success("รีเซ็ตรหัสผ่านเสร็จสิ้น");
+          message.success(tr("รีเซ็ตรหัสผ่านเสร็จสิ้น"));
           setResetPasswordStatus(false);
         })
-        .catch(() => message.error("ผิดพลาด กรุณาลองใหม่"));
+        .catch(() => message.error(tr("ผิดพลาด กรุณาลองใหม่")));
     }
   }
 
@@ -110,14 +111,14 @@ export default function DetailUserPage() {
     <Spin spinning={loading} size="large">
       <Card
         styles={{ body: { padding: 15 } }}
-        title={<div className=" font-bold text-2xl ">ข้อมูลผู้ใช้งาน</div>}
+        title={<div className=" font-bold text-2xl ">{tr("ข้อมูลผู้ใช้งาน")}</div>}
       >
         <Tabs
           onChange={onChange}
           items={[
             {
               key: "1",
-              label: "Detail",
+              label: tr("รายละเอียด"),
               children: (
                 <UserUpdateForm
                   updateUserForm={updateUserForm}

@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Divider,
@@ -26,7 +27,7 @@ const CustomerTable: React.FC<prop> = ({
 }) => {
   const columns: TableColumnsType<ITCustomer> = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       render: (values: number, records: ITCustomer, index: number) => {
@@ -43,32 +44,32 @@ const CustomerTable: React.FC<prop> = ({
       sorter: true,
     },
     {
-      title: "ชื่อ",
+      title: tr("ชื่อ"),
       dataIndex: "firstName",
       key: "firstName",
       sorter: true,
       render: (id: number, row) => `${row.firstName} ${row.lastName}`,
     },
     {
-      title: " ร้านค้า",
+      title: tr(" ร้านค้า"),
       dataIndex: "storeName",
       key: "storeName",
       sorter: true,
     },
     {
-      title: "ประเภทลูกค้า",
+      title: tr("ประเภทลูกค้า"),
       dataIndex: "cusTypeNo",
       key: "cusTypeNo",
       sorter: true,
     },
     {
-      title: "รหัสราคา",
+      title: tr("รหัสราคา"),
       dataIndex: "cusPriceNo",
       key: "cusPriceNo",
       sorter: true,
     },
     {
-      title: "อีเมล",
+      title: tr("อีเมล"),
       dataIndex: "email",
       key: "email",
       sorter: true,
@@ -79,32 +80,32 @@ const CustomerTable: React.FC<prop> = ({
     //   key: "accountStatus",
     //   render: (data: string) =>
     //     data === "Active" ? (
-    //       <Tag color="blue">Active</Tag>
+    //       <Tag color="blue">{tr("ใช้งาน")}</Tag>
     //     ) : (
-    //       <Tag color="red">In Active</Tag>
+    //       <Tag color="red">{tr("ไม่ใช้งาน")}</Tag>
     //     ),
     // },
     {
-      title: "ที่อยู่",
+      title: tr("ที่อยู่"),
       dataIndex: "address",
       key: "address",
       sorter: true,
     },
     {
-      title: "วันที่สร้าง",
+      title: tr("วันที่สร้าง"),
       dataIndex: "createAt",
       key: "createAt",
       sorter: true,
     },
     {
-      title: "วันที่แก้ไข",
+      title: tr("วันที่แก้ไข"),
       dataIndex: "updateAt",
       key: "updateAt",
       sorter: true,
     },
 
     {
-      title: "จัดการ",
+      title: tr("จัดการ"),
       dataIndex: "cusId",
       width: "200",
       key: "cusId",
@@ -115,7 +116,7 @@ const CustomerTable: React.FC<prop> = ({
             size="small"
             type="primary"
           >
-            Edit
+            {tr("แก้ไข")}
           </Button>
         </div>
       ),

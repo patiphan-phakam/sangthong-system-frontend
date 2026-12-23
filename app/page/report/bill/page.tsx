@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Breadcrumb,
   Button,
@@ -128,7 +129,7 @@ export default function ProductPage() {
       const start = event.startDate;
       const end = event.endDate;
       if (start > end) {
-        return message.warning("กรุณาเลือกวันที่เริ่ม น้อยกว่า วันที่สิ้นสุด");
+        return message.warning(tr("กรุณาเลือกวันที่เริ่ม น้อยกว่า วันที่สิ้นสุด"));
       }
     }
     setManagementData({
@@ -177,7 +178,7 @@ export default function ProductPage() {
         styles={{ body: { padding: 5 } }}
         title={
           <div className=" flex justify-between pb-2">
-            <div className=" font-bold text-2xl ">รายละเอียดบิล</div>
+            <div className=" font-bold text-2xl ">{tr("รายละเอียดบิล")}</div>
           </div>
         }
       >

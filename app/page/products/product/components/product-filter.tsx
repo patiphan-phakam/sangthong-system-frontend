@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Form, FormInstance, Input } from "antd";
 import React from "react";
 
@@ -17,7 +18,7 @@ export const ProductFilter: React.FC<props> = ({ FormFilter, onFilter }) => {
       <Form form={FormFilter} onFinish={onFilter} layout="vertical">
         <div className=" grid md:grid-cols-4 gap-2">
           <div>
-            <Form.Item name={"proId"} className="m-0" label="รหัสสินค้า">
+            <Form.Item name={"proId"} className="m-0" label={tr("รหัสสินค้า")}>
               <Input />
             </Form.Item>
           </div>
@@ -25,7 +26,7 @@ export const ProductFilter: React.FC<props> = ({ FormFilter, onFilter }) => {
             <Form.Item
               name={"nameThai"}
               className="m-0"
-              label="ชื่อสินค้า (ไทย)"
+              label={tr("ชื่อสินค้า (ไทย)")}
             >
               <Input />
             </Form.Item>
@@ -44,9 +45,7 @@ export const ProductFilter: React.FC<props> = ({ FormFilter, onFilter }) => {
         </div>
         <div className=" flex justify-end">
           <Form.Item className="m-0 pt-1">
-            <Button type="primary" htmlType="submit">
-              ค้นหา
-            </Button>
+            <Button type="primary" htmlType="submit">{tr("ค้นหา")}</Button>
           </Form.Item>
         </div>
       </Form>

@@ -58,7 +58,7 @@ export default function DriversPage() {
           <Row gutter={12}>
             <Col span={24}><Form.Item name="name" label={tr("ชื่อตามใบขับขี่")} rules={[{ required: true }]}><Input maxLength={120} /></Form.Item></Col>
             <Col span={12}><Form.Item name="licenseNo" label={tr("เลขที่ใบขับขี่")}><Input maxLength={40} /></Form.Item></Col>
-            <Col span={12}><Form.Item name="licenseType" label={tr("ประเภท")}><Select allowClear options={["ส่วนบุคคล ชั่วคราว", "ส่วนบุคคล 5 ปี", "ส่วนบุคคล ตลอดชีพ", "ท.1", "ท.2", "ท.3", "ท.4", "รถจักรยานยนต์"].map((x) => ({ value: x, label: tr(x) }))} /></Form.Item></Col>
+            <Col span={12}><Form.Item name="licenseType" label={tr("ประเภท")}><Select allowClear options={[tr("ส่วนบุคคล ชั่วคราว"), tr("ส่วนบุคคล 5 ปี"), tr("ส่วนบุคคล ตลอดชีพ"), tr("ท.1"), tr("ท.2"), tr("ท.3"), tr("ท.4"), tr("รถจักรยานยนต์")].map((x) => ({ value: x, label: tr(x) }))} /></Form.Item></Col>
             <Col span={12}><Form.Item name="expiryDate" label={tr("วันหมดอายุ")}><DatePicker style={{ width: "100%" }} /></Form.Item></Col>
             <Col span={24}><Form.Item name="fileIds" label={tr("รูปใบขับขี่")}><FleetUpload /></Form.Item></Col>
             <Col span={24}><Form.Item name="note" label={tr("หมายเหตุ")}><Input maxLength={500} /></Form.Item></Col>

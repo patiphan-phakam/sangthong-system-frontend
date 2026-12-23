@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import React, { useEffect, useState } from "react";
 import {
   Button,
@@ -155,14 +156,12 @@ export default function Page() {
         styles={{ body: { padding: 15 } }}
         title={
           <div className="flex justify-between pb-2">
-            <div className=" font-bold text-2xl">รายการลูกค้า</div>
+            <div className=" font-bold text-2xl">{tr("รายการลูกค้า")}</div>
             <div>
               <Button
                 href="/page/customers-management/customers/create-customer"
                 type="primary"
-              >
-                เพิ่ม
-              </Button>
+              >{tr("เพิ่ม")}</Button>
             </div>
           </div>
         }

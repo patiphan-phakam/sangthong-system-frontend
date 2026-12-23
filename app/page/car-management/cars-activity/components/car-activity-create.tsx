@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Form,
@@ -38,13 +39,13 @@ export const CarActivityCreate: React.FC<props> = ({
           onClick={() => {
             setOpenModalAdd(true);
           }}
-        >{`เพิ่ม`}</Button>
+        >{tr("เพิ่ม")}</Button>
       </div>
       <Modal
         title={
           <div className="flex justify-start gap-2">
             <CarOutlined />
-            {`สร้าง`}
+            {tr("สร้าง")}
           </div>
         }
         open={openModalAdd}
@@ -59,19 +60,19 @@ export const CarActivityCreate: React.FC<props> = ({
           autoComplete="off"
           onFinish={onSubmitSave}
         >
-          <Form.Item name={`name`} label={`ชื่อการจัดการ :`} required>
-            <Input placeholder="กรอกข้อมูล" />
+          <Form.Item name={`name`} label={tr("ชื่อการจัดการ :")} required>
+            <Input placeholder={tr("กรอกข้อมูล")} />
           </Form.Item>
           <Form.Item
             name={`wayOfCalculator`}
-            label={`ระยะเวลา / เลขไมล์ :`}
+            label={tr("ระยะเวลา / เลขไมล์ :")}
             required
           >
             <Select
-              placeholder="โปรดเลือก"
+              placeholder={tr("โปรดเลือก")}
               options={[
-                { value: "month", label: "ระยะเวลา" },
-                { value: "miles", label: "เลขไมล์" },
+                { value: "month", label: tr("ระยะเวลา") },
+                { value: "miles", label: tr("เลขไมล์") },
               ]}
               onChange={(e) => {
                 setCheckTypeActivity(e);
@@ -81,7 +82,7 @@ export const CarActivityCreate: React.FC<props> = ({
           {checktypeactivity ? (
             <Form.Item
               name={`numbersOrDays`}
-              label={checktypeactivity === "day" ? `เดือน :` : `รอบไมล์ :`}
+              label={checktypeactivity === "day" ? tr("เดือน :") : tr("รอบไมล์ :")}
               required
             >
               <InputNumber
@@ -99,7 +100,7 @@ export const CarActivityCreate: React.FC<props> = ({
           ) : null}
           {checktypeactivity === "day" ? (
             <div className="w-full flex justify-center mb-4 ">
-              <Typography className="text-red-500">{`หมายเหตุ : ระยะเวลาให้กรอกเป็นเดือน หาก 1 ปี ให้กรอก 12 เดือน`}</Typography>
+              <Typography className="text-red-500">{tr("หมายเหตุ : ระยะเวลาให้กรอกเป็นเดือน หาก 1 ปี ให้กรอก 12 เดือน")}</Typography>
             </div>
           ) : null}
           <div className="flex justify-end gap-2">
@@ -110,10 +111,10 @@ export const CarActivityCreate: React.FC<props> = ({
                 }}
                 type="primary"
                 danger
-              >{`ยกเลิก`}</Button>
+              >{tr("ยกเลิก")}</Button>
             </Form.Item>
             <Form.Item>
-              <Button htmlType="submit" type="primary">{`ยืนยัน`}</Button>
+              <Button htmlType="submit" type="primary">{tr("ยืนยัน")}</Button>
             </Form.Item>
           </div>
         </Form>

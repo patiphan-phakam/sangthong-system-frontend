@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   DatePicker,
@@ -41,17 +42,17 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
     <Form form={formFilter} onFinish={onFilter} layout="vertical">
       <div className=" grid md:grid-cols-4 gap-2">
         <div>
-          <Form.Item name={"rangeDate"} className="m-0" label="ช่วงเวลา">
+          <Form.Item name={"rangeDate"} className="m-0" label={tr("ช่วงเวลา")}>
             <Select
               onChange={onChangTypeDateFilter}
-              placeholder="เลือกวันที่"
+              placeholder={tr("เลือกวันที่")}
               allowClear
               options={optionsDateFilter}
             />
           </Form.Item>
         </div>
         <div>
-          <Form.Item<TbillFilter> name={`date`} className="m-0" label="วันที่">
+          <Form.Item<TbillFilter> name={`date`} className="m-0" label={tr("วันที่")}>
             <RangePicker className="w-full" allowClear showTime />
           </Form.Item>
         </div>
@@ -59,44 +60,44 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
           <Form.Item<TbillFilter>
             name={`billId`}
             className="m-0"
-            label="เลขที่บิล"
+            label={tr("เลขที่บิล")}
           >
-            <Input placeholder="เลขที่บิล" allowClear />
+            <Input placeholder={tr("เลขที่บิล")} allowClear />
           </Form.Item>
         </div>
         <div>
           <Form.Item<TbillFilter>
             name={`cusIdMembersoft`}
             className="m-0"
-            label="รหัสลูกค้า"
+            label={tr("รหัสลูกค้า")}
           >
-            <Input placeholder="รหัสลูกค้า" allowClear />
+            <Input placeholder={tr("รหัสลูกค้า")} allowClear />
           </Form.Item>
         </div>
         <div>
           <Form.Item<TbillFilter>
             name={`storeName`}
             className="m-0"
-            label="ชื่อร้านค้า"
+            label={tr("ชื่อร้านค้า")}
           >
-            <Input placeholder="ชื่อร้านค้า" allowClear />
+            <Input placeholder={tr("ชื่อร้านค้า")} allowClear />
           </Form.Item>
         </div>
         <div>
           <Form.Item<TbillFilter>
             name={`deliveryStatus`}
             className="m-0"
-            label="ประเภทการจัดส่ง"
+            label={tr("ประเภทการจัดส่ง")}
           >
             <Select
-              placeholder="ประเภทการจัดส่ง"
+              placeholder={tr("ประเภทการจัดส่ง")}
               allowClear
               options={[
-                { value: "ซื้อหน้าร้าน", option: "ซื้อหน้าร้าน" },
-                { value: "ขนส่งร้าน", option: "ขนส่งร้าน" },
-                { value: "ขนส่งเอกชน", option: "ขนส่งเอกชน" },
-                { value: "มารับเอง", option: "มารับเอง" },
-                { value: "ส่งรอบเมือง", option: "ส่งรอบเมือง" },
+                { value: "ซื้อหน้าร้าน", option: tr("ซื้อหน้าร้าน") },
+                { value: "ขนส่งร้าน", option: tr("ขนส่งร้าน") },
+                { value: "ขนส่งเอกชน", option: tr("ขนส่งเอกชน") },
+                { value: "มารับเอง", option: tr("มารับเอง") },
+                { value: "ส่งรอบเมือง", option: tr("ส่งรอบเมือง") },
               ]}
             />
           </Form.Item>
@@ -105,10 +106,10 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
           <Form.Item<TbillFilter>
             name={`billStatus`}
             className="m-0"
-            label="สถานะบิล"
+            label={tr("สถานะบิล")}
           >
             <Select
-              placeholder="สถานะบิล"
+              placeholder={tr("สถานะบิล")}
               allowClear
               options={[
                 { value: "NEW", label: <Tag color="yellow">NEW</Tag> },
@@ -125,9 +126,7 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
       </div>
       <div className=" flex justify-end">
         <Form.Item className="m-0 pt-1">
-          <Button type="primary" htmlType="submit">
-            ค้นหา
-          </Button>
+          <Button type="primary" htmlType="submit">{tr("ค้นหา")}</Button>
         </Form.Item>
       </div>
     </Form>

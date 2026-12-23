@@ -1,23 +1,24 @@
 "use client";
 // ส่วนแสดงข้อเสนอสินค้าใหม่ของผู้แทน ใช้ร่วมกันระหว่างหน้าผู้แทน (/partner/products) และหน้าร้าน (/page/partner/product-proposals)
+import { tr } from "@/app/lib/pif/i18n";
 import { FilePdfOutlined } from "@ant-design/icons";
 import { Image } from "antd";
 import { BRAND, Tone } from "@/app/partner/ui";
 
 export const PP_STATUS: Record<string, [string, Tone]> = {
-  submitted: ["รอร้านตรวจ", "blue"],
-  needs_change: ["ร้านขอให้แก้", "orange"],
-  approved: ["ร้านรับแล้ว", "teal"],
-  rejected: ["ร้านไม่รับ", "red"],
-  withdrawn: ["ถอนแล้ว", "gray"],
+  submitted: [tr("รอร้านตรวจ"), "blue"],
+  needs_change: [tr("ร้านขอให้แก้"), "orange"],
+  approved: [tr("ร้านรับแล้ว"), "teal"],
+  rejected: [tr("ร้านไม่รับ"), "red"],
+  withdrawn: [tr("ถอนแล้ว"), "gray"],
 };
 export const DRUG_CLASS = [
-  { value: "household", label: "ยาสามัญประจำบ้าน" },
-  { value: "dangerous", label: "ยาอันตราย" },
-  { value: "special_control", label: "ยาควบคุมพิเศษ" },
-  { value: "psychotropic", label: "วัตถุออกฤทธิ์ฯ" },
-  { value: "narcotic", label: "ยาเสพติดให้โทษ" },
-  { value: "not_drug", label: "ไม่ใช่ยา (อาหารเสริม/เวชสำอาง/อุปกรณ์)" },
+  { value: "household", label: tr("ยาสามัญประจำบ้าน") },
+  { value: "dangerous", label: tr("ยาอันตราย") },
+  { value: "special_control", label: tr("ยาควบคุมพิเศษ") },
+  { value: "psychotropic", label: tr("วัตถุออกฤทธิ์ฯ") },
+  { value: "narcotic", label: tr("ยาเสพติดให้โทษ") },
+  { value: "not_drug", label: tr("ไม่ใช่ยา (อาหารเสริม/เวชสำอาง/อุปกรณ์)") },
 ];
 export const money = (v: any) => (v === null || v === undefined ? "-" : Number(v).toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 

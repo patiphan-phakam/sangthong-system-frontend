@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Card,
@@ -333,14 +334,14 @@ export default function PageDetail() {
     });
 
     if (!notiStatus) {
-      message.error("กรุณากรอกข้อมูลสินค้าให้ครบถ่วน");
+      message.error(tr("กรุณากรอกข้อมูลสินค้าให้ครบถ่วน"));
       return;
     } else {
       const form = { ...bill, billDetail: billDetail };
       await billServices
         .createBill(form)
         .then((data) => {
-          message.success("สำเร็จ");
+          message.success(tr("สำเร็จ"));
           router.push("/page/bill");
         })
         .catch((err) => {
@@ -354,7 +355,7 @@ export default function PageDetail() {
       <Card
         title={
           <div className="flex justify-between pb-2">
-            <div className=" text-1xl">รายละเอียดบิล {customerPriceKey} </div>
+            <div className=" text-1xl">{tr("รายละเอียดบิล")}{" "}{customerPriceKey} </div>
             <div></div>
           </div>
         }
@@ -370,19 +371,17 @@ export default function PageDetail() {
             <Title
               level={4}
               style={{ marginTop: "15px", marginBottom: "15px" }}
-            >
-              เบิกบิล
-            </Title>
+            >{tr("เบิกบิล")}</Title>
             <Button type="primary" htmlType="submit">
-              Save
+              {tr("บันทึก")}
             </Button>
           </div>
           <Row gutter={[20, 0]}>
             <Col span={24} md={8}>
               <Form.Item
-                label="ลูกค้า"
+                label={tr("ลูกค้า")}
                 name={"cusId"}
-                rules={[{ required: true, message: "กรุณาเลือกลูกค้า" }]}
+                rules={[{ required: true, message: tr("กรุณาเลือกลูกค้า") }]}
               >
                 <Select
                   onSelect={selectCustomer}
@@ -402,7 +401,7 @@ export default function PageDetail() {
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item label="รหัสลูกค้า" name={"cusId"}>
+              <Form.Item label={tr("รหัสลูกค้า")} name={"cusId"}>
                 <Input readOnly />
               </Form.Item>
             </Col>
@@ -419,50 +418,50 @@ export default function PageDetail() {
             </Col> */}
             <Col span={24} md={8}>
               <Form.Item
-                label="ประเภทการชำระ"
+                label={tr("ประเภทการชำระ")}
                 name={"paymentType"}
-                rules={[{ required: true, message: "กรุณาเลือก" }]}
+                rules={[{ required: true, message: tr("กรุณาเลือก") }]}
               >
                 <Select
                   allowClear
                   options={[
-                    { value: "เช็ค", option: "เช็ค" },
-                    { value: "เงินสด", option: "เงินสด" },
-                    { value: "เงินโอน", option: "เงินโอน" },
+                    { value: "เช็ค", option: tr("เช็ค") },
+                    { value: "เงินสด", option: tr("เงินสด") },
+                    { value: "เงินโอน", option: tr("เงินโอน") },
                   ]}
                 />
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
               <Form.Item
-                label="ระยะเวลาการชำระ (วัน)"
+                label={tr("ระยะเวลาการชำระ (วัน)")}
                 name={"paymentPeriod"}
                 className=" w-full"
-                rules={[{ required: true, message: "กรุณากรอก" }]}
+                rules={[{ required: true, message: tr("กรุณากรอก") }]}
               >
                 <InputNumber min={0} />
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
               <Form.Item
-                label="ประเภทการจัดส่ง"
+                label={tr("ประเภทการจัดส่ง")}
                 name={"deliveryStatus"}
-                rules={[{ required: true, message: "กรุณาเลือก" }]}
+                rules={[{ required: true, message: tr("กรุณาเลือก") }]}
               >
                 <Select
                   allowClear
                   options={[
-                    { value: "ซื้อหน้าร้าน", option: "ซื้อหน้าร้าน" },
-                    { value: "ขนส่งร้าน", option: "ขนส่งร้าน" },
-                    { value: "ขนส่งเอกชน", option: "ขนส่งเอกชน" },
-                    { value: "มารับเอง", option: "มารับเอง" },
-                    { value: "ส่งรอบเมือง", option: "ส่งรอบเมือง" },
+                    { value: "ซื้อหน้าร้าน", option: tr("ซื้อหน้าร้าน") },
+                    { value: "ขนส่งร้าน", option: tr("ขนส่งร้าน") },
+                    { value: "ขนส่งเอกชน", option: tr("ขนส่งเอกชน") },
+                    { value: "มารับเอง", option: tr("มารับเอง") },
+                    { value: "ส่งรอบเมือง", option: tr("ส่งรอบเมือง") },
                   ]}
                 />
               </Form.Item>
             </Col>
             <Col span={24} md={24}>
-              <Form.Item label="หมายเหตุ" name={"remark"}>
+              <Form.Item label={tr("หมายเหตุ")} name={"remark"}>
                 <TextArea />
               </Form.Item>
             </Col>
@@ -483,7 +482,7 @@ export default function PageDetail() {
           handleSearchProduct={handleSearchProduct}
         />
       </Card>
-      <Card title="ข้อมูล">
+      <Card title={tr("ข้อมูล")}>
         <BillDetailTable
           // managementData={managementData}
           // onChangePagination={onChangePagination}

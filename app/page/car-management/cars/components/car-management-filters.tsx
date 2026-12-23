@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Col,
@@ -31,28 +32,28 @@ export const CarManagementFilters: React.FC<props> = ({
       >
         <Row gutter={[8, 0]}>
           <Col span={6} sm={24} md={6}>
-            <Form.Item label={`ชื่อรถยนต์`} name={`carName`}>
+            <Form.Item label={tr("ชื่อรถยนต์")} name={`carName`}>
               <Input />
             </Form.Item>
           </Col>
           <Col span={6} sm={24} md={6}>
-            <Form.Item label={`ยี่ห้อ`} name={`carBrand`}>
+            <Form.Item label={tr("ยี่ห้อ")} name={`carBrand`}>
               <Input />
             </Form.Item>
           </Col>
           <Col span={6} sm={24} md={6}>
-            <Form.Item label={`รุ่นที่ผลิต`} name={`carModel`}>
+            <Form.Item label={tr("รุ่นที่ผลิต")} name={`carModel`}>
               <Input />
             </Form.Item>
           </Col>
           <Col span={6} sm={24} md={6}>
-            <Form.Item label={`ป้ายทะเบียน`} name={`carRegistration`}>
+            <Form.Item label={tr("ป้ายทะเบียน")} name={`carRegistration`}>
               <Input />
             </Form.Item>
           </Col>
         </Row>
         <div className="flex justify-end ">
-          <Button type="primary" htmlType="submit">{`ค้นหา`}</Button>
+          <Button type="primary" htmlType="submit">{tr("ค้นหา")}</Button>
         </div>
       </Form>
     </div>

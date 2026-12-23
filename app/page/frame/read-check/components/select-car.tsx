@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import useAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import CarManagementService from "@/app/page/car-management/cars/services";
 import { PlusOutlined } from "@ant-design/icons";
@@ -63,16 +64,16 @@ const CarDetail: React.FC<props> = ({
       <Form layout="vertical" name="framForm" form={formCar}>
         <div className=" grid md:grid-cols-4   gap-2">
           <div>
-            <Form.Item<any> label={`รถยนต์ :`} name={`carId`} className="m-0">
+            <Form.Item<any> label={tr("รถยนต์ :")} name={`carId`} className="m-0">
               <Select
                 optionFilterProp="label"
                 allowClear
-                placeholder={`เลือก`}
+                placeholder={tr("เลือก")}
                 onChange={onSelectCar}
                 options={optionsCars.map((events: any) => {
                   // รถซ่อม/พักใช้ (ตั้งจากระบบรถ → status=false) เลือกขึ้นรถไม่ได้
                   const off = events.status === false;
-                  return { value: events.carId, label: off ? `${events.carName} (ซ่อม/พักใช้)` : events.carName, disabled: off };
+                  return { value: events.carId, label: off ? tr("{0} (ซ่อม/พักใช้)", events.carName) : events.carName, disabled: off };
                 })}
               />
             </Form.Item>
@@ -83,7 +84,7 @@ const CarDetail: React.FC<props> = ({
             <div className=" grid md:grid-cols-2   gap-2 mt-3">
               <div>
                 <Form.Item<any>
-                  label={`ยี่ห้อ :`}
+                  label={tr("ยี่ห้อ :")}
                   name={`carBrand`}
                   className="m-0"
                 >
@@ -92,7 +93,7 @@ const CarDetail: React.FC<props> = ({
               </div>
               <div>
                 <Form.Item<any>
-                  label={`เลขไมล์ :`}
+                  label={tr("เลขไมล์ :")}
                   name={`carMileage`}
                   className="m-0"
                 >
@@ -103,7 +104,7 @@ const CarDetail: React.FC<props> = ({
             <div className=" grid md:grid-cols-2   gap-2 mt-3">
               <div>
                 <Form.Item<any>
-                  label={`รูปรถยนต์ :`}
+                  label={tr("รูปรถยนต์ :")}
                   name={`carId`}
                   className="m-0"
                 >
@@ -122,7 +123,7 @@ const CarDetail: React.FC<props> = ({
               </div>
               <div>
                 <Form.Item<any>
-                  label={`ทะเบียนรถ :`}
+                  label={tr("ทะเบียนรถ :")}
                   name={`carRegistration`}
                   className="m-0"
                 >
@@ -133,7 +134,7 @@ const CarDetail: React.FC<props> = ({
             <div className=" grid md:grid-cols-5   gap-2 mt-3">
               <div>
                 <Form.Item<any>
-                  label={`เลขไมล์ :`}
+                  label={tr("เลขไมล์ :")}
                   name={`carMileNew`}
                   className="m-0"
                 >
@@ -141,7 +142,7 @@ const CarDetail: React.FC<props> = ({
                 </Form.Item>
               </div>
               <div>
-                <Form.Item label="รูปภาพ" className="flex flex-col items-start">
+                <Form.Item label={tr("รูปภาพ")} className="flex flex-col items-start">
                   <div className="flex flex-row gap-4 items-center flex-wrap">
                     <Upload
                       accept="image/png, image/jpeg"
@@ -152,7 +153,7 @@ const CarDetail: React.FC<props> = ({
                       maxCount={3}
                       listType="picture"
                     >
-                      <Button type="primary">Upload</Button>
+                      <Button type="primary">{tr("อัปโหลด")}</Button>
                     </Upload>
                     <Upload
                       accept="image/*"
@@ -165,7 +166,7 @@ const CarDetail: React.FC<props> = ({
                       maxCount={3}
                       capture="environment"
                     >
-                      <Button type="primary">ถ่ายรูป</Button>
+                      <Button type="primary">{tr("ถ่ายรูป")}</Button>
                     </Upload>
                   </div>
                 </Form.Item>

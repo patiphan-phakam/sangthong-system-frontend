@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 export type TypeDateFilter =
   | "toDay"
   | "yesTerDay"
@@ -9,14 +10,14 @@ export type TypeDateFilter =
   | "threedays";
 
 export const optionsDateFilter = [
-  { value: "toDay", label: "ToDay" },
-  { value: "yesTerDay", label: "Yesterday" },
-  { value: "threedays", label: "3Day>ToDay<3Day" },
-  { value: "thisWeek", label: "This week" },
-  { value: "lastWeek", label: "Last week" },
-  { value: "thisMouth", label: "This month" },
-  { value: "lastMonth", label: "Last month" },
-  { value: "yearToDay", label: "Year to Day" },
+  { value: "toDay", label: tr("วันนี้") },
+  { value: "yesTerDay", label: tr("เมื่อวาน") },
+  { value: "threedays", label: tr("ก่อน-หลังวันนี้ 3 วัน") },
+  { value: "thisWeek", label: tr("สัปดาห์นี้") },
+  { value: "lastWeek", label: tr("สัปดาห์ที่แล้ว") },
+  { value: "thisMouth", label: tr("เดือนนี้") },
+  { value: "lastMonth", label: tr("เดือนที่แล้ว") },
+  { value: "yearToDay", label: tr("ต้นปีถึงวันนี้") },
 ];
 
 export const optionNumber = [

@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Card,
@@ -417,7 +418,7 @@ export default function PageDetail() {
       await playAudio(storeName, useAxiosAuth);
       await playAudio("เช็คของสำเร็จ", useAxiosAuth);
     }
-    message.success("ดำเนินการเช็คของสำเร็จ");
+    message.success(tr("ดำเนินการเช็คของสำเร็จ"));
     setManagementData({
       ...managementData,
       loading: true,
@@ -454,11 +455,11 @@ export default function PageDetail() {
             : oldProPriceTotal;
           newProPriceTotal = Math.round(calProPriceTotal * 100) / 100;
         } else {
-          message.error("ผลรวมผิดพลาด ,กรุณากดยืนยันอีกรอบ (1)");
+          message.error(tr("ผลรวมผิดพลาด ,กรุณากดยืนยันอีกรอบ (1)"));
           newProPriceTotal = oldProPriceTotal;
         }
       } else {
-        message.error("ผลรวมผิดพลาด ,กรุณากดยืนยันอีกรอบ (2)");
+        message.error(tr("ผลรวมผิดพลาด ,กรุณากดยืนยันอีกรอบ (2)"));
         newProPriceTotal = oldProPriceTotal;
       }
       // const totalPrice = billDetailValues.reduce(
@@ -478,9 +479,9 @@ export default function PageDetail() {
           totalPrice: totalPrice,
         })
         .then(() => {
-          message.success("อัพเดทข้อมูลสำเร็จ");
+          message.success(tr("อัพเดทข้อมูลสำเร็จ"));
         })
-        .catch((err) => message.error("ผิดพลาด"));
+        .catch((err) => message.error(tr("ผิดพลาด")));
       await billCheckServices
         .updateBillCheckDetailMobile(data.bcdId, {
           proNum: data.proNum,
@@ -516,10 +517,10 @@ export default function PageDetail() {
                   .join(" ")
               : "";
           await playAudio(playUnit, useAxiosAuth);
-          message.success("อัพเดทข้อมูลสำเร็จ");
+          message.success(tr("อัพเดทข้อมูลสำเร็จ"));
           changeTab(tabType);
         })
-        .catch((err) => message.error("ผิดพลาด"));
+        .catch((err) => message.error(tr("ผิดพลาด")));
 
       formSearch.setFieldValue("billDetailId", "");
       inputRef.current?.focus();
@@ -558,17 +559,17 @@ export default function PageDetail() {
 
   function handdleDeleteImage(bciId: string): void {
     Modal.confirm({
-      title: "แน่ใจแล้วใช่ไหม ?",
+      title: tr("แน่ใจแล้วใช่ไหม ?"),
       icon: <ExclamationCircleFilled />,
-      content: "ยืนยันการลบ",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
+      content: tr("ยืนยันการลบ"),
+      okText: tr("ยืนยัน"),
+      cancelText: tr("ยกเลิก"),
       async onOk() {
         const resDel = await billCheckServices.deleteBillCheckImageByBciId(
           bciId
         );
         if (resDel) {
-          message.success("สำเร็จ");
+          message.success(tr("สำเร็จ"));
           setManagementData({
             ...managementData,
             loading: true,
@@ -629,13 +630,10 @@ export default function PageDetail() {
                   // className="flex-1 min-w-[200px]"
                   tabBarExtraContent={
                     <>
-                      <div className="sm:col-span-1 md:col-span-1 ">
-                        รวม{" "}
+                      <div className="sm:col-span-1 md:col-span-1 ">{tr("รวม")}{" "}
                         {formatNumberWithCommas(
                           managementData.dataBill?.totalPrice
-                        )}{" "}
-                        บาท
-                      </div>
+                        )}{" "}{tr("บาท")}</div>
                       <div className="sm:col-span-1 md:col-span-1  flex justify-end">
                         <Switch
                           defaultChecked={
@@ -646,16 +644,14 @@ export default function PageDetail() {
                               : false
                           }
                           onChange={onChangeSwitch}
-                          checkedChildren="เปิด"
-                          unCheckedChildren="ปิด"
+                          checkedChildren={tr("เปิด")}
+                          unCheckedChildren={tr("ปิด")}
                         />
                         <Button
                           type="primary"
                           size="small"
                           onClick={submitBillCheck}
-                        >
-                          บันทึก
-                        </Button>
+                        >{tr("บันทึก")}</Button>
                       </div>
                     </>
                   }
@@ -760,7 +756,7 @@ export default function PageDetail() {
           </div>
         </div>
       </Card>
-      <Card title="รูปภาพการเช็คของ">
+      <Card title={tr("รูปภาพการเช็คของ")}>
         <BillDetailImageForm
           handleSaveImage={handleSaveImage}
           images={managementData.dataBillCheckImage}

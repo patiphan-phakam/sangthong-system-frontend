@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Alert, Modal } from "antd";
 import React, { useEffect, useRef, useState } from "react";
 import { BrowserMultiFormatReader, IScannerControls } from "@zxing/browser";
@@ -28,7 +29,7 @@ const ScannerView: React.FC<{ onScan: (value: string) => void }> = ({
   useEffect(() => {
     if (!navigator.mediaDevices?.getUserMedia) {
       setError(
-        "เบราว์เซอร์นี้ไม่รองรับกล้อง (ต้องเปิดผ่าน https หรือ localhost)"
+        tr("เบราว์เซอร์นี้ไม่รองรับกล้อง (ต้องเปิดผ่าน https หรือ localhost)")
       );
       return;
     }
@@ -53,7 +54,7 @@ const ScannerView: React.FC<{ onScan: (value: string) => void }> = ({
       })
       .catch((err) => {
         console.log(err);
-        setError("เปิดกล้องไม่สำเร็จ กรุณาอนุญาตการใช้กล้องในเบราว์เซอร์");
+        setError(tr("เปิดกล้องไม่สำเร็จ กรุณาอนุญาตการใช้กล้องในเบราว์เซอร์"));
       });
 
     return () => {
@@ -73,9 +74,7 @@ const ScannerView: React.FC<{ onScan: (value: string) => void }> = ({
         autoPlay
       />
       <div className="pointer-events-none absolute inset-x-6 top-1/2 -translate-y-1/2 h-24 border-2 border-solid border-red-500 rounded" />
-      <div className="text-center text-xs text-gray-500 mt-2">
-        เล็งบาร์โค้ดให้อยู่ในกรอบสีแดง
-      </div>
+      <div className="text-center text-xs text-gray-500 mt-2">{tr("เล็งบาร์โค้ดให้อยู่ในกรอบสีแดง")}</div>
     </div>
   );
 };
@@ -89,7 +88,7 @@ export const BarcodeScannerModal: React.FC<Props> = ({
     open={open}
     onCancel={onClose}
     footer={null}
-    title="สแกนบาร์โค้ดเลขที่บิล"
+    title={tr("สแกนบาร์โค้ดเลขที่บิล")}
     destroyOnClose
     centered
   >

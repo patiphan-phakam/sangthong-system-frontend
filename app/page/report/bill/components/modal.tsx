@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Card,
   Col,
@@ -31,29 +32,29 @@ export const ReportDetail: React.FC<Props> = ({
 }) => {
   const columns: TableProps<TReportBillDetail>["columns"] = [
     {
-      title: "วันที่",
+      title: tr("วันที่"),
       dataIndex: "createdAt",
       key: "createdAt",
       render: formatDate,
     },
     {
-      title: "เวลา",
+      title: tr("เวลา"),
       dataIndex: "createdAt",
       key: "createdAt",
       render: formatTime,
     },
     {
-      title: "การทำงาน",
+      title: tr("การทำงาน"),
       dataIndex: "detail",
       key: "detail",
     },
     {
-      title: "ชื่อผู้ใช้",
+      title: tr("ชื่อผู้ใช้"),
       dataIndex: "username",
       key: "username",
     },
     {
-      title: "ชื่อเล่น",
+      title: tr("ชื่อเล่น"),
       dataIndex: "nickName",
       key: "nickName",
     },
@@ -67,7 +68,7 @@ export const ReportDetail: React.FC<Props> = ({
       style={{ top: 30 }}
       width={900}
       title={
-        <div className="font-bold text-xl underline">{`รายละเอียดบิล`}</div>
+        <div className="font-bold text-xl underline">{tr("รายละเอียดบิล")}</div>
       }
     >
       <Table

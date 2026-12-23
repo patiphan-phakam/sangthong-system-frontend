@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import React, { useState } from "react";
 import {
   TdataTransport,
@@ -80,7 +81,7 @@ const TableTransportRouteDetail: React.FC<porps> = ({
     );
 
     if (isDuplicate) {
-      message.warning(`ชื่อไฟล์ ${file.name} ซ้ำ`);
+      message.warning(tr("ชื่อไฟล์ {0} ซ้ำ", file.name));
       return Upload.LIST_IGNORE;
     }
 
@@ -89,7 +90,7 @@ const TableTransportRouteDetail: React.FC<porps> = ({
 
   const columns: any = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "name",
       key: "name",
       align: "center",
@@ -99,18 +100,18 @@ const TableTransportRouteDetail: React.FC<porps> = ({
           : "",
     },
     {
-      title: "รหัสร้าน",
+      title: tr("รหัสร้าน"),
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
       align: "center",
     },
     {
-      title: "ชื่อร้าน",
+      title: tr("ชื่อร้าน"),
       dataIndex: "storeName",
       key: "storeName",
     },
     {
-      title: "จำนวนลัง",
+      title: tr("จำนวนลัง"),
       dataIndex: "numberCrates",
       key: "numberCrates",
       align: "center",
@@ -119,7 +120,7 @@ const TableTransportRouteDetail: React.FC<porps> = ({
       },
     },
     {
-      title: "แถว 1",
+      title: tr("แถว 1"),
       dataIndex: "rowpri",
       key: "rowpri",
       render: (
@@ -131,7 +132,7 @@ const TableTransportRouteDetail: React.FC<porps> = ({
       },
     },
     {
-      title: "แถว 2",
+      title: tr("แถว 2"),
       dataIndex: "rowsec",
       key: "rowsec",
       render: (
@@ -143,7 +144,7 @@ const TableTransportRouteDetail: React.FC<porps> = ({
       },
     },
     {
-      title: "แถว 3 ",
+      title: tr("แถว 3 "),
       dataIndex: "rowThree",
       key: "rowThree",
       render: (
@@ -155,7 +156,7 @@ const TableTransportRouteDetail: React.FC<porps> = ({
       },
     },
     {
-      title: "แถว 4",
+      title: tr("แถว 4"),
       dataIndex: "rowFour",
       key: "rowFour",
       render: (
@@ -167,7 +168,7 @@ const TableTransportRouteDetail: React.FC<porps> = ({
       },
     },
     {
-      title: "แถว 5",
+      title: tr("แถว 5"),
       dataIndex: "rowFive",
       key: "rowFive",
       render: (
@@ -179,7 +180,7 @@ const TableTransportRouteDetail: React.FC<porps> = ({
       },
     },
     {
-      title: "รูปภาพ",
+      title: tr("รูปภาพ"),
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
       align: "center",
@@ -221,7 +222,7 @@ const TableTransportRouteDetail: React.FC<porps> = ({
                   beforeUpload={beforeUploadImageFiles(id)}
                 >
                   <Button size="small" type="primary">
-                    Upload
+                    {tr("อัปโหลด")}
                   </Button>
                 </Upload>
                 <Upload
@@ -235,9 +236,7 @@ const TableTransportRouteDetail: React.FC<porps> = ({
                   maxCount={3}
                   capture="environment"
                 >
-                  <Button size="small" type="primary">
-                    ถ่ายรูป
-                  </Button>
+                  <Button size="small" type="primary">{tr("ถ่ายรูป")}</Button>
                 </Upload>
               </div>
             )}
@@ -267,9 +266,7 @@ const TableTransportRouteDetail: React.FC<porps> = ({
               )
             }
             disabled={record.readStatus === "COMPLETE" ? true : false}
-          >
-            ยืนยัน
-          </Button>
+          >{tr("ยืนยัน")}</Button>
         </>
       ),
     },

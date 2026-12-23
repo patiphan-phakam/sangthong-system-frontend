@@ -7,10 +7,10 @@ import { useEffect, useState } from "react";
 import { run, useLoad, usePif } from "@/app/lib/pif/api";
 import { dateTime } from "@/app/lib/pif/labels";
 
-export const LEAVE_STATUS: Record<string, [string, string]> = { pending: ["รออนุมัติ", "gold"], approved: ["อนุมัติ", "green"], rejected: ["ไม่อนุมัติ", "red"], cancelled: ["ยกเลิก", "default"] };
+export const LEAVE_STATUS: Record<string, [string, string]> = { pending: [tr("รออนุมัติ"), "gold"], approved: [tr("อนุมัติ"), "green"], rejected: [tr("ไม่อนุมัติ"), "red"], cancelled: [tr("ยกเลิก"), "default"] };
 export const leaveTag = (s: string) => <Tag color={LEAVE_STATUS[s]?.[1]}>{tr(LEAVE_STATUS[s]?.[0] || s)}</Tag>;
-const ACTION: Record<string, string> = { submit: "ยื่น", approve: "อนุมัติ", reject: "ไม่อนุมัติ", cancel: "ยกเลิก" };
-export const UNIT: Record<string, string> = { full: "เต็มวัน", half: "ครึ่งวัน", hour: "รายชั่วโมง" };
+const ACTION: Record<string, string> = { submit: tr("ยื่น"), approve: tr("อนุมัติ"), reject: tr("ไม่อนุมัติ"), cancel: tr("ยกเลิก") };
+export const UNIT: Record<string, string> = { full: tr("เต็มวัน"), half: tr("ครึ่งวัน"), hour: tr("รายชั่วโมง") };
 export const fmtDays = (n: number | null | undefined) => (n === null || n === undefined ? "-" : Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, ""));
 
 // ถามข้อความ (บังคับหรือไม่ก็ได้) — กดยกเลิก = null
@@ -19,14 +19,14 @@ export const askText = (title: string, required: boolean) =>
     let v = "";
     Modal.confirm({
       title,
-      content: <Input.TextArea rows={2} maxLength={500} onChange={(e) => (v = e.target.value)} placeholder={tr(required ? "เหตุผล (จำเป็น)" : "หมายเหตุ (ถ้ามี)")} />,
+      content: <Input.TextArea rows={2} maxLength={500} onChange={(e) => (v = e.target.value)} placeholder={tr(required ? tr("เหตุผล (จำเป็น)") : tr("หมายเหตุ (ถ้ามี)"))} />,
       onOk: () => (required && !v.trim() ? Promise.reject(Modal.error({ title: tr("ต้องใส่เหตุผล") })) : ok(v.trim())),
       onCancel: () => ok(null),
     });
   });
 
 const when = (r: any) =>
-  `${dayjs(r.startDate).format("DD/MM/YY")}${r.unit === "full" && r.endDate !== r.startDate ? ` – ${dayjs(r.endDate).format("DD/MM/YY")}` : ""}${r.unit === "half" ? ` (${tr(r.halfPart === "am" ? "ครึ่งเช้า" : "ครึ่งบ่าย")})` : r.unit === "hour" ? ` ${r.startTime}–${r.endTime}` : ""}`;
+  `${dayjs(r.startDate).format("DD/MM/YY")}${r.unit === "full" && r.endDate !== r.startDate ? ` – ${dayjs(r.endDate).format("DD/MM/YY")}` : ""}${r.unit === "half" ? ` (${tr(r.halfPart === "am" ? tr("ครึ่งเช้า") : tr("ครึ่งบ่าย"))})` : r.unit === "hour" ? ` ${r.startTime}–${r.endTime}` : ""}`;
 
 // ยื่นใบลา (ตัวเอง หรือ HR ลาแทน — ส่ง employees มา)
 export function LeaveForm({ open, onClose, onDone, employees }: { open: boolean; onClose: () => void; onDone: () => void; employees?: any[] }) {
@@ -57,7 +57,7 @@ export function LeaveForm({ open, onClose, onDone, employees }: { open: boolean;
     }
   };
   return (
-    <Modal open={open} title={tr(employees ? "ยื่นใบลาแทนพนักงาน" : "ขอลา")} onCancel={onClose} onOk={submit} okText={tr("ยื่นใบลา")} confirmLoading={busy} destroyOnClose>
+    <Modal open={open} title={tr(employees ? tr("ยื่นใบลาแทนพนักงาน") : tr("ขอลา"))} onCancel={onClose} onOk={submit} okText={tr("ยื่นใบลา")} confirmLoading={busy} destroyOnClose>
       <Form form={form} layout="vertical" preserve={false} initialValues={{ unit: "full", halfPart: "am" }}>
         {employees && (
           <Form.Item name="employeeId" label={tr("พนักงาน")} rules={[{ required: true }]}>
@@ -95,7 +95,7 @@ export function LeaveTable({ rows, loading, mode, onChanged, canManage }: { rows
   const api = usePif();
   const act = async (r: any, kind: "approve" | "reject" | "cancel") => {
     const required = kind === "reject" || (kind === "cancel" && r.status === "approved");
-    const note = await askText(tr(kind === "approve" ? "อนุมัติใบลา" : kind === "reject" ? "ไม่อนุมัติใบลา" : "ยกเลิกใบลา"), required);
+    const note = await askText(tr(kind === "approve" ? tr("อนุมัติใบลา") : kind === "reject" ? tr("ไม่อนุมัติใบลา") : tr("ยกเลิกใบลา")), required);
     if (note === null) return;
     if (await run(api.hr.post(`/leaves/${r.id}/${kind}`, { note: note || undefined }), tr("บันทึกแล้ว"))) onChanged();
   };

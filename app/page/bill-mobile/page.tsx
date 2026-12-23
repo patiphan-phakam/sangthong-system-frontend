@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Modal, TablePaginationConfig, message } from "antd";
 import React, { useEffect, useState } from "react";
 import {
@@ -117,7 +118,7 @@ export default function Page() {
       });
     } catch (e: any) {
       // เดิมไม่ดัก error → ตัวโหลดหมุนค้างทั้งหน้า
-      message.error(e?.response?.data?.message || "โหลดรายการบิลไม่สำเร็จ — กดค้นหาอีกครั้ง");
+      message.error(e?.response?.data?.message || tr("โหลดรายการบิลไม่สำเร็จ — กดค้นหาอีกครั้ง"));
       setManagementData({ ...managementData, loading: false, dataBill: [], dataBillCount: 0 });
     }
   };
@@ -139,23 +140,23 @@ export default function Page() {
 
   const showConfirm = async (billId: string) => {
     Modal.confirm({
-      title: `จบบิล ${billId}?`,
+      title: tr("จบบิล {0}?", billId),
       icon: <ExclamationCircleFilled />,
-      content: "สถานะบิลจะเปลี่ยนเป็น เสร็จ",
-      okText: "จบบิล",
-      cancelText: "ยกเลิก",
+      content: tr("สถานะบิลจะเปลี่ยนเป็น เสร็จ"),
+      okText: tr("จบบิล"),
+      cancelText: tr("ยกเลิก"),
       async onOk() {
         try {
           const res = await billServices.CompleteBill(billId as any);
           if (res) {
-            message.success(`จบบิล ${billId} แล้ว`);
+            message.success(tr("จบบิล {0} แล้ว", billId));
             setManagementData({
               ...managementData,
               loading: true,
             });
           }
         } catch (e: any) {
-          message.error(e?.response?.data?.message || "จบบิลไม่สำเร็จ — ลองใหม่อีกครั้ง");
+          message.error(e?.response?.data?.message || tr("จบบิลไม่สำเร็จ — ลองใหม่อีกครั้ง"));
         }
       },
     });
@@ -192,10 +193,10 @@ export default function Page() {
   return (
     <div>
       <PageCard
-        title="บิล — เบิก / เช็ค / แพ็ก"
+        title={tr("บิล — เบิก / เช็ค / แพ็ก")}
         extra={
           <Link href={"/page/bill/create-bill"}>
-            <Button type="primary" icon={<PlusOutlined />}>สร้างบิล</Button>
+            <Button type="primary" icon={<PlusOutlined />}>{tr("สร้างบิล")}</Button>
           </Link>
         }
       >

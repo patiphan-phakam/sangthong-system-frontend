@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import React, { useEffect, useState } from "react";
 import {
   Button,
@@ -35,11 +36,11 @@ export default function CreateCustomerPage() {
     await customerServices
       .updateCustomer(id.toString(), data)
       .then((data) => {
-        message.success("แก้ไข Customer สำเร็จ");
+        message.success(tr("แก้ไข Customer สำเร็จ"));
         setLoading(true);
       })
       .catch((err) => {
-        message.error("ผิดพลาด กรุณาลองใหม่");
+        message.error(tr("ผิดพลาด กรุณาลองใหม่"));
       });
   }
 
@@ -52,7 +53,7 @@ export default function CreateCustomerPage() {
           setLoading(false);
         })
         .catch((err) => {
-          message.error("ไม่พบข้อมูลลูกค้า");
+          message.error(tr("ไม่พบข้อมูลลูกค้า"));
         });
     }
   }, [id, loading]);
@@ -61,7 +62,7 @@ export default function CreateCustomerPage() {
     <Spin spinning={loading} size="large">
       <Card
         styles={{ body: { padding: 15 } }}
-        title={<div className=" font-bold text-2xl ">แก้ไขลูกค้า</div>}>
+        title={<div className=" font-bold text-2xl ">{tr("แก้ไขลูกค้า")}</div>}>
         <CustomerCreateForm
           addCustomerForm={addCustomerForm}
           onCreateCustomer={onCreateCustomer}

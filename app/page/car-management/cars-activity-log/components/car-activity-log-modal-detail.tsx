@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import React, { useState } from "react";
 import { ITypeCarActivitylog } from "../common";
 import { Button, Modal } from "antd";
@@ -13,10 +14,10 @@ export const CarActivityLogModalDetail: React.FC<
   return (
     <>
       <Button type="primary" ghost onClick={() => setModalOpen(true)}>
-        {`รายละเอียด`}
+        {tr("รายละเอียด")}
       </Button>
       <Modal
-        title="รายละเอียด"
+        title={tr("รายละเอียด")}
         onCancel={() => setModalOpen(false)}
         open={modalOpen}
         footer={false}

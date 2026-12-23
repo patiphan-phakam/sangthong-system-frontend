@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { CarOutlined } from "@ant-design/icons";
 import { Button, Form, FormInstance, Input, Modal, Switch } from "antd";
 import React from "react";
@@ -36,7 +37,7 @@ export const ProductTypeEdit: React.FC<props> = ({
           autoComplete="off"
           onFinish={onSubmitEdit}
         >
-          <Form.Item name={`name`} label={`ชื่อ :`} required>
+          <Form.Item name={`name`} label={tr("ชื่อ :")} required>
             <Input />
           </Form.Item>
 
@@ -48,10 +49,10 @@ export const ProductTypeEdit: React.FC<props> = ({
                 }}
                 type="primary"
                 danger
-              >{`ยกเลิก`}</Button>
+              >{tr("ยกเลิก")}</Button>
             </Form.Item>
             <Form.Item>
-              <Button htmlType="submit" type="primary">{`ยืนยัน`}</Button>
+              <Button htmlType="submit" type="primary">{tr("ยืนยัน")}</Button>
             </Form.Item>
           </div>
         </Form>

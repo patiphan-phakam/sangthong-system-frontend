@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   DatePicker,
@@ -45,30 +46,30 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
           <Form.Item
             name={"rangeDate"}
             className="m-0"
-            label="ช่วงเวลา"
-            rules={[{ required: true, message: "เลือกช่วงเวลา" }]}
+            label={tr("ช่วงเวลา")}
+            rules={[{ required: true, message: tr("เลือกช่วงเวลา") }]}
           >
             <Select
               onChange={onChangTypeDateFilter}
-              placeholder="เลือกช่วงเวลา"
+              placeholder={tr("เลือกช่วงเวลา")}
               options={optionsDateFilter}
             />
           </Form.Item>
         </div>
         <div className=" grid grid-cols-2 gap-2">
           <Form.Item
-            label="วันที่เริ่ม"
+            label={tr("วันที่เริ่ม")}
             name={"startDate"}
             className=" m-0"
-            rules={[{ required: true, message: "เลือกวันที่" }]}
+            rules={[{ required: true, message: tr("เลือกวันที่") }]}
           >
             <DatePicker className="w-full" allowClear={false} />
           </Form.Item>
           <Form.Item
-            label="วันที่สิ้นสุด"
+            label={tr("วันที่สิ้นสุด")}
             name={"endDate"}
             className=" m-0"
-            rules={[{ required: true, message: "เลือกวันที่" }]}
+            rules={[{ required: true, message: tr("เลือกวันที่") }]}
           >
             <DatePicker className="w-full" allowClear={false} />
           </Form.Item>
@@ -77,17 +78,17 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
           <Form.Item<TbillFilter>
             name={`billId`}
             className="m-0"
-            label="เลขที่บิล"
+            label={tr("เลขที่บิล")}
           >
             <Input
-              placeholder="พิมพ์หรือสแกนเลขที่บิล"
+              placeholder={tr("พิมพ์หรือสแกนเลขที่บิล")}
               allowClear
               autoFocus
               addonAfter={
                 <CameraOutlined
                   className="cursor-pointer"
                   role="button"
-                  aria-label="สแกนบาร์โค้ดเลขที่บิล"
+                  aria-label={tr("สแกนบาร์โค้ดเลขที่บิล")}
                   onClick={() => setScannerOpen(true)}
                 />
               }
@@ -99,50 +100,48 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
             onScan={(value) => {
               formFilter.setFieldValue("billId", value);
               setScannerOpen(false);
-              message.success(`สแกนได้เลขที่บิล ${value}`);
+              message.success(tr("สแกนได้เลขที่บิล {0}", value));
             }}
           />
         </div>
         <div className="w-full flex justify-start items-end sm:hidden  md:flex  lg:hidden xl:hidden">
           <Form.Item className="m-0 pt-1">
-            <Button type="primary" htmlType="submit">
-              ค้นหา
-            </Button>
+            <Button type="primary" htmlType="submit">{tr("ค้นหา")}</Button>
           </Form.Item>
         </div>
         <div>
           <Form.Item<TbillFilter>
             name={`cusIdMembersoft`}
             className="m-0"
-            label="รหัสลูกค้า"
+            label={tr("รหัสลูกค้า")}
           >
-            <Input placeholder="รหัสลูกค้า" allowClear />
+            <Input placeholder={tr("รหัสลูกค้า")} allowClear />
           </Form.Item>
         </div>
         <div>
           <Form.Item<TbillFilter>
             name={`storeName`}
             className="m-0"
-            label="ชื่อร้านค้า"
+            label={tr("ชื่อร้านค้า")}
           >
-            <Input placeholder="ชื่อร้านค้า" allowClear />
+            <Input placeholder={tr("ชื่อร้านค้า")} allowClear />
           </Form.Item>
         </div>
         <div>
           <Form.Item<TbillFilter>
             name={`deliveryStatus`}
             className="m-0"
-            label="ประเภทการจัดส่ง"
+            label={tr("ประเภทการจัดส่ง")}
           >
             <Select
-              placeholder="ประเภทการจัดส่ง"
+              placeholder={tr("ประเภทการจัดส่ง")}
               allowClear
               options={[
-                { value: "ซื้อหน้าร้าน", option: "ซื้อหน้าร้าน" },
-                { value: "ขนส่งร้าน", option: "ขนส่งร้าน" },
-                { value: "ขนส่งเอกชน", option: "ขนส่งเอกชน" },
-                { value: "มารับเอง", option: "มารับเอง" },
-                { value: "ส่งรอบเมือง", option: "ส่งรอบเมือง" },
+                { value: "ซื้อหน้าร้าน", option: tr("ซื้อหน้าร้าน") },
+                { value: "ขนส่งร้าน", option: tr("ขนส่งร้าน") },
+                { value: "ขนส่งเอกชน", option: tr("ขนส่งเอกชน") },
+                { value: "มารับเอง", option: tr("มารับเอง") },
+                { value: "ส่งรอบเมือง", option: tr("ส่งรอบเมือง") },
               ]}
             />
           </Form.Item>
@@ -151,17 +150,17 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
           <Form.Item<TbillFilter>
             name={`billStatus`}
             className="m-0"
-            label="สถานะบิล"
+            label={tr("สถานะบิล")}
           >
             <Select
-              placeholder="สถานะบิล"
+              placeholder={tr("สถานะบิล")}
               allowClear
               options={[
                 // ค่าที่ส่งไปค้นต้องตรงกับ billStatus ใน DB (เดิมสะกด "COMPLATE" → ค้นบิลที่เสร็จแล้วไม่เจอ)
-                { value: "NEW", label: <Tag color="gold">ใหม่</Tag> },
-                { value: "INPROGRESS", label: <Tag color="blue">กำลังทำ</Tag> },
-                { value: "COMPLETE", label: <Tag color="green">เสร็จ</Tag> },
-                { value: "CANCEL", label: <Tag color="red">ยกเลิก</Tag> },
+                { value: "NEW", label: <Tag color="gold">{tr("ใหม่")}</Tag> },
+                { value: "INPROGRESS", label: <Tag color="blue">{tr("กำลังทำ")}</Tag> },
+                { value: "COMPLETE", label: <Tag color="green">{tr("เสร็จ")}</Tag> },
+                { value: "CANCEL", label: <Tag color="red">{tr("ยกเลิก")}</Tag> },
               ]}
             />
           </Form.Item>
@@ -169,9 +168,7 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
       </div>
       <div className="w-full flex justify-end md:hidden lg:flex xl:flex">
         <Form.Item className="m-0 pt-3 w-full md:w-auto">
-          <Button type="primary" htmlType="submit" block>
-            ค้นหา
-          </Button>
+          <Button type="primary" htmlType="submit" block>{tr("ค้นหา")}</Button>
         </Form.Item>
       </div>
     </Form>

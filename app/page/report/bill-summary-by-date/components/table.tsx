@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Table, TablePaginationConfig } from "antd";
 import React from "react";
 import { ITypeBillSummary } from "../common";
@@ -24,7 +25,7 @@ const TableReportBillSummary: React.FC<prop> = ({
 }): React.ReactElement => {
   const columns: any = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       render: (_: number, records: ITypeBillSummary, index: number) =>
@@ -33,14 +34,14 @@ const TableReportBillSummary: React.FC<prop> = ({
           : null,
     },
     {
-      title: "วันที่",
+      title: tr("วันที่"),
       dataIndex: "date",
       key: "date",
       sorter: true,
       render: formatDateTh,
     },
     {
-      title: "ชื่อพนักงาน",
+      title: tr("ชื่อพนักงาน"),
       dataIndex: "id",
       key: "id",
       render: (_: number, records: ITypeBillSummary, index: number) => {
@@ -50,26 +51,26 @@ const TableReportBillSummary: React.FC<prop> = ({
       },
     },
     {
-      title: "ชื่อเล่น",
+      title: tr("ชื่อเล่น"),
       dataIndex: ["user", "nickname"],
       key: ["user", "nickname"],
     },
-    { title: "บิลเบิก", dataIndex: "withdraw", sorter: true, key: "withdraw" },
+    { title: tr("บิลเบิก"), dataIndex: "withdraw", sorter: true, key: "withdraw" },
     {
-      title: "จำนวนรายการ",
+      title: tr("จำนวนรายการ"),
       dataIndex: "withdrawItem",
       sorter: true,
       key: "withdrawItem",
     },
-    { title: "บิลเช็ค", dataIndex: "check", sorter: true, key: "check" },
+    { title: tr("บิลเช็ค"), dataIndex: "check", sorter: true, key: "check" },
     {
-      title: "จำนวนรายการ",
+      title: tr("จำนวนรายการ"),
       dataIndex: "checkItem",
       sorter: true,
       key: "checkItem",
     },
-    { title: "บิลแพ็ค", dataIndex: "pack", sorter: true, key: "pack" },
-    { title: "จำนวนลัง", dataIndex: "packItem", sorter: true, key: "packItem" },
+    { title: tr("บิลแพ็ค"), dataIndex: "pack", sorter: true, key: "pack" },
+    { title: tr("จำนวนลัง"), dataIndex: "packItem", sorter: true, key: "packItem" },
   ];
   return (
     <div>

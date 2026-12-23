@@ -59,7 +59,7 @@ function ShipmentForm({ token, po, onSent }: { token: string; po: any; onSent: (
 }
 
 // เหตุผลที่แก้ — เก็บเป็นภาษาไทยเสมอ (เป็นข้อมูล)
-const REASONS = ["ของไม่พอ", "ของขาดจากโรงงาน", "ราคาปรับขึ้น", "ราคาโปรโมชั่น", "ต้องสั่งขั้นต่ำ / เต็มลัง", "เลิกผลิตแล้ว"];
+const REASONS = [tr("ของไม่พอ"), tr("ของขาดจากโรงงาน"), tr("ราคาปรับขึ้น"), tr("ราคาโปรโมชั่น"), tr("ต้องสั่งขั้นต่ำ / เต็มลัง"), tr("เลิกผลิตแล้ว")];
 const REASON_LABELS = [tr("ของไม่พอ"), tr("ของขาดจากโรงงาน"), tr("ราคาปรับขึ้น"), tr("ราคาโปรโมชั่น"), tr("ต้องสั่งขั้นต่ำ / เต็มลัง"), tr("เลิกผลิตแล้ว")];
 
 const Was = ({ show, children }: { show: boolean; children: React.ReactNode }) => (show ? <div style={{ fontSize: 12, color: "#d46b08" }}>{tr("ร้านส่งมา")}{" "}<del>{children}</del></div> : null);

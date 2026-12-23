@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Card,
@@ -42,7 +43,7 @@ export const FrameDetail: React.FC<Props> = ({ frameData, imageCars }) => {
   const uploadButton = (
     <button style={{ border: 0, background: "none" }} type="button">
       <PlusOutlined />
-      <div style={{ marginTop: 8 }}>Upload</div>
+      <div style={{ marginTop: 8 }}>{tr("อัปโหลด")}</div>
     </button>
   );
   const beforUploadImageFiles = (file: RcFile) => {
@@ -54,7 +55,7 @@ export const FrameDetail: React.FC<Props> = ({ frameData, imageCars }) => {
       <Form className="pl-4">
         <Row gutter={[8, 8]}>
           <Col span={12}>
-            <Form.Item label="วันที่ :" name={"date"}>
+            <Form.Item label={tr("วันที่ :")} name={"date"}>
               <span> {dayjs(frameData.createdAt).format("DD/MM/YYYY")}</span>
             </Form.Item>
           </Col>
@@ -64,7 +65,7 @@ export const FrameDetail: React.FC<Props> = ({ frameData, imageCars }) => {
             </Form.Item>
           </Col> */}
           <Col span={12}>
-            <Form.Item label="สายขนส่ง :">
+            <Form.Item label={tr("สายขนส่ง :")}>
               <span>{frameData.tptlName}</span>
             </Form.Item>
           </Col>

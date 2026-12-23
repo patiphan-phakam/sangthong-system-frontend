@@ -171,7 +171,7 @@ export default function Page() {
       {loaded && !can("partner.product.review") && <Alert type="warning" showIcon message={tr("ไม่มีสิทธิ์ตรวจสินค้าใหม่จากผู้แทน")} style={{ marginBottom: 12 }} />}
       <Segmented
         style={{ marginBottom: 12 }} value={status} onChange={(v) => setStatus(String(v))}
-        options={[["submitted", "รอตรวจ"], ["needs_change", "รอผู้แทนแก้"], ["approved", "รับแล้ว"], ["rejected", "ไม่รับ"], ["withdrawn", "ผู้แทนถอน"], ["all", "ทั้งหมด"]].map(([k, l]) => ({ value: k, label: `${tr(l)}${k !== "all" && c[k] ? ` (${c[k]})` : ""}` }))}
+        options={[["submitted", tr("รอตรวจ")], ["needs_change", tr("รอผู้แทนแก้")], ["approved", tr("รับแล้ว")], ["rejected", tr("ไม่รับ")], ["withdrawn", tr("ผู้แทนถอน")], ["all", tr("ทั้งหมด")]].map(([k, l]) => ({ value: k, label: `${tr(l)}${k !== "all" && c[k] ? ` (${c[k]})` : ""}` }))}
       />
       <Table scroll={{ x: "max-content" }}
         size="small" rowKey="id" loading={list.loading} dataSource={list.data?.rows || []} locale={{ emptyText: <Empty description={tr("ไม่มีรายการ")} /> }}

@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Col, Form, FormInstance, Row, Select, Space } from "antd";
 import React, { useEffect, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
@@ -67,8 +68,8 @@ export const AssignRole: React.FC<Props> = ({
           <Col span={24} md={8}>
             <Form.Item
               name={"roleId"}
-              label={"บทบาท"}
-              rules={[{ required: true, message: "กรุณาเลือก Role" }]}
+              label={tr("บทบาท")}
+              rules={[{ required: true, message: tr("กรุณาเลือก Role") }]}
             >
               <Select
                 allowClear
@@ -88,9 +89,7 @@ export const AssignRole: React.FC<Props> = ({
           </Col>
           <Col span={24} md={16}>
             <Form.Item className="m-0" label={" "}>
-              <Button type="primary" htmlType="submit">
-                บันทึก
-              </Button>
+              <Button type="primary" htmlType="submit">{tr("บันทึก")}</Button>
             </Form.Item>
           </Col>
         </Row>

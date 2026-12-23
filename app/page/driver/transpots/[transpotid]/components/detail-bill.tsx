@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Card, Select, Tag } from "antd";
 import React from "react";
 import { TUser } from "../../../calendar/types/driverCalendar.type";
@@ -16,36 +17,36 @@ const DetailBill: React.FC<props> = ({
 }): React.ReactElement => {
   return (
     <div className="p-4">
-      <Card title="รายละเอียดของสายขนส่ง">
+      <Card title={tr("รายละเอียดของสายขนส่ง")}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-base text-gray-700">
           <div>
-            <span className="font-semibold">ชื่อสายขนส่ง :</span>
+            <span className="font-semibold">{tr("ชื่อสายขนส่ง :")}</span>
             <span className="ml-2">{data.name}</span>
           </div>
           <div>
-            <span className="font-semibold">สถานะ :</span>
+            <span className="font-semibold">{tr("สถานะ :")}</span>
             <span className="ml-2">
               {!data.status ? (
-                <Tag>รอ</Tag>
+                <Tag>{tr("รอ")}</Tag>
               ) : data.status === "START" ? (
-                <Tag color="blue">กำลังดำเนินการ</Tag>
+                <Tag color="blue">{tr("กำลังดำเนินการ")}</Tag>
               ) : // : data.status === "STOP" ? (
               //   <Tag color="red">หยุด</Tag>
               // )
               data.status === "COMPLETE" ? (
-                <Tag color="green">สำเร็จ</Tag>
+                <Tag color="green">{tr("สำเร็จ")}</Tag>
               ) : (
                 ""
               )}
             </span>
           </div>
           <div>
-            <span className="font-semibold">คนเช็คโครง :</span>{" "}
+            <span className="font-semibold">{tr("คนเช็คโครง :")}</span>{" "}
             {/* Replace with actual data if available */}
             <span className="ml-2">{data?.checkUserName || "-"} </span>
           </div>
           <div>
-            <span className="font-semibold">คนอ่านโครง :</span>
+            <span className="font-semibold">{tr("คนอ่านโครง :")}</span>
             <span className="ml-2">{data?.readUserName || "-"} </span>
           </div>
           {/* <div>
@@ -53,12 +54,12 @@ const DetailBill: React.FC<props> = ({
             <span className="ml-2">-</span>
           </div> */}
           <div>
-            <span className="font-semibold">คนขับ:</span>
+            <span className="font-semibold">{tr("คนขับ:")}</span>
             <span className="">
               <Select
                 mode="multiple"
                 className=" w-full"
-                placeholder="กรุณาเลือกคนขับ"
+                placeholder={tr("กรุณาเลือกคนขับ")}
                 optionFilterProp="label"
                 onChange={onSelectDriverUser}
                 value={data.driverUsers.map((user) => user.userId)}
@@ -70,7 +71,7 @@ const DetailBill: React.FC<props> = ({
                 }))}
               />
               {data.driverUsers.length === 0 ? (
-                <div className=" text-red-600"> * ยังไม่มีเลือกคนขับ</div>
+                <div className=" text-red-600">{" "}{tr("* ยังไม่มีเลือกคนขับ")}</div>
               ) : (
                 " "
               )}

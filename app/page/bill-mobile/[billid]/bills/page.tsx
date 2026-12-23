@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Card,
@@ -293,7 +294,7 @@ export default function PageDetail() {
             resbBillDetiil.totalIncomplete,
         });
       } else {
-        await playAudio(`ไม่พบข้อมูล`, useAxiosAuth);
+        await playAudio("ไม่พบข้อมูล", useAxiosAuth);
         setManagementData({
           ...managementData,
           dataBillDetail: [],
@@ -396,7 +397,7 @@ export default function PageDetail() {
       await playAudio(storeName, useAxiosAuth);
       await playAudio("เบิกบิลสำเร็จ", useAxiosAuth);
     }
-    message.success("ดำเนินการเบิกบิลสำเร็จ");
+    message.success(tr("ดำเนินการเบิกบิลสำเร็จ"));
     router.push("/page/bill-mobile");
   }
 
@@ -430,11 +431,11 @@ export default function PageDetail() {
             : 0;
           newProPriceTotal = Math.round(calProPriceTotal * 100) / 100;
         } else {
-          message.error("ผลรวมผิดพลาด ,กรุณากดยืนยันอีกรอบ (1)");
+          message.error(tr("ผลรวมผิดพลาด ,กรุณากดยืนยันอีกรอบ (1)"));
           newProPriceTotal = oldProPriceTotal;
         }
       } else {
-        message.error("ผลรวมผิดพลาด ,กรุณากดยืนยันอีกรอบ (2)");
+        message.error(tr("ผลรวมผิดพลาด ,กรุณากดยืนยันอีกรอบ (2)"));
         newProPriceTotal = oldProPriceTotal;
       }
 
@@ -448,7 +449,7 @@ export default function PageDetail() {
           totalPrice: totalPrice,
         });
         if (updateBill) {
-          message.success("อัพเดทข้อมูลสำเร็จ");
+          message.success(tr("อัพเดทข้อมูลสำเร็จ"));
         }
         const resUpdateBillWithDraw =
           await billServices.updateBillWithdrawDetailMobile(data.bwddId, {
@@ -473,7 +474,7 @@ export default function PageDetail() {
                 proPriceTotal: String(newProPriceTotal),
               }
             );
-            message.success("อัพเดทข้อมูลสำเร็จ");
+            message.success(tr("อัพเดทข้อมูลสำเร็จ"));
             changeTab(tabType);
             formSearch.setFieldValue("billDetailId", "");
             if (Number(localStorage.getItem("value_switch_bill"))) {
@@ -503,7 +504,7 @@ export default function PageDetail() {
           }
         }
       } catch (err) {
-        message.error("ผิดพลาด");
+        message.error(tr("ผิดพลาด"));
       }
     }
   }
@@ -548,11 +549,11 @@ export default function PageDetail() {
             ...managementData,
             loading: true,
           });
-          message.success("อัพเดทข้อมูลสำเร็จ");
+          message.success(tr("อัพเดทข้อมูลสำเร็จ"));
         })
         .catch((err) => {
           console.log(err);
-          message.error("ผิดพลาด");
+          message.error(tr("ผิดพลาด"));
         });
       setLoadingSave(false);
     }
@@ -634,10 +635,9 @@ export default function PageDetail() {
             </div>
 
             <div className="sm:col-span-1 md:col-span-1 ">
-              <div>{`รวม 
-              ${formatNumberWithCommas(
+              <div>{tr("รวม \n              {0}  บาท", formatNumberWithCommas(
                 managementData.dataBill?.totalPrice
-              )}  บาท`}</div>
+              ))}</div>
             </div>
             <div className="sm:col-span-1 md:col-span-1  flex justify-end">
               <Switch
@@ -647,12 +647,10 @@ export default function PageDetail() {
                     : false
                 }
                 onChange={onChangeSwitch}
-                checkedChildren="เปิด"
-                unCheckedChildren="ปิด"
+                checkedChildren={tr("เปิด")}
+                unCheckedChildren={tr("ปิด")}
               />
-              <Button type="primary" size="small" onClick={submitBillWithdraw}>
-                บันทึก
-              </Button>
+              <Button type="primary" size="small" onClick={submitBillWithdraw}>{tr("บันทึก")}</Button>
             </div>
           </div>
         </div>

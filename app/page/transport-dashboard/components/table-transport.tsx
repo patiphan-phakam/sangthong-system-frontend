@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Space, Table, Tag, Typography } from "antd";
 import { ColumnsType, TablePaginationConfig } from "antd/es/table";
 import React from "react";
@@ -21,7 +22,7 @@ const TableTransportPage: React.FC<props> = ({
 }): React.ReactElement => {
   const transportColumns: ColumnsType<TTransportDashboard> = [
     {
-      title: "สายขนส่ง",
+      title: tr("สายขนส่ง"),
       dataIndex: "tarnsportName",
       key: "tarnsportName",
       render: (text) => (
@@ -32,24 +33,24 @@ const TableTransportPage: React.FC<props> = ({
       ),
     },
     {
-      title: "ผู้ขนส่ง",
+      title: tr("ผู้ขนส่ง"),
       dataIndex: "userId",
       key: "userId",
     },
     {
-      title: "เวลาเริ่ม",
+      title: tr("เวลาเริ่ม"),
       dataIndex: "startDate",
       key: "startDate",
       render: (date) => dayjs(date).format("HH:mm"),
     },
     {
-      title: "เวลาสิ้นสุด",
+      title: tr("เวลาสิ้นสุด"),
       dataIndex: "endDate",
       key: "endDate",
       render: (date) => dayjs(date).format("HH:mm"),
     },
     {
-      title: "ร้านทั้งหมด",
+      title: tr("ร้านทั้งหมด"),
       dataIndex: "totalStores",
       key: "totalStores",
       render: (count) => (
@@ -60,7 +61,7 @@ const TableTransportPage: React.FC<props> = ({
       ),
     },
     {
-      title: "เหลือกี่ร้าน",
+      title: tr("เหลือกี่ร้าน"),
       dataIndex: "remainingStores",
       key: "remainingStores",
       render: (count, record) => {
@@ -68,7 +69,7 @@ const TableTransportPage: React.FC<props> = ({
           ((record.totalStores - count) / record.totalStores) * 100;
         const color =
           progress >= 70 ? "green" : progress >= 40 ? "orange" : "red";
-        return <Tag color={color}>{count} ร้าน</Tag>;
+        return <Tag color={color}>{count}{" "}{tr("ร้าน")}</Tag>;
       },
     },
   ];

@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Table, TablePaginationConfig } from "antd";
 import React from "react";
 import { TdataModule, TmanagementData } from "../common";
@@ -15,7 +16,7 @@ export const ModuleTable: React.FC<Props> = ({
 }) => {
   const columns = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       render: (id: number, row: TdataModule, index: number) => {
@@ -34,29 +35,29 @@ export const ModuleTable: React.FC<Props> = ({
       },
     },
     {
-      title: "ชื่อ",
+      title: tr("ชื่อ"),
       dataIndex: "name",
       key: "name",
     },
     {
-      title: "รายละเอียด",
+      title: tr("รายละเอียด"),
       dataIndex: "description",
       key: "description",
     },
     {
-      title: "วันที่สร้าง",
+      title: tr("วันที่สร้าง"),
       dataIndex: "createAt",
       key: "createAt",
       render: (_: Date) => formatDateTimeTh(_),
     },
     {
-      title: "วันที่แก้ไข",
+      title: tr("วันที่แก้ไข"),
       dataIndex: "updateAt",
       key: "updateAt",
       render: (_: Date) => formatDateTimeTh(_),
     },
     {
-      title: "จัดการ",
+      title: tr("จัดการ"),
       dataIndex: "id",
       key: "id",
       render: (id: number, record: TdataModule) => (
@@ -66,7 +67,7 @@ export const ModuleTable: React.FC<Props> = ({
             type="primary"
             onClick={() => onClickModal("edit", record)}
           >
-            Edit
+            {tr("แก้ไข")}
           </Button>
         </div>
       ),

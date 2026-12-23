@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Card,
@@ -39,7 +40,7 @@ export default function ProductPage() {
     const take = Number(pagination.pageSize);
     const result = await productServices.findAll(filter, skip, take);
     if (!result) {
-      message.error("ไม่สามารถดึงข้อมูลได้");
+      message.error(tr("ไม่สามารถดึงข้อมูลได้"));
       setLoading(false);
       return;
     }
@@ -72,7 +73,7 @@ export default function ProductPage() {
       styles={{ body: { padding: 5 } }}
       title={
         <div className=" flex justify-between pb-2">
-          <div className=" font-bold text-2xl ">หน่วยสินค้า</div>
+          <div className=" font-bold text-2xl ">{tr("หน่วยสินค้า")}</div>
         </div>
       }
     >
@@ -94,7 +95,7 @@ export default function ProductPage() {
 
           <div className=" flex justify-end">
             <Form.Item className=" m-1">
-              <Button htmlType="submit">ค้นหา</Button>
+              <Button htmlType="submit">{tr("ค้นหา")}</Button>
             </Form.Item>
           </div>
         </Form>

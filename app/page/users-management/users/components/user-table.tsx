@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Table,
@@ -24,7 +25,7 @@ const UserTable: React.FC<prop> = ({
 
   const columns: TableColumnsType<ITUsers> = [
     {
-      title: "รูป",
+      title: tr("รูป"),
       dataIndex: "profileImage",
       key: "profileImage",
       align: "center",
@@ -46,23 +47,23 @@ const UserTable: React.FC<prop> = ({
       },
     },
     {
-      title: "ผู้ใช้",
+      title: tr("ผู้ใช้"),
       dataIndex: "username",
       key: "username",
     },
     {
-      title: "ชื่อ - สกุล",
+      title: tr("ชื่อ - สกุล"),
       dataIndex: "age",
       key: "age",
       render: (id: number, row) => `${row.firstName} ${row.lastName}`,
     },
     {
-      title: "อีเมล",
+      title: tr("อีเมล"),
       dataIndex: "email",
       key: "email",
     },
     {
-      title: "สถานะ",
+      title: tr("สถานะ"),
       dataIndex: "accountStatus",
       key: "accountStatus",
       render: (data: string) =>
@@ -73,31 +74,31 @@ const UserTable: React.FC<prop> = ({
         ),
     },
     {
-      title: "ที่อยู่",
+      title: tr("ที่อยู่"),
       dataIndex: "address",
       key: "address",
     },
     {
-      title: "วันที่เริ่มงาน",
+      title: tr("วันที่เริ่มงาน"),
       dataIndex: "workStartDate",
       key: "workStartDate",
       render: formatDateTh,
     },
     {
-      title: "วันที่สร้าง",
+      title: tr("วันที่สร้าง"),
       dataIndex: "createAt",
       key: "createAt",
       render: formatDateTh,
     },
     {
-      title: "วันที่แก้ไข",
+      title: tr("วันที่แก้ไข"),
       dataIndex: "updateAt",
       key: "updateAt",
       render: formatDateTh,
     },
 
     {
-      title: "จัดการ",
+      title: tr("จัดการ"),
       dataIndex: "userId",
       width: "200",
       key: "userId",
@@ -127,7 +128,7 @@ const UserTable: React.FC<prop> = ({
             size="small"
             type="primary"
           >
-            Edit
+            {tr("แก้ไข")}
           </Button>
           {/* <Button
             onClick={() => onShowEditModal(id)}
@@ -135,7 +136,7 @@ const UserTable: React.FC<prop> = ({
             danger
             type="primary"
           >
-            Delete
+            {tr("ลบ")}
           </Button> */}
         </div>
       ),

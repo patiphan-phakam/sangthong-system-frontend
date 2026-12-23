@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Avatar,
   Button,
@@ -30,7 +31,7 @@ export const CarManagementTable: React.FC<prop> = ({
 }): React.ReactElement => {
   const columns: TableColumnsType<ITypeCar> = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       fixed: "left",
@@ -45,13 +46,13 @@ export const CarManagementTable: React.FC<prop> = ({
       },
     },
     {
-      title: "ชื่อรถยนต์",
+      title: tr("ชื่อรถยนต์"),
       dataIndex: "carName",
       key: "carName",
       fixed: "left",
     },
     {
-      title: "รูปรถยนต์",
+      title: tr("รูปรถยนต์"),
       dataIndex: "id",
       key: "id",
       width: "10%",
@@ -89,48 +90,48 @@ export const CarManagementTable: React.FC<prop> = ({
       },
     },
     {
-      title: "ยี่ห้อ",
+      title: tr("ยี่ห้อ"),
       dataIndex: "carBrand",
       key: "carBrand",
     },
     {
-      title: "รุ่นที่ผลิต",
+      title: tr("รุ่นที่ผลิต"),
       dataIndex: "carModel",
       key: "carModel",
     },
     {
-      title: "ป้ายทะเบียน",
+      title: tr("ป้ายทะเบียน"),
       dataIndex: "carRegistration",
       key: "carRegistration",
     },
     {
-      title: "เลขไมล์",
+      title: tr("เลขไมล์"),
       dataIndex: "carMileage",
       key: "carMileage",
       render: formatNumber,
     },
     {
-      title: "เริ่มใช้งาน",
+      title: tr("เริ่มใช้งาน"),
       dataIndex: "carStart",
       key: "carStart",
       render: formatDateTime,
     },
     {
-      title: "สถานะของรถยนต์",
+      title: tr("สถานะของรถยนต์"),
       dataIndex: "status",
       key: "status",
       width: "10%",
       align: "center",
       render: (value: boolean) => {
         return value === true ? (
-          <Tag color="success">{`พร้อมใช้งาน`}</Tag>
+          <Tag color="success">{tr("พร้อมใช้งาน")}</Tag>
         ) : (
-          <Tag color="error">{`ไม่พร้อมใช้งาน`}</Tag>
+          <Tag color="error">{tr("ไม่พร้อมใช้งาน")}</Tag>
         );
       },
     },
     {
-      title: "รายละเอียด",
+      title: tr("รายละเอียด"),
       dataIndex: "id",
       key: "id",
       width: "10%",
@@ -140,7 +141,7 @@ export const CarManagementTable: React.FC<prop> = ({
       },
     },
     {
-      title: "การจัดการ",
+      title: tr("การจัดการ"),
       dataIndex: "id",
       width: "10%",
       key: "id",
@@ -153,7 +154,7 @@ export const CarManagementTable: React.FC<prop> = ({
             size="small"
             type="primary"
           >
-            {`แก้ไข`}
+            {tr("แก้ไข")}
           </Button>
           <Button
             onClick={() => onShowDeleteModal(row.carId)}
@@ -161,7 +162,7 @@ export const CarManagementTable: React.FC<prop> = ({
             danger
             type="primary"
           >
-            {`ลบ`}
+            {tr("ลบ")}
           </Button>
         </div>
       ),

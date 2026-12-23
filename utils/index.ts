@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import dayjs from "dayjs";
 
 export const getRangeDate = (value: string) => {
@@ -65,13 +66,13 @@ export function formatDate(date: string) {
 }
 export function formatTime(date: string) {
   if (date !== null && date !== "-" && date !== "") {
-    return dayjs(date).locale("th").format("HH:mm น.");
+    return dayjs(date).locale("th").format(tr("HH:mm น."));
   }
   return "";
 }
 export function formatDateTime(date: string) {
   if (date !== null && date !== "-" && date !== "") {
-    return dayjs(date).locale("th").format("DD-MM-YYYY HH:mm:ss น.");
+    return dayjs(date).locale("th").format(tr("DD-MM-YYYY HH:mm:ss น."));
   }
   return "";
 }
@@ -86,7 +87,7 @@ export function formatDateTimeTh(date: any) {
     return dayjs(date)
       .locale("th")
       .add(543, "year")
-      .format("DD-MM-YYYY HH:mm:ss น.");
+      .format(tr("DD-MM-YYYY HH:mm:ss น."));
   }
   return "";
 }

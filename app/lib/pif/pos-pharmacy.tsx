@@ -8,15 +8,15 @@ import { run, useLoad } from "@/app/lib/pif/api";
 import { dateTime } from "@/app/lib/pif/labels";
 import { baht } from "@/app/lib/pif/pos";
 
-export const NEED_LABEL: Record<string, string> = { off: "ไม่ถาม", ask: "ถาม (ว่างได้)", required: "บังคับ" };
+export const NEED_LABEL: Record<string, string> = { off: tr("ไม่ถาม"), ask: tr("ถาม (ว่างได้)"), required: tr("บังคับ") };
 export const LEGAL_CLASS_TAG: Record<string, string> = { DANGEROUS: "orange", SPECIAL_CONTROLLED: "red", PSYCHOTROPIC: "magenta", NARCOTIC: "volcano" };
 
 // ---------- ข้อมูลยาควบคุมตอนชำระ (กรอกครั้งเดียวต่อบิล) ----------
 const CTL_FIELDS = [
-  { key: "pharmacist", label: "เภสัชกรผู้จ่าย" },
-  { key: "buyerName", label: "ชื่อผู้ซื้อ" },
-  { key: "buyerIdNo", label: "เลขบัตรประชาชนผู้ซื้อ" },
-  { key: "reason", label: "เหตุผล/อาการ" },
+  { key: "pharmacist", label: tr("เภสัชกรผู้จ่าย") },
+  { key: "buyerName", label: tr("ชื่อผู้ซื้อ") },
+  { key: "buyerIdNo", label: tr("เลขบัตรประชาชนผู้ซื้อ") },
+  { key: "reason", label: tr("เหตุผล/อาการ") },
 ];
 export function ControlForm({ control, lines, value, onChange }: { control: any; lines: any[]; value: any; onChange: (v: any) => void }) {
   if (!control) return null;
@@ -91,8 +91,8 @@ export function DrugSetPicker({ api, open, terminalId, onClose, onPick }: { api:
 
 // ---------- ฉลากยา ----------
 export const LABEL_FIELDS: Record<string, string> = {
-  shop: "ชื่อร้าน", customer: "ชื่อลูกค้า", name: "ชื่อยา", strength: "ตัวยา/ความแรง", qty: "จำนวน", usage: "วิธีใช้", indication: "สรรพคุณ",
-  caution: "ข้อควรระวัง", storage: "การเก็บรักษา", lot: "ล็อต/หมดอายุ", date: "วันที่จ่าย", docNo: "เลขที่บิล",
+  shop: tr("ชื่อร้าน"), customer: tr("ชื่อลูกค้า"), name: "ชื่อยา", strength: tr("ตัวยา/ความแรง"), qty: tr("จำนวน"), usage: tr("วิธีใช้"), indication: tr("สรรพคุณ"),
+  caution: tr("ข้อควรระวัง"), storage: tr("การเก็บรักษา"), lot: tr("ล็อต/หมดอายุ"), date: tr("วันที่จ่าย"), docNo: tr("เลขที่บิล"),
 };
 export interface LabelPayload { shop: string; customerName?: string | null; docNo?: string | null; date?: string | null; items: any[] }
 const fmtDate = (v: any) => (v ? new Date(v).toLocaleDateString("th-TH", { day: "2-digit", month: "2-digit", year: "2-digit" }) : "");
@@ -174,7 +174,7 @@ export function ControlRulesSettings({ api, canEdit }: { api: any; canEdit: bool
 }
 
 // ---------- ตั้งค่า: แบบฉลาก ----------
-const SAMPLE: LabelPayload = { shop: "ร้านยาตัวอย่าง", customerName: "คุณสมชาย", docNo: "TV6912-00001", date: new Date().toISOString(), items: [{ name: "พาราเซตามอล 500 มก.", strength: "Paracetamol 500 mg", qty: 10, unitName: "เม็ด", usage: "รับประทานครั้งละ 1–2 เม็ด ทุก 4–6 ชั่วโมง เวลาปวดหรือมีไข้", indication: "บรรเทาปวด ลดไข้", caution: "ไม่ควรใช้เกินวันละ 8 เม็ด", storage: "เก็บที่อุณหภูมิต่ำกว่า 30°C", lotNo: "A123", expDate: "2028-01-31" }] };
+const SAMPLE: LabelPayload = { shop: tr("ร้านยาตัวอย่าง"), customerName: tr("คุณสมชาย"), docNo: "TV6912-00001", date: new Date().toISOString(), items: [{ name: "พาราเซตามอล 500 มก.", strength: "Paracetamol 500 mg", qty: 10, unitName: tr("เม็ด"), usage: tr("รับประทานครั้งละ 1–2 เม็ด ทุก 4–6 ชั่วโมง เวลาปวดหรือมีไข้"), indication: tr("บรรเทาปวด ลดไข้"), caution: tr("ไม่ควรใช้เกินวันละ 8 เม็ด"), storage: tr("เก็บที่อุณหภูมิต่ำกว่า 30°C"), lotNo: "A123", expDate: "2028-01-31" }] };
 export function LabelSettings({ api, canEdit }: { api: any; canEdit: boolean }) {
   const t = useLoad<any[]>(() => (api.ready ? api.sales.get("/label-templates", { params: { all: 1 } }) : null), [api]);
   const [edit, setEdit] = useState<any>(null);

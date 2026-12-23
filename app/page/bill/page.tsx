@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Card,
@@ -96,15 +97,15 @@ export default function Page() {
 
   const showConfirm = async (id: number) => {
     Modal.confirm({
-      title: "แน่ใจแล้วใช่ไหม ?",
+      title: tr("แน่ใจแล้วใช่ไหม ?"),
       icon: <ExclamationCircleFilled />,
-      content: "สถานะบิลจะเปลี่ยนเป็น COMPLETE",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
+      content: tr("สถานะบิลจะเปลี่ยนเป็น COMPLETE"),
+      okText: tr("ยืนยัน"),
+      cancelText: tr("ยกเลิก"),
       async onOk() {
         const resDel = await billServices.CompleteBill(id);
         if (resDel) {
-          message.success("จบบิลแล้ว");
+          message.success(tr("จบบิลแล้ว"));
           setManagementData({
             ...managementData,
             loading: true,
@@ -147,9 +148,9 @@ export default function Page() {
       <Card
         title={
           <div className="flex justify-between pb-2">
-            <div className="font-bold text-2xl">บิล</div>
+            <div className="font-bold text-2xl">{tr("บิล")}</div>
             <Link href={"/page/bill/create-bill"}>
-              <Button type="primary">เพิ่ม</Button>
+              <Button type="primary">{tr("เพิ่ม")}</Button>
             </Link>
           </div>
         }

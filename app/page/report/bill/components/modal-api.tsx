@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Col,
   Form,
@@ -25,13 +26,13 @@ export const ReportBillApiDetail: React.FC<Props> = ({
 }) => {
   const columns: TableProps<TReportBillApiDetail>["columns"] = [
     {
-      title: "วันที่",
+      title: tr("วันที่"),
       dataIndex: "createdAt",
       key: "createdAt",
       render: formatDateTimeTh,
     },
     {
-      title: "รายละเอียด",
+      title: tr("รายละเอียด"),
       dataIndex: "detail",
       key: "createdAt",
     },
@@ -45,7 +46,7 @@ export const ReportBillApiDetail: React.FC<Props> = ({
       style={{ top: 30 }}
       width={1000}
       title={
-        <div className="font-bold text-xl underline">{`รายละเอียดบิล`}</div>
+        <div className="font-bold text-xl underline">{tr("รายละเอียดบิล")}</div>
       }
     >
       <Table

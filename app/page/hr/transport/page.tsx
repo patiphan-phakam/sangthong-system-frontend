@@ -228,7 +228,7 @@ function Checkins({ manage, members }: { manage: boolean; members: any[] }) {
   const [range, setRange] = useState<[Dayjs, Dayjs]>([dayjs().subtract(6, "day"), dayjs()]);
   const list = useLoad<any[]>(() => (api.ready ? api.hr.get(`/transport/checkins?from=${range[0].format("YYYY-MM-DD")}&to=${range[1].format("YYYY-MM-DD")}`) : null), [api, range]);
   const [form, setForm] = useState<any | null>(null);
-  const SRC: Record<string, string> = { self: "กดเอง", manual: "คนจัดคีย์", cancel: "ยกเลิก" };
+  const SRC: Record<string, string> = { self: tr("กดเอง"), manual: tr("คนจัดคีย์"), cancel: tr("ยกเลิก") };
   return (
     <Card size="small" extra={<Space><DatePicker.RangePicker value={range} onChange={(v) => v && v[0] && v[1] && setRange([v[0], v[1]])} allowClear={false} format="DD/MM/YY" />{manage && <Button onClick={() => setForm({ date: dayjs(), time: null, note: "" })}>{tr("คีย์ / แก้เวลากลับ")}</Button>}</Space>}>
       <Typography.Paragraph type="secondary">{tr("รายการล่าสุดของวัน (ตัวหนา) ใช้คิดเบี้ยกลับเร็ว · แก้ = เพิ่มรายการใหม่ ประวัติเดิมคงอยู่")}</Typography.Paragraph>
@@ -239,7 +239,7 @@ function Checkins({ manage, members }: { manage: boolean; members: any[] }) {
           { title: tr("ชื่อ"), render: (_: any, r: any) => r.employee.nickname || r.employee.displayName },
           { title: tr("เวลากลับ"), render: (_: any, r: any) => (r.source === "cancel" ? "-" : r.current ? <b>{r.time}</b> : <Typography.Text delete type="secondary">{r.time}</Typography.Text>) },
           { title: tr("ที่มา"), dataIndex: "source", render: (v: string) => <Tag color={v === "self" ? "green" : v === "cancel" ? "red" : "blue"}>{tr(SRC[v])}</Tag> },
-          { title: tr("ระยะ"), dataIndex: "distanceM", render: (v: number | null) => (v === null ? "-" : `${v} ม.`) },
+          { title: tr("ระยะ"), dataIndex: "distanceM", render: (v: number | null) => (v === null ? "-" : tr("{0} ม.", v)) },
           { title: tr("โดย / เหตุผล"), render: (_: any, r: any) => <Space direction="vertical" size={0}><span>{r.by}</span>{r.note && <Typography.Text type="secondary" style={{ fontSize: 12 }}>{r.note}</Typography.Text>}</Space> },
         ]}
       />

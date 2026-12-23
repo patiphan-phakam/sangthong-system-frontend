@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Form, FormInstance, Input, Modal, Select } from "antd";
 import React from "react";
 import { InForm } from "../common";
@@ -30,13 +31,13 @@ export const CarActivityLogCreate: React.FC<props> = ({
           onClick={() => {
             setOpenModalAdd(true);
           }}
-        >{`เพิ่ม`}</Button>
+        >{tr("เพิ่ม")}</Button>
       </div>
       <Modal
         title={
           <div className="flex justify-start gap-2">
             <CarOutlined />
-            {`สร้าง`}
+            {tr("สร้าง")}
           </div>
         }
         open={openModalAdd}
@@ -52,20 +53,20 @@ export const CarActivityLogCreate: React.FC<props> = ({
           onFinish={onSubmitSave}
         >
           <div className="grid grid-cols-2 gap-2">
-            <Form.Item name={`carId`} label={`รถยนต์`} required>
-              <Select placeholder={`เลือก`} options={optionsCars} />
+            <Form.Item name={`carId`} label={tr("รถยนต์")} required>
+              <Select placeholder={tr("เลือก")} options={optionsCars} />
             </Form.Item>
-            <Form.Item name={`acId`} label={`ประเภทการจัดการ`} required>
-              <Select placeholder={`เลือก`} options={optionsActivity} />
+            <Form.Item name={`acId`} label={tr("ประเภทการจัดการ")} required>
+              <Select placeholder={tr("เลือก")} options={optionsActivity} />
             </Form.Item>
           </div>
-          <Form.Item name={`userId`} label={`ผู้ใช้`} required>
-            <Select placeholder={`เลือก`} options={optionsUser} />
+          <Form.Item name={`userId`} label={tr("ผู้ใช้")} required>
+            <Select placeholder={tr("เลือก")} options={optionsUser} />
           </Form.Item>
-          <Form.Item name={`detail`} label={`รายละเอียด :`} required>
+          <Form.Item name={`detail`} label={tr("รายละเอียด :")} required>
             <Input.TextArea maxLength={100} showCount />
           </Form.Item>
-          <Form.Item name={`note`} label={`หมายเหตุ`}>
+          <Form.Item name={`note`} label={tr("หมายเหตุ")}>
             <Input.TextArea maxLength={255} showCount />
           </Form.Item>
           <div className="flex justify-end gap-2">
@@ -76,10 +77,10 @@ export const CarActivityLogCreate: React.FC<props> = ({
                 }}
                 type="primary"
                 danger
-              >{`ยกเลิก`}</Button>
+              >{tr("ยกเลิก")}</Button>
             </Form.Item>
             <Form.Item>
-              <Button htmlType="submit" type="primary">{`ยืนยัน`}</Button>
+              <Button htmlType="submit" type="primary">{tr("ยืนยัน")}</Button>
             </Form.Item>
           </div>
         </Form>

@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import { useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import {
@@ -209,7 +210,7 @@ const FrameDetailPage = () => {
   };
 
   return (
-    <Card title={`ข้อมูลสายขนส่ง`}>
+    <Card title={tr("ข้อมูลสายขนส่ง")}>
       {contextHolder}
       <div className="mb-2">
         <CreateTask

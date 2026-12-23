@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Card,
@@ -134,7 +135,7 @@ export default function CheckTranspot() {
         (imageFile: UploadFile) => imageFile.name === file.name
       )
     ) {
-      messageApi.warning(`ชื่อไฟล์ ${file.name} ซ้ำ`);
+      messageApi.warning(tr("ชื่อไฟล์ {0} ซ้ำ", file.name));
       return false;
     }
     return false;
@@ -142,7 +143,7 @@ export default function CheckTranspot() {
 
   const onfinish = async (value: any) => {
     if (imageFilesCar.length === 0) {
-      messageApi.error(`กรุณาเลือกรูป`);
+      messageApi.error(tr("กรุณาเลือกรูป"));
     }
     if (data) {
       let formData: any = new FormData();
@@ -166,9 +167,9 @@ export default function CheckTranspot() {
         };
         await driverServices.createLog(log);
         setLoading(true);
-        messageApi.success(`อัพเดทแล้ว`);
+        messageApi.success(tr("อัพเดทแล้ว"));
       } else {
-        messageApi.error(`ผิดพลาด`);
+        messageApi.error(tr("ผิดพลาด"));
       }
     }
     form.resetFields(["image", "remark"]);
@@ -178,11 +179,11 @@ export default function CheckTranspot() {
   function onDeleteDriverCarImage(driverCarImageId: string): void {
     if (data)
       Modal.confirm({
-        title: "แน่ใจแล้วใช่ไหม ?",
+        title: tr("แน่ใจแล้วใช่ไหม ?"),
         icon: <ExclamationCircleFilled />,
-        content: "ยืนยันการลบ",
-        okText: "ยืนยัน",
-        cancelText: "ยกเลิก",
+        content: tr("ยืนยันการลบ"),
+        okText: tr("ยืนยัน"),
+        cancelText: tr("ยกเลิก"),
         async onOk() {
           const res = await driverServices.deleteDriverCarImage(
             driverCarImageId
@@ -240,11 +241,11 @@ export default function CheckTranspot() {
     lastMilesStart: number;
   }): Promise<void> {
     modal.confirm({
-      title: "ยืนยัน",
+      title: tr("ยืนยัน"),
       icon: <ExclamationCircleOutlined />,
-      content: "ยืนยันการกรอก เลขไมค์เริ่มต้น",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
+      content: tr("ยืนยันการกรอก เลขไมค์เริ่มต้น"),
+      okText: tr("ยืนยัน"),
+      cancelText: tr("ยกเลิก"),
       async onOk() {
         if (data) {
           setLoading(true);
@@ -280,11 +281,11 @@ export default function CheckTranspot() {
     lastMilesEnd: number;
   }): Promise<void> {
     modal.confirm({
-      title: "ยืนยัน",
+      title: tr("ยืนยัน"),
       icon: <ExclamationCircleOutlined />,
-      content: "ยืนยันการกรอก เลขไมค์สิ้นสุด",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
+      content: tr("ยืนยันการกรอก เลขไมค์สิ้นสุด"),
+      okText: tr("ยืนยัน"),
+      cancelText: tr("ยกเลิก"),
       async onOk() {
         if (data) {
           setLoading(true);
@@ -318,7 +319,7 @@ export default function CheckTranspot() {
 
   async function onChangeRefuel(values: any): Promise<void> {
     if (imageFilesRefuel.length === 0) {
-      messageApi.error(`กรุณาเลือกรูป`);
+      messageApi.error(tr("กรุณาเลือกรูป"));
     }
     if (data) {
       setLoading(true);
@@ -376,7 +377,7 @@ export default function CheckTranspot() {
         (imageFile: UploadFile) => imageFile.name === file.name
       )
     ) {
-      messageApi.warning(`ชื่อไฟล์ ${file.name} ซ้ำ`);
+      messageApi.warning(tr("ชื่อไฟล์ {0} ซ้ำ", file.name));
       return false;
     }
     return false;
@@ -446,8 +447,8 @@ export default function CheckTranspot() {
               >
                 <Form.Item
                   name={"lastMiles"}
-                  label={"เลขไมค์"}
-                  rules={[{ message: "กรุณากรอก", required: true }]}
+                  label={tr("เลขไมค์")}
+                  rules={[{ message: tr("กรุณากรอก"), required: true }]}
                 >
                   <InputNumber
                     min={0}
@@ -472,8 +473,8 @@ export default function CheckTranspot() {
               >
                 <Form.Item
                   name={["lastMilesStart"]}
-                  label={"เลขไมค์เริ่มต้น"}
-                  rules={[{ message: "กรุณากรอก", required: true }]}
+                  label={tr("เลขไมค์เริ่มต้น")}
+                  rules={[{ message: tr("กรุณากรอก"), required: true }]}
                 >
                   {data?.lastMilesStart?.number ? (
                     <div>
@@ -496,16 +497,14 @@ export default function CheckTranspot() {
                   )}
                 </Form.Item>
                 {!data?.lastMilesStart?.number && (
-                  <Button type="primary" htmlType="submit">
-                    อัพเดท
-                  </Button>
+                  <Button type="primary" htmlType="submit">{tr("อัพเดท")}</Button>
                 )}
               </Form>
               <Form onFinish={onChangeLastMilesEnd} layout="inline">
                 <Form.Item
                   name={["lastMilesEnd"]}
-                  label={"เลขไมค์สิ้นสุด"}
-                  rules={[{ message: "กรุณากรอก", required: true }]}
+                  label={tr("เลขไมค์สิ้นสุด")}
+                  rules={[{ message: tr("กรุณากรอก"), required: true }]}
                 >
                   {data?.lastMilesEnd?.number ? (
                     <div>
@@ -528,9 +527,7 @@ export default function CheckTranspot() {
                   )}
                 </Form.Item>
                 {!data?.lastMilesEnd?.number && (
-                  <Button type="primary" htmlType="submit">
-                    อัพเดท
-                  </Button>
+                  <Button type="primary" htmlType="submit">{tr("อัพเดท")}</Button>
                 )}
               </Form>
 

@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import { Card, Form, message, TablePaginationConfig, UploadFile } from "antd";
 import React, { useEffect, useState } from "react";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
@@ -92,7 +93,7 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
         const end = event.endDate;
         if (start > end) {
           return message.warning(
-            "กรุณาเลือกวันที่เริ่ม น้อยกว่า วันที่สิ้นสุด"
+            tr("กรุณาเลือกวันที่เริ่ม น้อยกว่า วันที่สิ้นสุด")
           );
         }
       }
@@ -123,7 +124,7 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
       <Card
         title={
           <div className="flex justify-between pb-2">
-            <div className=" font-bold text-2xl">รายละเอียดอ่านโครง</div>
+            <div className=" font-bold text-2xl">{tr("รายละเอียดอ่านโครง")}</div>
           </div>
         }
         styles={{ body: { padding: 15 } }}

@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Form,
@@ -42,15 +43,15 @@ export const TransportCreat: React.FC<Props> = ({
       >
         <div>
           <Form.Item<TdataTransportCreateDto>
-            label={`ชื่อสายขนส่ง`}
+            label={tr("ชื่อสายขนส่ง")}
             name={`name`}
-            rules={[{ required: true, message: "กรอกชื่อ" }]}
+            rules={[{ required: true, message: tr("กรอกชื่อ") }]}
           >
             <Input />
           </Form.Item>
         </div>
         <div>
-          <Form.Item<TdataTransportCreateDto> label={`ระดับ`} name={`level`}>
+          <Form.Item<TdataTransportCreateDto> label={tr("ระดับ")} name={`level`}>
             <InputNumber />
           </Form.Item>
         </div>
@@ -90,10 +91,8 @@ export const TransportCreat: React.FC<Props> = ({
         <div className=" flex justify-end">
           <Form.Item>
             <Space>
-              <Button type="primary" htmlType="submit">
-                บันทึก
-              </Button>
-              <Button onClick={onCancelModal}>ยกเลิก</Button>
+              <Button type="primary" htmlType="submit">{tr("บันทึก")}</Button>
+              <Button onClick={onCancelModal}>{tr("ยกเลิก")}</Button>
             </Space>
           </Form.Item>
         </div>

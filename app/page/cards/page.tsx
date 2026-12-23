@@ -14,11 +14,11 @@ import { CustomerPicker, fmtMoney, fmtQty, MasterProductPicker, PRICE_SOURCE } f
 import { PageCard } from "@/app/lib/pif/page-card";
 
 const TYPES = [
-  { key: "customer", label: "ลูกค้า" },
-  { key: "product", label: "สินค้า" },
-  { key: "staff", label: "พนักงาน" },
-  { key: "supplier", label: "บริษัทยา / ผู้แทน" },
-  { key: "pivot", label: "ตารางไขว้" },
+  { key: "customer", label: tr("ลูกค้า") },
+  { key: "product", label: tr("สินค้า") },
+  { key: "staff", label: tr("พนักงาน") },
+  { key: "supplier", label: tr("บริษัทยา / ผู้แทน") },
+  { key: "pivot", label: tr("ตารางไขว้") },
 ];
 
 export default function CardDataPage() {
@@ -429,9 +429,9 @@ function SupplierCard({ id, filter, onPick }: { id?: string; filter: CardFilter;
 
 // ======================= ตารางไขว้ =======================
 const MEASURES = [
-  { key: "amount", label: "ยอดขาย (บาท)" },
-  { key: "qtyBase", label: "จำนวน (หน่วยย่อย)" },
-  { key: "bills", label: "จำนวนบิล" },
+  { key: "amount", label: tr("ยอดขาย (บาท)") },
+  { key: "qtyBase", label: tr("จำนวน (หน่วยย่อย)") },
+  { key: "bills", label: tr("จำนวนบิล") },
 ];
 function Pivot() {
   const api = usePif();
@@ -491,7 +491,7 @@ function Pivot() {
       <Space style={{ marginBottom: 8 }}>
         <span>{tr("{0} แถว (แสดง 200 แถวแรก, 24 คอลัมน์แรก) · รวม {1}", m.rowKeys.length, fmt(m.rowKeys.reduce((t, r) => t + r[1].sum, 0)))}</span>
         <Button size="small" icon={<DownloadOutlined />} disabled={!m.rowKeys.length}
-          onClick={() => downloadCsv(`pivot-${rows}-${cols || "total"}.csv`, [[dimLabel(rows), ...(cols && cols !== rows ? m.colKeys.map(colKeyLabel) : []), "รวม"], ...m.rowKeys.map(([k, r]) => [r.v?.code && r.v.code !== r.v.label ? `${r.v.code} ${r.v.label}` : r.v?.label, ...(cols && cols !== rows ? m.colKeys.map((c) => m.cell.get(`${k}|${c[0]}`) || 0) : []), r.sum])])}>
+          onClick={() => downloadCsv(`pivot-${rows}-${cols || "total"}.csv`, [[dimLabel(rows), ...(cols && cols !== rows ? m.colKeys.map(colKeyLabel) : []), tr("รวม")], ...m.rowKeys.map(([k, r]) => [r.v?.code && r.v.code !== r.v.label ? `${r.v.code} ${r.v.label}` : r.v?.label, ...(cols && cols !== rows ? m.colKeys.map((c) => m.cell.get(`${k}|${c[0]}`) || 0) : []), r.sum])])}>
           CSV
         </Button>
       </Space>

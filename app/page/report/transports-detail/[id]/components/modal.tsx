@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Input,
   Table,
@@ -136,9 +137,7 @@ const ImageGallery: React.FC<{
     ) : (
       <div className="text-center py-4 text-gray-400">
         <ImageIcon className="w-8 h-8 mx-auto mb-2 opacity-50" />
-        <Text type="secondary" className="text-xs">
-          ไม่มีรูปภาพ
-        </Text>
+        <Text type="secondary" className="text-xs">{tr("ไม่มีรูปภาพ")}</Text>
       </div>
     )}
   </div>
@@ -153,9 +152,7 @@ const StoreInfoSection: React.FC<{ dataSource: TDriverDetail }> = ({
       <Avatar size={40} className="bg-blue-500">
         <PackageIcon className="w-5 h-5" />
       </Avatar>
-      <Title level={4} className="!mb-0 text-gray-800">
-        ข้อมูลร้าน
-      </Title>
+      <Title level={4} className="!mb-0 text-gray-800">{tr("ข้อมูลร้าน")}</Title>
     </div>
 
     <Row gutter={[16, 16]}>
@@ -166,7 +163,7 @@ const StoreInfoSection: React.FC<{ dataSource: TDriverDetail }> = ({
               <HashIcon />
             </IconWrapper>
           }
-          label="รหัสร้าน"
+          label={tr("รหัสร้าน")}
           name="cusIdMembersoft"
         />
       </Col>
@@ -177,7 +174,7 @@ const StoreInfoSection: React.FC<{ dataSource: TDriverDetail }> = ({
               <PackageIcon />
             </IconWrapper>
           }
-          label="ชื่อร้าน"
+          label={tr("ชื่อร้าน")}
           name="storeName"
         />
       </Col>
@@ -194,9 +191,7 @@ const OrderDetailsSection: React.FC<{ dataSource: TDriverDetail }> = ({
       <Avatar size={40} className="bg-green-500">
         <PackageIcon className="w-5 h-5" />
       </Avatar>
-      <Title level={4} className="!mb-0 text-gray-800">
-        รายละเอียดคำสั่งซื้อ
-      </Title>
+      <Title level={4} className="!mb-0 text-gray-800">{tr("รายละเอียดคำสั่งซื้อ")}</Title>
     </div>
     <Row gutter={[16, 16]}>
       <Col xs={24} md={8}>
@@ -206,7 +201,7 @@ const OrderDetailsSection: React.FC<{ dataSource: TDriverDetail }> = ({
               <PackageIcon />
             </IconWrapper>
           }
-          label="จำนวนลัง"
+          label={tr("จำนวนลัง")}
           name="numberCrates"
         />
       </Col>
@@ -217,7 +212,7 @@ const OrderDetailsSection: React.FC<{ dataSource: TDriverDetail }> = ({
               <DollarSignIcon />
             </IconWrapper>
           }
-          label="ราคารวม"
+          label={tr("ราคารวม")}
           name="billPrice"
         />
       </Col>
@@ -228,37 +223,27 @@ const OrderDetailsSection: React.FC<{ dataSource: TDriverDetail }> = ({
               <CreditCardIcon />
             </IconWrapper>
           }
-          label="จำนวนเงินที่ชำระ"
+          label={tr("จำนวนเงินที่ชำระ")}
           children={
             <div>
               {dataSource.payment ? (
                 <>
                   {dataSource.payment.cash && (
-                    <div>
-                      เงินสด :{" "}
-                      {formatNumberWithCommas(dataSource.payment.cash || 0)} บาท
-                    </div>
+                    <div>{tr("เงินสด :")}{" "}
+                      {formatNumberWithCommas(dataSource.payment.cash || 0)}{" "}{tr("บาท")}</div>
                   )}
                   {dataSource.payment.check && (
-                    <div>
-                      เช็ค : {formatNumberWithCommas(dataSource.payment.check)}{" "}
-                      บาท
-                    </div>
+                    <div>{tr("เช็ค :")}{" "}{formatNumberWithCommas(dataSource.payment.check)}{" "}{tr("บาท")}</div>
                   )}
                   {dataSource.payment.transfer && (
-                    <div>
-                      โอน :{" "}
-                      {formatNumberWithCommas(dataSource.payment.transfer)} บาท
-                    </div>
+                    <div>{tr("โอน :")}{" "}
+                      {formatNumberWithCommas(dataSource.payment.transfer)}{" "}{tr("บาท")}</div>
                   )}
                   {dataSource.payment.credit && (
-                    <div>
-                      เครดิต :{" "}
+                    <div>{tr("เครดิต :")}{" "}
                       {dataSource.payment.credit
                         ? formatNumberWithCommas(dataSource.payment.credit)
-                        : "-"}{" "}
-                      บาท
-                    </div>
+                        : "-"}{" "}{tr("บาท")}</div>
                   )}
                 </>
               ) : (
@@ -282,9 +267,7 @@ const SignatureReturnSection: React.FC<{ dataSource: TDriverDetail }> = ({
       <Avatar size={40} className="bg-purple-500">
         <PenToolIcon className="w-5 h-5" />
       </Avatar>
-      <Title level={4} className="!mb-0 text-gray-800">
-        ลายเซ็นและของคืน
-      </Title>
+      <Title level={4} className="!mb-0 text-gray-800">{tr("ลายเซ็นและของคืน")}</Title>
     </div>
 
     <Row gutter={[16, 16]}>
@@ -295,7 +278,7 @@ const SignatureReturnSection: React.FC<{ dataSource: TDriverDetail }> = ({
               <PenToolIcon />
             </IconWrapper>
           }
-          label="ลายเซ็นลูกค้า"
+          label={tr("ลายเซ็นลูกค้า")}
           name="signatureImage"
         >
           <div className="p-4 bg-white rounded-xl border-2 border-dashed border-purple-300">
@@ -310,9 +293,7 @@ const SignatureReturnSection: React.FC<{ dataSource: TDriverDetail }> = ({
             ) : (
               <div className="text-center py-4 text-gray-400">
                 <PenToolIcon className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                <Text type="secondary" className="text-xs">
-                  ไม่มีลายเซ็น
-                </Text>
+                <Text type="secondary" className="text-xs">{tr("ไม่มีลายเซ็น")}</Text>
               </div>
             )}
           </div>
@@ -325,7 +306,7 @@ const SignatureReturnSection: React.FC<{ dataSource: TDriverDetail }> = ({
               <RotateCcwIcon />
             </IconWrapper>
           }
-          label="ของคืน"
+          label={tr("ของคืน")}
           name="return"
         />
       </Col>
@@ -340,9 +321,7 @@ const ImagesSection: React.FC<{ dataSource: TDriverDetail }> = ({
   <div className="space-y-6">
     <Divider orientation="left" className="!text-lg !font-bold !text-gray-800">
       <Space>
-        <ImageIcon className="w-5 h-5" />
-        รูปภาพประกอบ
-      </Space>
+        <ImageIcon className="w-5 h-5" />{tr("รูปภาพประกอบ")}</Space>
     </Divider>
 
     <Row gutter={[16, 16]}>
@@ -350,7 +329,7 @@ const ImagesSection: React.FC<{ dataSource: TDriverDetail }> = ({
         <ImageGallery
           images={dataSource?.billCheckImages || []}
           pathPrefix="bill/check"
-          title="รูปเช็คของ"
+          title={tr("รูปเช็คของ")}
           icon={<CheckCircleIcon className="w-4 h-4 text-blue-600" />}
           color="border-blue-300"
         />
@@ -359,7 +338,7 @@ const ImagesSection: React.FC<{ dataSource: TDriverDetail }> = ({
         <ImageGallery
           images={dataSource?.billPackImages || []}
           pathPrefix="bill/pack"
-          title="รูปแพ็คของ"
+          title={tr("รูปแพ็คของ")}
           icon={<PackageCheckIcon className="w-4 h-4 text-green-600" />}
           color="border-green-300"
         />
@@ -371,7 +350,7 @@ const ImagesSection: React.FC<{ dataSource: TDriverDetail }> = ({
         <ImageGallery
           images={dataSource?.driverDetailBillImage || []}
           pathPrefix="driver-detail/bill"
-          title="รูปส่งของ"
+          title={tr("รูปส่งของ")}
           icon={<TruckIcon className="w-4 h-4 text-orange-600" />}
           color="border-orange-300"
         />
@@ -380,7 +359,7 @@ const ImagesSection: React.FC<{ dataSource: TDriverDetail }> = ({
         <ImageGallery
           images={dataSource?.driverDetailPaymentImage || []}
           pathPrefix="driver-detail/payment"
-          title="รูปรับเงิน"
+          title={tr("รูปรับเงิน")}
           icon={<HandCoinsIcon className="w-4 h-4 text-yellow-600" />}
           color="border-yellow-300"
         />
@@ -389,7 +368,7 @@ const ImagesSection: React.FC<{ dataSource: TDriverDetail }> = ({
         <ImageGallery
           images={dataSource?.driverDetailReturnImage || []}
           pathPrefix="driver-detail/return"
-          title="รูปของคืน"
+          title={tr("รูปของคืน")}
           icon={<UndoIcon className="w-4 h-4 text-red-600" />}
           color="border-red-300"
         />
@@ -404,9 +383,7 @@ const LogsTable: React.FC<{ dataSource: any[] }> = ({ dataSource }) => {
     {
       title: (
         <Space>
-          <CalendarIcon className="w-4 h-4" />
-          วันที่เวลา
-        </Space>
+          <CalendarIcon className="w-4 h-4" />{tr("วันที่เวลา")}</Space>
       ),
       dataIndex: "createdAt",
       key: "createdAt",
@@ -419,13 +396,13 @@ const LogsTable: React.FC<{ dataSource: any[] }> = ({ dataSource }) => {
       width: 180,
     },
     {
-      title: "จัดการ",
+      title: tr("จัดการ"),
       dataIndex: "action",
       key: "action",
       render: (action: string) => <Badge color="green" text={action || "-"} />,
     },
     {
-      title: "รายละเอียด",
+      title: tr("รายละเอียด"),
       dataIndex: "detail",
       key: "detail",
       render: (detail: string) => (
@@ -439,9 +416,7 @@ const LogsTable: React.FC<{ dataSource: any[] }> = ({ dataSource }) => {
     {
       title: (
         <Space>
-          <UserIcon className="w-4 h-4" />
-          ผู้ขนส่ง
-        </Space>
+          <UserIcon className="w-4 h-4" />{tr("ผู้ขนส่ง")}</Space>
       ),
       dataIndex: "username",
       key: "username",
@@ -463,9 +438,7 @@ const LogsTable: React.FC<{ dataSource: any[] }> = ({ dataSource }) => {
           <Avatar size={32} className="bg-indigo-500">
             <ShoppingBagIcon className="w-4 h-4" />
           </Avatar>
-          <Title level={4} className="!mb-0">
-            รายการร้าน
-          </Title>
+          <Title level={4} className="!mb-0">{tr("รายการร้าน")}</Title>
           {/* <Badge count={dataSource?.length || 0} showZero /> */}
         </div>
       }
@@ -510,12 +483,8 @@ export const ComponentsModal: React.FC<Props> = ({
               <TruckIcon className="w-5 h-5" />
             </Avatar>
             <div>
-              <Title level={3} className="!mb-0 text-gray-800">
-                รายละเอียดการขนส่ง
-              </Title>
-              <Text type="secondary" className="text-sm">
-                ข้อมูลการส่งมอบและการชำระเงิน
-              </Text>
+              <Title level={3} className="!mb-0 text-gray-800">{tr("รายละเอียดการขนส่ง")}</Title>
+              <Text type="secondary" className="text-sm">{tr("ข้อมูลการส่งมอบและการชำระเงิน")}</Text>
             </div>
           </div>
         }
@@ -530,7 +499,7 @@ export const ComponentsModal: React.FC<Props> = ({
           maxHeight: "80vh",
           overflowY: "auto",
         }}
-        okText="ปิด"
+        okText={tr("ปิด")}
         cancelButtonProps={{ style: { display: "none" } }}
         okButtonProps={{
           className:

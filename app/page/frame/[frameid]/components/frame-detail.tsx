@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Card,
@@ -81,7 +82,7 @@ export const FrameDetail: React.FC<Props> = ({
   const uploadButton = (
     <button style={{ border: 0, background: "none" }} type="button">
       <PlusOutlined />
-      <div style={{ marginTop: 8 }}>Upload</div>
+      <div style={{ marginTop: 8 }}>{tr("อัปโหลด")}</div>
     </button>
   );
 
@@ -98,7 +99,7 @@ export const FrameDetail: React.FC<Props> = ({
       frameDetailData.filter((item) => item.billId === dataSource[0].bill_id)
         .length > 0
     )
-      return message.warning("มีเลขที่บิลนี้อยู่แล้ว");
+      return message.warning(tr("มีเลขที่บิลนี้อยู่แล้ว"));
     const frameId = frameData.frameId;
     if (frameId) {
       await frameServices.createFrameDetail({
@@ -113,7 +114,7 @@ export const FrameDetail: React.FC<Props> = ({
         userId: session?.user.userId,
       });
     }
-    message.success("สำเร็จ");
+    message.success(tr("สำเร็จ"));
     formAdd.resetFields();
     setDataSource([]);
     setManagementData({ ...managementData, loading: true });
@@ -140,19 +141,19 @@ export const FrameDetail: React.FC<Props> = ({
     create_at: string;
   }>["columns"] = [
     {
-      title: "เลขที่บิล",
+      title: tr("เลขที่บิล"),
       dataIndex: "bill_id",
       key: "bill_id",
       align: "center",
     },
     {
-      title: "รหัสร้าน",
+      title: tr("รหัสร้าน"),
       dataIndex: "cus_id_membersoft",
       key: "cus_id_membersoft",
       align: "center",
     },
     {
-      title: "ชื่อร้าน",
+      title: tr("ชื่อร้าน"),
       dataIndex: "store_name",
       key: "store_name",
     },
@@ -161,15 +162,13 @@ export const FrameDetail: React.FC<Props> = ({
   return (
     <ConfigProvider theme={{ components: { Form: { itemMarginBottom: 1 } } }}>
       <div className=" flex justify-end ">
-        <Button type="primary" onClick={showModal}>
-          เพิ่ม
-        </Button>
-        <Button onClick={() => setFrameManagementStatus(true)}>แก้ไข</Button>
+        <Button type="primary" onClick={showModal}>{tr("เพิ่ม")}</Button>
+        <Button onClick={() => setFrameManagementStatus(true)}>{tr("แก้ไข")}</Button>
       </div>
       <Form className="pl-4">
         <Row gutter={[8, 8]}>
           <Col span={12}>
-            <Form.Item label="วันที่ :" name={"date"}>
+            <Form.Item label={tr("วันที่ :")} name={"date"}>
               <span> {dayjs(frameData.createdAt).format("DD/MM/YYYY")}</span>
             </Form.Item>
           </Col>
@@ -179,7 +178,7 @@ export const FrameDetail: React.FC<Props> = ({
             </Form.Item>
           </Col> */}
           <Col span={12}>
-            <Form.Item label="สายขนส่ง :">
+            <Form.Item label={tr("สายขนส่ง :")}>
               <span>{frameData.tptlName}</span>
             </Form.Item>
           </Col>
@@ -215,7 +214,7 @@ export const FrameDetail: React.FC<Props> = ({
         </div>
       </div> */}
       <Modal
-        title="เพิ่มข้อมูล"
+        title={tr("เพิ่มข้อมูล")}
         closable={{ "aria-label": "Custom Close Button" }}
         open={isModalOpen}
         onOk={handleOk}
@@ -223,16 +222,16 @@ export const FrameDetail: React.FC<Props> = ({
       >
         <Form name="basic" form={formAdd} onFinish={onSearch}>
           <Form.Item
-            label="เลขที่บิล"
+            label={tr("เลขที่บิล")}
             name="billId"
-            rules={[{ required: true, message: "กรุณากรอก เลขที่บิล!" }]}
+            rules={[{ required: true, message: tr("กรุณากรอก เลขที่บิล!") }]}
           >
             <Input />
           </Form.Item>
           <div className=" flex justify-end">
             <Form.Item>
               <Button type="primary" htmlType="submit" className=" m-2">
-                Search
+                {tr("ค้นหา")}
               </Button>
             </Form.Item>
           </div>

@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Avatar,
   Button,
@@ -65,7 +66,7 @@ const UserUpdateForm: React.FC<prop> = ({
     if (
       imageFiles.find((imageFile: UploadFile) => imageFile.name === file.name)
     ) {
-      message.warning(`ชื่อไฟล์ ${file.name} ซ้ำ`);
+      message.warning(tr("ชื่อไฟล์ {0} ซ้ำ", file.name));
       return false;
     }
     return false;
@@ -103,8 +104,8 @@ const UserUpdateForm: React.FC<prop> = ({
                 />
               </div>
               <Form.Item
-                label={"รูปภาพพนักงาน"}
-                rules={[{ required: true, message: "กรุณากรอก Username" }]}
+                label={tr("รูปภาพพนักงาน")}
+                rules={[{ required: true, message: tr("กรุณากรอก Username") }]}
                 hidden={!editStatus}
               >
                 <Upload
@@ -123,8 +124,8 @@ const UserUpdateForm: React.FC<prop> = ({
             <Col span={24} md={8}>
               <Form.Item
                 name={"username"}
-                label={"ชื่อผู้ใช้"}
-                rules={[{ required: true, message: "กรุณากรอก Username" }]}
+                label={tr("ชื่อผู้ใช้")}
+                rules={[{ required: true, message: tr("กรุณากรอก Username") }]}
               >
                 <Input
                   className=" disabled:text-black disabled:bg-white"
@@ -146,54 +147,54 @@ const UserUpdateForm: React.FC<prop> = ({
             <Col span={24} md={8}>
               <Form.Item
                 name={"firstName"}
-                label={"ชื่อ"}
-                rules={[{ required: true, message: "โปรดระบุ" }]}
+                label={tr("ชื่อ")}
+                rules={[{ required: true, message: tr("โปรดระบุ") }]}
               >
                 <Input
                   className=" disabled:text-black disabled:bg-white"
-                  placeholder="โปรดระบุ"
+                  placeholder={tr("โปรดระบุ")}
                 />
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
               <Form.Item
                 name={"lastName"}
-                label={"นามสกุล"}
-                rules={[{ required: true, message: "โปรดระบุ" }]}
+                label={tr("นามสกุล")}
+                rules={[{ required: true, message: tr("โปรดระบุ") }]}
               >
                 <Input
                   className=" disabled:text-black disabled:bg-white"
-                  placeholder="โปรดระบุ"
+                  placeholder={tr("โปรดระบุ")}
                 />
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
               <Form.Item
                 name={"nickname"}
-                label={"ชื่อเล่น"}
-                rules={[{ required: true, message: "โปรดระบุ" }]}
+                label={tr("ชื่อเล่น")}
+                rules={[{ required: true, message: tr("โปรดระบุ") }]}
               >
                 <Input
                   className=" disabled:text-black disabled:bg-white"
-                  placeholder="โปรดระบุ"
+                  placeholder={tr("โปรดระบุ")}
                 />
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
               <Form.Item
                 name={"idCardCode"}
-                label={"รหัสบัตรประชาชน"}
-                rules={[{ required: true, message: "โปรดระบุ" }]}
+                label={tr("รหัสบัตรประชาชน")}
+                rules={[{ required: true, message: tr("โปรดระบุ") }]}
               >
                 <Input
                   className=" disabled:text-black disabled:bg-white"
                   maxLength={13}
-                  placeholder="โปรดระบุตัวเลข 13 หลัก"
+                  placeholder={tr("โปรดระบุตัวเลข 13 หลัก")}
                 />
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"email"} label={"อีเมล"}>
+              <Form.Item name={"email"} label={tr("อีเมล")}>
                 <Input className=" disabled:text-black disabled:bg-white" />
               </Form.Item>
             </Col>
@@ -208,30 +209,30 @@ const UserUpdateForm: React.FC<prop> = ({
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"workStartDate"} label={"วันที่เริ่มงาน"}>
+              <Form.Item name={"workStartDate"} label={tr("วันที่เริ่มงาน")}>
                 <DatePicker className=" disabled:text-black disabled:bg-white" />
               </Form.Item>
             </Col>
             <Col span={24} md={24}>
               <Form.Item
                 name={"address"}
-                label={"ที่อยู่"}
-                rules={[{ required: true, message: "โปรดระบุ" }]}
+                label={tr("ที่อยู่")}
+                rules={[{ required: true, message: tr("โปรดระบุ") }]}
               >
                 <TextArea
                   maxLength={255}
                   showCount
                   disabled={!editStatus}
                   className=" disabled:text-black disabled:bg-white"
-                  placeholder="โปรดระบุ "
+                  placeholder={tr("โปรดระบุ ")}
                 />
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"liveWith"} label={"อาศัยอยู่กับครอบครัว"}>
+              <Form.Item name={"liveWith"} label={tr("อาศัยอยู่กับครอบครัว")}>
                 <Select
                   className=" disabled:text-black disabled:bg-white"
-                  placeholder={"เลือก"}
+                  placeholder={tr("เลือก")}
                   options={[
                     { value: "อาศัยกับครอบครัว" },
                     { value: "บ้านตัวเอง" },
@@ -242,17 +243,17 @@ const UserUpdateForm: React.FC<prop> = ({
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"homeNumber"} label={"เบอร์บ้าน"}>
+              <Form.Item name={"homeNumber"} label={tr("เบอร์บ้าน")}>
                 <Input />
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"telephoneNumber"} label={"เบอร์โทรศัพท์"}>
+              <Form.Item name={"telephoneNumber"} label={tr("เบอร์โทรศัพท์")}>
                 <Input />
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"dateOfBirth"} label={"วันเกิด"}>
+              <Form.Item name={"dateOfBirth"} label={tr("วันเกิด")}>
                 <DatePicker
                   className="w-full disabled:text-black disabled:bg-white"
                   format={"DD/MM/YYYY"}
@@ -260,7 +261,7 @@ const UserUpdateForm: React.FC<prop> = ({
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"height"} label={"ส่วนสูง"}>
+              <Form.Item name={"height"} label={tr("ส่วนสูง")}>
                 <InputNumber
                   className=" w-full disabled:text-black disabled:bg-white"
                   min={0}
@@ -268,7 +269,7 @@ const UserUpdateForm: React.FC<prop> = ({
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"weight"} label={"น้ำหนัก"}>
+              <Form.Item name={"weight"} label={tr("น้ำหนัก")}>
                 <InputNumber
                   className=" w-full disabled:text-black disabled:bg-white"
                   min={0}
@@ -276,10 +277,10 @@ const UserUpdateForm: React.FC<prop> = ({
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"militaryCondition"} label={"สภาพทางทหาร"}>
+              <Form.Item name={"militaryCondition"} label={tr("สภาพทางทหาร")}>
                 <Select
                   className=" disabled:text-black disabled:bg-white"
-                  placeholder={"เลือก"}
+                  placeholder={tr("เลือก")}
                   options={[
                     { value: "ได้รับการยกเว้น" },
                     { value: "ปลดเป็นทหารกองหนุน" },
@@ -289,9 +290,9 @@ const UserUpdateForm: React.FC<prop> = ({
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"status"} label={"สถานภาพ"}>
+              <Form.Item name={"status"} label={tr("สถานภาพ")}>
                 <Select
-                  placeholder={"เลือก"}
+                  placeholder={tr("เลือก")}
                   className=" disabled:text-black disabled:bg-white"
                   options={[
                     { value: "โสด" },
@@ -303,34 +304,34 @@ const UserUpdateForm: React.FC<prop> = ({
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"congenitalDisease"} label={"โรคประจำตัว"}>
+              <Form.Item name={"congenitalDisease"} label={tr("โรคประจำตัว")}>
                 <Select
                   className=" disabled:text-black disabled:bg-white"
-                  placeholder={"เลือก"}
+                  placeholder={tr("เลือก")}
                   options={[{ value: "ไม่มี" }, { value: "มี" }]}
                 />
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"smoking"} label={"สูบบุหรี่"}>
+              <Form.Item name={"smoking"} label={tr("สูบบุหรี่")}>
                 <Select
                   className=" disabled:text-black disabled:bg-white"
-                  placeholder={"เลือก"}
+                  placeholder={tr("เลือก")}
                   options={[{ value: "ไม่สูบ" }, { value: "สูบ" }]}
                 />
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"drinkAlcohol"} label={"ดื่มเหล้า"}>
+              <Form.Item name={"drinkAlcohol"} label={tr("ดื่มเหล้า")}>
                 <Select
                   className=" disabled:text-black disabled:bg-white"
-                  placeholder={"เลือก"}
+                  placeholder={tr("เลือก")}
                   options={[{ value: "ไม่ดื่ม" }, { value: "ดื่ม" }]}
                 />
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"monthlyExpenses"} label={"ค่าใช้จ่ายรายเดือน"}>
+              <Form.Item name={"monthlyExpenses"} label={tr("ค่าใช้จ่ายรายเดือน")}>
                 <InputNumber
                   className=" w-full disabled:text-black disabled:bg-white"
                   min={0}
@@ -338,12 +339,12 @@ const UserUpdateForm: React.FC<prop> = ({
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"fatherName"} label={"ชื่อ-บิดา"}>
+              <Form.Item name={"fatherName"} label={tr("ชื่อ-บิดา")}>
                 <Input className=" disabled:text-black disabled:bg-white" />
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"fatherAge"} label={"อายุ-บิดา"}>
+              <Form.Item name={"fatherAge"} label={tr("อายุ-บิดา")}>
                 <InputNumber
                   className=" w-full disabled:text-black disabled:bg-white"
                   min={0}
@@ -351,17 +352,17 @@ const UserUpdateForm: React.FC<prop> = ({
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"fatherWork"} label={"อาชีพ-บิดา"}>
+              <Form.Item name={"fatherWork"} label={tr("อาชีพ-บิดา")}>
                 <Input className=" disabled:text-black disabled:bg-white" />
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"motherName"} label={"ชื่อ-มารดา"}>
+              <Form.Item name={"motherName"} label={tr("ชื่อ-มารดา")}>
                 <Input className=" disabled:text-black disabled:bg-white" />
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"motherAge"} label={"อายุ-มารดา"}>
+              <Form.Item name={"motherAge"} label={tr("อายุ-มารดา")}>
                 <InputNumber
                   className=" w-full disabled:text-black disabled:bg-white"
                   min={0}
@@ -369,27 +370,27 @@ const UserUpdateForm: React.FC<prop> = ({
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"motherWork"} label={"อาชีพ-มารดา"}>
+              <Form.Item name={"motherWork"} label={tr("อาชีพ-มารดา")}>
                 <Input className=" disabled:text-black disabled:bg-white" />
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"boyfriendOrGirlfriend"} label={"ชื่อแฟน"}>
+              <Form.Item name={"boyfriendOrGirlfriend"} label={tr("ชื่อแฟน")}>
                 <Input className=" disabled:text-black disabled:bg-white" />
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"bogWorkplace"} label={"สถานที่ทำงาน"}>
+              <Form.Item name={"bogWorkplace"} label={tr("สถานที่ทำงาน")}>
                 <Input className=" disabled:text-black disabled:bg-white" />
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"bogPosition"} label={"ตำแหน่ง"}>
+              <Form.Item name={"bogPosition"} label={tr("ตำแหน่ง")}>
                 <Input className=" disabled:text-black disabled:bg-white" />
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"child"} label={"จำนวนบุตร"}>
+              <Form.Item name={"child"} label={tr("จำนวนบุตร")}>
                 <InputNumber
                   className="w-full disabled:text-black disabled:bg-white"
                   min={0}
@@ -399,7 +400,7 @@ const UserUpdateForm: React.FC<prop> = ({
             <Col span={24} md={8}>
               <Form.Item
                 name={"applicantIsSiblings"}
-                label={"พี่น้องของผู้สมัคร รวมผู้สมัคร"}
+                label={tr("พี่น้องของผู้สมัคร รวมผู้สมัคร")}
               >
                 <InputNumber
                   className="w-full disabled:text-black disabled:bg-white"
@@ -408,7 +409,7 @@ const UserUpdateForm: React.FC<prop> = ({
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"man"} label={"พี่น้องผู้ชาย"}>
+              <Form.Item name={"man"} label={tr("พี่น้องผู้ชาย")}>
                 <InputNumber
                   className="w-full disabled:text-black disabled:bg-white"
                   min={0}
@@ -416,14 +417,14 @@ const UserUpdateForm: React.FC<prop> = ({
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"female"} label={"พี่น้องผู้หญิง"}>
+              <Form.Item name={"female"} label={tr("พี่น้องผู้หญิง")}>
                 <InputNumber className=" text-black bg-white w-full" min={0} />
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
               <Form.Item
                 name={"seniorHighSchool"}
-                label={"ชื่อสถานศึกษาระดับการศึกษา มัธยม/สาขาวิชา"}
+                label={tr("ชื่อสถานศึกษาระดับการศึกษา มัธยม/สาขาวิชา")}
               >
                 <Input className=" disabled:text-black disabled:bg-white" />
               </Form.Item>
@@ -431,7 +432,7 @@ const UserUpdateForm: React.FC<prop> = ({
             <Col span={24} md={8}>
               <Form.Item
                 name={"vocationalCertificate"}
-                label={"ชื่อสถานศึกษาระดับการศึกษา ปวช/สาขาวิชา"}
+                label={tr("ชื่อสถานศึกษาระดับการศึกษา ปวช/สาขาวิชา")}
               >
                 <Input className=" disabled:text-black disabled:bg-white" />
               </Form.Item>
@@ -439,7 +440,7 @@ const UserUpdateForm: React.FC<prop> = ({
             <Col span={24} md={8}>
               <Form.Item
                 name={"highVocationalCertificate"}
-                label={"ชื่อสถานศึกษาระดับการศึกษา ปวส/สาขาวิชา"}
+                label={tr("ชื่อสถานศึกษาระดับการศึกษา ปวส/สาขาวิชา")}
               >
                 <Input className=" disabled:text-black disabled:bg-white" />
               </Form.Item>
@@ -447,7 +448,7 @@ const UserUpdateForm: React.FC<prop> = ({
             <Col span={24} md={8}>
               <Form.Item
                 name={"bachelorDegree"}
-                label={"ชื่อสถานศึกษาระดับการศึกษา ป.ตรี/สาขาวิชา"}
+                label={tr("ชื่อสถานศึกษาระดับการศึกษา ป.ตรี/สาขาวิชา")}
               >
                 <Input className=" disabled:text-black disabled:bg-white" />
               </Form.Item>
@@ -455,7 +456,7 @@ const UserUpdateForm: React.FC<prop> = ({
             <Col span={24} md={8}>
               <Form.Item
                 name={"nameJobApplicationPhoto"}
-                label={"ชื่อรูปสมัครงาน"}
+                label={tr("ชื่อรูปสมัครงาน")}
               >
                 <Input className=" disabled:text-black disabled:bg-white" />
               </Form.Item>
@@ -463,8 +464,8 @@ const UserUpdateForm: React.FC<prop> = ({
             <Col span={24} md={8}>
               <Form.Item
                 name={"accountStatus"}
-                label={"สถานะบัญชี"}
-                rules={[{ required: true, message: "โปรดระบุ" }]}
+                label={tr("สถานะบัญชี")}
+                rules={[{ required: true, message: tr("โปรดระบุ") }]}
               >
                 <Select
                   options={[
@@ -477,7 +478,7 @@ const UserUpdateForm: React.FC<prop> = ({
             <Col span={24} md={24}>
               <Form.Item
                 name={"workBefore"}
-                label={"รายละเอียดงานที่ผ่านมา"}
+                label={tr("รายละเอียดงานที่ผ่านมา")}
                 // rules={[{ required: true, message: "โปรดระบุ" }]}
               >
                 <TextArea
@@ -492,7 +493,7 @@ const UserUpdateForm: React.FC<prop> = ({
             <Col span={24} md={24}>
               <Form.Item
                 name={"talent"}
-                label={"ความสามาถพิเศษ"}
+                label={tr("ความสามาถพิเศษ")}
                 // rules={[{ required: true, message: "โปรดระบุ" }]}
               >
                 <TextArea
@@ -507,10 +508,8 @@ const UserUpdateForm: React.FC<prop> = ({
           </Row>
           {editStatus ? (
             <div className="flex justify-end gap-4">
-              <Button onClick={() => setEditStatus(false)}>ยกเลิก</Button>
-              <Button type="primary" htmlType="submit">
-                บันทึก
-              </Button>
+              <Button onClick={() => setEditStatus(false)}>{tr("ยกเลิก")}</Button>
+              <Button type="primary" htmlType="submit">{tr("บันทึก")}</Button>
             </div>
           ) : (
             ""
@@ -524,7 +523,7 @@ const UserUpdateForm: React.FC<prop> = ({
             type="primary"
             onClick={() => setEditStatus(true)}
           >
-            Edit
+            {tr("แก้ไข")}
           </Button>
         </div>
       ) : (
@@ -532,7 +531,7 @@ const UserUpdateForm: React.FC<prop> = ({
       )}
       <Modal
         open={resetPasswordStatus}
-        title="รีเซ็ตรหัสผ่าน"
+        title={tr("รีเซ็ตรหัสผ่าน")}
         onCancel={() => setResetPasswordStatus(false)}
         footer={[]}
       >
@@ -543,22 +542,22 @@ const UserUpdateForm: React.FC<prop> = ({
         >
           <Form.Item
             name={"password"}
-            label={"รหัสผ่าน"}
-            rules={[{ required: true, message: "กรุณากรอก Password" }]}
+            label={tr("รหัสผ่าน")}
+            rules={[{ required: true, message: tr("กรุณากรอก Password") }]}
           >
             <Input.Password placeholder="input text" />
           </Form.Item>
           <Form.Item
             name={"confirmPassword"}
-            label={"ยืนยันรหัสผ่าน"}
+            label={tr("ยืนยันรหัสผ่าน")}
             rules={[
-              { required: true, message: "กรุณากรอก Password" },
+              { required: true, message: tr("กรุณากรอก Password") },
               ({ getFieldValue }) => ({
                 validator(_, value) {
                   const password = resetPasswordForm.getFieldValue("password");
 
                   if (password !== value) {
-                    return Promise.reject(new Error("รหัสผ่านไม่ถูกต้อง"));
+                    return Promise.reject(new Error(tr("รหัสผ่านไม่ถูกต้อง")));
                   } else {
                     return Promise.resolve();
                   }
@@ -569,11 +568,9 @@ const UserUpdateForm: React.FC<prop> = ({
             <Input.Password placeholder="input text" />
           </Form.Item>
           <div className=" flex justify-end space-x-4">
-            <Button onClick={() => setResetPasswordStatus(false)}>
-              ยกเลิก
-            </Button>
+            <Button onClick={() => setResetPasswordStatus(false)}>{tr("ยกเลิก")}</Button>
             <Button type="primary" htmlType="submit">
-              Confirm
+              {tr("ยืนยัน")}
             </Button>
           </div>
         </Form>

@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { CarOutlined } from "@ant-design/icons";
 import {
   Button,
@@ -35,7 +36,7 @@ export const CarActivityEdit: React.FC<props> = ({
         title={
           <div className="flex justify-start gap-2">
             <CarOutlined />
-            {`แก้ไขข้อมูล`}
+            {tr("แก้ไขข้อมูล")}
           </div>
         }
         open={openModalEdit}
@@ -50,19 +51,19 @@ export const CarActivityEdit: React.FC<props> = ({
           autoComplete="off"
           onFinish={onSubmitEdit}
         >
-          <Form.Item name={`name`} label={`ชื่อการจัดการ :`} required>
+          <Form.Item name={`name`} label={tr("ชื่อการจัดการ :")} required>
             <Input />
           </Form.Item>
           <Form.Item
             name={`wayOfCalculator`}
-            label={`ระยะเวลา / เลขไมล์ :`}
+            label={tr("ระยะเวลา / เลขไมล์ :")}
             required
           >
             <Select
-              placeholder="โปรดเลือก"
+              placeholder={tr("โปรดเลือก")}
               options={[
-                { value: "month", label: "ระยะเวลา" },
-                { value: "miles", label: "เลขไมล์" },
+                { value: "month", label: tr("ระยะเวลา") },
+                { value: "miles", label: tr("เลขไมล์") },
               ]}
               onChange={(e) => {
                 setCheckTypeActivity(e);
@@ -72,7 +73,7 @@ export const CarActivityEdit: React.FC<props> = ({
           {checktypeactivity ? (
             <Form.Item
               name={`numbersOrDays`}
-              label={checktypeactivity === "day" ? `เดือน :` : `รอบไมล์ :`}
+              label={checktypeactivity === "day" ? tr("เดือน :") : tr("รอบไมล์ :")}
               required
             >
               <InputNumber
@@ -90,7 +91,7 @@ export const CarActivityEdit: React.FC<props> = ({
           ) : null}
           {checktypeactivity === "day" ? (
             <div className="w-full flex justify-center mb-4 ">
-              <Typography className="text-red-500">{`หมายเหตุ : ระยะเวลาให้กรอกเป็นเดือน หาก 1 ปี ให้กรอก 12 เดือน`}</Typography>
+              <Typography className="text-red-500">{tr("หมายเหตุ : ระยะเวลาให้กรอกเป็นเดือน หาก 1 ปี ให้กรอก 12 เดือน")}</Typography>
             </div>
           ) : null}
           <div className="flex justify-end gap-2">
@@ -101,10 +102,10 @@ export const CarActivityEdit: React.FC<props> = ({
                 }}
                 type="primary"
                 danger
-              >{`ยกเลิก`}</Button>
+              >{tr("ยกเลิก")}</Button>
             </Form.Item>
             <Form.Item>
-              <Button htmlType="submit" type="primary">{`ยืนยัน`}</Button>
+              <Button htmlType="submit" type="primary">{tr("ยืนยัน")}</Button>
             </Form.Item>
           </div>
         </Form>

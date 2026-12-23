@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Card,
@@ -122,7 +123,7 @@ export const PageScanner: React.FC<Props> = ({
           `${dataUpdate.proNum} ${dataUpdate.proUnit}`,
           useAxiosAuth
         );
-        message.success("อัพเดทข้อมูลสำเร็จ");
+        message.success(tr("อัพเดทข้อมูลสำเร็จ"));
       }
     } catch (err) {
       setSearch(undefined);
@@ -172,31 +173,25 @@ export const PageScanner: React.FC<Props> = ({
                       <Tag color="#f10f68 ">
                         {
                           <div className="font-bold">
-                            {`จำนวน ${detail.proNum ?? ""} ${
-                              detail.proUnit ?? ""
-                            }`}
+                            {tr("จำนวน {0} {1}", detail.proNum ?? "", detail.proUnit ?? "")}
                           </div>
                         }
                       </Tag>
                       <Tag color="#f1870f">
                         {
                           <div className=" font-bold">
-                            {`  ${
-                              detail.proPrice
+                            {tr("  {0} บาท /{1}", detail.proPrice
                                 ? formatNumberWithCommas(+detail.proPrice)
-                                : 0
-                            } บาท /${detail.proUnit}`}
+                                : 0, detail.proUnit)}
                           </div>
                         }
                       </Tag>
                       <Tag color="#108ee9">
                         {
                           <div className="  font-bold">
-                            {`${
-                              detail.proPriceTotal
+                            {tr("{0} บาท", detail.proPriceTotal
                                 ? formatNumberWithCommas(+detail.proPriceTotal)
-                                : 0
-                            } บาท`}
+                                : 0)}
                           </div>
                         }
                       </Tag>
@@ -209,13 +204,11 @@ export const PageScanner: React.FC<Props> = ({
                           <Tag className="m-1 font-bold">-</Tag>
                         )}
                         {Number(detail.countStock) < 0 && (
-                          <Tag className="m-1 font-bold" color="#f50">
-                            ขาด :{(-Number(detail.countStock)).toFixed(2)}
+                          <Tag className="m-1 font-bold" color="#f50">{tr("ขาด :")}{(-Number(detail.countStock)).toFixed(2)}
                           </Tag>
                         )}
                         {Number(detail.countStock) > 0 && (
-                          <Tag className="m-1 font-bold" color="#108ee9">
-                            เกิน :{Number(detail.countStock).toFixed(2)}
+                          <Tag className="m-1 font-bold" color="#108ee9">{tr("เกิน :")}{Number(detail.countStock).toFixed(2)}
                           </Tag>
                         )}
                       </div>
@@ -246,7 +239,7 @@ export const PageScanner: React.FC<Props> = ({
                       <div className="flex  space-x-1">
                         <Select
                           loading={statusSelect}
-                          placeholder={"เลือกหน่วย"}
+                          placeholder={tr("เลือกหน่วย")}
                           value={detail.proUnit}
                           onChange={(value: string, option) =>
                             changeUnitProduct(indexRow, option)
@@ -258,7 +251,7 @@ export const PageScanner: React.FC<Props> = ({
                           <Button
                             type="primary"
                             onClick={() => onConfirmBillDetail(indexRow)}
-                          >{`ยืนยัน`}</Button>
+                          >{tr("ยืนยัน")}</Button>
                         </Spin>
                       </div>
                     </div>

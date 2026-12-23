@@ -83,4 +83,4 @@ export function CreditPanel({ api, customer, amount, onState }: { api: any; cust
   );
 }
 
-const PROBLEM: Record<string, string> = { on_hold: "ถูกพัก", overdue: "ค้างเกินกำหนด", over_limit: "เกินวงเงิน", no_credit: "ไม่มีเครดิต" };
+const PROBLEM: Record<string, string> = { on_hold: tr("ถูกพัก"), overdue: tr("ค้างเกินกำหนด"), over_limit: tr("เกินวงเงิน"), no_credit: tr("ไม่มีเครดิต") };

@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import React, { useEffect, useState } from "react";
 import { Button, Card, Collapse, Spin, TablePaginationConfig } from "antd";
 import UserTable from "./components/user-table";
@@ -82,13 +83,11 @@ export default function UserPage() {
         styles={{ body: { padding: 15 } }}
         title={
           <div className="flex justify-between pb-2">
-            <div className=" font-bold text-2xl">จัดการผู้ใช้งาน</div>
+            <div className=" font-bold text-2xl">{tr("จัดการผู้ใช้งาน")}</div>
             <Button
               href="/page/users-management/users/create-user"
               type="primary"
-            >
-              เพิ่ม
-            </Button>
+            >{tr("เพิ่ม")}</Button>
           </div>
         }
       >

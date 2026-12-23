@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import React, { useState } from "react";
 import { DatePicker, Tag, Space, Button, Card } from "antd";
 import { CloseOutlined, CalendarOutlined } from "@ant-design/icons";
@@ -126,7 +127,7 @@ const MultiDatePicker: React.FC<MultiDatePickerProps> = ({
 
       <div className="min-h-[40px] p-3 border border-gray-200 rounded-md bg-gray-50">
         {selectedDates.length === 0 ? (
-          <span className="text-gray-400 text-sm">No dates selected</span>
+          <span className="text-gray-400 text-sm">{tr("ยังไม่ได้เลือกวันที่")}</span>
         ) : (
           <Space size={[8, 8]} wrap>
             {selectedDates

@@ -89,7 +89,7 @@ export function confirmReset(api: ReturnType<typeof usePif>, scope: { customerId
         <Input.TextArea autoFocus rows={3} placeholder={tr("เหตุผล (บังคับ)")} onChange={(e) => (reason = e.target.value)} />
       </>
     ),
-    okText: tr("Reset"),
+    okText: tr("รีเซ็ต"),
     okButtonProps: { danger: true },
     cancelText: tr("ยกเลิก"),
     onOk: async () => {

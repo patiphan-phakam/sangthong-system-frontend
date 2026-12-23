@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Col,
@@ -110,7 +111,7 @@ export const BillDetailFilter: React.FC<Props> = ({
       ...managementData,
       loading: true,
     });
-    message.success("สำเร็จ");
+    message.success(tr("สำเร็จ"));
     formSearch.resetFields();
     setDataSearch([]);
     setModalConfrim(false);
@@ -122,7 +123,7 @@ export const BillDetailFilter: React.FC<Props> = ({
         <div className=" grid grid-cols-2">
           <Form.Item
             name={"billDetailId"}
-            rules={[{ required: true, message: "โปรดเลือกข้อมูล!" }]}
+            rules={[{ required: true, message: tr("โปรดเลือกข้อมูล!") }]}
           >
             <Select
               loading={loading}
@@ -134,8 +135,8 @@ export const BillDetailFilter: React.FC<Props> = ({
               showSearch
               placeholder={
                 managementData.dataBillPack?.status === "NEW"
-                  ? "กรุณากดเริ่มบิล!"
-                  : "ค้นหาสินค้า"
+                  ? tr("กรุณากดเริ่มบิล!")
+                  : tr("ค้นหาสินค้า")
               }
               onSearch={findDataBillDetail}
               onChange={conFrimSelect}
@@ -148,7 +149,7 @@ export const BillDetailFilter: React.FC<Props> = ({
         </div>
       </Form>
       <Modal
-        title="ยืนยันการ แพ็กของ"
+        title={tr("ยืนยันการ แพ็กของ")}
         open={modalConfrim}
         // onOk={handleOk}
         onCancel={() => {
@@ -163,7 +164,7 @@ export const BillDetailFilter: React.FC<Props> = ({
           onFinish={onSubmitProduct}
         >
           <Col span={24} md={20}>
-            <Form.Item name={"proImage"} label="รูปภาพ" className=" m-2">
+            <Form.Item name={"proImage"} label={tr("รูปภาพ")} className=" m-2">
               <Image
                 width="50%"
                 height="50%"
@@ -194,7 +195,7 @@ export const BillDetailFilter: React.FC<Props> = ({
             </Form.Item>
             <Form.Item<TdataBillPackDetailCreate>
               name={"proName"}
-              label="ชื่อสินค้า"
+              label={tr("ชื่อสินค้า")}
               className=" m-2"
             >
               <Input className=" border-none" readOnly />
@@ -203,7 +204,7 @@ export const BillDetailFilter: React.FC<Props> = ({
           <Col span={24} md={20}>
             <Form.Item<TdataBillPackDetailCreate>
               name={"proId"}
-              label="รหัสสินค้า"
+              label={tr("รหัสสินค้า")}
               className=" m-2"
             >
               <Input className=" border-none" readOnly />
@@ -212,10 +213,10 @@ export const BillDetailFilter: React.FC<Props> = ({
           <Col span={24} md={20}>
             <Form.Item<TdataBillPackDetailCreate>
               name={"proNum"}
-              label="จำนวน"
+              label={tr("จำนวน")}
               className=" m-2"
               rules={[
-                { required: true, message: "กรุณากรอกข้อมูล" },
+                { required: true, message: tr("กรุณากรอกข้อมูล") },
                 {
                   validator: async (rule, value, callback) => {
                     const validationFailReason = await onValidateProNum(value);
@@ -232,10 +233,10 @@ export const BillDetailFilter: React.FC<Props> = ({
           <Col span={24} md={20}>
             <Form.Item<TdataBillPackDetailCreate>
               name={"proUnit"}
-              label="หน่วย"
+              label={tr("หน่วย")}
               className=" m-2"
               rules={[
-                { required: true, message: "กรุณากรอกข้อมูล" },
+                { required: true, message: tr("กรุณากรอกข้อมูล") },
                 {
                   validator: async (rule, value, callback) => {
                     const validationFailReason = await onValidateProUnit(value);
@@ -267,7 +268,7 @@ export const BillDetailFilter: React.FC<Props> = ({
           <Col span={24} md={20}>
             <Form.Item<TdataBillPackDetailCreate>
               name={"proPrice"}
-              label="ราคาต่อหน่วย"
+              label={tr("ราคาต่อหน่วย")}
               className=" m-2"
             >
               <InputNumber className=" w-full" readOnly />
@@ -276,7 +277,7 @@ export const BillDetailFilter: React.FC<Props> = ({
           <Col span={24} md={20}>
             <Form.Item<TdataBillPackDetailCreate>
               name={"proPriceTotal"}
-              label="ราคารวมต่อสินค้า"
+              label={tr("ราคารวมต่อสินค้า")}
               className=" m-2"
             >
               <InputNumber className=" w-full" readOnly />
@@ -285,7 +286,7 @@ export const BillDetailFilter: React.FC<Props> = ({
           <div className=" flex justify-end">
             <Form.Item>
               <Button type="primary" htmlType="submit">
-                Submit
+                {tr("ยืนยัน")}
               </Button>
             </Form.Item>
           </div>

@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { TdataBill } from "@/app/page/bill/common";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Button, Modal, Space, Tag } from "antd";
@@ -41,9 +42,9 @@ export function checkStatusBill(values: TdataBill, billId: string) {
 
   const showConfirm = () => {
     confirm({
-      title: "มีคนกำลังทำบิลนี้อยู่ — ทำต่อไหม?",
+      title: tr("มีคนกำลังทำบิลนี้อยู่ — ทำต่อไหม?"),
       icon: <ExclamationCircleFilled />,
-      content: "ถ้าเข้าไปทำต่อ จะทำงานในบิลเดียวกันซ้อนกับคนนั้น",
+      content: tr("ถ้าเข้าไปทำต่อ จะทำงานในบิลเดียวกันซ้อนกับคนนั้น"),
       onOk: async () => {
         const resBill = await billServices.findBillById(billId);
         await billServices.createBillLog({
@@ -79,25 +80,19 @@ export function checkStatusBill(values: TdataBill, billId: string) {
           type="primary"
           onClick={onClickBill}
           // href={`bill/${billId}/bill`}
-        >
-          เบิกบิล
-        </Button>
+        >{tr("เบิกบิล")}</Button>
         <Button
           className={checkstatusColor(billCheckStatus)}
           size="small"
           type="primary"
           // href={`bill/${billId}/inprogress`}
-        >
-          เช็คของ
-        </Button>
+        >{tr("เช็คของ")}</Button>
         <Button
           className={checkstatusColor(billPackingStatus)}
           size="small"
           type="primary"
           // href={`bill/${billId}/pack`}
-        >
-          แพ็กของ
-        </Button>
+        >{tr("แพ็กของ")}</Button>
       </Space>
     </div>
   );
@@ -146,25 +141,19 @@ export function checkStatusBillMobile(values: TdataBill, billId: string) {
           size="small"
           type="primary"
           // onClick={onClickBill}
-        >
-          เบิก
-        </Button>
+        >{tr("เบิก")}</Button>
         <Button
           className={checkstatusColor(billCheckStatus)}
           size="small"
           type="primary"
           href={`bill-mobile/${billId}/inprogress`}
-        >
-          เช็ค
-        </Button>
+        >{tr("เช็ค")}</Button>
         <Button
           className={checkstatusColor(billPackingStatus)}
           size="small"
           type="primary"
           href={`bill-mobile/${billId}/pack`}
-        >
-          แพ็ก
-        </Button>
+        >{tr("แพ็ก")}</Button>
       </Space>
     </div>
   );

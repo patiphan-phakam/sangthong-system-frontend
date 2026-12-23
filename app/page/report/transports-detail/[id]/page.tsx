@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Input,
   Table,
@@ -141,7 +142,7 @@ export default function DriverReportPageById() {
             }
           : undefined,
         consumptionRate: res?.DriverCarRefuel[0]
-          ? `${formatNumberWithCommas(res.consumptionRate)} บาทต่อกิโลเมตร`
+          ? tr("{0} บาทต่อกิโลเมตร", formatNumberWithCommas(res.consumptionRate))
           : "",
         startDate: res.startDate ? formatDateTimeTh(res.startDate) : "",
         endDate: res.startDate ? formatDateTimeTh(res.endDate) : "",
@@ -190,17 +191,17 @@ export default function DriverReportPageById() {
 
   const columns: TableProps<TDriverDetail>["columns"] = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "index",
       key: "index",
       render: (data: string, records: TDriverDetail, index: number) =>
         index + 1,
     },
-    { title: "รหัสร้าน", dataIndex: "cusIdMembersoft", key: "cusIdMembersoft" },
-    { title: "ชื่อร้าน", dataIndex: "storeName", key: "storeName" },
-    { title: "จำนวนลัง", dataIndex: "numberCrates", key: "numberCrates" },
+    { title: tr("รหัสร้าน"), dataIndex: "cusIdMembersoft", key: "cusIdMembersoft" },
+    { title: tr("ชื่อร้าน"), dataIndex: "storeName", key: "storeName" },
+    { title: tr("จำนวนลัง"), dataIndex: "numberCrates", key: "numberCrates" },
     {
-      title: "หมายเหตุ",
+      title: tr("หมายเหตุ"),
       dataIndex: "frameRemark",
       key: "frameRemark",
       render: (value: string) => (
@@ -208,7 +209,7 @@ export default function DriverReportPageById() {
       ),
     },
     {
-      title: "การชำระ",
+      title: tr("การชำระ"),
       dataIndex: "payment",
       key: "id",
       render: (value, record) => {
@@ -217,23 +218,19 @@ export default function DriverReportPageById() {
             {record && record.payment ? (
               <div>
                 {record.payment.cash && (
-                  <div className="text-[#1e8449] font-bold">
-                    เงินสด : {formatNumberWithCommas(record.payment.cash)}
+                  <div className="text-[#1e8449] font-bold">{tr("เงินสด :")}{" "}{formatNumberWithCommas(record.payment.cash)}
                   </div>
                 )}
                 {record.payment.check && (
-                  <div className="text-[#21618c] font-bold">
-                    เช็ค : {formatNumberWithCommas(record.payment.check)}
+                  <div className="text-[#21618c] font-bold">{tr("เช็ค :")}{" "}{formatNumberWithCommas(record.payment.check)}
                   </div>
                 )}
                 {record.payment.transfer && (
-                  <div className="text-[#b9770e] font-bold">
-                    โอน : {formatNumberWithCommas(record.payment.transfer)}
+                  <div className="text-[#b9770e] font-bold">{tr("โอน :")}{" "}{formatNumberWithCommas(record.payment.transfer)}
                   </div>
                 )}
                 {record.payment.credit && (
-                  <div className="text-[#922b21] font-bold">
-                    เครดิต : {formatNumberWithCommas(record.payment.credit)}
+                  <div className="text-[#922b21] font-bold">{tr("เครดิต :")}{" "}{formatNumberWithCommas(record.payment.credit)}
                   </div>
                 )}
               </div>
@@ -245,13 +242,13 @@ export default function DriverReportPageById() {
       },
     },
     {
-      title: "สำเร็จ (เวลา)",
+      title: tr("สำเร็จ (เวลา)"),
       dataIndex: "updatedAt",
       key: "updatedAt",
       render: (date: string) => formatDateTimeTh(date),
     },
-    { title: "ของคืน", dataIndex: "return", key: "return" },
-    { title: "ผู้ขนส่ง", dataIndex: "userName", key: "userName" },
+    { title: tr("ของคืน"), dataIndex: "return", key: "return" },
+    { title: tr("ผู้ขนส่ง"), dataIndex: "userName", key: "userName" },
     {
       title: "timeline",
       dataIndex: "driverDetailId",
@@ -263,9 +260,7 @@ export default function DriverReportPageById() {
               size="small"
               type="primary"
               onClick={() => onClickStore(driverDetailId)}
-            >
-              รายละเอียด
-            </Button>
+            >{tr("รายละเอียด")}</Button>
           </div>
         );
       },
@@ -335,7 +330,7 @@ export default function DriverReportPageById() {
           title={
             <div className="flex items-center gap-2">
               <CarOutlined />
-              <span>ข้อมูลการขนส่ง</span>
+              <span>{tr("ข้อมูลการขนส่ง")}</span>
             </div>
           }
           className="shadow-sm"
@@ -343,32 +338,32 @@ export default function DriverReportPageById() {
           <Form form={form} layout="vertical">
             <Row gutter={[24, 16]}>
               <Col xs={24} sm={12}>
-                <Form.Item<TDataSource> label="สายขนส่ง" name="name">
-                  <Input readOnly placeholder="ชื่อสายขนส่ง" />
+                <Form.Item<TDataSource> label={tr("สายขนส่ง")} name="name">
+                  <Input readOnly placeholder={tr("ชื่อสายขนส่ง")} />
                 </Form.Item>
               </Col>
               <Col xs={24} sm={12}>
-                <Form.Item<TDataSource> label="ผู้ขนส่ง" name="driverUsers">
-                  <Input readOnly placeholder="ชื่อผู้ขนส่ง" />
+                <Form.Item<TDataSource> label={tr("ผู้ขนส่ง")} name="driverUsers">
+                  <Input readOnly placeholder={tr("ชื่อผู้ขนส่ง")} />
                 </Form.Item>
               </Col>
               <Col xs={24} sm={12}>
-                <Form.Item<TDataSource> label="คนเช็คโครง" name="checkUserName">
-                  <Input readOnly placeholder="ชื่อเล่น / ชื่อจริง" />
+                <Form.Item<TDataSource> label={tr("คนเช็คโครง")} name="checkUserName">
+                  <Input readOnly placeholder={tr("ชื่อเล่น / ชื่อจริง")} />
                 </Form.Item>
               </Col>
               <Col xs={24} sm={12}>
-                <Form.Item<TDataSource> label="คนอ่านโครง" name="readUserName">
-                  <Input readOnly placeholder="ชื่อเล่น / ชื่อจริง" />
+                <Form.Item<TDataSource> label={tr("คนอ่านโครง")} name="readUserName">
+                  <Input readOnly placeholder={tr("ชื่อเล่น / ชื่อจริง")} />
                 </Form.Item>
               </Col>
               <Col xs={24} sm={12}>
-                <Form.Item<TDataSource> label="ออกเดินทาง" name="startDate">
+                <Form.Item<TDataSource> label={tr("ออกเดินทาง")} name="startDate">
                   <Input readOnly />
                 </Form.Item>
               </Col>
               <Col xs={24} sm={12}>
-                <Form.Item<TDataSource> label="ถึงที่หมาย" name="endDate">
+                <Form.Item<TDataSource> label={tr("ถึงที่หมาย")} name="endDate">
                   <Input readOnly />
                 </Form.Item>
               </Col>
@@ -376,13 +371,13 @@ export default function DriverReportPageById() {
             <Divider orientation="left">
               <div className="flex items-center gap-2">
                 <CarOutlined />
-                <span>ข้อมูลรถ</span>
+                <span>{tr("ข้อมูลรถ")}</span>
               </div>
             </Divider>
             <Row gutter={[16, 16]}>
               <Col xs={24} sm={24} md={8}>
                 <Form.Item<TDataSource>
-                  label="ยี่ห้อรถ"
+                  label={tr("ยี่ห้อรถ")}
                   name={["carDetail", "carBrand"]}
                 >
                   <Input readOnly />
@@ -390,7 +385,7 @@ export default function DriverReportPageById() {
               </Col>
               <Col xs={24} sm={24} md={8}>
                 <Form.Item<TDataSource>
-                  label="รุ่น"
+                  label={tr("รุ่น")}
                   name={["carDetail", "carModel"]}
                 >
                   <Input readOnly />
@@ -398,7 +393,7 @@ export default function DriverReportPageById() {
               </Col>
               <Col xs={24} sm={24} md={8}>
                 <Form.Item<TDataSource>
-                  label="ป้ายทะเบียน"
+                  label={tr("ป้ายทะเบียน")}
                   name={["carDetail", "carRegistration"]}
                 >
                   <Input readOnly />
@@ -408,13 +403,13 @@ export default function DriverReportPageById() {
             <Divider orientation="left">
               <div className="flex items-center gap-2">
                 <DashboardOutlined />
-                <span>ระยะทาง</span>
+                <span>{tr("ระยะทาง")}</span>
               </div>
             </Divider>
             <Row gutter={[16, 16]}>
               <Col xs={24} sm={24} md={8}>
                 <Form.Item<TDataSource>
-                  label="เลขไมล์ออก"
+                  label={tr("เลขไมล์ออก")}
                   name={["lastMilesStart", "number"]}
                 >
                   <Input readOnly />
@@ -422,7 +417,7 @@ export default function DriverReportPageById() {
               </Col>
               <Col xs={24} sm={24} md={8}>
                 <Form.Item<TDataSource>
-                  label="เวลาบันทึก"
+                  label={tr("เวลาบันทึก")}
                   name={["lastMilesStart", "updatedAt"]}
                 >
                   <Input readOnly />
@@ -430,7 +425,7 @@ export default function DriverReportPageById() {
               </Col>
               <Col xs={24} sm={24} md={8}>
                 <Form.Item<TDataSource>
-                  label="ผู้กรอก"
+                  label={tr("ผู้กรอก")}
                   name={["lastMilesStart", "name"]}
                 >
                   <Input readOnly />
@@ -439,7 +434,7 @@ export default function DriverReportPageById() {
 
               <Col xs={24} sm={24} md={8}>
                 <Form.Item<TDataSource>
-                  label="เลขไมล์กลับ"
+                  label={tr("เลขไมล์กลับ")}
                   name={["lastMilesEnd", "number"]}
                 >
                   <Input readOnly />
@@ -447,7 +442,7 @@ export default function DriverReportPageById() {
               </Col>
               <Col xs={24} sm={24} md={8}>
                 <Form.Item<TDataSource>
-                  label="เวลาบันทึก"
+                  label={tr("เวลาบันทึก")}
                   name={["lastMilesEnd", "updatedAt"]}
                 >
                   <Input readOnly />
@@ -455,7 +450,7 @@ export default function DriverReportPageById() {
               </Col>
               <Col xs={24} sm={24} md={8}>
                 <Form.Item<TDataSource>
-                  label="ผู้กรอก"
+                  label={tr("ผู้กรอก")}
                   name={["lastMilesEnd", "name"]}
                 >
                   <Input readOnly />
@@ -465,13 +460,13 @@ export default function DriverReportPageById() {
             <Divider orientation="left">
               <div className="flex items-center gap-2">
                 <DollarOutlined />
-                <span>การเติมน้ำมัน</span>
+                <span>{tr("การเติมน้ำมัน")}</span>
               </div>
             </Divider>
             <Row gutter={[16, 16]}>
               <Col xs={24} sm={24} md={8}>
                 <Form.Item
-                  label="ยอดเติม (บาท)"
+                  label={tr("ยอดเติม (บาท)")}
                   name={["DriverCarRefuel", "price"]}
                 >
                   <Input readOnly />
@@ -479,7 +474,7 @@ export default function DriverReportPageById() {
               </Col>
               <Col xs={24} sm={24} md={8}>
                 <Form.Item
-                  label="วันที่เวลากรอก"
+                  label={tr("วันที่เวลากรอก")}
                   name={["DriverCarRefuel", "createdAt"]}
                 >
                   <Input readOnly />
@@ -487,7 +482,7 @@ export default function DriverReportPageById() {
               </Col>
               <Col xs={24} sm={24} md={8}>
                 <Form.Item
-                  label="ผู้กรอก"
+                  label={tr("ผู้กรอก")}
                   name={["DriverCarRefuel", "updatedName"]}
                 >
                   <Input readOnly />
@@ -495,7 +490,7 @@ export default function DriverReportPageById() {
               </Col>
               <Col xs={24} sm={24} md={8}>
                 <Form.Item
-                  label="รูปใบเสร็จ"
+                  label={tr("รูปใบเสร็จ")}
                   name={["DriverCarRefuel", "image"]}
                 >
                   {data?.DriverCarRefuel?.[0]?.image && (
@@ -510,20 +505,20 @@ export default function DriverReportPageById() {
             <Divider orientation="left">
               <div className="flex items-center gap-2">
                 <EnvironmentOutlined />
-                <span>สรุปผล</span>
+                <span>{tr("สรุปผล")}</span>
               </div>
             </Divider>
             <Row gutter={[16, 16]}>
               <Col xs={24} sm={12}>
                 <Form.Item<TDataSource>
-                  label="รวมระยะทาง (กม.)"
+                  label={tr("รวมระยะทาง (กม.)")}
                   name="distance"
                 >
                   <Input readOnly />
                 </Form.Item>
               </Col>
               <Col xs={24} sm={12}>
-                <Form.Item label="อัตราการสิ้นเปลือง" name="consumptionRate">
+                <Form.Item label={tr("อัตราการสิ้นเปลือง")} name="consumptionRate">
                   <Input readOnly />
                 </Form.Item>
               </Col>
@@ -531,23 +526,15 @@ export default function DriverReportPageById() {
             <Divider orientation="left">
               <div className="flex items-center gap-2">
                 <ShoppingCartOutlined />
-                <span>จำนวนเงินที่ชำระ</span>
+                <span>{tr("จำนวนเงินที่ชำระ")}</span>
               </div>
             </Divider>
             <Row gutter={[16, 16]}>
               <Col xs={24} sm={12}>
-                <div className="text-[#1e8449] font-bold">
-                  เงินสด : {formatNumberWithCommas(totalPayments.cash)} บาท
-                </div>
-                <div className="text-[#21618c] font-bold">
-                  เช็ค : {formatNumberWithCommas(totalPayments.check)} บาท
-                </div>
-                <div className="text-[#b9770e] font-bold">
-                  โอน : {formatNumberWithCommas(totalPayments.transfer)} บาท
-                </div>
-                <div className="text-[#922b21] font-bold">
-                  เครดิต : {formatNumberWithCommas(totalPayments.credit)} บาท
-                </div>
+                <div className="text-[#1e8449] font-bold">{tr("เงินสด :")}{" "}{formatNumberWithCommas(totalPayments.cash)}{" "}{tr("บาท")}</div>
+                <div className="text-[#21618c] font-bold">{tr("เช็ค :")}{" "}{formatNumberWithCommas(totalPayments.check)}{" "}{tr("บาท")}</div>
+                <div className="text-[#b9770e] font-bold">{tr("โอน :")}{" "}{formatNumberWithCommas(totalPayments.transfer)}{" "}{tr("บาท")}</div>
+                <div className="text-[#922b21] font-bold">{tr("เครดิต :")}{" "}{formatNumberWithCommas(totalPayments.credit)}{" "}{tr("บาท")}</div>
               </Col>
             </Row>
           </Form>
@@ -559,7 +546,7 @@ export default function DriverReportPageById() {
             title={
               <div className="flex items-center gap-2">
                 <FileImageOutlined />
-                <span>กิจกรรม</span>
+                <span>{tr("กิจกรรม")}</span>
               </div>
             }
             className="shadow-sm"
@@ -569,20 +556,20 @@ export default function DriverReportPageById() {
                 <div key={item.id}>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <Form.Item
-                      label="วันที่"
+                      label={tr("วันที่")}
                       name="driverCarImageCreatedAt"
                       initialValue={formatDateTimeTh(item.createdAt)}
                     >
                       <Input readOnly />
                     </Form.Item>
                     <Form.Item
-                      label="ข้อความ"
+                      label={tr("ข้อความ")}
                       name="driverCarImageMessage"
                       initialValue={item.remark}
                     >
                       <Input readOnly />
                     </Form.Item>
-                    <Form.Item label="รูปภาพ" name="driverCarImageImage">
+                    <Form.Item label={tr("รูปภาพ")} name="driverCarImageImage">
                       <Image
                         style={{ width: 100 }}
                         src={
@@ -604,7 +591,7 @@ export default function DriverReportPageById() {
           title={
             <div className="flex items-center gap-2">
               <ShopOutlined />
-              <span>รายการร้าน</span>
+              <span>{tr("รายการร้าน")}</span>
               <Badge
                 count={data?.driverDetail?.length || 0}
                 style={{ backgroundColor: "#52c41a" }}

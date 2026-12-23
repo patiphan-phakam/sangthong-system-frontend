@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   TdataTransport,
   TransportationRouteListCheck,
@@ -25,7 +26,7 @@ const TranspotsTables: React.FC<props> = ({
 }): React.ReactElement => {
   const columns: ColumnsType<any> = [
     {
-      title: "ดำเนินการ",
+      title: tr("ดำเนินการ"),
       dataIndex: "trid",
       key: "trid",
       align: "center",
@@ -35,13 +36,11 @@ const TranspotsTables: React.FC<props> = ({
         record: TransportationRouteListCheck,
         index: number
       ) => (
-        <Button type="link" onClick={() => onChooseTranspot(record)}>
-          เลือก
-        </Button>
+        <Button type="link" onClick={() => onChooseTranspot(record)}>{tr("เลือก")}</Button>
       ),
     },
     {
-      title: "เช็ครายการ",
+      title: tr("เช็ครายการ"),
       dataIndex: "trid",
       key: "trid",
       align: "center",
@@ -51,9 +50,7 @@ const TranspotsTables: React.FC<props> = ({
         record: TransportationRouteListCheck,
         index: number
       ) => (
-        <Button type="link" onClick={() => onShowList(trid)}>
-          แสดง
-        </Button>
+        <Button type="link" onClick={() => onShowList(trid)}>{tr("แสดง")}</Button>
       ),
     },
     // {
@@ -71,26 +68,26 @@ const TranspotsTables: React.FC<props> = ({
     //       : "",
     // },
     {
-      title: "วันที่สร้าง",
+      title: tr("วันที่สร้าง"),
       dataIndex: "createAt",
       key: "createAt",
       width: 100,
       render: (date: string) => formatDateTimeTh(date),
     },
     {
-      title: "สายขนส่ง",
+      title: tr("สายขนส่ง"),
       dataIndex: "detailnames",
       key: "detailnames",
       width: 100,
     },
     {
-      title: "รถ",
+      title: tr("รถ"),
       dataIndex: "carName",
       key: "carName",
       width: 100,
     },
     {
-      title: "ราคารวม",
+      title: tr("ราคารวม"),
       dataIndex: "totalPrice",
       key: "totalPrice",
       width: 100,

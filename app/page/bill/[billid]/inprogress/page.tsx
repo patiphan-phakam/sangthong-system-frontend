@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Card,
@@ -125,11 +126,11 @@ export default function PageDetail() {
 
   const confirm = () => {
     modal.confirm({
-      title: "เริ่มเช็คของ",
+      title: tr("เริ่มเช็คของ"),
       icon: <ExclamationCircleOutlined />,
-      content: "เริ่มเช็คของ",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
+      content: tr("เริ่มเช็คของ"),
+      okText: tr("ยืนยัน"),
+      cancelText: tr("ยกเลิก"),
       onOk: async () => {
         await billServices.createBillLog({
           billId: params.billid,
@@ -154,11 +155,11 @@ export default function PageDetail() {
 
   const stopBillCheck = async () => {
     modal.confirm({
-      title: "ยินยัน",
+      title: tr("ยืนยัน"),
       icon: <ExclamationCircleOutlined />,
-      content: "ยินยันการหยุด",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
+      content: tr("ยืนยันการหยุด"),
+      okText: tr("ยืนยัน"),
+      cancelText: tr("ยกเลิก"),
       onOk: async () => {
         await billServices.createBillLog({
           billId: params.billid,
@@ -174,7 +175,7 @@ export default function PageDetail() {
           status: "PAUSE",
           completeAt: new Date(),
         });
-        message.success("ดำเนินการเช็คของสำเร็จ");
+        message.success(tr("ดำเนินการเช็คของสำเร็จ"));
         setManagementData({
           ...managementData,
           loading: true,
@@ -185,11 +186,11 @@ export default function PageDetail() {
 
   const resetBillCheck = async () => {
     modal.confirm({
-      title: "ยินยัน",
+      title: tr("ยืนยัน"),
       icon: <ExclamationCircleOutlined />,
-      content: "ยินยันการรีเซ็ต",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
+      content: tr("ยืนยันการรีเซ็ต"),
+      okText: tr("ยืนยัน"),
+      cancelText: tr("ยกเลิก"),
       onOk: async () => {
         await billServices.createBillLog({
           billId: params.billid,
@@ -205,7 +206,7 @@ export default function PageDetail() {
           status: "NEW",
         });
         await billCheckServices.resetBillCheckDetail(params.billid);
-        message.success("ดำเนินการเช็คของสำเร็จ");
+        message.success(tr("ดำเนินการเช็คของสำเร็จ"));
         setManagementData({
           ...managementData,
           loading: true,
@@ -222,11 +223,11 @@ export default function PageDetail() {
       return message.error(validationFailReason);
     }
     modal.confirm({
-      title: "ยินยัน",
+      title: tr("ยืนยัน"),
       icon: <ExclamationCircleOutlined />,
-      content: "ยินยันการเบิกเช็คของ",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
+      content: tr("ยืนยันการเบิกเช็คของ"),
+      okText: tr("ยืนยัน"),
+      cancelText: tr("ยกเลิก"),
       onOk: async () => {
         await billServices.createBillLog({
           billId: params.billid,
@@ -242,7 +243,7 @@ export default function PageDetail() {
           status: "COMPLETE",
           completeAt: new Date(),
         });
-        message.success("ดำเนินการเช็คของสำเร็จ");
+        message.success(tr("ดำเนินการเช็คของสำเร็จ"));
         setManagementData({
           ...managementData,
           loading: true,
@@ -269,17 +270,17 @@ export default function PageDetail() {
 
   function handdleDeleteImage(bciId: string): void {
     Modal.confirm({
-      title: "แน่ใจแล้วใช่ไหม ?",
+      title: tr("แน่ใจแล้วใช่ไหม ?"),
       icon: <ExclamationCircleFilled />,
-      content: "ยืนยันการลบ",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
+      content: tr("ยืนยันการลบ"),
+      okText: tr("ยืนยัน"),
+      cancelText: tr("ยกเลิก"),
       async onOk() {
         const resDel = await billCheckServices.deleteBillCheckImageByBciId(
           bciId
         );
         if (resDel) {
-          message.success("สำเร็จ");
+          message.success(tr("สำเร็จ"));
           setManagementData({
             ...managementData,
             loading: true,
@@ -295,9 +296,7 @@ export default function PageDetail() {
       <Card
         title={
           <div className=" md:flex md:justify-between space-y-4 ">
-            <div className=" text-1xl flex  items-center  mt-2">
-              รายละเอียดเช็คของ
-            </div>
+            <div className=" text-1xl flex  items-center  mt-2">{tr("รายละเอียดเช็คของ")}</div>
             <div>
               {managementData.dataBillCheck && (
                 <Space>
@@ -311,9 +310,7 @@ export default function PageDetail() {
                         ? false
                         : true
                     }
-                  >
-                    เริ่มเช็คของ
-                  </Button>
+                  >{tr("เริ่มเช็คของ")}</Button>
                   <Button
                     type="primary"
                     disabled={
@@ -322,9 +319,7 @@ export default function PageDetail() {
                         : true
                     }
                     onClick={stopBillCheck}
-                  >
-                    หยุด
-                  </Button>
+                  >{tr("หยุด")}</Button>
                   <Button
                     type="primary"
                     disabled={
@@ -334,9 +329,7 @@ export default function PageDetail() {
                         : true
                     }
                     onClick={resetBillCheck}
-                  >
-                    รีเซ็ต
-                  </Button>
+                  >{tr("รีเซ็ต")}</Button>
                   <Button
                     type="primary"
                     onClick={submitBillCheck}
@@ -345,9 +338,7 @@ export default function PageDetail() {
                         ? false
                         : true
                     }
-                  >
-                    บันทึก
-                  </Button>
+                  >{tr("บันทึก")}</Button>
                 </Space>
               )}
             </div>
@@ -356,14 +347,14 @@ export default function PageDetail() {
         styles={{ body: { paddingTop: "0px" } }}
       >
         <div className=" flex justify-center">
-          <Title level={4}>เบิกเช็คของ</Title>
+          <Title level={4}>{tr("เบิกเช็คของ")}</Title>
         </div>
         <Form size="small" labelCol={{ span: 6 }} wrapperCol={{ span: 18 }}>
           <Row gutter={[2, 0]}>
             <Col xs={24} sm={24} md={8} lg={8}>
               <Form.Item
                 label={
-                  <div className="font-bold text-base">{`รหัสลูกค้า`}</div>
+                  <div className="font-bold text-base">{tr("รหัสลูกค้า")}</div>
                 }
               >
                 <Typography className="text-base">{`${
@@ -376,7 +367,7 @@ export default function PageDetail() {
 
             <Col xs={24} sm={24} md={8} lg={8}>
               <Form.Item
-                label={<div className="font-bold text-base">{`ชื่อร้าน`}</div>}
+                label={<div className="font-bold text-base">{tr("ชื่อร้าน")}</div>}
               >
                 <Typography className="text-base">{`${managementData.dataBill?.cusName}`}</Typography>
               </Form.Item>
@@ -385,7 +376,7 @@ export default function PageDetail() {
             <Col xs={24} sm={24} md={8} lg={8}>
               <Form.Item
                 label={
-                  <div className="font-bold text-base">{`เลขที่เช็คของ`}</div>
+                  <div className="font-bold text-base">{tr("เลขที่เช็คของ")}</div>
                 }
               >
                 <Typography className="text-base">{`${managementData.dataBill?.billId}`}</Typography>
@@ -394,7 +385,7 @@ export default function PageDetail() {
 
             <Col xs={24} sm={24} md={8} lg={8}>
               <Form.Item
-                label={<div className="font-bold text-base">{`วันที่`}</div>}
+                label={<div className="font-bold text-base">{tr("วันที่")}</div>}
               >
                 <Typography className="text-base">{`${formatDateTimeTh(
                   managementData?.dataBill?.createdAt
@@ -403,7 +394,7 @@ export default function PageDetail() {
             </Col>
             <Col xs={24} sm={24} md={8} lg={8}>
               <Form.Item
-                label={<div className="font-bold text-base">{`หมายเหตุ`}</div>}
+                label={<div className="font-bold text-base">{tr("หมายเหตุ")}</div>}
               >
                 <Typography className="text-base">{`${managementData.dataBill?.remark}`}</Typography>
               </Form.Item>
@@ -418,14 +409,14 @@ export default function PageDetail() {
           setManagementData={setManagementData}
         />
       </Card>
-      <Card title="ข้อมูล">
+      <Card title={tr("ข้อมูล")}>
         <BillDetailTable
           managementData={managementData}
           onChangePagination={onChangePagination}
         />
       </Card>
 
-      <Card title="รูปภาพการเช็คของ">
+      <Card title={tr("รูปภาพการเช็คของ")}>
         <BillDetailImageForm
           handleSaveImage={handleSaveImage}
           images={managementData.dataBillCheckImage}

@@ -92,11 +92,11 @@ export default function ArOpeningPage() {
             </ul>
           }
         />
-        <Space wrap align="center">
+        <Space wrap align="center" style={{ display: "flex" }}>
           <Upload accept=".csv,text/csv" showUploadList={false} beforeUpload={load} disabled={busy}><Button icon={<UploadOutlined />} disabled={busy}>{file ? tr("เปลี่ยนไฟล์") : tr("เลือกไฟล์ ar-open.csv")}</Button></Upload>
           {file && <Typography.Text>{file} · {tr("{0} แถว", rows.length.toLocaleString())}</Typography.Text>}
         </Space>
-        <Space wrap align="center" style={{ marginTop: 12 }}>
+        <Space wrap align="center" style={{ display: "flex", marginTop: 12 }}>
           <Typography.Text>{tr("วันตัดยอด")}</Typography.Text>
           <DatePicker placeholder={tr("ไม่บังคับ — เก็บไว้ในประวัติ")} value={cutoff} onChange={setCutoff} format="DD/MM/YYYY" style={{ width: 200 }} />
           <Button type={step === 1 ? "primary" : "default"} disabled={!rows.length} loading={busy && !result?.apply} onClick={() => send(false)}>{result && !result.apply ? tr("ตรวจอีกครั้ง") : tr("ดูผลก่อน")}</Button>

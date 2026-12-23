@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Col,
@@ -81,7 +82,7 @@ export const BillDetailProduct: React.FC<Props> = ({
   }
   const columns: TableProps<TproductData>["columns"] = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       render: (id, record, index: number) => index + 1,
@@ -89,14 +90,14 @@ export const BillDetailProduct: React.FC<Props> = ({
     },
 
     {
-      title: "รหัสสินค้า",
+      title: tr("รหัสสินค้า"),
       dataIndex: "proId",
       key: "proId",
       width: 20,
     },
 
     {
-      title: "ชื่อสินค้า",
+      title: tr("ชื่อสินค้า"),
       dataIndex: "nameThai",
       key: "nameThai",
       width: 50,
@@ -115,13 +116,11 @@ export const BillDetailProduct: React.FC<Props> = ({
           type="primary"
           onClick={showProductModal}
           disabled={customerPriceKey ? false : true}
-        >
-          เพิ่มสินค้า
-        </Button>
+        >{tr("เพิ่มสินค้า")}</Button>
       </div>
       <Modal
         width={1200}
-        title="ข้อมูลสินค้า"
+        title={tr("ข้อมูลสินค้า")}
         open={modalConfrim}
         // onOk={handleOk}
         onCancel={cancelProductModal}
@@ -135,7 +134,7 @@ export const BillDetailProduct: React.FC<Props> = ({
           <div className=" grid md:grid-cols-4 gap-4">
             <div>
               <Form.Item<TproductFilter>
-                label={`รหัสสินค้า`}
+                label={tr("รหัสสินค้า")}
                 name={`proId`}
                 className="m-0"
               >
@@ -144,7 +143,7 @@ export const BillDetailProduct: React.FC<Props> = ({
             </div>
             <div>
               <Form.Item<TproductFilter>
-                label={`ชื่อสินค้า`}
+                label={tr("ชื่อสินค้า")}
                 name={`nameThai`}
                 className="m-0"
               >
@@ -157,7 +156,7 @@ export const BillDetailProduct: React.FC<Props> = ({
             <Form.Item className="m-0 pt-1">
               <Space>
                 <Button type="primary" htmlType="submit">
-                  Search
+                  {tr("ค้นหา")}
                 </Button>
               </Space>
             </Form.Item>

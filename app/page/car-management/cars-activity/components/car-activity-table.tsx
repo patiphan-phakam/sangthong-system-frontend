@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Avatar,
   Button,
@@ -32,7 +33,7 @@ export const CarActivityTable: React.FC<prop> = ({
 }): React.ReactElement => {
   const columns: TableColumnsType<ITypeCarActivity> = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       fixed: "left",
@@ -47,28 +48,28 @@ export const CarActivityTable: React.FC<prop> = ({
       },
     },
     {
-      title: "ชื่อการจัดการ",
+      title: tr("ชื่อการจัดการ"),
       dataIndex: "name",
       key: "carName",
       fixed: "left",
     },
 
     {
-      title: "รอบที่เลือก",
+      title: tr("รอบที่เลือก"),
       dataIndex: "wayOfCalculator",
       key: "wayOfCalculator",
-      render: (e: string) => (e === "day" ? "เดือน" : "เลขไมล์"),
+      render: (e: string) => (e === "day" ? tr("เดือน") : tr("เลขไมล์")),
     },
     {
-      title: "เลขไมล์ / เดือน",
+      title: tr("เลขไมล์ / เดือน"),
       dataIndex: "numbersOrDays",
       key: "numbersOrDays",
       render: (e: number, event: ITypeCarActivity) =>
-        event.wayOfCalculator === "day" ? `${e} เดือน` : formatNumber(e),
+        event.wayOfCalculator === "day" ? tr("{0} เดือน", e) : formatNumber(e),
     },
 
     {
-      title: "การจัดการ",
+      title: tr("การจัดการ"),
       dataIndex: "id",
       width: "10%",
       key: "id",
@@ -81,7 +82,7 @@ export const CarActivityTable: React.FC<prop> = ({
             size="small"
             type="primary"
           >
-            {`แก้ไข`}
+            {tr("แก้ไข")}
           </Button>
           <Button
             onClick={() => onShowDeleteModal(row.acId)}
@@ -89,7 +90,7 @@ export const CarActivityTable: React.FC<prop> = ({
             danger
             type="primary"
           >
-            {`ลบ`}
+            {tr("ลบ")}
           </Button>
         </div>
       ),

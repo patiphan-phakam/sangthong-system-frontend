@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Card,
@@ -73,14 +74,14 @@ export const FrameBillTable: React.FC<Props> = ({
     fileList: newFileList,
   }) => {
     if (newFileList.length > 6) {
-      message.error("อัพโหลดรูปได้ไม่เกิน 6 รูป");
+      message.error(tr("อัพโหลดรูปได้ไม่เกิน 6 รูป"));
     } else {
       handleSetImageCars(newFileList);
     }
   };
   const columns: TableProps<TFrameDetail>["columns"] = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       render: (id: number, row: TFrameDetail, index: number) => {
@@ -99,23 +100,23 @@ export const FrameBillTable: React.FC<Props> = ({
       },
     },
     {
-      title: "เลขที่บิล",
+      title: tr("เลขที่บิล"),
       dataIndex: "billId",
       key: "billId",
       align: "center",
     },
     {
-      title: "รหัสร้าน",
+      title: tr("รหัสร้าน"),
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
     },
     {
-      title: "ชื่อร้าน",
+      title: tr("ชื่อร้าน"),
       dataIndex: "storeName",
       key: "storeName",
     },
     {
-      title: "จำนวนลัง",
+      title: tr("จำนวนลัง"),
       dataIndex: "numberCrates",
       key: "numberCrates",
       render: (_, record: any, index) => {
@@ -135,14 +136,14 @@ export const FrameBillTable: React.FC<Props> = ({
       },
     },
     {
-      title: "หมายเหตุ",
+      title: tr("หมายเหตุ"),
       dataIndex: "remark",
       key: "remark",
       render: (_, record, index) => (
         <Form.Item name={["items", index, "remark"]}>
           <TextArea
             rows={1}
-            placeholder="หมายเหตุ"
+            placeholder={tr("หมายเหตุ")}
             className="w-full "
             size="small"
           />
@@ -150,7 +151,7 @@ export const FrameBillTable: React.FC<Props> = ({
       ),
     },
     {
-      title: "ประเภทการจัดส่ง",
+      title: tr("ประเภทการจัดส่ง"),
       dataIndex: "deliveryStatus",
       key: "deliveryStatus",
     },
@@ -170,9 +171,7 @@ export const FrameBillTable: React.FC<Props> = ({
         };
 
         return (
-          <Button onClick={handleRowSubmit} type="primary">
-            ยืนยัน
-          </Button>
+          <Button onClick={handleRowSubmit} type="primary">{tr("ยืนยัน")}</Button>
         );
       },
     },

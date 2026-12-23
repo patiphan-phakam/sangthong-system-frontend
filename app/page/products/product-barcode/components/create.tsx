@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Form, FormInstance, Input, Modal, Space } from "antd";
 import React from "react";
 import {
@@ -32,28 +33,26 @@ export const ProductBarcodeCreate: React.FC<Props> = ({
         onFinish={(e) => onFinish(e, managementData.titleModal)}
       >
         <Form.Item
-          label="รหัสสินค้า :"
+          label={tr("รหัสสินค้า :")}
           name={"proId"}
           className=" m-1"
-          rules={[{ required: true, message: "โปรดระบุ" }]}
+          rules={[{ required: true, message: tr("โปรดระบุ") }]}
         >
           <Input />
         </Form.Item>
         <Form.Item
-          label="บาร์โค้ด :"
+          label={tr("บาร์โค้ด :")}
           name={"barcode"}
           className=" m-1"
-          rules={[{ required: true, message: "โปรดระบุ" }]}
+          rules={[{ required: true, message: tr("โปรดระบุ") }]}
         >
           <Input />
         </Form.Item>
         <div className=" flex justify-end">
           <Form.Item className=" m-1">
             <Space>
-              <Button type="primary" htmlType="submit">
-                ยืนยัน
-              </Button>
-              <Button onClick={onCancelModal}>ยกเลิก</Button>
+              <Button type="primary" htmlType="submit">{tr("ยืนยัน")}</Button>
+              <Button onClick={onCancelModal}>{tr("ยกเลิก")}</Button>
             </Space>
           </Form.Item>
         </div>

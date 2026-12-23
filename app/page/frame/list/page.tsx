@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import { Card, message, TablePaginationConfig } from "antd";
 import React, { useEffect, useState } from "react";
 import { FrameDescriptionFilter } from "./components/frame-desciption-filters";
@@ -101,7 +102,7 @@ const TableDetailFrame: React.FC = (): React.ReactElement => {
       const start = event.startDate;
       const end = event.endDate;
       if (start > end) {
-        return message.warning("กรุณาเลือกวันที่เริ่ม น้อยกว่า วันที่สิ้นสุด");
+        return message.warning(tr("กรุณาเลือกวันที่เริ่ม น้อยกว่า วันที่สิ้นสุด"));
       }
       params = {
         ...params,
@@ -131,12 +132,12 @@ const TableDetailFrame: React.FC = (): React.ReactElement => {
   const onDeleteFrame = async (frameId: string) => {
     try {
       await frameservices.deleteFrame(frameId);
-      message.success("ลบข้อมูลสำเร็จ");
+      message.success(tr("ลบข้อมูลสำเร็จ"));
       setSelectedFrames(selectedFrames.filter((frame: any) => frame.frameId !== frameId));
       setManagementData({ ...managementData, loading: true });
     } catch (err: any) {
       console.log(err);
-      message.error(err?.response?.data?.message ?? "ลบข้อมูลไม่สำเร็จ");
+      message.error(err?.response?.data?.message ?? tr("ลบข้อมูลไม่สำเร็จ"));
     }
   };
 
@@ -154,7 +155,7 @@ const TableDetailFrame: React.FC = (): React.ReactElement => {
         <Card
           title={
             <div className="flex justify-between pb-2">
-              <div className=" font-bold text-2xl">รายละเอียดขึ้นโครง</div>
+              <div className=" font-bold text-2xl">{tr("รายละเอียดขึ้นโครง")}</div>
             </div>
           }
           styles={{ body: { padding: 15 } }}

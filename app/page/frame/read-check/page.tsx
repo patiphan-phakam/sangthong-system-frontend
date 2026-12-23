@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Card,
@@ -145,7 +146,7 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
     if (
       imageFiles.find((imageFile: UploadFile) => imageFile.name === file.name)
     ) {
-      messageApi.warning(`ชื่อไฟล์ ${file.name} ซ้ำ`);
+      messageApi.warning(tr("ชื่อไฟล์ {0} ซ้ำ", file.name));
       return false;
     }
     return false;
@@ -194,7 +195,7 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
 
   const updateStatusTransport = async () => {
     if (!carMiles || imageFiles.length === 0) {
-      messageApi.error(`กรุณากรอกเลขไมล์ หรือ อัปโหลดรูปด้วยครับ`);
+      messageApi.error(tr("กรุณากรอกเลขไมล์ หรือ อัปโหลดรูปด้วยครับ"));
       return false;
     }
     const data = {
@@ -234,7 +235,7 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
       <Card
         title={
           <div className="flex justify-between pb-2">
-            <div className=" font-bold text-2xl">รายละเอียดอ่านโครง</div>
+            <div className=" font-bold text-2xl">{tr("รายละเอียดอ่านโครง")}</div>
           </div>
         }
         styles={{ body: { padding: 15 } }}
@@ -269,9 +270,7 @@ const ReadCheckPage: React.FC = (): React.ReactElement => {
             }
             type="primary"
             onClick={updateStatusTransport}
-          >
-            ยืนยัน
-          </Button>
+          >{tr("ยืนยัน")}</Button>
         </div>
       </Card>
     </div>

@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Form, FormInstance, Input, Modal, Space } from "antd";
 import React from "react";
 import { ITCustomerSearchForm } from "../common";
@@ -22,7 +23,7 @@ export const CustomerFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
         </div>
         <div>
           <Form.Item<ITCustomerSearchForm>
-            label={`ชื่อ`}
+            label={tr("ชื่อ")}
             name={`name`}
             className="m-0"
           >
@@ -31,7 +32,7 @@ export const CustomerFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
         </div>
         <div>
           <Form.Item<ITCustomerSearchForm>
-            label={`ร้านค้า`}
+            label={tr("ร้านค้า")}
             name={`storeName`}
             className="m-0"
           >
@@ -40,7 +41,7 @@ export const CustomerFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
         </div>
         <div>
           <Form.Item<ITCustomerSearchForm>
-            label={`ประเภทลูกค้า`}
+            label={tr("ประเภทลูกค้า")}
             name={`cusTypeNo`}
             className="m-0"
           >
@@ -49,7 +50,7 @@ export const CustomerFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
         </div>
         <div>
           <Form.Item<ITCustomerSearchForm>
-            label={`รหัสราคา`}
+            label={tr("รหัสราคา")}
             name={`cusPriceNo`}
             className="m-0"
           >
@@ -58,7 +59,7 @@ export const CustomerFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
         </div>
         <div>
           <Form.Item<ITCustomerSearchForm>
-            label={`อีเมล`}
+            label={tr("อีเมล")}
             name={`email`}
             className="m-0"
           >
@@ -67,7 +68,7 @@ export const CustomerFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
         </div>
         <div>
           <Form.Item<ITCustomerSearchForm>
-            label={`ที่อยู่`}
+            label={tr("ที่อยู่")}
             name={`address`}
             className="m-0"
           >
@@ -78,9 +79,7 @@ export const CustomerFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
       <div className=" flex justify-end">
         <Form.Item className="m-0 pt-1">
           <Space>
-            <Button type="primary" htmlType="submit">
-              ค้นหา
-            </Button>
+            <Button type="primary" htmlType="submit">{tr("ค้นหา")}</Button>
           </Space>
         </Form.Item>
       </div>

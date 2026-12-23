@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { TDriverDetail } from "@/app/page/driver/common";
 import { formatNumberWithCommas } from "@/utils";
 import {
@@ -50,15 +51,15 @@ const DriverDetailList: React.FC<props> = ({
 
                 <div>
                   {record.status === "COMPLETE" ? (
-                    <Tag color="green">Complete</Tag>
+                    <Tag color="green">{tr("เสร็จแล้ว")}</Tag>
                   ) : (
-                    <Tag>Waiting</Tag>
+                    <Tag>{tr("รอดำเนินการ")}</Tag>
                   )}
                 </div>
               </div>
               <div className=" grid sm:grid-cols-3 md:grid-cols-6  gap-y-3 md:gap-x-10 ">
                 <div>
-                  <div className=" font-bold">Update By</div>
+                  <div className=" font-bold">{tr("แก้ไขโดย")}</div>
                   {record.username || "-"}
                 </div>
                 <Button
@@ -73,9 +74,7 @@ const DriverDetailList: React.FC<props> = ({
                       "check"
                     )
                   }
-                >
-                  รูปเช็ค
-                </Button>
+                >{tr("รูปเช็ค")}</Button>
                 <Button
                   style={{ borderRadius: 0 }}
                   size="small"
@@ -88,9 +87,7 @@ const DriverDetailList: React.FC<props> = ({
                       "pack"
                     )
                   }
-                >
-                  รูปลัง
-                </Button>
+                >{tr("รูปลัง")}</Button>
                 <div></div>
                 <Button
                   style={{ borderRadius: 0 }}
@@ -98,9 +95,7 @@ const DriverDetailList: React.FC<props> = ({
                   type="primary"
                   ghost
                   onClick={() => onActionDriverDetaill(record)}
-                >
-                  รายละเอียด
-                </Button>
+                >{tr("รายละเอียด")}</Button>
                 {/* <Button
                   style={{ borderRadius: 0 }}
                   size="small"
@@ -119,50 +114,42 @@ const DriverDetailList: React.FC<props> = ({
                     onClick={() =>
                       gotoMap(String(record.latitude), String(record.longitude))
                     }
-                  >
-                    แผนที่
-                  </Button>
+                  >{tr("แผนที่")}</Button>
                 ) : (
                   <Button
                     style={{ borderRadius: 0 }}
                     size="small"
                     type="primary"
                     ghost
-                  >
-                    ไม่มีแผนที่
-                  </Button>
+                  >{tr("ไม่มีแผนที่")}</Button>
                 )}
                 <div>
-                  <div className=" font-bold">จำนวนลัง </div>
+                  <div className=" font-bold">{tr("จำนวนลัง")}{" "}</div>
                   {formatNumberWithCommas(Number(record.numberCrates))}
                 </div>
                 <div>
-                  <div className=" font-bold">ราคารวม </div>
+                  <div className=" font-bold">{tr("ราคารวม")}{" "}</div>
                   {formatNumberWithCommas(Number(record.billPrice))}
                 </div>
                 <div>
-                  <div className=" font-bold">จำนวนเงินที่ชำระ</div>
+                  <div className=" font-bold">{tr("จำนวนเงินที่ชำระ")}</div>
                   {record.payment ? (
                     <div>
                       {record.payment.cash && (
-                        <div>
-                          เงินสด : {formatNumberWithCommas(record.payment.cash)}
+                        <div>{tr("เงินสด :")}{" "}{formatNumberWithCommas(record.payment.cash)}
                         </div>
                       )}
                       {record.payment.check && (
-                        <div>
-                          เช็ค : {formatNumberWithCommas(record.payment.check)}
+                        <div>{tr("เช็ค :")}{" "}{formatNumberWithCommas(record.payment.check)}
                         </div>
                       )}
                       {record.payment.transfer && (
-                        <div>
-                          โอน :{" "}
+                        <div>{tr("โอน :")}{" "}
                           {formatNumberWithCommas(record.payment.transfer)}
                         </div>
                       )}
                       {record.payment.credit && (
-                        <div>
-                          เครดิต :{" "}
+                        <div>{tr("เครดิต :")}{" "}
                           {formatNumberWithCommas(record.payment.credit)}
                         </div>
                       )}
@@ -172,11 +159,11 @@ const DriverDetailList: React.FC<props> = ({
                   )}
                 </div>
                 <div className=" col-span-3">
-                  <div className=" font-bold">คืนของ</div>
+                  <div className=" font-bold">{tr("คืนของ")}</div>
                   {record.return || "-"}
                 </div>
                 <div className=" col-span-3 text-red-600">
-                  <div className=" font-bold ">หมายเหตุ</div>
+                  <div className=" font-bold ">{tr("หมายเหตุ")}</div>
                   {record.frameRemark || "-"}
                 </div>
               </div>

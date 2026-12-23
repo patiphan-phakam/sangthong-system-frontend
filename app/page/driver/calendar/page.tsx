@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import Calendar, { CalendarProps } from "antd/es/calendar";
 import { Dayjs } from "dayjs";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
@@ -214,7 +215,7 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
   const items: TabsProps["items"] = [
     {
       key: "1",
-      label: "Calendar",
+      label: tr("ปฏิทิน"),
       children: (
         <>
           <DriverCalendarCreate
@@ -232,7 +233,7 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
     },
     {
       key: "2",
-      label: "Calendar Teams",
+      label: tr("ปฏิทินทีม"),
       children: (
         <>
           <CalendarUserManagement
@@ -261,25 +262,25 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
           footer={null}
           width={600}>
           <Descriptions bordered column={1}>
-            <Descriptions.Item label="ชื่อสายขนส่ง">
+            <Descriptions.Item label={tr("ชื่อสายขนส่ง")}>
               {selectedSchedule.transport.map((x) => x.name).join(", ")}
             </Descriptions.Item>
-            <Descriptions.Item label="Duration">
+            <Descriptions.Item label={tr("ระยะเวลา")}>
               {formatDuration(selectedSchedule)}
             </Descriptions.Item>
             {/* <Descriptions.Item label="รหัสสายขนส่ง">
               {selectedSchedule.transportId}
             </Descriptions.Item> */}
-            <Descriptions.Item label="ทีม">
+            <Descriptions.Item label={tr("ทีม")}>
               {selectedSchedule.calendarUser?.name || "No name"}
             </Descriptions.Item>
-            <Descriptions.Item label="หมายเหตุ">
+            <Descriptions.Item label={tr("หมายเหตุ")}>
               {selectedSchedule.note || "No notes"}
             </Descriptions.Item>
-            <Descriptions.Item label="Created">
+            <Descriptions.Item label={tr("สร้างเมื่อ")}>
               {dayjs(selectedSchedule.createdAt).format("YYYY-MM-DD HH:mm")}
             </Descriptions.Item>
-            <Descriptions.Item label="Last Updated">
+            <Descriptions.Item label={tr("แก้ไขล่าสุด")}>
               {dayjs(selectedSchedule.updatedAt).format("YYYY-MM-DD HH:mm")}
             </Descriptions.Item>
           </Descriptions>
@@ -288,7 +289,7 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
               type="primary"
               onClick={() => onDelete(selectedSchedule.calendarId)}
               danger>
-              Delete
+              {tr("ลบ")}
             </Button>
           </div>
         </Modal>

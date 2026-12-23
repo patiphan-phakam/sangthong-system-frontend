@@ -12,10 +12,10 @@ import { PageCard } from "@/app/lib/pif/page-card";
 import { openRow, tableEmpty } from "@/app/lib/pif/table-ui";
 
 const STATUS: Record<string, { label: string; color: string }> = {
-  requested: { label: "รออนุมัติ", color: "gold" }, approved: { label: "อนุมัติ (ยังใช้ได้)", color: "green" }, used: { label: "ใช้แล้ว", color: "default" },
-  rejected: { label: "ไม่อนุมัติ", color: "red" }, revoked: { label: "ยกเลิก", color: "default" },
+  requested: { label: tr("รออนุมัติ"), color: "gold" }, approved: { label: tr("อนุมัติ (ยังใช้ได้)"), color: "green" }, used: { label: tr("ใช้แล้ว"), color: "default" },
+  rejected: { label: tr("ไม่อนุมัติ"), color: "red" }, revoked: { label: tr("ยกเลิก"), color: "default" },
 };
-const PROBLEM: Record<string, string> = { on_hold: "ถูกพัก", overdue: "ค้างเกินกำหนด", over_limit: "เกินวงเงิน", no_credit: "ไม่มีเครดิต" };
+const PROBLEM: Record<string, string> = { on_hold: tr("ถูกพัก"), overdue: tr("ค้างเกินกำหนด"), over_limit: tr("เกินวงเงิน"), no_credit: tr("ไม่มีเครดิต") };
 const terms = (r: any) => (r.kind === "until" ? tr("ถึง {0}", r.untilDate) : tr("ครั้งเดียว ≤ {0}", money(r.amount)));
 
 export default function ArCreditApprovalsPage() {

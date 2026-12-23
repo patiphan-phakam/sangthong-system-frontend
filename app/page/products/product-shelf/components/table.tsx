@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Table, TablePaginationConfig } from "antd";
 import React from "react";
 import { TmanageDataProductShelf } from "../common/product-barcode.type";
@@ -18,7 +19,7 @@ export const ProductShelfTable: React.FC<Props> = ({
 }) => {
   const columns: any = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       width: "5%",
@@ -34,25 +35,25 @@ export const ProductShelfTable: React.FC<Props> = ({
       },
     },
     {
-      title: "ชั้นวาง",
+      title: tr("ชั้นวาง"),
       dataIndex: "shelfId",
       key: "shelfId",
       width: "20%",
     },
     {
-      title: "สินค้า",
+      title: tr("สินค้า"),
       dataIndex: "proId",
       key: "proId",
       width: "20%",
     },
     {
-      title: "ชั้น",
+      title: tr("ชั้น"),
       dataIndex: "level",
       key: "level",
       width: "5%",
     },
     {
-      title: "วันที่สร้าง",
+      title: tr("วันที่สร้าง"),
       dataIndex: "createdAt",
       key: "createdAt",
       width: "10%",
@@ -74,13 +75,13 @@ export const ProductShelfTable: React.FC<Props> = ({
               type="primary"
               size="small"
               onClick={() => onClickModal("edit", record)}
-            >{`อัพเดต`}</Button>
+            >{tr("อัพเดต")}</Button>
             <Button
               type="primary"
               size="small"
               onClick={() => showDeleteConfirm(value)}
               danger
-            >{`ลบ`}</Button>
+            >{tr("ลบ")}</Button>
           </div>
         );
       },

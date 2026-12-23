@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Table, TablePaginationConfig, TableProps } from "antd";
 import React from "react";
 import { TDataSource, TDriverUsers, TmanagementData } from "../common";
@@ -22,7 +23,7 @@ export const ComponentTable: React.FC<Props> = ({
 }) => {
   const columns: TableProps<TDataSource>["columns"] = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       render: (data: string, records: TDataSource, index: number) =>
@@ -34,46 +35,46 @@ export const ComponentTable: React.FC<Props> = ({
           : null,
     },
     {
-      title: "สายขนส่ง",
+      title: tr("สายขนส่ง"),
       dataIndex: "name",
       key: "name",
       sorter: true,
     },
     {
-      title: "วันที่สร้าง",
+      title: tr("วันที่สร้าง"),
       dataIndex: "createdAt",
       key: "createdAt",
       sorter: true,
       render: (date: string) => formatDateTimeTh(date),
     },
     {
-      title: "วันที่ส่งของ",
+      title: tr("วันที่ส่งของ"),
       dataIndex: "startDate",
       key: "startDate",
       sorter: true,
       render: (date: string) => formatDateTimeTh(date),
     },
     {
-      title: "รถ",
+      title: tr("รถ"),
       dataIndex: "carDetail",
       key: "carDetail",
       render: (carDetail: TCarDetail) => carDetail && carDetail.carName ,
     },
     {
-      title: "คนส่ง",
+      title: tr("คนส่ง"),
       dataIndex: "driverUsers",
       key: "driverUsers",
       render: (value: TDriverUsers[]) =>
         value.length > 0 ? value.map((item:TDriverUsers) => `[ ${item.name} ]`) : "",
     },
     {
-      title: "สถานะ",
+      title: tr("สถานะ"),
       dataIndex: "status",
       key: "status",
       render: (value: string, record: TDataSource, index) => value || "",
     },
     {
-      title: "รายละเอียด",
+      title: tr("รายละเอียด"),
       dataIndex: "driverId",
       key: "driverId",
       render: (driverId: string) => (
@@ -82,9 +83,7 @@ export const ComponentTable: React.FC<Props> = ({
             size="small"
             type="primary"
             onClick={() => onClickDetail(driverId)}
-          >
-            รายละเอียด
-          </Button>
+          >{tr("รายละเอียด")}</Button>
         </div>
       ),
     },

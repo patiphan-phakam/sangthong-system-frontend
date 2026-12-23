@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/app/lib/pif/i18n";
 import { motion } from "framer-motion";
 import React, { useEffect, useState } from "react";
 import { TableSales } from "./components/table-sales";
@@ -55,9 +56,7 @@ export default function WallBoardPage() {
         <h1 className="text-5xl font-bold bg-gradient-to-r from-green-600 to-emerald-700 bg-clip-text text-transparent mb-4">
           🏆 Team Performance Dashboard
         </h1>
-        <p className="text-gray-600 text-lg font-medium">
-          แดชบอร์ดติดตามผลงานทีม - อัพเดทแบบเรียลไทม์
-        </p>
+        <p className="text-gray-600 text-lg font-medium">{tr("แดชบอร์ดติดตามผลงานทีม - อัพเดทแบบเรียลไทม์")}</p>
       </motion.div>
       <div className="max-w-[2000px] mx-auto grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-3 gap-6 px-6">
         <TableSales data={dataWithdraw} />
@@ -74,9 +73,7 @@ export default function WallBoardPage() {
       >
         <div className="inline-flex items-center gap-2 bg-white/70 backdrop-blur-sm px-6 py-3 rounded-full shadow-lg">
           <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-          <span className="text-gray-600 font-medium">
-            อัพเดทล่าสุด: {dayjs(time).format("DD / MM / YY HH:mm")} น.
-          </span>
+          <span className="text-gray-600 font-medium">{tr("อัพเดทล่าสุด:")}{" "}{dayjs(time).format("DD / MM / YY HH:mm")}{" "}{tr("น.")}</span>
         </div>
       </motion.div>
 

@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import React, { useEffect, useState } from "react";
 import {
   Card,
@@ -109,7 +110,7 @@ export default function Page() {
           });
           await carmanagementservice.uploadImageFiles(res.carId, formData);
         }
-        message.success("เพิ่มแล้ว");
+        message.success(tr("เพิ่มแล้ว"));
         formAdd.resetFields();
         setImageFiles([]);
         setOpenModalAdd(false);
@@ -142,7 +143,7 @@ export default function Page() {
       form
     );
     if (result) {
-      message.success("บันทึกแล้ว");
+      message.success(tr("บันทึกแล้ว"));
       formEdit.resetFields();
       setImageFiles([]);
       setOpenModalEdit(false);
@@ -161,7 +162,7 @@ export default function Page() {
       onOk: async () => {
         const result = await carmanagementservice.delete(id);
         if (result) {
-          message.success("ลบแล้ว");
+          message.success(tr("ลบแล้ว"));
           setLoading(true);
         }
       },
@@ -184,7 +185,7 @@ export default function Page() {
     if (
       imageFiles.find((imageFile: UploadFile) => imageFile.name === file.name)
     ) {
-      message.warning(`ชื่อไฟล์ ${file.name} ซ้ำ`);
+      message.warning(tr("ชื่อไฟล์ {0} ซ้ำ", file.name));
       return false;
     }
     return false;
@@ -200,7 +201,7 @@ export default function Page() {
               className="flex justify-between text-center p-2 "
               style={{ padding: "10px" }}
             >
-              <div className="font-bold text-2xl flex items-center">จัดการรถ</div>
+              <div className="font-bold text-2xl flex items-center">{tr("จัดการรถ")}</div>
               <div className="flex items-center">
                 <CarManagementCreate
                   formAdd={formAdd}

@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import { Card, Form, message, TablePaginationConfig } from "antd";
 import { useParams } from "next/navigation";
 import UseAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
@@ -27,7 +28,7 @@ export default function Page() {
     if (proid) {
       const result = await productUnitServices.findByProId(proid.toString());
       if (!result) {
-        message.error("ไม่สามารถดึงข้อมูลได้");
+        message.error(tr("ไม่สามารถดึงข้อมูลได้"));
         setLoading(false);
         return;
       }
@@ -44,16 +45,16 @@ export default function Page() {
       };
       if (action === "edit") {
         await productUnitServices.update(dataProduct.unitId, data);
-        message.success("บันทึกหน่วยสินค้าแล้ว");
+        message.success(tr("บันทึกหน่วยสินค้าแล้ว"));
       } else {
         await productUnitServices.create(data);
       }
-      message.success("เพิ่มหน่วยสินค้าแล้ว");
+      message.success(tr("เพิ่มหน่วยสินค้าแล้ว"));
       setModalOpen(false);
       setLoading(true);
     } catch (err) {
       console.error(err);
-      message.error("บันทึกหน่วยสินค้าไม่สำเร็จ — ลองใหม่อีกครั้ง");
+      message.error(tr("บันทึกหน่วยสินค้าไม่สำเร็จ — ลองใหม่อีกครั้ง"));
     }
   };
 
@@ -77,11 +78,11 @@ export default function Page() {
   const handleDelete = async (unitId: string) => {
     try {
       await productUnitServices.delete(unitId);
-      message.success("ลบหน่วยสินค้าแล้ว");
+      message.success(tr("ลบหน่วยสินค้าแล้ว"));
       setLoading(true);
     } catch (err) {
       console.error(err);
-      message.error("ลบหน่วยสินค้าไม่สำเร็จ — ลองใหม่อีกครั้ง");
+      message.error(tr("ลบหน่วยสินค้าไม่สำเร็จ — ลองใหม่อีกครั้ง"));
     }
   };
 

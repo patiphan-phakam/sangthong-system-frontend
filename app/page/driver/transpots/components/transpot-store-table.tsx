@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   TdataTransport,
   TransportationRouteListCheck,
@@ -18,7 +19,7 @@ const TranspotsStoreTables: React.FC<props> = ({
 }): React.ReactElement => {
   const columns: ColumnsType<any> = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "name",
       key: "name",
       align: "center",
@@ -46,20 +47,20 @@ const TranspotsStoreTables: React.FC<props> = ({
     //   align: "center",
     // },
     {
-      title: "รหัสร้าน",
+      title: tr("รหัสร้าน"),
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
       align: "center",
       width: 50,
     },
     {
-      title: "ชื่อร้าน",
+      title: tr("ชื่อร้าน"),
       dataIndex: "storeName",
       key: "storeName",
       width: 150,
     },
     {
-      title: "จำนวนลัง",
+      title: tr("จำนวนลัง"),
       dataIndex: "numberCrates",
       key: "numberCrates",
       align: "center",

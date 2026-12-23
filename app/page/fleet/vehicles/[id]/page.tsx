@@ -103,7 +103,7 @@ export default function VehicleDetailPage() {
                     columns={[
                       { title: tr("รายการ"), dataIndex: "name", render: (x, r: any) => <Space>{x}{r.scope === "vehicle" && <Tag color="purple">{tr("ปรับรายคัน")}</Tag>}{r.scope === "type" && <Tag>{tr("ตามประเภท")}</Tag>}</Space> },
                       { title: tr("รอบ"), render: (_, r: any) => [r.kmInterval ? tr("{0} กม.", fmtNum(r.kmInterval)) : null, r.monthInterval ? tr("{0} เดือน", r.monthInterval) : null].filter(Boolean).join(tr(" หรือ ")) },
-                      { title: tr("ทำล่าสุด"), render: (_, r: any) => (r.lastDoneAt ? `${fmtDate(r.lastDoneAt)}${r.lastMileage !== null ? ` · ${fmtNum(r.lastMileage)} กม.` : ""}` : tr("ยังไม่มีบันทึก")) },
+                      { title: tr("ทำล่าสุด"), render: (_, r: any) => (r.lastDoneAt ? `${fmtDate(r.lastDoneAt)}${r.lastMileage !== null ? tr(" · {0} กม.", fmtNum(r.lastMileage)) : ""}` : tr("ยังไม่มีบันทึก")) },
                       { title: tr("ครบรอบ"), render: (_, r: any) => [r.dueKm !== null ? tr("{0} กม.", fmtNum(r.dueKm)) : null, r.dueDate ? fmtDate(r.dueDate) : null].filter(Boolean).join(" / ") },
                       { title: tr("เหลือ"), render: (_, r: any) => [r.kmLeft !== null ? tr("{0} กม.", fmtNum(r.kmLeft)) : null, r.daysLeft !== null ? tr("{0} วัน", r.daysLeft) : null].filter(Boolean).join(" / ") },
                       { title: tr("สถานะ"), dataIndex: "level", render: (l) => <LevelTag level={l} /> },
@@ -266,7 +266,7 @@ function DocModal({ open, vehicleId, docTypes, onClose }: { open: boolean; vehic
         <Col span={12}><Form.Item name="docNo" label={tr("เลขที่ (กรมธรรม์/ใบเสร็จ)")}><Input maxLength={80} /></Form.Item></Col>
         {(code === "insurance" || code === "compulsory") && <>
           <Col span={12}><Form.Item name="provider" label={tr("บริษัทประกัน")}><Input maxLength={120} /></Form.Item></Col>
-          {code === "insurance" && <Col span={12}><Form.Item name="coverClass" label={tr("ชั้นประกัน")}><Select allowClear options={["ชั้น 1", "ชั้น 2+", "ชั้น 2", "ชั้น 3+", "ชั้น 3"].map((x) => ({ value: x, label: x }))} /></Form.Item></Col>}
+          {code === "insurance" && <Col span={12}><Form.Item name="coverClass" label={tr("ชั้นประกัน")}><Select allowClear options={[tr("ชั้น 1"), tr("ชั้น 2+"), tr("ชั้น 2"), tr("ชั้น 3+"), tr("ชั้น 3")].map((x) => ({ value: x, label: x }))} /></Form.Item></Col>}
         </>}
         <Col span={8}><Form.Item name="startDate" label={tr("วันเริ่ม")}><DatePicker style={{ width: "100%" }} /></Form.Item></Col>
         <Col span={8}><Form.Item name="expiryDate" label={tr("วันหมดอายุ")} rules={[{ required: !!t?.hasExpiry, message: tr("กรอกวันหมดอายุ") }]}><DatePicker style={{ width: "100%" }} /></Form.Item></Col>

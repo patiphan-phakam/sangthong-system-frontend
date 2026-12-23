@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Avatar,
   Button,
@@ -31,7 +32,7 @@ export const CarActivityLogTable: React.FC<prop> = ({
 }): React.ReactElement => {
   const columns: TableColumnsType<ITypeCarActivitylog> = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       fixed: "left",
@@ -46,27 +47,27 @@ export const CarActivityLogTable: React.FC<prop> = ({
       },
     },
     {
-      title: "ชื่อรถยนต์",
+      title: tr("ชื่อรถยนต์"),
       dataIndex: "carName",
       key: "id",
     },
     {
-      title: "ชื่อการจัดการ",
+      title: tr("ชื่อการจัดการ"),
       dataIndex: "activityName",
       key: "id",
     },
     {
-      title: "ชื่อผู้ใช้",
+      title: tr("ชื่อผู้ใช้"),
       dataIndex: "username",
       key: "id",
     },
     {
-      title: "รายละเอียด",
+      title: tr("รายละเอียด"),
       dataIndex: "detail",
       key: "detail",
     },
     {
-      title: "หมายเหตุ",
+      title: tr("หมายเหตุ"),
       dataIndex: "note",
       key: "note",
     },

@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/app/lib/pif/i18n";
 import { CarOutlined } from "@ant-design/icons";
 import {
   Button,
@@ -65,18 +66,18 @@ const CalendarUserManagement: React.FC<Props> = ({
       driverCalendarServices
         .deleteCalendarUser(calendarUserId)
         .then(() => {
-          message.success("ลบข้อมูลเรียบร้อยแล้ว");
+          message.success(tr("ลบข้อมูลเรียบร้อยแล้ว"));
           setLoading(true);
         })
         .catch((error) => {
-          message.error(`ไม่สามารถลบข้อมูลได้: ${error.message}`);
+          message.error(tr("ไม่สามารถลบข้อมูลได้: {0}", error.message));
         });
     }
   };
 
   const columns = [
     {
-      title: "รหัส",
+      title: tr("รหัส"),
       dataIndex: "calendarUserId",
       key: "calendarUserId",
       width: 120,
@@ -87,46 +88,46 @@ const CalendarUserManagement: React.FC<Props> = ({
       ),
     },
     {
-      title: "ชื่อ",
+      title: tr("ชื่อ"),
       dataIndex: "name",
       key: "name",
       width: 150,
     },
     {
-      title: "รายละเอียด",
+      title: tr("รายละเอียด"),
       dataIndex: "description",
       key: "description",
       width: 200,
       render: (text: string) => text || "-",
     },
     {
-      title: "วันที่สร้าง",
+      title: tr("วันที่สร้าง"),
       dataIndex: "createdAt",
       key: "createdAt",
       width: 180,
       render: (text: string) => new Date(text).toLocaleString(),
     },
     {
-      title: "วันที่แก้ไข",
+      title: tr("วันที่แก้ไข"),
       dataIndex: "updatedAt",
       key: "updatedAt",
       width: 180,
       render: (text: string) => new Date(text).toLocaleString(),
     },
     {
-      title: "จัดการ",
+      title: tr("จัดการ"),
       dataIndex: "calendarUserId",
       key: "actions",
       width: 100,
       render: (calendarUserId: string) => (
         <Popconfirm
-          title="ลบทีมนี้?"
-          description="ต้องการลบทีมนี้หรือไม่?"
+          title={tr("ลบทีมนี้?")}
+          description={tr("ต้องการลบทีมนี้หรือไม่?")}
           onConfirm={() => confirmDelete(calendarUserId)}
-          okText="ยืนยัน"
-          cancelText="ยกเลิก">
+          okText={tr("ยืนยัน")}
+          cancelText={tr("ยกเลิก")}>
           <Button type="primary" danger>
-            Delete
+            {tr("ลบ")}
           </Button>
         </Popconfirm>
       ),
@@ -141,7 +142,7 @@ const CalendarUserManagement: React.FC<Props> = ({
             type="primary"
             onClick={() => {
               setOpenModalAdd(true);
-            }}>{`เพิ่ม`}</Button>
+            }}>{tr("เพิ่ม")}</Button>
         </div>
         <Table scroll={{ x: "max-content" }}
           columns={columns}
@@ -154,7 +155,7 @@ const CalendarUserManagement: React.FC<Props> = ({
         title={
           <div className="flex justify-start gap-2">
             <CarOutlined />
-            {`สร้าง Teams`}
+            {tr("สร้าง Teams")}
           </div>
         }
         open={openModalAdd}
@@ -169,8 +170,8 @@ const CalendarUserManagement: React.FC<Props> = ({
           onFinish={onSubmit}>
           <Form.Item
             name={`users`}
-            label={`ชื่อ :`}
-            rules={[{ required: true, message: "กรุณากรอกข้อมูล" }]}>
+            label={tr("ชื่อ :")}
+            rules={[{ required: true, message: tr("กรุณากรอกข้อมูล") }]}>
             <Select
               showSearch
               mode="multiple"
@@ -181,7 +182,7 @@ const CalendarUserManagement: React.FC<Props> = ({
             />
           </Form.Item>
 
-          <Form.Item name={`description`} label={`หมายเหตุ :`}>
+          <Form.Item name={`description`} label={tr("หมายเหตุ :")}>
             <Input.TextArea />
           </Form.Item>
           <div className="flex justify-end gap-2">
@@ -191,10 +192,10 @@ const CalendarUserManagement: React.FC<Props> = ({
                   setOpenModalAdd(false), form.resetFields();
                 }}
                 type="primary"
-                danger>{`ยกเลิก`}</Button>
+                danger>{tr("ยกเลิก")}</Button>
             </Form.Item>
             <Form.Item>
-              <Button htmlType="submit" type="primary">{`ยืนยัน`}</Button>
+              <Button htmlType="submit" type="primary">{tr("ยืนยัน")}</Button>
             </Form.Item>
           </div>
         </Form>

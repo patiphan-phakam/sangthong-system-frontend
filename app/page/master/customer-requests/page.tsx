@@ -11,10 +11,10 @@ import { dateTime } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { useRefs } from "@/app/lib/pif/master";
 
-const STATUS: Record<string, [string, string]> = { pending: ["รอ", "gold"], approved: ["อนุมัติ", "green"], rejected: ["ไม่อนุมัติ", "red"], superseded: ["มีคำขอใหม่แทน", "default"] };
-const KIND: Record<string, string> = { signup: "สมัครใหม่", update: "ขอแก้ข้อมูล" };
+const STATUS: Record<string, [string, string]> = { pending: [tr("รอ"), "gold"], approved: [tr("อนุมัติ"), "green"], rejected: [tr("ไม่อนุมัติ"), "red"], superseded: [tr("มีคำขอใหม่แทน"), "default"] };
+const KIND: Record<string, string> = { signup: tr("สมัครใหม่"), update: tr("ขอแก้ข้อมูล") };
 const isImg = (f: string) => f === "businessLicense" || f === "storefrontPhoto";
-const show = (f: string, v: any) => (v === null || v === undefined || v === "" ? <Typography.Text type="secondary">-</Typography.Text> : isImg(f) ? <Image src={String(v)} width={80} alt={f} /> : f === "kind" ? tr(v === "org" ? "ร้าน/นิติบุคคล" : "บุคคล") : String(v));
+const show = (f: string, v: any) => (v === null || v === undefined || v === "" ? <Typography.Text type="secondary">-</Typography.Text> : isImg(f) ? <Image src={String(v)} width={80} alt={f} /> : f === "kind" ? tr(v === "org" ? tr("ร้าน/นิติบุคคล") : tr("บุคคล")) : String(v));
 
 function CoreSyncCard() {
   const api = usePif();

@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Popconfirm, Table, TablePaginationConfig } from "antd";
 import React from "react";
 import { TproductData } from "../common";
@@ -24,7 +25,7 @@ export const ProductTable: React.FC<Props> = ({
 }) => {
   const columns: ColumnsType<TproductData> = [
     {
-      title: "รหัส",
+      title: tr("รหัส"),
       dataIndex: "id",
       key: "id",
       render: (_, records, index) =>
@@ -33,27 +34,27 @@ export const ProductTable: React.FC<Props> = ({
           : null,
     },
     {
-      title: "บาร์โค้ด",
+      title: tr("บาร์โค้ด"),
       dataIndex: "barcode",
       key: "barcode",
     },
     {
-      title: "รหัสสินค้า",
+      title: tr("รหัสสินค้า"),
       dataIndex: "proId",
       key: "proId",
     },
     {
-      title: "ชื่อสินค้า (ไทย)",
+      title: tr("ชื่อสินค้า (ไทย)"),
       dataIndex: "nameThai",
       key: "nameThai",
     },
     {
-      title: "ชื่ออังกฤษ",
+      title: tr("ชื่ออังกฤษ"),
       dataIndex: "nameEnglish",
       key: "nameEnglish",
     },
     {
-      title: "รายละเอียด",
+      title: tr("รายละเอียด"),
       dataIndex: "indications",
       key: "indications",
       ellipsis: true, // long text trimmed
@@ -64,7 +65,7 @@ export const ProductTable: React.FC<Props> = ({
       key: "typeNo",
     },
     {
-      title: "วันหมดอายุ",
+      title: tr("วันหมดอายุ"),
       dataIndex: "expired",
       key: "expired",
       render: (value) => new Date(value).toLocaleDateString(),
@@ -80,15 +81,13 @@ export const ProductTable: React.FC<Props> = ({
               type="primary"
               size="small"
               onClick={() => onClickModal(true, "edit", record)}
-            >{`อัพเดต`}</Button>
+            >{tr("อัพเดต")}</Button>
             <Button
               type="primary"
               size="small"
               onClick={() => onClickModal(true, "delete", record)}
               danger
-            >
-              ลบ
-            </Button>
+            >{tr("ลบ")}</Button>
           </div>
         );
       },

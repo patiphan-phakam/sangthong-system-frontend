@@ -16,11 +16,11 @@ import { NoAccess } from "@/app/lib/pif/load-state";
 import { UI } from "@/config/theme";
 
 const GROUPS = [
-  { value: "day", label: "วัน" }, { value: "month", label: "เดือน" }, { value: "hour", label: "ชั่วโมง" }, { value: "weekday", label: "วันในสัปดาห์" },
-  { value: "seller", label: "พนักงาน" }, { value: "terminal", label: "เครื่อง" }, { value: "shift", label: "กะ" }, { value: "customer", label: "ลูกค้า" },
-  { value: "method", label: "ช่องทางชำระ" }, { value: "product", label: "สินค้า" }, { value: "category", label: "หมวด" }, { value: "brand", label: "ยี่ห้อ" },
+  { value: "day", label: tr("วัน") }, { value: "month", label: tr("เดือน") }, { value: "hour", label: tr("ชั่วโมง") }, { value: "weekday", label: tr("วันในสัปดาห์") },
+  { value: "seller", label: tr("พนักงาน") }, { value: "terminal", label: tr("เครื่อง") }, { value: "shift", label: tr("กะ") }, { value: "customer", label: tr("ลูกค้า") },
+  { value: "method", label: tr("ช่องทางชำระ") }, { value: "product", label: tr("สินค้า") }, { value: "category", label: tr("หมวด") }, { value: "brand", label: tr("ยี่ห้อ") },
 ];
-const CATEGORY_TYPES = [{ value: "THERAPEUTIC", label: "กลุ่มการรักษา" }, { value: "BODY_SYSTEM", label: "ระบบร่างกาย" }, { value: "SYMPTOM", label: "อาการ" }, { value: "MARKETING", label: "การตลาด" }, { value: "CUSTOM", label: "กำหนดเอง" }];
+const CATEGORY_TYPES = [{ value: "THERAPEUTIC", label: tr("กลุ่มการรักษา") }, { value: "BODY_SYSTEM", label: tr("ระบบร่างกาย") }, { value: "SYMPTOM", label: tr("อาการ") }, { value: "MARKETING", label: tr("การตลาด") }, { value: "CUSTOM", label: tr("กำหนดเอง") }];
 const TIME_GROUPS = ["day", "month", "hour", "weekday"];
 
 // กราฟแท่งแนวนอน: มุมมองเวลาเรียงตามเวลา, อื่น ๆ 20 อันดับแรกตามยอด
@@ -49,13 +49,13 @@ const delta = (cur: number, prev?: number) => {
   const p = ((cur - prev) / Math.abs(prev)) * 100;
   return <span style={{ fontSize: 12, color: p >= 0 ? UI.success : UI.danger }}>{p >= 0 ? "▲" : "▼"} {Math.abs(p).toFixed(1)}% {tr("จากช่วงก่อน")}</span>;
 };
-const WEEKDAY = ["", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์", "อาทิตย์"];
+const WEEKDAY = ["", tr("จันทร์"), tr("อังคาร"), tr("พุธ"), tr("พฤหัสบดี"), tr("ศุกร์"), tr("เสาร์"), tr("อาทิตย์")];
 const PRESETS: { label: string; value: [Dayjs, Dayjs] }[] = [
-  { label: "วันนี้", value: [dayjs(), dayjs()] },
-  { label: "เมื่อวาน", value: [dayjs().subtract(1, "day"), dayjs().subtract(1, "day")] },
-  { label: "7 วันล่าสุด", value: [dayjs().subtract(6, "day"), dayjs()] },
-  { label: "เดือนนี้", value: [dayjs().startOf("month"), dayjs()] },
-  { label: "เดือนที่แล้ว", value: [dayjs().subtract(1, "month").startOf("month"), dayjs().subtract(1, "month").endOf("month")] },
+  { label: tr("วันนี้"), value: [dayjs(), dayjs()] },
+  { label: tr("เมื่อวาน"), value: [dayjs().subtract(1, "day"), dayjs().subtract(1, "day")] },
+  { label: tr("7 วันล่าสุด"), value: [dayjs().subtract(6, "day"), dayjs()] },
+  { label: tr("เดือนนี้"), value: [dayjs().startOf("month"), dayjs()] },
+  { label: tr("เดือนที่แล้ว"), value: [dayjs().subtract(1, "month").startOf("month"), dayjs().subtract(1, "month").endOf("month")] },
 ];
 const csvCell = (v: any) => { const s = v === null || v === undefined ? "" : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 
@@ -79,7 +79,7 @@ export default function PosReports() {
   const t = d?.totals || {};
   const pt0 = d?.previous ? { total: 0, bills: 0, profit: 0, ...d.previous.totals } : undefined;
   const pt = pt0 && { ...pt0, avgBill: pt0.avgBill ?? (pt0.bills ? pt0.total / pt0.bills : 0) };
-  const label = (r: any) => (groupBy === "weekday" ? tr(WEEKDAY[Number(r.key)] || r.key) : groupBy === "hour" ? `${r.key}:00–${r.key}:59` : ["ลูกค้าทั่วไป", "ไม่ระบุยี่ห้อ", "ไม่มีหมวด"].includes(r.label) ? tr(r.label) : r.label);
+  const label = (r: any) => (groupBy === "weekday" ? tr(WEEKDAY[Number(r.key)] || r.key) : groupBy === "hour" ? `${r.key}:00–${r.key}:59` : [tr("ลูกค้าทั่วไป"), tr("ไม่ระบุยี่ห้อ"), tr("ไม่มีหมวด")].includes(r.label) ? tr(r.label) : r.label);
   const money = (v: any) => (v === undefined ? "" : baht(v));
   const isProduct = groupBy === "product" || groupBy === "category" || groupBy === "brand"; // ยอดจากรายการสินค้า
   const isGroupOfProducts = groupBy === "category" || groupBy === "brand";

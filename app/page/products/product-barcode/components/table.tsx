@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Table, TablePaginationConfig } from "antd";
 import React from "react";
 import { TmanageDataProductBarcode } from "../common/product-barcode.type";
@@ -18,7 +19,7 @@ export const ProductBarcodeTable: React.FC<Props> = ({
 }) => {
   const columns: any = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       width: "5%",
@@ -34,32 +35,32 @@ export const ProductBarcodeTable: React.FC<Props> = ({
       },
     },
     {
-      title: "รหัสสินค้า",
+      title: tr("รหัสสินค้า"),
       dataIndex: "proId",
       key: "proId",
       width: "10%",
     },
     {
-      title: "รหัสบาร์โค้ด",
+      title: tr("รหัสบาร์โค้ด"),
       dataIndex: "barcodeId",
       key: "barcodeId",
       width: "25%",
     },
     {
-      title: "บาร์โค้ด",
+      title: tr("บาร์โค้ด"),
       dataIndex: "barcode",
       key: "Barcode",
       width: "25%",
     },
     {
-      title: "วันที่สร้าง",
+      title: tr("วันที่สร้าง"),
       dataIndex: "createdAt",
       key: "createdAt",
       width: "10%",
       render: (value: string | Date) => formatDateTimeTh(value),
     },
     {
-      title: "วันที่แก้ไข",
+      title: tr("วันที่แก้ไข"),
       dataIndex: "updatedAt",
       key: "updatedAt",
       width: "10%",
@@ -81,13 +82,13 @@ export const ProductBarcodeTable: React.FC<Props> = ({
               type="primary"
               size="small"
               onClick={() => onClickModal("edit", record)}
-            >{`อัพเดต`}</Button>
+            >{tr("อัพเดต")}</Button>
             <Button
               type="primary"
               size="small"
               onClick={() => showDeleteConfirm(value)}
               danger
-            >{`ลบ`}</Button>
+            >{tr("ลบ")}</Button>
           </div>
         );
       },

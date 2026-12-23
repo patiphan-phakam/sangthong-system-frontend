@@ -87,7 +87,7 @@ function SrDrawer({ id, onClose, onChanged }: { id: string; onClose: () => void;
         <Form form={form} layout="vertical">
           {modal === "send" && (<><Form.Item name="receiverName" label={tr("ผู้แทนที่รับของ")} rules={[{ required: true }]}><Input /></Form.Item><Form.Item name="photoIds" label={tr("รูปสินค้า / เอกสารรับคืนของผู้แทน")}><PhotoUpload /></Form.Item></>)}
           {modal === "ack" && <Form.Item name="ackNo" label={tr("เลขที่รับเรื่องของบริษัท")} rules={[{ required: true }]}><Input /></Form.Item>}
-          {modal === "contact" && (<><Form.Item name="channel" label={tr("ช่องทาง")} initialValue="โทร"><Select options={["โทร", "LINE", "อีเมล", "พบผู้แทน"].map((x) => ({ value: x, label: tr(x) }))} /></Form.Item><Form.Item name="text" label={tr("ข้อความ")} rules={[{ required: true }]}><Input.TextArea rows={3} /></Form.Item><Form.Item name="photoIds" label={tr("รูป")}><PhotoUpload /></Form.Item></>)}
+          {modal === "contact" && (<><Form.Item name="channel" label={tr("ช่องทาง")} initialValue={tr("โทร")}><Select options={[tr("โทร"), "LINE", tr("อีเมล"), tr("พบผู้แทน")].map((x) => ({ value: x, label: tr(x) }))} /></Form.Item><Form.Item name="text" label={tr("ข้อความ")} rules={[{ required: true }]}><Input.TextArea rows={3} /></Form.Item><Form.Item name="photoIds" label={tr("รูป")}><PhotoUpload /></Form.Item></>)}
           {modal === "result" && d && (
             <Table scroll={{ x: "max-content" }} rowKey="id" size="small" pagination={false} dataSource={d.lines.filter((l: any) => !l.decided)} columns={[
               { title: tr("สินค้า (ส่ง)"), render: (_, l: any) => `${names[l.proId] || l.proId} (${qty(Number(l.qtyBase) / (l.unitNum || 1))} ${l.unitName || ""})` },

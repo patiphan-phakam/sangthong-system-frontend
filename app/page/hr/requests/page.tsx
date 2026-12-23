@@ -11,7 +11,7 @@ import { PageCard } from "@/app/lib/pif/page-card";
 import { hhmm, KIND_LABEL } from "@/app/lib/pif/hr-ui";
 import { LeaveApprovals, LeaveForm, LeaveTable } from "@/app/lib/pif/leave-ui";
 
-const ST: Record<string, [string, string]> = { pending: ["รอ", "gold"], active: ["ใช้อยู่", "green"], approved: ["อนุมัติ", "green"], rejected: ["ไม่อนุมัติ", "red"], revoked: ["ยกเลิก", "default"], cancelled: ["ผู้ขอยกเลิก", "default"] };
+const ST: Record<string, [string, string]> = { pending: [tr("รอ"), "gold"], active: [tr("ใช้อยู่"), "green"], approved: [tr("อนุมัติ"), "green"], rejected: [tr("ไม่อนุมัติ"), "red"], revoked: [tr("ยกเลิก"), "default"], cancelled: [tr("ผู้ขอยกเลิก"), "default"] };
 const tag = (s: string) => <Tag color={ST[s]?.[1]}>{tr(ST[s]?.[0] || s)}</Tag>;
 
 // ถามเหตุผล (บังคับ) แล้วคืนข้อความ — กดยกเลิก = null
@@ -71,7 +71,7 @@ function Devices() {
   const l = useLoad<any[]>(() => (api.ready ? api.hr.get(`/devices?status=${status}`) : null), [api, status]);
   const approve = async (id: string) => (await run(api.hr.post(`/devices/${id}/approve`), tr("อนุมัติแล้ว — เครื่องเดิมของคนนี้ถูกยกเลิก"))) && l.reload();
   const reject = async (d: any) => {
-    const reason = await askReason(tr(d.status === "active" ? "ยกเลิกมือถือเครื่องนี้" : "ไม่อนุมัติมือถือเครื่องนี้"));
+    const reason = await askReason(tr(d.status === "active" ? tr("ยกเลิกมือถือเครื่องนี้") : tr("ไม่อนุมัติมือถือเครื่องนี้")));
     if (reason && (await run(api.hr.post(`/devices/${d.id}/reject`, { reason }), tr("บันทึกแล้ว")))) l.reload();
   };
   return (
@@ -82,7 +82,7 @@ function Devices() {
         { title: tr("เครื่อง"), dataIndex: "label", render: (v) => <Typography.Text type="secondary" style={{ fontSize: 12 }}>{v}</Typography.Text> },
         { title: tr("ขอเมื่อ"), dataIndex: "requestedAt", render: dateTime },
         { title: tr("สถานะ"), render: (_, d: any) => <Space direction="vertical" size={0}>{tag(d.status)}{d.decidedBy && <Typography.Text type="secondary" style={{ fontSize: 12 }}>{d.decidedBy}{d.reason ? `: ${d.reason}` : ""}</Typography.Text>}</Space> },
-        { render: (_, d: any) => <Space>{d.status === "pending" && <Button type="primary" size="small" onClick={() => approve(d.id)}>{tr("อนุมัติ")}</Button>}{["pending", "active"].includes(d.status) && <Button danger size="small" onClick={() => reject(d)}>{tr(d.status === "active" ? "ยกเลิกเครื่อง" : "ไม่อนุมัติ")}</Button>}</Space> },
+        { render: (_, d: any) => <Space>{d.status === "pending" && <Button type="primary" size="small" onClick={() => approve(d.id)}>{tr("อนุมัติ")}</Button>}{["pending", "active"].includes(d.status) && <Button danger size="small" onClick={() => reject(d)}>{tr(d.status === "active" ? tr("ยกเลิกเครื่อง") : tr("ไม่อนุมัติ"))}</Button>}</Space> },
       ]} />
     </>
   );
@@ -109,7 +109,7 @@ function AllLeaves({ canManage }: { canManage: boolean }) {
   );
 }
 
-const WARN: Record<string, string> = { verbal: "ตักเตือนด้วยวาจา", written: "หนังสือเตือน", final: "เตือนครั้งสุดท้าย" };
+const WARN: Record<string, string> = { verbal: tr("ตักเตือนด้วยวาจา"), written: tr("หนังสือเตือน"), final: tr("เตือนครั้งสุดท้าย") };
 
 // ใบเตือน (H-18): ออก / ยกเลิกพร้อมเหตุผล — แก้ไม่ได้ (ใช้หักโบนัสช่วงที่ 3)
 function Warnings() {

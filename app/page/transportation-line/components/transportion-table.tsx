@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Table, TablePaginationConfig } from "antd";
 import React from "react";
 import { TdataTransport, TmanagementData } from "../common";
@@ -20,7 +21,7 @@ export const TransportTable: React.FC<Props> = ({
 }) => {
   const columns: any = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "name",
       key: "name",
       width: 50,
@@ -34,20 +35,20 @@ export const TransportTable: React.FC<Props> = ({
           : "",
     },
     {
-      title: "ชื่อสายขนส่ง",
+      title: tr("ชื่อสายขนส่ง"),
       dataIndex: "name",
       key: "name",
       width: 200,
     },
     {
-      title: "ลำดับสาย",
+      title: tr("ลำดับสาย"),
       dataIndex: "level",
       key: "level",
       align: "center",
       width: 100,
     },
     {
-      title: "วันที่สร้าง",
+      title: tr("วันที่สร้าง"),
       dataIndex: "createdAt",
       key: "createdAt",
       align: "center",
@@ -55,7 +56,7 @@ export const TransportTable: React.FC<Props> = ({
       width: 100,
     },
     {
-      title: "วันที่แก้ไข",
+      title: tr("วันที่แก้ไข"),
       dataIndex: "updatedAt",
       key: "updatedAt",
       align: "center",
@@ -63,19 +64,17 @@ export const TransportTable: React.FC<Props> = ({
       render: (date: string) => formatDate(date),
     },
     {
-      title: "เส้นทาง",
+      title: tr("เส้นทาง"),
       dataIndex: "tptlId",
       key: "tptlId",
       align: "center",
       width: 100,
       render: (tptlId: string) => (
-        <Button type="link" href={`/page/transportation-line/${tptlId}`}>
-          แสดง
-        </Button>
+        <Button type="link" href={`/page/transportation-line/${tptlId}`}>{tr("แสดง")}</Button>
       ),
     },
     {
-      title: "ดำเนินการ",
+      title: tr("ดำเนินการ"),
       dataIndex: "id",
       width: 100,
       align: "center",
@@ -86,24 +85,18 @@ export const TransportTable: React.FC<Props> = ({
             size="small"
             type="primary"
             onClick={() => onClickModal("edit", record)}
-          >
-            แก้ไข
-          </Button>
+          >{tr("แก้ไข")}</Button>
           <Button
             size="small"
             type="primary"
             onClick={() => onManageLine(record.tptlId)}
-          >
-            จัดการ
-          </Button>
+          >{tr("จัดการ")}</Button>
           <Button
             size="small"
             type="primary"
             danger
             onClick={() => onClickModal("delete", record)}
-          >
-            ลบ
-          </Button>
+          >{tr("ลบ")}</Button>
         </div>
       ),
     },

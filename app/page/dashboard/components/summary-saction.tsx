@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { IBillStats, IPriceStats, TTimePeriod } from "@/utils/chart-helper";
 import { Row, Col, Card } from "antd";
 import Title from "antd/es/typography/Title";
@@ -16,7 +17,7 @@ const SummarySaction: React.FC<Props> = ({
   return (
     <Row gutter={[16, 16]} style={{ marginTop: "24px" }}>
       <Col span={24}>
-        <Card title="สรุปช่วงเวลา">
+        <Card title={tr("สรุปช่วงเวลา")}>
           <Row gutter={[16, 16]}>
             <Col xs={24} sm={8}>
               <div

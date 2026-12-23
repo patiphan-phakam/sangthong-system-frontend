@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Card,
@@ -90,7 +91,7 @@ export default function ProductShelfPage() {
     const { proId, shelfId } = event;
     const check = await productShelfServices.checkbeforeCreate(proId, shelfId);
     if (check.checkData === 200) {
-      message.error("มี ProId และ shelfId นี้อยู่แล้ว");
+      message.error(tr("มี ProId และ shelfId นี้อยู่แล้ว"));
       return false;
     }
 
@@ -99,11 +100,11 @@ export default function ProductShelfPage() {
         ...event,
         level: 1,
       });
-      message.success("เพิ่มแล้ว");
+      message.success(tr("เพิ่มแล้ว"));
     } else {
       const id = form.getFieldValue("id");
       await productShelfServices.update(id, { ...event });
-      message.success("บันทึกแล้ว");
+      message.success(tr("บันทึกแล้ว"));
     }
 
     form.resetFields();
@@ -117,18 +118,18 @@ export default function ProductShelfPage() {
 
   const showDeleteConfirm = (barcodeId: string) => {
     confirm({
-      title: "ต้องการลบข้อมูลนี้หรือไม่?",
+      title: tr("ต้องการลบข้อมูลนี้หรือไม่?"),
       icon: <ExclamationCircleFilled />,
-      content: "ตรวจสอบข้อมูลก่อนลบ",
-      okText: "ใช่",
+      content: tr("ตรวจสอบข้อมูลก่อนลบ"),
+      okText: tr("ใช่"),
       okType: "danger",
-      cancelText: "ไม่",
+      cancelText: tr("ไม่"),
       onOk: async () => {
         const del = await productShelfServices.delete(barcodeId);
         if (del) {
           form.resetFields();
           setManagementData({ ...managementData, loading: true });
-          message.success("ลบแล้ว");
+          message.success(tr("ลบแล้ว"));
         }
       },
       onCancel() {
@@ -158,15 +159,13 @@ export default function ProductShelfPage() {
       styles={{ body: { padding: 5 } }}
       title={
         <div className=" flex justify-between pb-2">
-          <div className=" font-bold text-2xl ">จุดวางขาย (ระบบเดิม)</div>
+          <div className=" font-bold text-2xl ">{tr("จุดวางขาย (ระบบเดิม)")}</div>
         </div>
       }
     >
       <Card styles={{ body: { padding: 5 } }}>
         <div className=" flex justify-end">
-          <Button type="primary" onClick={() => onClickModal("create", null)}>
-            สร้าง
-          </Button>
+          <Button type="primary" onClick={() => onClickModal("create", null)}>{tr("สร้าง")}</Button>
         </div>
         <Form
           form={formFilter}
@@ -192,7 +191,7 @@ export default function ProductShelfPage() {
           </div>
           <div className=" flex justify-end">
             <Form.Item className=" m-1">
-              <Button htmlType="submit">ค้นหา</Button>
+              <Button htmlType="submit">{tr("ค้นหา")}</Button>
             </Form.Item>
           </div>
         </Form>

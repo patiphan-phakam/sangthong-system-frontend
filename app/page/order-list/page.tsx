@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import React, { useEffect, useState } from "react";
 import OrderTable from "./components/order-list-table";
 import { TmanagementOrder, TOrderFormSearch } from "./common";
@@ -85,7 +86,7 @@ export default function Page() {
       <Card
         title={
           <div className="flex justify-between pb-2">
-            <div className=" font-bold text-2xl">รายการออเดอร์</div>
+            <div className=" font-bold text-2xl">{tr("รายการออเดอร์")}</div>
             <div></div>
           </div>
         }

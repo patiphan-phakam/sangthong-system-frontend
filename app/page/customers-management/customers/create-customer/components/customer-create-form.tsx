@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Col,
@@ -36,8 +37,8 @@ const CustomerCreateForm: React.FC<prop> = ({
         <Col span={24} md={8}>
           <Form.Item<ITCustomerForm>
             name={"username"}
-            label={"ชื่อผู้ใช้"}
-            rules={[{ required: true, message: "กรุณากรอก Customername" }]}
+            label={tr("ชื่อผู้ใช้")}
+            rules={[{ required: true, message: tr("กรุณากรอก Customername") }]}
           >
             <Input placeholder="input text" />
           </Form.Item>
@@ -45,8 +46,8 @@ const CustomerCreateForm: React.FC<prop> = ({
         <Col span={24} md={8}>
           <Form.Item<ITCustomerForm>
             name={"password"}
-            label={"รหัสผ่าน"}
-            rules={[{ required: true, message: "กรุณากรอก Password" }]}
+            label={tr("รหัสผ่าน")}
+            rules={[{ required: true, message: tr("กรุณากรอก Password") }]}
           >
             <Input.Password placeholder="input text" />
           </Form.Item>
@@ -54,15 +55,15 @@ const CustomerCreateForm: React.FC<prop> = ({
         <Col span={24} md={8}>
           <Form.Item
             name={"confirmPassword"}
-            label={"ยืนยันรหัสผ่าน"}
+            label={tr("ยืนยันรหัสผ่าน")}
             rules={[
-              { required: true, message: "กรุณากรอก Password" },
+              { required: true, message: tr("กรุณากรอก Password") },
               ({ getFieldValue }) => ({
                 validator(_, value) {
                   const password = addCustomerForm.getFieldValue("password");
                   console.log(password, value);
                   if (password !== value) {
-                    return Promise.reject(new Error("รหัสผ่านไม่ถูกต้อง"));
+                    return Promise.reject(new Error(tr("รหัสผ่านไม่ถูกต้อง")));
                   } else {
                     return Promise.resolve();
                   }
@@ -76,29 +77,29 @@ const CustomerCreateForm: React.FC<prop> = ({
         <Col span={24} md={8}>
           <Form.Item<ITCustomerForm>
             name={"cusIdMembersoft"}
-            label={"รหัส membersoft"}
+            label={tr("รหัส membersoft")}
             required={true}
           >
             <Input />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item<ITCustomerForm> name={"cusTypeNo"} label={"ประเภทลูกค้า"}>
+          <Form.Item<ITCustomerForm> name={"cusTypeNo"} label={tr("ประเภทลูกค้า")}>
             <Input />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item<ITCustomerForm> name={"cusPriceNo"} label={"รหัสราคา"}>
+          <Form.Item<ITCustomerForm> name={"cusPriceNo"} label={tr("รหัสราคา")}>
             <Input />
           </Form.Item>
         </Col>
         <Col span={24} md={24}>
-          <Divider orientation="left">ข้อมูลส่วนตัว</Divider>
+          <Divider orientation="left">{tr("ข้อมูลส่วนตัว")}</Divider>
         </Col>
         <Col span={24} md={8}>
           <Form.Item<ITCustomerForm>
             name={"titleName"}
-            label={"คำนำหน้า"}
+            label={tr("คำนำหน้า")}
             required={true}
           >
             <Input />
@@ -107,7 +108,7 @@ const CustomerCreateForm: React.FC<prop> = ({
         <Col span={24} md={8}>
           <Form.Item<ITCustomerForm>
             name={"firstName"}
-            label={"ชื่อ"}
+            label={tr("ชื่อ")}
             required={true}
           >
             <Input />
@@ -116,7 +117,7 @@ const CustomerCreateForm: React.FC<prop> = ({
         <Col span={24} md={8}>
           <Form.Item<ITCustomerForm>
             name={"lastName"}
-            label={"นามสกุล"}
+            label={tr("นามสกุล")}
             required={true}
           >
             <Input />
@@ -125,7 +126,7 @@ const CustomerCreateForm: React.FC<prop> = ({
         <Col span={24} md={24}>
           <Form.Item<ITCustomerForm>
             name={"address"}
-            label={"ที่อยู่ 1"}
+            label={tr("ที่อยู่ 1")}
             required={true}
           >
             <Input />
@@ -134,19 +135,19 @@ const CustomerCreateForm: React.FC<prop> = ({
         <Col span={24} md={24}>
           <Form.Item<ITCustomerForm>
             name={"address2"}
-            label={"ที่อยู่ 2"}
+            label={tr("ที่อยู่ 2")}
             required={true}
           >
             <Input />
           </Form.Item>
         </Col>
         <Col span={24} md={24}>
-          <Divider orientation="left">ข้อมูลการติดต่อ</Divider>
+          <Divider orientation="left">{tr("ข้อมูลการติดต่อ")}</Divider>
         </Col>
         <Col span={24} md={8}>
           <Form.Item<ITCustomerForm>
             name={"phone"}
-            label={"เบอร์โทรศัพท์"}
+            label={tr("เบอร์โทรศัพท์")}
             required={true}
           >
             <Input />
@@ -163,17 +164,17 @@ const CustomerCreateForm: React.FC<prop> = ({
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item<ITCustomerForm> name={"email"} label={"อีเมล"}>
+          <Form.Item<ITCustomerForm> name={"email"} label={tr("อีเมล")}>
             <Input />
           </Form.Item>
         </Col>
         <Col span={24} md={24}>
-          <Divider orientation="left">ข้อมูลร้านค้า</Divider>
+          <Divider orientation="left">{tr("ข้อมูลร้านค้า")}</Divider>
         </Col>
         <Col span={24} md={8}>
           <Form.Item<ITCustomerForm>
             name={"businessLicense"}
-            label={"รูปใบอนุญาตประกอบธุรกิจ"}
+            label={tr("รูปใบอนุญาตประกอบธุรกิจ")}
             required={true}
           >
             <Input />
@@ -182,43 +183,41 @@ const CustomerCreateForm: React.FC<prop> = ({
         <Col span={24} md={8}>
           <Form.Item<ITCustomerForm>
             name={"storefrontPhoto"}
-            label={"รูปหน้าร้าน"}
+            label={tr("รูปหน้าร้าน")}
             required={true}
           >
             <Input />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item<ITCustomerForm> name={"confirm"} label={"Confirm"}>
+          <Form.Item<ITCustomerForm> name={"confirm"} label={tr("ยืนยันรหัสผ่าน")}>
             <Input />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item<ITCustomerForm> name={"storeName"} label={"ชื่อร้าน"}>
+          <Form.Item<ITCustomerForm> name={"storeName"} label={tr("ชื่อร้าน")}>
             <Input />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item<ITCustomerForm> name={"reference"} label={"อ้างอิง"}>
+          <Form.Item<ITCustomerForm> name={"reference"} label={tr("อ้างอิง")}>
             <Input />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item<ITCustomerForm> name={"coin"} label={"Coin"}>
+          <Form.Item<ITCustomerForm> name={"coin"} label={tr("เหรียญ")}>
             <InputNumber className="w-full" />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item<ITCustomerForm> name={"coinUpdate"} label={"Coin Update"}>
+          <Form.Item<ITCustomerForm> name={"coinUpdate"} label={tr("แก้เหรียญ")}>
             <DatePicker format={"DD/MM/YYYY"} className="w-full" />
           </Form.Item>
         </Col>
       </Row>
       <div className="flex justify-end gap-4">
-        <Button href="/page/customers-management/customers">ยกเลิก</Button>
-        <Button type="primary" htmlType="submit">
-          บันทึก
-        </Button>
+        <Button href="/page/customers-management/customers">{tr("ยกเลิก")}</Button>
+        <Button type="primary" htmlType="submit">{tr("บันทึก")}</Button>
       </div>
     </Form>
     // </Modal>

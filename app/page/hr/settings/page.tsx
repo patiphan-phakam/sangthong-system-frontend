@@ -11,7 +11,7 @@ import { getPosition } from "@/app/lib/pif/hr-ui";
 import { fmtDays, LeaveBalance, UNIT } from "@/app/lib/pif/leave-ui";
 import { HolidaysAdmin } from "@/app/lib/pif/holiday-ui";
 
-const DAYS = [["1", "จ."], ["2", "อ."], ["3", "พ."], ["4", "พฤ."], ["5", "ศ."], ["6", "ส."], ["7", "อา."]];
+const DAYS = [["1", tr("จ.")], ["2", tr("อ.")], ["3", tr("พ.")], ["4", tr("พฤ.")], ["5", tr("ศ.")], ["6", tr("ส.")], ["7", tr("อา.")]];
 
 export default function HrSettings() {
   const { can, loaded } = usePerms("hr");
@@ -73,7 +73,7 @@ function Employees() {
         { title: tr("แผนก"), render: (_, e: any) => e.department?.name || "" },
         { title: tr("ตำแหน่ง"), render: (_, e: any) => e.position?.name || "" },
         { title: tr("หัวหน้า"), render: (_, e: any) => e.supervisor?.displayName || "" },
-        { title: tr("จ้าง"), dataIndex: "employmentType", render: (v) => tr(v === "daily" ? "รายวัน" : "รายเดือน") },
+        { title: tr("จ้าง"), dataIndex: "employmentType", render: (v) => tr(v === "daily" ? tr("รายวัน") : tr("รายเดือน")) },
         { title: tr("เช็กตำแหน่ง"), dataIndex: "geoCheck", render: (v) => (v ? "" : <Tag>{tr("ยกเว้น")}</Tag>) },
       ]} />
       <EmployeeDrawer emp={edit} refs={refs} all={l.data || []} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); l.reload(); }} />
@@ -147,7 +147,7 @@ function Org() {
   const add = async (what: "departments" | "positions") => {
     let name = "";
     Modal.confirm({
-      title: tr(what === "departments" ? "เพิ่มแผนก" : "เพิ่มตำแหน่ง"),
+      title: tr(what === "departments" ? tr("เพิ่มแผนก") : tr("เพิ่มตำแหน่ง")),
       content: <Input autoFocus onChange={(e) => (name = e.target.value)} />,
       onOk: async () => (await run(api.hr.post(`/${what}`, { name }), tr("เพิ่มแล้ว"))) && (what === "departments" ? refs.depts.reload() : refs.poss.reload()),
     });
@@ -194,7 +194,7 @@ function Schedules() {
         { title: tr("วันทำงาน"), dataIndex: "workDays", render: (w: number[]) => DAYS.filter(([k]) => w.includes(Number(k))).map(([, l]) => tr(l)).join(" ") },
         { title: tr("ผ่อนผันสาย (นาที)"), dataIndex: "graceMinutes" },
       ]} />
-      <Modal open={!!edit} title={tr(edit?.id ? "แก้เวลางาน" : "เพิ่มเวลางาน")} onCancel={() => setEdit(null)} onOk={save} destroyOnClose>
+      <Modal open={!!edit} title={tr(edit?.id ? tr("แก้เวลางาน") : tr("เพิ่มเวลางาน"))} onCancel={() => setEdit(null)} onOk={save} destroyOnClose>
         {edit && (
           <Form form={form} layout="vertical" preserve={false} initialValues={{ name: edit.name, start: dayjs(`2000-01-01T${edit.startTime || "07:40"}`), end: dayjs(`2000-01-01T${edit.endTime || "17:00"}`), workDays: (edit.workDays || [1, 2, 3, 4, 5, 6]).map(String), graceMinutes: edit.graceMinutes ?? 0 }}>
             <Form.Item name="name" label={tr("ชื่อ")} rules={[{ required: true }]}><Input /></Form.Item>
@@ -241,7 +241,7 @@ function Sites() {
         { title: tr("รัศมี (ม.)"), dataIndex: "radiusM" },
         { render: (_, s: any) => <Space><Button size="small" onClick={() => setEdit({ ...s, lat: Number(s.lat), lng: Number(s.lng) })}>{tr("แก้")}</Button>{st.data?.defaultSiteId !== s.id && <Button size="small" onClick={() => setDefault(s.id)}>{tr("ตั้งเป็นค่าเริ่ม")}</Button>}</Space> },
       ]} />
-      <Modal open={!!edit} title={tr(edit?.id ? "แก้จุดลงเวลา" : "เพิ่มจุดลงเวลา")} onCancel={() => setEdit(null)} onOk={save} destroyOnClose>
+      <Modal open={!!edit} title={tr(edit?.id ? tr("แก้จุดลงเวลา") : tr("เพิ่มจุดลงเวลา"))} onCancel={() => setEdit(null)} onOk={save} destroyOnClose>
         {edit && (
           <Form form={form} layout="vertical" preserve={false} initialValues={edit}>
             <Form.Item name="name" label={tr("ชื่อ")} rules={[{ required: true }]}><Input placeholder={tr("เช่น ร้าน")} /></Form.Item>
@@ -309,7 +309,7 @@ function LeaveTypes() {
         { title: tr("สิทธิ์ลารวม 6 วัน"), dataIndex: "inPool", render: (v) => (v ? "✓" : "") },
         { title: tr("หักโบนัส (นอกสิทธิ์รวม)"), dataIndex: "deductBonus", render: (v, r: any) => (r.inPool ? <Typography.Text type="secondary">-</Typography.Text> : v ? "✓" : "") },
       ]} />
-      <Modal open={!!edit} title={tr(edit?.id ? "แก้ประเภทการลา" : "เพิ่มประเภทการลา")} onCancel={() => setEdit(null)} onOk={save} destroyOnClose>
+      <Modal open={!!edit} title={tr(edit?.id ? tr("แก้ประเภทการลา") : tr("เพิ่มประเภทการลา"))} onCancel={() => setEdit(null)} onOk={save} destroyOnClose>
         {edit && (
           <Form form={form} layout="vertical" preserve={false} initialValues={edit}>
             <Space wrap>

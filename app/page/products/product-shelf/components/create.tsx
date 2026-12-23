@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Form, FormInstance, Input, Modal, Space } from "antd";
 import React from "react";
 import {
@@ -35,7 +36,7 @@ export const ProductShelfCreate: React.FC<Props> = ({
           label="Pro :"
           name={"proId"}
           className=" m-1"
-          rules={[{ required: true, message: "โปรดระบุ" }]}
+          rules={[{ required: true, message: tr("โปรดระบุ") }]}
         >
           <Input />
         </Form.Item>
@@ -43,17 +44,15 @@ export const ProductShelfCreate: React.FC<Props> = ({
           label="shelf :"
           name={"shelfId"}
           className=" m-1"
-          rules={[{ required: true, message: "โปรดระบุ" }]}
+          rules={[{ required: true, message: tr("โปรดระบุ") }]}
         >
           <Input />
         </Form.Item>
         <div className=" flex justify-end">
           <Form.Item className=" m-1">
             <Space>
-              <Button type="primary" htmlType="submit">
-                ยืนยัน
-              </Button>
-              <Button onClick={onCancelModal}>ยกเลิก</Button>
+              <Button type="primary" htmlType="submit">{tr("ยืนยัน")}</Button>
+              <Button onClick={onCancelModal}>{tr("ยกเลิก")}</Button>
             </Space>
           </Form.Item>
         </div>

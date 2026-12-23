@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Card, Table, TableColumnsType, TablePaginationConfig } from "antd";
 import React from "react";
 import { TmanagementOrderDetail, TOrderDetail } from "../../common";
@@ -13,7 +14,7 @@ const OrderListTable: React.FC<prop> = ({
 }) => {
   const columns: TableColumnsType<TOrderDetail> = [
     {
-      title: "รหัสรายการ",
+      title: tr("รหัสรายการ"),
       dataIndex: "orderDetailId",
       key: "orderDetailId",
       render: (orderId: string, row: TOrderDetail, index: number) => {
@@ -31,17 +32,17 @@ const OrderListTable: React.FC<prop> = ({
       },
     },
     {
-      title: "รหัสสินค้า",
+      title: tr("รหัสสินค้า"),
       dataIndex: "proNo",
       key: "proNo",
     },
     {
-      title: "ชื่อสินค้า",
+      title: tr("ชื่อสินค้า"),
       dataIndex: "proName",
       key: "proName",
     },
     {
-      title: "จำนวน",
+      title: tr("จำนวน"),
       dataIndex: "proNum",
       key: "proNum",
       render(value: number) {
@@ -49,12 +50,12 @@ const OrderListTable: React.FC<prop> = ({
       },
     },
     {
-      title: "หน่วย",
+      title: tr("หน่วย"),
       dataIndex: "proUnit",
       key: "proUnit",
     },
     {
-      title: "ราคาต่อหน่วย",
+      title: tr("ราคาต่อหน่วย"),
       dataIndex: "proPrice",
       key: "proPrice",
       render(value: number) {
@@ -63,7 +64,7 @@ const OrderListTable: React.FC<prop> = ({
     },
 
     {
-      title: "ราคารวม",
+      title: tr("ราคารวม"),
       dataIndex: "proPriceTotal",
       key: "proPriceTotal",
       render(value: number) {

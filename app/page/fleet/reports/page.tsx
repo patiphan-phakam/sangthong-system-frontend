@@ -24,11 +24,11 @@ export default function FleetReportsPage() {
 
   const exportCsv = () => {
     if (!d) return;
-    if (tab === "cost") downloadCsv(name, [["รถ", "ทะเบียน", "ประเภท", "น้ำมัน", "ซ่อม", "บำรุง", "เอกสาร/ประกัน", "อุบัติเหตุ/ใบสั่ง", "รวม"], ...d.rows.map((x: any) => [x.name, x.registration, x.type, x.fuel, x.repair, x.maintenance, x.documents, x.incidents, x.total])]);
-    if (tab === "distance") downloadCsv(name, [["รถ/คนขับ", "ทะเบียน", "เที่ยว", "กม."], ...d.byVehicle.map((x: any) => [x.name, x.registration, x.trips, x.km]), [], ...d.byDriver.map((x: any) => [x.name, "", x.trips, x.km])]);
-    if (tab === "due") downloadCsv(name, [["ระดับ", "เรื่อง", "รถ", "หัวข้อ", "รายละเอียด"], ...d.rows.map((x: any) => [x.level, ALERT_KIND[x.kind] || x.kind, x.vehicleName, x.title, x.detail])]);
-    if (tab === "repairs") downloadCsv(name, [["เลขที่", "รถ", "แจ้งเมื่อ", "อาการ", "อู่", "ยอด", "สถานะ"], ...d.rows.map((x: any) => [x.no, x.vehicle?.name, x.reportedAt, x.symptom, x.shop, x.total, REPAIR_STATUS[x.status]?.label || x.status])]);
-    if (tab === "fuel") downloadCsv(name, [["รถ", "ทะเบียน", "ครั้ง", "ลิตร", "ยอดเงิน", "ไม่มีลิตร", "กม./ลิตร"], ...d.rows.map((x: any) => [x.name, x.registration, x.fills, x.liters, x.amount, x.missingLiters, x.kmPerL])]);
+    if (tab === "cost") downloadCsv(name, [[tr("รถ"), tr("ทะเบียน"), tr("ประเภท"), tr("น้ำมัน"), tr("ซ่อม"), tr("บำรุง"), tr("เอกสาร/ประกัน"), tr("อุบัติเหตุ/ใบสั่ง"), tr("รวม")], ...d.rows.map((x: any) => [x.name, x.registration, x.type, x.fuel, x.repair, x.maintenance, x.documents, x.incidents, x.total])]);
+    if (tab === "distance") downloadCsv(name, [[tr("รถ/คนขับ"), tr("ทะเบียน"), tr("เที่ยว"), tr("กม.")], ...d.byVehicle.map((x: any) => [x.name, x.registration, x.trips, x.km]), [], ...d.byDriver.map((x: any) => [x.name, "", x.trips, x.km])]);
+    if (tab === "due") downloadCsv(name, [[tr("ระดับ"), tr("เรื่อง"), tr("รถ"), tr("หัวข้อ"), tr("รายละเอียด")], ...d.rows.map((x: any) => [x.level, ALERT_KIND[x.kind] || x.kind, x.vehicleName, x.title, x.detail])]);
+    if (tab === "repairs") downloadCsv(name, [[tr("เลขที่"), tr("รถ"), tr("แจ้งเมื่อ"), tr("อาการ"), tr("อู่"), tr("ยอด"), tr("สถานะ")], ...d.rows.map((x: any) => [x.no, x.vehicle?.name, x.reportedAt, x.symptom, x.shop, x.total, REPAIR_STATUS[x.status]?.label || x.status])]);
+    if (tab === "fuel") downloadCsv(name, [[tr("รถ"), tr("ทะเบียน"), tr("ครั้ง"), tr("ลิตร"), tr("ยอดเงิน"), tr("ไม่มีลิตร"), tr("กม./ลิตร")], ...d.rows.map((x: any) => [x.name, x.registration, x.fills, x.liters, x.amount, x.missingLiters, x.kmPerL])]);
   };
 
   const sumRow = (rows: any[], k: string) => fmtNum(rows.reduce((s, x) => s + Number(x[k] || 0), 0), 2);

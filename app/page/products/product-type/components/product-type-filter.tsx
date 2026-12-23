@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Col,
@@ -30,7 +31,7 @@ export const ProductTypeFilter: React.FC<props> = ({
       >
         <Row gutter={[8, 0]}>
           <Col span={6} md={6} sm={24}>
-            <Form.Item label={`ชื่อ`} name={`name`}>
+            <Form.Item label={tr("ชื่อ")} name={`name`}>
               <Input />
             </Form.Item>
           </Col>
