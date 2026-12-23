@@ -18,6 +18,7 @@ import { openReturnPrint, ReturnFromPos } from "@/app/lib/pif/pos-return";
 import { promptPayPayload } from "@/app/lib/pif/promptpay";
 import { ProofPicker } from "@/app/lib/pif/finance-ui";
 import { CreditPanel, CreditState } from "@/app/lib/pif/pos-credit";
+import { DeliveryNoteModal } from "@/app/lib/pif/pos-delivery";
 import { ControlForm, controlMissing, DrugSetPicker, LEGAL_CLASS_TAG, openLabels, useCustomerDisplay } from "@/app/lib/pif/pos-pharmacy";
 
 interface Unit { id: string; name: string; factor: number }
@@ -362,6 +363,17 @@ export default function PosPage() {
   const [seller, setSeller] = useState<string>("");
   const [slips, setSlips] = useState<File[]>([]); // รูปสลิปโอน (ไม่บังคับ — SRC-0101 P8) ส่งหลังรับชำระ
   const [done, setDone] = useState<any>(null);
+  // ใบส่งสินค้าขายส่ง (VAL-0025): เฉพาะลูกค้าเครดิต · ชนิด VAT เริ่มตามค่าของลูกค้า (เครดิต > ใบส่งสินค้ามี VAT)
+  const [deliveryOpen, setDeliveryOpen] = useState(false);
+  const canDeliver = custInfo.data?.credit?.paymentTerm === "credit";
+  const openDelivery = () => {
+    if (!bill.lines.length) return message.info(tr("บิลว่าง"));
+    if (hasError) return message.error(tr("มีรายการที่ยังขายไม่ได้ — ดูช่องเตือนสีแดง"));
+    const cur = bill.vatMode || eff.vat_mode;
+    patch({ vatMode: custInfo.data?.credit?.deliveryVat === false ? "none" : cur && cur !== "none" ? cur : "inclusive" });
+    setSeller(username || "");
+    setDeliveryOpen(true);
+  };
   const methodOf = (code: string) => methods.find((m: any) => m.code === code);
   const openPay = (split = false) => {
     if (!bill.lines.length) return message.info(tr("บิลว่าง"));
@@ -589,7 +601,7 @@ export default function PosPage() {
       if (e.key === "Escape" && !typing) { e.preventDefault(); setHealthOpen(false); setPointsOpen(false); backToSearch(); }
       return;
     }
-    if (shiftModal || keysOpen || signupOpen || setOpen || labelEdit || freeEdit || promoDrop || taxFor || document.querySelector(".ant-modal-confirm")) return;
+    if (shiftModal || keysOpen || signupOpen || setOpen || labelEdit || freeEdit || promoDrop || taxFor || deliveryOpen || document.querySelector(".ant-modal-confirm")) return;
     const scope = done ? "done" : paying ? "pay" : "main";
     const id = matchAction(e, scope, km.actions, km.map);
     if (!id) return;
@@ -844,6 +856,7 @@ export default function PosPage() {
                 <Button block onClick={() => openPay(true)} disabled={!bill.lines.length || hasError || needShift}>{withKey(tr("แยกจ่าย"), "pay.split")}</Button>
                 <Button block icon={<PauseCircleOutlined />} onClick={holdBill} disabled={!bill.lines.length}>{withKey(tr("พักบิล"), "bill.hold")}</Button>
               </Space>
+              {canDeliver && <Button block onClick={openDelivery} disabled={!bill.lines.length || hasError || needShift}>{tr("บันทึกใบส่งสินค้า (ขายส่ง)")}</Button>}
             </Space>
           </Card>
         </Col>
@@ -972,6 +985,9 @@ export default function PosPage() {
       {/* สมาชิก */}
       <MemberSignup api={api} open={signupOpen} initial={custText} onClose={() => { setSignupOpen(false); backToSearch(); }}
         onDone={(c) => { setSignupOpen(false); setCustomer({ id: c.id, code: c.code, name: c.displayName }); setCustOpts([]); backToSearch(); }} />
+      <DeliveryNoteModal api={api} open={deliveryOpen} customer={bill.customer || null} totals={totals} vatMode={bill.vatMode || eff.vat_mode} quoting={quoting} body={{ ...body, saleId: bill.saleId }} seller={seller}
+        onVat={(v) => patch({ vatMode: v })} onClose={() => { setDeliveryOpen(false); backToSearch(); }}
+        onDone={(r) => { setDeliveryOpen(false); setLastSaleId(r.id); resetActive(); shift.reload(); held.reload(); backToSearch(); }} />
       <HealthDrawer api={api} customer={bill.customer || null} open={healthOpen} canEdit={can("health.manage")} onClose={() => { setHealthOpen(false); backToSearch(); }} onSaved={requote} />
       <PointsDrawer api={api} customer={bill.customer || null} open={pointsOpen} canAdjust={can("loyalty.adjust")} onClose={() => { setPointsOpen(false); backToSearch(); }} onChanged={requote} />
 

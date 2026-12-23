@@ -70,13 +70,14 @@ function CreditTab({ c, refs, canCredit, canEdit, onSaved }: { c: any; refs: any
   const onHold = Form.useWatch("onHold", form);
   useEffect(() => {
     const cr = c.credit || {};
-    form.setFieldsValue({ paymentTerm: cr.paymentTerm || "cash", creditLimit: cr.creditLimit === null || cr.creditLimit === undefined ? null : Number(cr.creditLimit), creditDays: cr.creditDays ?? null, onHold: !!cr.onHold, holdReason: cr.holdReason });
+    form.setFieldsValue({ paymentTerm: cr.paymentTerm || "cash", creditLimit: cr.creditLimit === null || cr.creditLimit === undefined ? null : Number(cr.creditLimit), creditDays: cr.creditDays ?? null, deliveryVat: cr.deliveryVat !== false, onHold: !!cr.onHold, holdReason: cr.holdReason });
     setGroups((c.groups || []).map((g: any) => g.group?.code));
   }, [c, form]);
   const saveCredit = async () => {
     const v = await form.validateFields().catch(() => null);
     if (!v) return;
-    if (await run(api.master.put(`/customers/${c.id}/credit`, { ...v, holdReason: v.holdReason || null }), tr("บันทึกเครดิตแล้ว"))) onSaved();
+    // รอบวางบิลตั้งที่หน้าลูกหนี้ — ส่งค่าเดิมกลับ ไม่ให้ถูกล้างเป็นรายใบ
+    if (await run(api.master.put(`/customers/${c.id}/credit`, { ...v, billingCycle: c.credit?.billingCycle, billingDay: c.credit?.billingDay ?? null, holdReason: v.holdReason || null }), tr("บันทึกเครดิตแล้ว"))) onSaved();
   };
   const saveGroups = async () => (await run(api.master.put(`/customers/${c.id}/groups`, { groups }), tr("บันทึกกลุ่มแล้ว"))) && onSaved();
   return (
@@ -89,8 +90,9 @@ function CreditTab({ c, refs, canCredit, canEdit, onSaved }: { c: any; refs: any
             <Col span={8}><Form.Item name="paymentTerm" label={tr("เงื่อนไขชำระ")}><Select options={Object.entries(PAYMENT_TERM).map(([value, label]) => ({ value, label }))} /></Form.Item></Col>
             <Col span={8}><Form.Item name="creditLimit" label={tr("วงเงิน (บาท)")}><InputNumber min={0} style={{ width: "100%" }} disabled={term !== "credit"} /></Form.Item></Col>
             <Col span={8}><Form.Item name="creditDays" label={tr("เครดิต (วัน)")}><InputNumber min={0} max={365} precision={0} style={{ width: "100%" }} disabled={term !== "credit"} /></Form.Item></Col>
+            <Col span={8}><Form.Item name="deliveryVat" label={tr("ใบส่งสินค้าขายส่ง")} valuePropName="checked" tooltip={tr("ค่าเริ่มตอนออกใบส่งสินค้าที่หน้าขาย — แก้ต่อบิลได้")}><Switch checkedChildren={tr("มี VAT")} unCheckedChildren={tr("ไม่มี VAT")} disabled={term !== "credit"} /></Form.Item></Col>
             <Col span={8}><Form.Item name="onHold" label={tr("ระงับการขาย")} valuePropName="checked"><Switch /></Form.Item></Col>
-            <Col span={16}><Form.Item name="holdReason" label={tr("เหตุผลที่ระงับ")}><Input maxLength={200} disabled={!onHold} /></Form.Item></Col>
+            <Col span={8}><Form.Item name="holdReason" label={tr("เหตุผลที่ระงับ")}><Input maxLength={200} disabled={!onHold} /></Form.Item></Col>
           </Row>
           {canCredit && <Button type="primary" onClick={saveCredit}>{tr("บันทึกเครดิต")}</Button>}
           {c.credit?.updatedBy && <Typography.Paragraph type="secondary" style={{ marginTop: 8, fontSize: 12 }}>{tr("แก้ล่าสุด {0} โดย {1}", dateTime(c.credit.updatedAt), c.credit.updatedBy)}</Typography.Paragraph>}

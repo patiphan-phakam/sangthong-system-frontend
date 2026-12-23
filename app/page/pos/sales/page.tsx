@@ -1,5 +1,6 @@
 "use client";
 // บิลขายหน้าร้าน + กะ — ดูบิล พิมพ์ซ้ำ ยกเลิกบิล (สิทธิ์ sale.void: คืนสต๊อก + ออกใบยกเลิก), รับคืนบางรายการ (สิทธิ์ sale.return: ใบลดหนี้ + คืนเงิน) · พนักงานขายเห็นเฉพาะบิลของตัวเอง
+import { openDeliveryNote } from "@/app/lib/pif/pos-delivery";
 import { tr } from "@/app/lib/pif/i18n";
 import { PrinterOutlined } from "@ant-design/icons";
 import { Button, DatePicker, Descriptions, Drawer, Input, Modal, Segmented, Space, Table, Tabs, Tag, Typography } from "antd";
@@ -74,10 +75,10 @@ export default function PosSalesPage() {
               pagination={{ current: page, pageSize: 50, total: list.data?.total || 0, onChange: setPage, showSizeChanger: false }}
               onRow={(s) => ({ onClick: () => show(s.id), style: { cursor: "pointer" } })}
               columns={[
-                { title: tr("เลขที่"), dataIndex: "docNo", render: (v, s: any) => <><b>{v}</b>{s.voidDocNo && <div style={{ fontSize: 12, color: "#cf1322" }}>{s.voidDocNo}</div>}</> },
+                { title: tr("เลขที่"), dataIndex: "docNo", render: (v, s: any) => <><b>{v}</b>{s.docKind === "delivery" && <Tag color="blue" style={{ marginLeft: 4 }}>{tr("ใบส่งสินค้า")}</Tag>}{s.voidDocNo && <div style={{ fontSize: 12, color: "#cf1322" }}>{s.voidDocNo}</div>}</> },
                 { title: tr("เวลา"), dataIndex: "paidAt", render: dateTime },
                 { title: tr("เครื่อง"), dataIndex: "terminalId", render: tName },
-                { title: tr("ลูกค้า"), dataIndex: "customerName", render: (v) => v || tr("ลูกค้าทั่วไป") },
+                { title: tr("ลูกค้า"), dataIndex: "customerName", render: (v, s: any) => (v ? `${s.customerCode ? `${s.customerCode} ` : ""}${v}` : tr("ลูกค้าทั่วไป")) },
                 { title: tr("ชำระ"), dataIndex: "payments", render: (ps: any[]) => ps.map((p) => <Tag key={p.id}>{p.methodName} {baht(p.amount)}</Tag>) },
                 { title: tr("ยอด"), dataIndex: "total", align: "right", render: (v) => <b>{baht(v)}</b> },
                 { title: tr("พนักงาน"), dataIndex: "seller" },
@@ -105,7 +106,9 @@ export default function PosSalesPage() {
 
       <Drawer open={!!open} onClose={() => setOpen(null)} width={720} title={open ? `${open.docNo} ` : ""} extra={open && (
         <Space>
-          <Button icon={<PrinterOutlined />} onClick={() => window.open(`/print/pos-receipt/${open.id}`, "_blank", "width=420,height=700")}>{tr("พิมพ์ซ้ำ")}</Button>
+          {open.docKind === "delivery"
+            ? <Button icon={<PrinterOutlined />} onClick={() => openDeliveryNote(open.id)}>{tr("พิมพ์ใบส่งสินค้า")}</Button>
+            : <Button icon={<PrinterOutlined />} onClick={() => window.open(`/print/pos-receipt/${open.id}`, "_blank", "width=420,height=700")}>{tr("พิมพ์ซ้ำ")}</Button>}
           {open.status === "paid" && can("sale.return") && hasReturnable(open) && <Button onClick={() => setRetOpen(true)}>{tr("รับคืนสินค้า")}</Button>}
           {open.status === "paid" && can("sale.void") && !activeReturns(open).length && <Button danger onClick={() => voidSale(open)}>{tr("ยกเลิกบิล")}</Button>}
         </Space>

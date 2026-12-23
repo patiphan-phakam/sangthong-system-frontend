@@ -36,7 +36,7 @@ export default function PosReturnPrint() {
         <div className="row"><span>{tr("เลขที่")} {r.docNo}</span><span>{r.terminal?.code}</span></div>
         <div className="row"><span>{dateTime(r.createdAt)}</span><span>{tr("พนักงาน")} {r.createdBy}</span></div>
         <div>{tr("อ้างอิงบิล")} {r.saleDocNo} ({dateTime(r.sale?.paidAt)})</div>
-        {r.sale?.customerName && <div>{tr("ลูกค้า")} {r.sale.customerName}</div>}
+        {r.sale?.customerName && <div>{tr("ลูกค้า")} {r.sale.customerCode ? `${r.sale.customerCode} ` : ""}{r.sale.customerName}</div>}
         <div>{tr("เหตุผล")}: {r.reason}</div>
         <hr />
         {r.lines.map((l: any) => (

@@ -53,6 +53,7 @@ export default function PosTaxInvoice() {
       <table className="meta"><tbody>
         <tr>
           <td className="buyer">
+            {t.customerId && bills[0]?.customerCode && <div><b>{tr("รหัสลูกค้า")}</b> {bills[0].customerCode}</div>}
             <div><b>{tr("ผู้ซื้อ")}</b> {t.buyerName}</div>
             <div>{t.buyerAddress}</div>
             <div>{t.buyerTaxId ? `${tr("เลขประจำตัวผู้เสียภาษี")} ${t.buyerTaxId} ${branchText(t.buyerBranchNo)}` : ""}</div>
