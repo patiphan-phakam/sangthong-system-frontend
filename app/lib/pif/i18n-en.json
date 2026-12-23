@@ -3371,5 +3371,18 @@
  "ไม่มีรายการรับเงินในเงื่อนไขนี้": "No receipts match these filters",
  "ไม่มีรายการรับเงินของวันที่เลือก": "No receipts on the selected date",
  "ไม่มียอดค้างตามเงื่อนไขนี้": "No outstanding balance for these filters",
- "วางบิลรายเดือน": "Monthly billing"
+ "วางบิลรายเดือน": "Monthly billing",
+ "ของฉัน": "My work",
+ "ออเดอร์และจัดของ": "Orders & picking",
+ "ขนส่ง": "Transport",
+ "สายและโครง": "Lines & frames",
+ "รถ": "Vehicles",
+ "รายงานและตั้งค่า": "Reports & settings",
+ "คลัง / คืนสินค้า": "Stock & returns",
+ "ลูกหนี้": "Receivables",
+ "เจ้าหนี้": "Payables",
+ "ระบบเดิม": "Legacy",
+ "HR": "HR",
+ "ผู้ใช้และสิทธิ์": "Users & roles",
+ "อื่นๆ": "Other"
 }

@@ -24,7 +24,7 @@ const TableReportBillSummary: React.FC<prop> = ({
 }): React.ReactElement => {
   const columns: any = [
     {
-      title: "No.",
+      title: "ลำดับ",
       dataIndex: "id",
       key: "id",
       render: (_: number, records: ITypeBillSummary, index: number) =>
@@ -33,7 +33,7 @@ const TableReportBillSummary: React.FC<prop> = ({
           : null,
     },
     {
-      title: "Date",
+      title: "วันที่",
       dataIndex: "date",
       key: "date",
       sorter: true,

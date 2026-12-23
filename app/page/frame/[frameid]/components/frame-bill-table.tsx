@@ -80,7 +80,7 @@ export const FrameBillTable: React.FC<Props> = ({
   };
   const columns: TableProps<TFrameDetail>["columns"] = [
     {
-      title: "No",
+      title: "ลำดับ",
       dataIndex: "id",
       key: "id",
       render: (id: number, row: TFrameDetail, index: number) => {

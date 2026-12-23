@@ -30,7 +30,7 @@ export const CarManagementTable: React.FC<prop> = ({
 }): React.ReactElement => {
   const columns: TableColumnsType<ITypeCar> = [
     {
-      title: "No.",
+      title: "ลำดับ",
       dataIndex: "id",
       key: "id",
       fixed: "left",

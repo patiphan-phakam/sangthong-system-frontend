@@ -240,7 +240,7 @@ export default function CheckTranspot() {
     lastMilesStart: number;
   }): Promise<void> {
     modal.confirm({
-      title: "Confirm",
+      title: "ยืนยัน",
       icon: <ExclamationCircleOutlined />,
       content: "ยืนยันการกรอก เลขไมค์เริ่มต้น",
       okText: "ยืนยัน",
@@ -280,7 +280,7 @@ export default function CheckTranspot() {
     lastMilesEnd: number;
   }): Promise<void> {
     modal.confirm({
-      title: "Confirm",
+      title: "ยืนยัน",
       icon: <ExclamationCircleOutlined />,
       content: "ยืนยันการกรอก เลขไมค์สิ้นสุด",
       okText: "ยืนยัน",

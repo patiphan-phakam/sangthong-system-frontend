@@ -24,7 +24,7 @@ export const ProductTable: React.FC<Props> = ({
 }) => {
   const columns: ColumnsType<TproductData> = [
     {
-      title: "ID",
+      title: "รหัส",
       dataIndex: "id",
       key: "id",
       render: (_, records, index) =>
@@ -33,7 +33,7 @@ export const ProductTable: React.FC<Props> = ({
           : null,
     },
     {
-      title: "Barcode",
+      title: "บาร์โค้ด",
       dataIndex: "barcode",
       key: "barcode",
     },
@@ -48,7 +48,7 @@ export const ProductTable: React.FC<Props> = ({
       key: "nameThai",
     },
     {
-      title: "Name (English)",
+      title: "ชื่ออังกฤษ",
       dataIndex: "nameEnglish",
       key: "nameEnglish",
     },
@@ -64,7 +64,7 @@ export const ProductTable: React.FC<Props> = ({
       key: "typeNo",
     },
     {
-      title: "Expired",
+      title: "วันหมดอายุ",
       dataIndex: "expired",
       key: "expired",
       render: (value) => new Date(value).toLocaleDateString(),

@@ -89,7 +89,7 @@ export const BillTable: React.FC<Props> = ({
 
   const columns: TableProps<TdataBill>["columns"] = [
     {
-      title: "No",
+      title: "ลำดับ",
       dataIndex: "id",
       key: "id",
       render: (id: number, row: TdataBill, index: number) => {

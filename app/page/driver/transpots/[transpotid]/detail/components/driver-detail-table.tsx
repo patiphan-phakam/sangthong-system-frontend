@@ -35,7 +35,7 @@ const DriverDetailTable: React.FC<props> = ({
   };
   const columns: TableColumnsType<TDriverDetail> = [
     {
-      title: "Action",
+      title: "จัดการ",
       dataIndex: "id",
       key: "id",
       width: 50,
@@ -61,7 +61,7 @@ const DriverDetailTable: React.FC<props> = ({
       ),
     },
     {
-      title: "Status",
+      title: "สถานะ",
       dataIndex: "status",
       key: "status",
       align: "center",
@@ -73,7 +73,7 @@ const DriverDetailTable: React.FC<props> = ({
         ),
     },
     {
-      title: "No.",
+      title: "ลำดับ",
       dataIndex: "id",
       key: "id",
       align: "center",
@@ -95,7 +95,7 @@ const DriverDetailTable: React.FC<props> = ({
       width: 100,
     },
     {
-      title: "Map",
+      title: "แผนที่",
       dataIndex: "latitude",
       key: "storeName",
       align: "center",
@@ -212,7 +212,7 @@ const DriverDetailTable: React.FC<props> = ({
     //   render: (value, record, index) => <></>,
     // },
     {
-      title: "Update By",
+      title: "แก้ไขโดย",
       dataIndex: "userName",
       key: "userName",
     },

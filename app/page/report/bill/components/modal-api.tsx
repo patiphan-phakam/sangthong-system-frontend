@@ -31,7 +31,7 @@ export const ReportBillApiDetail: React.FC<Props> = ({
       render: formatDateTimeTh,
     },
     {
-      title: "Detail",
+      title: "รายละเอียด",
       dataIndex: "detail",
       key: "createdAt",
     },
