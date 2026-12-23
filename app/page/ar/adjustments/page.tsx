@@ -18,7 +18,8 @@ export default function ArAdjustmentsPage() {
   const settings = useLoad<any>(() => (api.ready ? api.finance.get("/ar/settings") : null), [api]);
   const [max, setMax] = useState<number>();
   const [edges, setEdges] = useState("");
-  useEffect(() => { if (settings.data) { setMax(settings.data.roundingMax); setEdges((settings.data.agingEdges || []).join(", ")); } }, [settings.data]);
+  const [oEdges, setOEdges] = useState("");
+  useEffect(() => { if (settings.data) { setMax(settings.data.roundingMax); setEdges((settings.data.agingEdges || []).join(", ")); setOEdges((settings.data.overdueEdges || []).join(", ")); } }, [settings.data]);
   const [openId, setOpenId] = useState<string>();
   return (
     <div>
@@ -54,6 +55,12 @@ export default function ArAdjustmentsPage() {
           <Input value={edges} onChange={(e) => setEdges(e.target.value)} disabled={!can("ar.settings")} placeholder="7, 14, 21, 30" style={{ width: 200 }} />
           {can("ar.settings") && <Button onClick={async () => { const agingEdges = edges.split(/[,\s]+/).filter(Boolean).map(Number); if (await run(api.finance.put("/ar/settings", { agingEdges }), tr("บันทึกแล้ว"))) settings.reload(); }}>{tr("บันทึก")}</Button>}
           <Typography.Text type="secondary">{tr("เช่น 7, 14, 21, 30 → 1–7 / 8–14 / 15–21 / 22–30 / เกิน 30 วัน")}</Typography.Text>
+        </Space>
+        <Space wrap style={{ marginTop: 12 }}>
+          {tr("ช่องเกินกำหนด รายงานลูกหนี้ค้างชำระ (ขอบบน วัน นับจากวันครบกำหนด)")}
+          <Input value={oEdges} onChange={(e) => setOEdges(e.target.value)} disabled={!can("ar.settings")} placeholder="7, 14, 21" style={{ width: 200 }} />
+          {can("ar.settings") && <Button onClick={async () => { const overdueEdges = oEdges.split(/[,\s]+/).filter(Boolean).map(Number); if (await run(api.finance.put("/ar/settings", { overdueEdges }), tr("บันทึกแล้ว"))) settings.reload(); }}>{tr("บันทึก")}</Button>}
+          <Typography.Text type="secondary">{tr("เช่น 7, 14, 21 → เกินกำหนด 1–7 / 8–14 / 15–21 / เกิน 21 วัน (แบบ Membersoft)")}</Typography.Text>
         </Space>
       </PageCard>
       <SettlementModal id={openId} onClose={() => setOpenId(undefined)} onChange={() => list.reload()} />
