@@ -42,20 +42,13 @@ import { signOut } from "next-auth/react";
 import Link from "next/link";
 import React from "react";
 
+// เมนูมุมขวาบน (ชื่อผู้ใช้) — เดิมมี "Profile" ชี้ /page/profile ซึ่งไม่มีหน้า (404) จึงเอาออก
 const MenuNav: MenuProps["items"] = [
   {
-    key: "1",
-    label: <Link href={`/page/profile`}>Profile</Link>,
-    icon: <UserOutlined />,
-  },
-  {
-    key: "2",
-    label: (
-      <Link href={"#"} onClick={() => signOut()}>
-        Logout
-      </Link>
-    ),
+    key: "logout",
+    label: tr("ออกจากระบบ"),
     icon: <LogoutOutlined />,
+    onClick: () => signOut(),
   },
 ];
 
@@ -185,19 +178,19 @@ export const MenuSider = [
   {
     key: `dashboard`,
     icon: <ContainerOutlined />,
-    label: `Dashbaord`,
+    label: tr("แดชบอร์ดยอดขาย"),
     roles: [groupRolesConfig.dashboard, groupRolesConfig.admin],
   },
   {
     key: `wallboard`,
     icon: <ContainerOutlined />,
-    label: `Wallboard`,
+    label: tr("ผลงานทีม (จอใหญ่)"),
     roles: [groupRolesConfig.wallboard, groupRolesConfig.admin],
   },
   {
     key: `transport-dashboard`,
     icon: <CarOutlined />,
-    label: "Transport Dashboard",
+    label: tr("แดชบอร์ดขนส่ง"),
     roles: [groupRolesConfig.transportDashboard, groupRolesConfig.admin],
   },
   {
@@ -210,19 +203,19 @@ export const MenuSider = [
       {
         key: `products/product`,
         icon: <FileTextOutlined />,
-        label: "Product",
+        label: tr("สินค้า"),
         roles: [groupRolesConfig.admin, groupRolesConfig.productDetail],
       },
       {
         key: `products/product-type`,
         icon: <ControlOutlined />,
-        label: "Product Type",
+        label: tr("ประเภทสินค้า"),
         roles: [groupRolesConfig.admin, groupRolesConfig.productType],
       },
       {
         key: `products/product-barcode`,
         icon: <ControlOutlined />,
-        label: "Product Barcode",
+        label: tr("บาร์โค้ดสินค้า"),
         roles: [groupRolesConfig.admin, groupRolesConfig.productBarcode],
       },
       {
@@ -234,7 +227,7 @@ export const MenuSider = [
       {
         key: `products/product-unit`,
         icon: <ControlOutlined />,
-        label: "Product Unit",
+        label: tr("หน่วยสินค้า"),
         roles: [groupRolesConfig.admin, groupRolesConfig.productBarcode],
       },
     ],
@@ -242,25 +235,25 @@ export const MenuSider = [
   {
     key: `users-management`,
     icon: <TeamOutlined />,
-    label: `Users Management`,
+    label: tr("ผู้ใช้งานและสิทธิ์"),
     roles: [groupRolesConfig.userManagment, groupRolesConfig.admin],
     children: [
       {
         key: `users-management/users`,
         icon: <UserOutlined />,
-        label: "Users",
+        label: tr("ผู้ใช้งาน"),
         roles: [groupRolesConfig.userManagmentUser, groupRolesConfig.admin],
       },
       {
         key: `users-management/rules`,
         icon: <FileTextOutlined />,
-        label: "Rules",
+        label: tr("บทบาท (Role)"),
         roles: [groupRolesConfig.userManagmentRole, groupRolesConfig.admin],
       },
       {
         key: `users-management/module`,
         icon: <ControlOutlined />,
-        label: "Module",
+        label: tr("โมดูล"),
         roles: [groupRolesConfig.userManagmentModule, groupRolesConfig.admin],
       },
     ],
@@ -268,13 +261,13 @@ export const MenuSider = [
   {
     key: `customers-management`,
     icon: <DashboardOutlined />,
-    label: `Customers Management`,
+    label: tr("ลูกค้า (ระบบเดิม)"),
     roles: [groupRolesConfig.customer, groupRolesConfig.admin],
     children: [
       {
         key: `customers-management/customers`,
         icon: <FileTextOutlined />,
-        label: "Customers",
+        label: tr("รายการลูกค้า"),
         roles: [groupRolesConfig.customerDetail, groupRolesConfig.admin],
       },
     ],
@@ -282,19 +275,19 @@ export const MenuSider = [
   {
     key: `driver`,
     icon: <TruckOutlined />,
-    label: `Driver`,
+    label: tr("คนขับ"),
     roles: [groupRolesConfig.driver, groupRolesConfig.admin],
     children: [
       {
         key: `driver/transpots`,
         icon: <CarOutlined />,
-        label: "Transpots",
+        label: tr("สายขนส่งของคนขับ"),
         roles: [groupRolesConfig.transportReport, groupRolesConfig.admin],
       },
       {
         key: `driver/calendar`,
         icon: <CarOutlined />,
-        label: "Calendar",
+        label: tr("ปฏิทินขนส่ง"),
         roles: [groupRolesConfig.driverTranspots, groupRolesConfig.admin],
       },
     ],
@@ -302,7 +295,7 @@ export const MenuSider = [
   {
     key: `transportation-line`,
     icon: <TruckOutlined />,
-    label: `Transportation Line`,
+    label: tr("สายการขนส่ง"),
     roles: [groupRolesConfig.transportationLine, groupRolesConfig.admin],
   },
   {
@@ -314,25 +307,25 @@ export const MenuSider = [
       {
         key: `frame/create`,
         icon: <FileTextOutlined />,
-        label: "Create",
+        label: tr("สร้างโครง"),
         roles: [groupRolesConfig.frameCreate, groupRolesConfig.admin],
       },
       {
         key: `frame/list`,
         icon: <FileTextOutlined />,
-        label: "List Create",
+        label: tr("รายการโครง"),
         roles: [groupRolesConfig.frameList, groupRolesConfig.admin],
       },
       {
         key: `frame/check`,
         icon: <FileTextOutlined />,
-        label: "List Check",
+        label: tr("โครงที่ยืนยันแล้ว"),
         roles: [groupRolesConfig.frameList, groupRolesConfig.admin],
       },
       {
         key: `frame/read-check-new`,
         icon: <FileTextOutlined />,
-        label: "Read Check",
+        label: tr("อ่านโครง"),
         roles: [groupRolesConfig.frameList, groupRolesConfig.admin],
       },
     ],
@@ -340,7 +333,7 @@ export const MenuSider = [
   {
     key: `order-list`,
     icon: <FileSyncOutlined />,
-    label: `Oders List`,
+    label: tr("รายการออเดอร์"),
     roles: [groupRolesConfig.orderList, groupRolesConfig.admin],
   },
   // {
@@ -502,25 +495,25 @@ export const MenuSider = [
   {
     key: `bill-mobile`,
     icon: <ContainerOutlined />,
-    label: `Bill Mobile`,
+    label: tr("บิล (มือถือ) เบิก/เช็ค/แพ็ก"),
     roles: [groupRolesConfig.billMobile, groupRolesConfig.admin],
   },
   {
     key: `report`,
     icon: <FileTextOutlined />,
-    label: "Report",
+    label: tr("รายงาน"),
     roles: [groupRolesConfig.report, groupRolesConfig.admin],
     children: [
       {
         key: `report/bill`,
         icon: <FileTextOutlined />,
-        label: "Bill Detail",
+        label: tr("รายละเอียดบิล"),
         roles: [groupRolesConfig.reportBillDetail, groupRolesConfig.admin],
       },
       {
         key: `report/bill-summary-by-date`,
         icon: <FileTextOutlined />,
-        label: "Bill Summary By Date",
+        label: tr("สรุปบิลรายวัน"),
         roles: [
           groupRolesConfig.reportBillSummaryBydate,
           groupRolesConfig.admin,
@@ -529,13 +522,13 @@ export const MenuSider = [
       {
         key: `report/bill-summary`,
         icon: <FileTextOutlined />,
-        label: "Bill Summary",
+        label: tr("สรุปบิล"),
         roles: [groupRolesConfig.reportBillSummary, groupRolesConfig.admin],
       },
       {
         key: `report/transports-detail`,
         icon: <CarOutlined />,
-        label: "Transports Detail",
+        label: tr("รายละเอียดการขนส่ง"),
         roles: [groupRolesConfig.transportDashboard, groupRolesConfig.admin],
       },
       // {
@@ -602,33 +595,30 @@ export const menuSider = (user: any) => {
     );
 };
 
-function replaceSpecialCharactersWithSpace(input: string): string {
-  return input.replace(/[^a-zA-Z0-9]/g, " ");
-}
+// หาเมนูของหน้าปัจจุบัน: key ที่ยาวที่สุดที่ตรงกับ path (รวมหน้าลูก เช่น /page/master/products/123 → master/products)
+// ใช้ทั้งไฮไลต์เมนู (selectedKeys) กางกลุ่ม (openKeys) และ breadcrumb
+export const findMenuFor = (pathname: string): { item?: IMenuChild | IMenu; parent?: IMenu } => {
+  const path = pathname.replace(/^\/page\/?/, "").replace(/\/$/, "");
+  const hit = (key: string) => path === key || path.startsWith(`${key}/`);
+  let best: { item?: IMenuChild | IMenu; parent?: IMenu } = {};
+  const better = (key: string) => !best.item || key.length > best.item.key.length;
+  for (const m of MenuSider as IMenu[]) {
+    if (m.children) {
+      for (const c of m.children) if (hit(c.key) && better(c.key)) best = { item: c, parent: m };
+    } else if (hit(m.key) && better(m.key)) best = { item: m };
+  }
+  return best;
+};
+
+export const menuKeysFor = (pathname: string) => {
+  const { item, parent } = findMenuFor(pathname);
+  return { selected: item ? [item.key] : [], open: parent ? [parent.key] : [] };
+};
 
 export const itemBreadcrumbMenu = (pathname: string) => {
-  const currentPath = pathname.split("/")[2] ?? pathname.split("/")[1];
-  return MenuSider?.filter((menu: any) => menu.key === currentPath).map(
-    (item: any) => {
-      if (item.children && item.children.length > 1) {
-        const currentPath = pathname.split("/")[3];
-        const childKey = pathname.split("/").slice(2, 4).join("/");
-        const childPath = item?.children.find(
-          (x: any) =>
-            x.key === childKey ||
-            x.label.toLowerCase() ===
-              replaceSpecialCharactersWithSpace((currentPath ?? "").toLocaleLowerCase())
-        );
-        return [
-          { title: <Link href={"/page"}>Home</Link> },
-          { title: item.label },
-          { title: childPath?.label },
-        ];
-      }
-      return [
-        { title: <Link href={"/page"}>Home</Link> },
-        { title: item.label },
-      ];
-    }
-  )[0];
+  const { item, parent } = findMenuFor(pathname);
+  const home = { title: <Link href={"/page"}>{tr("หน้าแรก")}</Link> };
+  if (!item) return [home];
+  const here = { title: <Link href={`/page/${item.key}`}>{item.label}</Link> };
+  return parent ? [home, { title: parent.label }, here] : [home, here];
 };

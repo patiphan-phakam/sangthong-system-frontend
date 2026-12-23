@@ -48,6 +48,8 @@ npm run start
 
 ## เอกสารเฉพาะหน้า/feature
 
+แนวกลาง UI (สี ฟอนต์ กรอบหน้า สถานะโหลด ตาราง ปุ่ม ข้อความ) อยู่ที่ [`docs/ui-guidelines.md`](docs/ui-guidelines.md) — ค่าจริงใน `config/theme.ts`
+
 โฟลเดอร์ [`docs/`](docs/README.md) จัดโครงสร้าง**ตรงกับ `app/page/` เป๊ะๆ** — หน้า `app/page/<path>` คู่กับ `docs/page/<path>/README.md` ชื่อ/path เดียวกัน (สารบัญเต็มอยู่ที่ [`docs/README.md`](docs/README.md))
 
 ## ปัญหาที่เจอบ่อย

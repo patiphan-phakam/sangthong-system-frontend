@@ -10,6 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
+import { UI } from "@/config/theme";
 import { baht, useTerminalId, VAT_MODE } from "@/app/lib/pif/pos";
 import { chordOf, isSoft, KeymapEditor, KeymapSheet, matchAction, niceChord, useKeymap } from "@/app/lib/pif/pos-keys";
 import { HealthDrawer, MemberSignup, PointsDrawer, pts } from "@/app/lib/pif/pos-member";
@@ -757,7 +758,7 @@ export default function PosPage() {
                 onPressEnter={(e) => { if (!navRef.current || !options.length) { setOptions([]); lookup((e.target as HTMLInputElement).value); } navRef.current = false; }} />
             </AutoComplete>
             <Table size="small" rowKey="key" pagination={false} dataSource={bill.lines} columns={columns}
-              onRow={(l: Line) => ({ onClick: () => setSel(l.key), style: l.key === selLine?.key ? { background: "#e6f4ff", boxShadow: "inset 3px 0 0 #1677ff" } : undefined })} locale={{ emptyText: <Empty description={tr("ยังไม่มีรายการ — ยิงบาร์โค้ดหรือค้นชื่อสินค้า")} /> }} scroll={{ y: 460 }} />
+              onRow={(l: Line) => ({ onClick: () => setSel(l.key), style: l.key === selLine?.key ? { background: UI.primarySoft, boxShadow: `inset 3px 0 0 ${UI.primary}` } : undefined })} locale={{ emptyText: <Empty description={tr("ยังไม่มีรายการ — ยิงบาร์โค้ดหรือค้นชื่อสินค้า")} /> }} scroll={{ y: 460 }} />
             {(autoLines.length > 0 || P?.results?.length > 0 || P?.error || bill.promoRemoved?.length) && (
               <div style={{ marginTop: 8, padding: 8, border: "1px dashed #f759ab", borderRadius: 6, background: "#fff0f6" }}>
                 <Space wrap size={4} style={{ marginBottom: 4 }}>
@@ -849,7 +850,8 @@ export default function PosPage() {
               <Descriptions.Item label={tr("VAT")}>{baht(totals?.vatAmount)}</Descriptions.Item>
               {totals?.exemptAmount > 0 && <Descriptions.Item label={tr("ยกเว้น VAT")}>{baht(totals.exemptAmount)}</Descriptions.Item>}
             </Descriptions>
-            <div style={{ textAlign: "right", fontSize: 34, fontWeight: 700, margin: "10px 0", color: "#1677ff" }}>{quoting ? "…" : baht(totals?.total)}</div>
+            {/* ระหว่างคำนวณใหม่ คงตัวเลขเดิมไว้แต่จางลง (เดิมกลายเป็น "…" ทำให้ยอดหายไปชั่วขณะ) */}
+            <div className="tnum" aria-busy={quoting} style={{ textAlign: "right", fontSize: 34, fontWeight: 600, margin: "10px 0", color: UI.primaryDark, opacity: quoting && totals?.total != null ? 0.45 : 1, transition: "opacity .15s" }}>{quoting && totals?.total == null ? "…" : baht(totals?.total)}</div>
             <Space direction="vertical" style={{ width: "100%" }}>
               <Button type="primary" size="large" block icon={<WalletOutlined />} disabled={!bill.lines.length || hasError || needShift} onClick={() => openPay(false)}>{withKey(tr("ชำระเงิน"), "pay")}</Button>
               <Space style={{ width: "100%" }}>

@@ -62,21 +62,36 @@ export async function run<T>(p: Promise<{ data: T }>, ok?: string): Promise<T | 
 }
 
 // โหลดข้อมูลครั้งแรก + reload()
+// error = ข้อความเมื่อโหลดไม่สำเร็จ (undefined = สำเร็จ/ยังไม่โหลด), errorStatus = HTTP status — ใช้คู่กับ <LoadState> (load-state.tsx)
+// เพื่อแยก "โหลดไม่สำเร็จ" ออกจาก "ไม่มีข้อมูล" (เดิมทั้งคู่ได้ data = undefined เหมือนกัน)
 export function useLoad<T>(fn: () => Promise<{ data: T }> | null, deps: any[] = []) {
   const [data, setData] = useState<T | undefined>(undefined);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | undefined>(undefined);
+  const [errorStatus, setErrorStatus] = useState<number | undefined>(undefined);
   const reload = useCallback(async () => {
     const p = fn();
     if (!p) return;
     setLoading(true);
-    setData(await run(p));
+    try {
+      const r = await p;
+      setData(r.data);
+      setError(undefined);
+      setErrorStatus(undefined);
+    } catch (e) {
+      const msg = errorText(e);
+      message.error(msg);
+      setData(undefined);
+      setError(msg);
+      setErrorStatus((e as any)?.response?.status);
+    }
     setLoading(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
   useEffect(() => {
     reload();
   }, [reload]);
-  return { data, loading, reload, setData };
+  return { data, loading, error, errorStatus, reload, setData };
 }
 
 // สิทธิ์ของผู้ใช้ในแต่ละ service ตามหน้าตั้งค่าสิทธิ์ (ใช้ซ่อนปุ่ม — API ยังตรวจสิทธิ์เองทุกครั้ง)
