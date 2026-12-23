@@ -419,13 +419,13 @@ const LogsTable: React.FC<{ dataSource: any[] }> = ({ dataSource }) => {
       width: 180,
     },
     {
-      title: "Action",
+      title: "จัดการ",
       dataIndex: "action",
       key: "action",
       render: (action: string) => <Badge color="green" text={action || "-"} />,
     },
     {
-      title: "Detail",
+      title: "รายละเอียด",
       dataIndex: "detail",
       key: "detail",
       render: (detail: string) => (

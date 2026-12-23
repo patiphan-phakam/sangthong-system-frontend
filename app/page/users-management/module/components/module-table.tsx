@@ -34,29 +34,29 @@ export const ModuleTable: React.FC<Props> = ({
       },
     },
     {
-      title: "Name",
+      title: "ชื่อ",
       dataIndex: "name",
       key: "name",
     },
     {
-      title: "Description",
+      title: "รายละเอียด",
       dataIndex: "description",
       key: "description",
     },
     {
-      title: "createAt",
+      title: "วันที่สร้าง",
       dataIndex: "createAt",
       key: "createAt",
       render: (_: Date) => formatDateTimeTh(_),
     },
     {
-      title: "updateAt",
+      title: "วันที่แก้ไข",
       dataIndex: "updateAt",
       key: "updateAt",
       render: (_: Date) => formatDateTimeTh(_),
     },
     {
-      title: "Action",
+      title: "จัดการ",
       dataIndex: "id",
       key: "id",
       render: (id: number, record: TdataModule) => (

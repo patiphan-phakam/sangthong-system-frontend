@@ -120,7 +120,7 @@ export const FrameBillTable: React.FC<Props> = ({
 
   const columns: TableProps<TransportationRouteListCheckDetail>["columns"] = [
     {
-      title: "No",
+      title: "ลำดับ",
       dataIndex: "fdFrameId",
       key: "fdFrameId",
       width: "5%",

@@ -29,7 +29,7 @@ export const ReportTable: React.FC<Props> = ({
 }) => {
   const columns: TableProps<TDatasourceReport>["columns"] = [
     {
-      title: "No",
+      title: "ลำดับ",
       dataIndex: "id",
       key: "id",
       render: (data: string, records: TDatasourceReport, index: number) =>
@@ -41,14 +41,14 @@ export const ReportTable: React.FC<Props> = ({
           : null,
     },
     {
-      title: "Date",
+      title: "วันที่",
       dataIndex: "billDate",
       key: "billDate",
       sorter: true,
       render: formatDateTime,
     },
     {
-      title: "BillId",
+      title: "เลขที่บิล",
       dataIndex: "billId",
       key: "billId",
       sorter: true,

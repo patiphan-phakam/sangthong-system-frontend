@@ -76,7 +76,7 @@ const CalendarUserManagement: React.FC<Props> = ({
 
   const columns = [
     {
-      title: "ID",
+      title: "รหัส",
       dataIndex: "calendarUserId",
       key: "calendarUserId",
       width: 120,
@@ -87,34 +87,34 @@ const CalendarUserManagement: React.FC<Props> = ({
       ),
     },
     {
-      title: "Name",
+      title: "ชื่อ",
       dataIndex: "name",
       key: "name",
       width: 150,
     },
     {
-      title: "Description",
+      title: "รายละเอียด",
       dataIndex: "description",
       key: "description",
       width: 200,
       render: (text: string) => text || "-",
     },
     {
-      title: "Created At",
+      title: "วันที่สร้าง",
       dataIndex: "createdAt",
       key: "createdAt",
       width: 180,
       render: (text: string) => new Date(text).toLocaleString(),
     },
     {
-      title: "Updated At",
+      title: "วันที่แก้ไข",
       dataIndex: "updatedAt",
       key: "updatedAt",
       width: 180,
       render: (text: string) => new Date(text).toLocaleString(),
     },
     {
-      title: "Actions",
+      title: "จัดการ",
       dataIndex: "calendarUserId",
       key: "actions",
       width: 100,

@@ -24,7 +24,7 @@ const TableReportBillSummary: React.FC<prop> = ({
 }): React.ReactElement => {
   const columns: TableColumnsType<ITypeBillSummary> = [
     {
-      title: "No.",
+      title: "ลำดับ",
       dataIndex: "id",
       key: "id",
       render: (_: number, records: ITypeBillSummary, index: number) =>

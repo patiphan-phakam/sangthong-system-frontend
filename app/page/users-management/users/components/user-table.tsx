@@ -24,7 +24,7 @@ const UserTable: React.FC<prop> = ({
 
   const columns: TableColumnsType<ITUsers> = [
     {
-      title: "Image",
+      title: "รูป",
       dataIndex: "profileImage",
       key: "profileImage",
       align: "center",
@@ -46,7 +46,7 @@ const UserTable: React.FC<prop> = ({
       },
     },
     {
-      title: "User",
+      title: "ผู้ใช้",
       dataIndex: "username",
       key: "username",
     },
@@ -57,12 +57,12 @@ const UserTable: React.FC<prop> = ({
       render: (id: number, row) => `${row.firstName} ${row.lastName}`,
     },
     {
-      title: "Email",
+      title: "อีเมล",
       dataIndex: "email",
       key: "email",
     },
     {
-      title: "Status",
+      title: "สถานะ",
       dataIndex: "accountStatus",
       key: "accountStatus",
       render: (data: string) =>
@@ -73,7 +73,7 @@ const UserTable: React.FC<prop> = ({
         ),
     },
     {
-      title: "Address",
+      title: "ที่อยู่",
       dataIndex: "address",
       key: "address",
     },
@@ -84,20 +84,20 @@ const UserTable: React.FC<prop> = ({
       render: formatDateTh,
     },
     {
-      title: "Create Date",
+      title: "วันที่สร้าง",
       dataIndex: "createAt",
       key: "createAt",
       render: formatDateTh,
     },
     {
-      title: "Update Date",
+      title: "วันที่แก้ไข",
       dataIndex: "updateAt",
       key: "updateAt",
       render: formatDateTh,
     },
 
     {
-      title: "Action",
+      title: "จัดการ",
       dataIndex: "userId",
       width: "200",
       key: "userId",

@@ -20,7 +20,7 @@ export const ProductTypeTable: React.FC<prop> = ({
 }) => {
   const columns: TableColumnsType<any> = [
     {
-      title: "No.",
+      title: "ลำดับ",
       dataIndex: "id",
       key: "id",
       fixed: "left",
@@ -35,13 +35,13 @@ export const ProductTypeTable: React.FC<prop> = ({
       },
     },
     {
-      title: "Product Type Name",
+      title: "ชื่อประเภทสินค้า",
       dataIndex: "name",
       key: "name",
       fixed: "left",
     },
     {
-      title: "Action",
+      title: "จัดการ",
       dataIndex: "id",
       width: "10%",
       key: "id",

@@ -31,7 +31,7 @@ export const CarActivityLogTable: React.FC<prop> = ({
 }): React.ReactElement => {
   const columns: TableColumnsType<ITypeCarActivitylog> = [
     {
-      title: "No.",
+      title: "ลำดับ",
       dataIndex: "id",
       key: "id",
       fixed: "left",

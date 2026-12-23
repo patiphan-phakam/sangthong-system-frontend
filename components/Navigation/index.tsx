@@ -2,9 +2,10 @@
 import { LangSwitch } from "@/app/lib/pif/lang-switch";
 import { NotifyBell } from "@/app/lib/pif/notify-bell";
 import Image from "next/image";
-import { Button, Drawer, Dropdown, Menu } from "antd";
+import { Button, Drawer, Dropdown } from "antd";
 import { Header } from "antd/es/layout/layout";
-import MenuNav, { menuSider } from "@/config/menu";
+import MenuNav from "@/config/menu";
+import { SideMenu } from "./side-menu";
 import {
   MenuFoldOutlined,
   MenuOutlined,
@@ -20,16 +21,14 @@ import { signIn, useSession } from "next-auth/react";
 interface Prop {
   collapsed: boolean;
   setCollapsed: (setCollapsed: boolean) => void;
-  selectedKeys: string[];
-  openKeys: string[];
+  pathname: string;
   user: UserProfileType;
 }
 
 const Navigation: React.FC<Prop> = ({
   collapsed,
   setCollapsed,
-  selectedKeys,
-  openKeys,
+  pathname,
   user,
 }) => {
   const [open, setOpen] = useState(false);
@@ -74,7 +73,7 @@ const Navigation: React.FC<Prop> = ({
         styles={{ body: { padding: 0 } }}
         title={
           <div className="flex justify-center">
-            <Image width={0} height={0} sizes="100vw" style={{ width: 100, height: "auto" }} src="/sangthong.png" alt="Sangthong" />
+            <Image width={0} height={0} sizes="100vw" style={{ width: 100, height: 67 }} src="/sangthong.png" alt="Sangthong" />
           </div>
         }
         placement="left"
@@ -82,14 +81,7 @@ const Navigation: React.FC<Prop> = ({
         open={open}
         width={280}
       >
-        <Menu
-          mode="inline"
-          selectedKeys={selectedKeys}
-          defaultOpenKeys={openKeys}
-          style={{ borderRight: 0 }}
-          items={menuSider(session?.user)}
-          onClick={() => setOpen(false)}
-        />
+        <SideMenu user={session?.user} pathname={pathname} onNavigate={() => setOpen(false)} />
       </Drawer>
     </>
   );

@@ -174,7 +174,8 @@ export const groupRolesConfig = {
   posSettings: "pos-set",
 };
 
-export const MenuSider = [
+// รายการหน้าและสิทธิ์ (โครงเดิม) — ใช้เป็นแหล่งข้อมูลอย่างเดียว เมนูที่แสดงจริงจัดกลุ่มใหม่ใน MENU_LAYOUT ด้านล่าง
+const SOURCE_MENU: IMenu[] = [
   {
     key: `dashboard`,
     icon: <ContainerOutlined />,
@@ -547,66 +548,126 @@ export const MenuSider = [
   },
 ];
 
-export const menuSider = (user: any) => {
-  const mapMenu = MenuSider.map((item: any) => {
-    if (!item.children) {
-      return {
-        ...item,
-        label: (
-          <>
-            <Link href={`/page/${item.key}`}>{item.label}</Link>
-          </>
-        ),
-      };
+// ---------- เมนูที่แสดง: จัดกลุ่มตามงาน (ใช้บ่อย/ของตัวเองก่อน) ----------
+// สิทธิ์เห็นเมนูคงตามโครงเดิมทุกรายการ: แต่ละหน้าพก need = รายการ roles ที่ต้องผ่านทุกชุด (ชุดละ "มีอย่างน้อยหนึ่ง")
+//  - หน้าเดี่ยวเดิม → [roles ของตัวเอง]
+//  - หน้าลูกในกลุ่มเดิมที่ไม่กรองลูก (ระบบเดิม) → [roles ของกลุ่มเดิม]
+//  - หน้าลูกในกลุ่มที่กรองลูก (FILTER_CHILDREN) → [roles ของกลุ่มเดิม, roles ของตัวเอง]
+// กลุ่มที่ไม่มีหน้าที่ผู้ใช้เห็นเลย = ซ่อนทั้งกลุ่ม · admin เห็นทั้งหมด
+const FILTER_CHILDREN = ["purchasing", "inventory", "finance", "ar", "returns", "fleet", "hr"];
+
+export interface IMenuLeaf extends IMenuChild {
+  need: string[][];
+  section?: string;
+}
+export interface IMenuGroup {
+  key: string;
+  icon: React.ReactElement;
+  label: string;
+  children: IMenuLeaf[];
+}
+
+const LEAVES: Record<string, Omit<IMenuLeaf, "section">> = {};
+for (const m of SOURCE_MENU) {
+  if (!m.children) LEAVES[m.key] = { ...m, need: [m.roles] };
+  else for (const c of m.children) LEAVES[c.key] = { ...c, need: FILTER_CHILDREN.includes(m.key) ? [m.roles, c.roles] : [m.roles] };
+}
+
+type Section = { title?: string; keys: string[] };
+const MENU_LAYOUT: { key: string; icon: React.ReactElement; label: string; sections: Section[] }[] = [
+  { key: "g-my", icon: <UserOutlined />, label: tr("ของฉัน"), sections: [{ keys: ["hr/punch", "hr/leave", "hr/payslip", "hr/leave-calendar", "hr/my-transport"] }] },
+  { key: "g-overview", icon: <DashboardOutlined />, label: tr("ภาพรวม"), sections: [{ keys: ["dashboard", "wallboard", "transport-dashboard"] }] },
+  { key: "pos-menu", icon: <ShoppingCartOutlined />, label: tr("ขายหน้าร้าน"), sections: [{ keys: ["pos", "pos/sales", "pos/reports", "pos/controlled", "pos/settings"] }] },
+  { key: "g-orders", icon: <ContainerOutlined />, label: tr("ออเดอร์และจัดของ"), sections: [{ keys: ["order-list", "bill-mobile"] }] },
+  {
+    key: "g-transport", icon: <TruckOutlined />, label: tr("ขนส่ง"),
+    sections: [
+      { title: tr("สายและโครง"), keys: ["transportation-line", "frame/create", "frame/list", "frame/check", "frame/read-check-new"] },
+      { title: tr("คนขับ"), keys: ["driver/transpots", "driver/calendar", "hr/transport"] },
+    ],
+  },
+  { key: "fleet", icon: <CarOutlined />, label: tr("รถ"), sections: [{ keys: ["fleet/overview", "fleet/vehicles", "fleet/repairs", "fleet/drivers", "fleet/reports", "fleet/settings"] }] },
+  {
+    key: "purchasing", icon: <ShopOutlined />, label: tr("จัดซื้อ"),
+    sections: [
+      { keys: ["purchasing/overview", "purchasing/reorder", "purchasing/pos", "purchasing/deals", "purchasing/receiving", "purchasing/approvals", "purchasing/receipts", "purchasing/suppliers"] },
+      { title: tr("ผู้แทน"), keys: ["partner/accounts", "partner/appointments", "partner/product-proposals", "partner/documents", "partner/announcements"] },
+      { title: tr("โปรโมชั่น"), keys: ["purchasing/promotions", "purchasing/promo-claims"] },
+      { title: tr("รายงานและตั้งค่า"), keys: ["purchasing/sales", "purchasing/audit", "purchasing/settings", "purchasing/permissions"] },
+    ],
+  },
+  {
+    key: "g-stock", icon: <InboxOutlined />, label: tr("คลัง / คืนสินค้า"),
+    sections: [
+      { title: tr("คลังสินค้า"), keys: ["inventory/stock", "inventory/barcodes", "inventory/locations"] },
+      { title: tr("คืนสินค้า"), keys: ["returns/overview", "returns/driver", "returns/inspect", "returns/supplier", "returns/credits", "returns/search"] },
+    ],
+  },
+  {
+    key: "g-money", icon: <WalletOutlined />, label: tr("การเงิน"),
+    sections: [
+      { title: tr("ลูกหนี้"), keys: ["ar/customers", "ar/receipts", "ar/aging", "ar/outstanding", "ar/credit-approvals", "ar/adjustments", "ar/opening"] },
+      { title: tr("เจ้าหนี้"), keys: ["finance/payables", "finance/billing-notes", "finance/credits", "finance/reports", "finance/budgets"] },
+    ],
+  },
+  {
+    key: "master", icon: <DatabaseOutlined />, label: tr("ข้อมูลหลัก"),
+    sections: [
+      { keys: ["master/products", "master/customers", "master/suppliers", "master/special-prices", "master/price-alerts", "master/customer-requests", "master/customer-pins", "master/shelves", "master/reference", "master/feeds", "cards", "master/audit"] },
+      { title: tr("ระบบเดิม"), keys: ["products/product", "products/product-type", "products/product-barcode", "products/product-shelf", "products/product-unit", "customers-management/customers"] },
+    ],
+  },
+  { key: "hr", icon: <FieldTimeOutlined />, label: tr("HR"), sections: [{ keys: ["hr/attendance", "hr/requests", "hr/payroll", "hr/pay-profiles", "hr/advances", "hr/bonus", "hr/settings"] }] },
+  { key: "report", icon: <FileTextOutlined />, label: tr("รายงาน"), sections: [{ keys: ["report/bill", "report/bill-summary-by-date", "report/bill-summary", "report/transports-detail"] }] },
+  { key: "g-system", icon: <SafetyOutlined />, label: tr("ผู้ใช้และสิทธิ์"), sections: [{ keys: ["users-management/users", "users-management/rules", "users-management/module"] }] },
+];
+
+const buildMenu = (): IMenuGroup[] => {
+  const used = new Set<string>();
+  const groups = MENU_LAYOUT.map((g) => ({
+    key: g.key,
+    icon: g.icon,
+    label: g.label,
+    children: g.sections.flatMap((sec) =>
+      sec.keys.filter((k) => LEAVES[k] && !used.has(k)).map((k) => (used.add(k), { ...LEAVES[k], section: sec.title }))
+    ),
+  }));
+  // หน้าที่เพิ่มใน SOURCE_MENU แต่ยังไม่ได้จัดลง MENU_LAYOUT — ไม่หาย ไปอยู่กลุ่ม "อื่นๆ"
+  const rest = Object.keys(LEAVES).filter((k) => !used.has(k));
+  if (rest.length) groups.push({ key: "g-other", icon: <AppstoreOutlined />, label: tr("อื่นๆ"), children: rest.map((k) => ({ ...LEAVES[k], section: undefined })) });
+  return groups;
+};
+
+export const MenuSider: IMenuGroup[] = buildMenu();
+
+export const menuSider = (user: any): MenuProps["items"] => {
+  const isAdmin = user?.groupRoles?.includes(groupRolesConfig.admin);
+  const allowed = (roles: string[]) => roles.includes(ANY_MODULE) || roles.some((role) => user?.module?.includes(role));
+  const visible = (c: IMenuLeaf) => isAdmin || (!!user?.module && c.need.every(allowed));
+  const leaf = (c: IMenuLeaf) => ({ key: c.key, icon: c.icon, label: <Link href={`/page/${c.key}`}>{c.label}</Link> });
+  return MenuSider.map((g) => {
+    const kids = g.children.filter(visible);
+    if (!kids.length) return null;
+    // หัวข้อย่อยในกลุ่ม (section) แสดงเป็นหัวเรื่องเล็กคั่น — กลุ่มที่ไม่มีหัวข้อแสดงรายการตรงๆ
+    const items: any[] = [];
+    let cur: { title?: string; list: any[] } | null = null;
+    for (const c of kids) {
+      if (!cur || cur.title !== c.section) items.push((cur = { title: c.section, list: [] }));
+      cur.list.push(leaf(c));
     }
-    return {
-      ...item,
-      children: item.children.map((itemChild: IMenuChild) => ({
-        ...itemChild,
-        label: (
-          <>
-            <Link href={`/page/${itemChild.key}`}>{itemChild.label}</Link>
-          </>
-        ),
-      })),
-    };
-  });
-
-  if (user.groupRoles?.includes(groupRolesConfig.admin)) {
-    return mapMenu;
-  }
-
-  // กลุ่มจัดซื้อ/คลัง/การเงิน กรองเมนูย่อยตาม module ด้วย (เมนูเดิมของระบบคงพฤติกรรมเดิม)
-  const filterChildren = ["purchasing", "inventory", "finance", "ar", "returns", "fleet", "hr"];
-  const allowed = (roles: string[]) => roles.includes(ANY_MODULE) || roles.some((role) => user.module?.includes(role));
-  return mapMenu
-    .filter((item) => {
-      if (user.module) {
-        return allowed(item.roles);
-      }
-    })
-    .map((item: any) =>
-      filterChildren.includes(item.key) && item.children
-        ? {
-            ...item,
-            children: item.children.filter((c: IMenuChild) => allowed(c.roles)),
-          }
-        : item
-    );
+    const children = items.flatMap((sec) => (sec.title ? [{ type: "group" as const, key: `${g.key}:${sec.title}`, label: sec.title, children: sec.list }] : sec.list));
+    return { key: g.key, icon: g.icon, label: g.label, children };
+  }).filter(Boolean) as MenuProps["items"];
 };
 
 // หาเมนูของหน้าปัจจุบัน: key ที่ยาวที่สุดที่ตรงกับ path (รวมหน้าลูก เช่น /page/master/products/123 → master/products)
 // ใช้ทั้งไฮไลต์เมนู (selectedKeys) กางกลุ่ม (openKeys) และ breadcrumb
-export const findMenuFor = (pathname: string): { item?: IMenuChild | IMenu; parent?: IMenu } => {
+export const findMenuFor = (pathname: string): { item?: IMenuLeaf; parent?: IMenuGroup } => {
   const path = pathname.replace(/^\/page\/?/, "").replace(/\/$/, "");
   const hit = (key: string) => path === key || path.startsWith(`${key}/`);
-  let best: { item?: IMenuChild | IMenu; parent?: IMenu } = {};
+  let best: { item?: IMenuLeaf; parent?: IMenuGroup } = {};
   const better = (key: string) => !best.item || key.length > best.item.key.length;
-  for (const m of MenuSider as IMenu[]) {
-    if (m.children) {
-      for (const c of m.children) if (hit(c.key) && better(c.key)) best = { item: c, parent: m };
-    } else if (hit(m.key) && better(m.key)) best = { item: m };
-  }
+  for (const m of MenuSider) for (const c of m.children) if (hit(c.key) && better(c.key)) best = { item: c, parent: m };
   return best;
 };
 

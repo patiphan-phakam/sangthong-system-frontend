@@ -54,7 +54,7 @@ export const CreateFrameForm: React.FC<Props> = ({
 }) => {
   const billColumns: ColumnsType = [
     {
-      title: "No.",
+      title: "ลำดับ",
       dataIndex: "no",
       key: "no",
       width: 50,

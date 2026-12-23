@@ -2,7 +2,7 @@
 
 เรียก service finance ผ่าน `/svc/finance` (endpoint `/ar/*`, `/attachments`) · ส่วนที่ใช้ร่วม: `app/lib/pif/ar-ui.tsx` (ป้าย `AR_METHOD` / `RECEIPT_STATUS` / `INVOICE_STATUS` / `AR_SOURCE`, หน้าต่างรับเงิน `ReceiveModal`, หน้าต่างดู/ยืนยัน `ReceiptModal`) + ไฟล์แนบจาก `app/lib/pif/finance-ui.tsx` (`Attachments`, `ProofPicker`, `uploadAttachments` — `entityType=ar_receipt`)
 
-เมนู "ลูกหนี้" (`config/menu.tsx`): module `ar`, `ar-r`, `ar-o` ของ core **หรือ** module การเงิน `fn` หรือ admin — สิทธิ์จริงตรวจที่ service finance (`GET /me` → `ar.view`, `ar.receipt.create`, `ar.receipt.confirm`, `ar.receipt.void`, `ar.import`, `ar.credit.apply`, `ar.refund.request`, `ar.refund.approve`, `ar.writeoff`, `ar.settings`) ปุ่มที่ไม่มีสิทธิ์จะไม่แสดง
+เมนู "การเงิน › ลูกหนี้" (`config/menu.tsx` — สิทธิ์เห็นเมนูเหมือนกลุ่ม "ลูกหนี้" เดิม): module `ar`, `ar-r`, `ar-o` ของ core **หรือ** module การเงิน `fn` หรือ admin — สิทธิ์จริงตรวจที่ service finance (`GET /me` → `ar.view`, `ar.receipt.create`, `ar.receipt.confirm`, `ar.receipt.void`, `ar.import`, `ar.credit.apply`, `ar.refund.request`, `ar.refund.approve`, `ar.writeoff`, `ar.settings`) ปุ่มที่ไม่มีสิทธิ์จะไม่แสดง
 
 | หน้า | ใช้ทำอะไร | สิทธิ์ (service finance) |
 |---|---|---|

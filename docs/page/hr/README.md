@@ -2,7 +2,7 @@
 
 เรียก service hr ผ่าน `/svc/hr` (ตั้ง URL ด้วย env `HR_URL`, ค่าเริ่ม `http://127.0.0.1:5100`) · ส่วนที่ใช้ร่วม: `app/lib/pif/hr-ui.tsx` (กล้องหน้า `FaceCamera`, `getPosition`, รหัสเครื่อง `deviceKey` ใน localStorage `hr.deviceKey`, ป้ายสถานะวัน รวม `leave`/`leave_pending`) · `app/lib/pif/leave-ui.tsx` (ฟอร์มขอลา `LeaveForm`, ตารางใบลา `LeaveTable` + ปุ่มอนุมัติ/ไม่อนุมัติ/ยกเลิก + ประวัติ, คิว `LeaveApprovals`, ยอดวันลา `LeaveBalance`) · `app/lib/pif/holiday-ui.tsx` (ตั้งวันหยุด `HolidaysAdmin`, รายการอ่านอย่างเดียว `HolidayList`)
 
-เมนู "HR / ลงเวลา" (`config/menu.tsx`): **"ลงเวลา (ของฉัน)" และ "ลา (ของฉัน)" ทุกคนที่ล็อกอินเห็น** (`ANY_MODULE = "*"` — ตัวกรองเมนูรับ `*`) · หน้าอื่นใช้ module `hr`, `hr-at`, `hr-rq`, `hr-st` ของ core หรือ admin — API ตรวจสิทธิ์ของ service hr เองทุกครั้ง (`GET /me`)
+เมนู (`config/menu.tsx`, จัดกลุ่มใหม่ 2026-12-23): หน้าของตัวเอง — ลงเวลา, ลา, สลิป/เบิก, ปฏิทินการลา, ตารางขนส่งของฉัน — อยู่กลุ่มบนสุด **"ของฉัน"** ทุกคนที่ล็อกอินเห็น · หน้าบริหารอยู่กลุ่ม **"HR"** · "ตารางขนส่ง (จัดตาราง)" อยู่กลุ่ม **"ขนส่ง › คนขับ"** (`ANY_MODULE = "*"` — ตัวกรองเมนูรับ `*`) · หน้าอื่นใช้ module `hr`, `hr-at`, `hr-rq`, `hr-st` ของ core หรือ admin — API ตรวจสิทธิ์ของ service hr เองทุกครั้ง (`GET /me`)
 
 | หน้า | ใช้ทำอะไร | สิทธิ์ (service hr) |
 |---|---|---|

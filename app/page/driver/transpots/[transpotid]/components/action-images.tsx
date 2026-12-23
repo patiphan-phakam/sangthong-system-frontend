@@ -70,7 +70,7 @@ const ActionImages: React.FC<porps> = ({
 
   const actionColumns: TableColumnsType<any> = [
     {
-      title: "No.",
+      title: "ลำดับ",
       dataIndex: "id",
       key: "id",
       align: "center",

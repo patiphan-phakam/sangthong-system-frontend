@@ -68,13 +68,13 @@ const CustomerTable: React.FC<prop> = ({
       sorter: true,
     },
     {
-      title: "Email",
+      title: "อีเมล",
       dataIndex: "email",
       key: "email",
       sorter: true,
     },
     // {
-    //   title: "Status",
+    //   title: "สถานะ",
     //   dataIndex: "accountStatus",
     //   key: "accountStatus",
     //   render: (data: string) =>
@@ -85,26 +85,26 @@ const CustomerTable: React.FC<prop> = ({
     //     ),
     // },
     {
-      title: "Address",
+      title: "ที่อยู่",
       dataIndex: "address",
       key: "address",
       sorter: true,
     },
     {
-      title: "Create Date",
+      title: "วันที่สร้าง",
       dataIndex: "createAt",
       key: "createAt",
       sorter: true,
     },
     {
-      title: "Update Date",
+      title: "วันที่แก้ไข",
       dataIndex: "updateAt",
       key: "updateAt",
       sorter: true,
     },
 
     {
-      title: "Action",
+      title: "จัดการ",
       dataIndex: "cusId",
       width: "200",
       key: "cusId",

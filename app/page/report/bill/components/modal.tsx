@@ -43,17 +43,17 @@ export const ReportDetail: React.FC<Props> = ({
       render: formatTime,
     },
     {
-      title: "action",
+      title: "การทำงาน",
       dataIndex: "detail",
       key: "detail",
     },
     {
-      title: "username",
+      title: "ชื่อผู้ใช้",
       dataIndex: "username",
       key: "username",
     },
     {
-      title: "nickName",
+      title: "ชื่อเล่น",
       dataIndex: "nickName",
       key: "nickName",
     },
