@@ -44,7 +44,7 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
           <Form.Item name={"rangeDate"} className="m-0" label="ช่วงเวลา">
             <Select
               onChange={onChangTypeDateFilter}
-              placeholder="Choose Date"
+              placeholder="เลือกวันที่"
               allowClear
               options={optionsDateFilter}
             />
@@ -116,7 +116,7 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
                   value: "INPROGRESS",
                   label: <Tag color="blue">INPROGRESS</Tag>,
                 },
-                { value: "COMPLATE", label: <Tag color="green">COMPLATE</Tag> },
+                { value: "COMPLETE", label: <Tag color="green">COMPLETE</Tag> }, // เดิมสะกด COMPLATE → ค้นบิลที่เสร็จไม่เจอ
                 { value: "CANCEL", label: <Tag color="volcano">CANCEL</Tag> },
               ]}
             />

@@ -88,21 +88,21 @@ export default function Page() {
       await moduleServices
         .updateModule(String(event.id), event)
         .then((response) => {
-          message.success("success");
+          message.success("บันทึกแล้ว");
         })
         .catch((err) => {
           console.log(err);
-          message.error("error");
+          message.error(err?.response?.data?.message || "บันทึกไม่สำเร็จ — ลองใหม่อีกครั้ง");
         });
     } else {
       await moduleServices
         .createModule(event)
         .then((response) => {
-          message.success("success");
+          message.success("เพิ่มแล้ว");
         })
         .catch((err) => {
           console.log(err);
-          message.error("error");
+          message.error(err?.response?.data?.message || "เพิ่มไม่สำเร็จ — ลองใหม่อีกครั้ง");
         });
     }
     form.resetFields();
@@ -131,7 +131,7 @@ export default function Page() {
         styles={{ body: { padding: 15 } }}
         title={
           <div className="flex justify-between pb-2">
-            <div className=" font-bold text-2xl">Module</div>
+            <div className=" font-bold text-2xl">โมดูล</div>
             <Button type="primary" onClick={() => onClickModal("create", null)}>
               เพิ่ม
             </Button>

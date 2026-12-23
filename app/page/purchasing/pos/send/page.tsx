@@ -64,7 +64,7 @@ export default function SendToRepPage() {
           key={p.id}
           title={<Space wrap><Link href={`/page/purchasing/pos/${p.id}`}>{p.no}</Link><Tag color={PO_STATUS[p.status]?.color}>{PO_STATUS[p.status]?.label || p.status}</Tag><span>{p.supplier ? `${p.supplier.code} · ${p.supplier.name}` : ""}</span></Space>}
         >
-          <Table
+          <Table scroll={{ x: "max-content" }}
             rowKey="id"
             size="small"
             pagination={p.lines.length > 20 ? { pageSize: 20 } : false}

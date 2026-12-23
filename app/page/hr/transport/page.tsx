@@ -140,7 +140,7 @@ export default function TransportRoster() {
   const pairTab = (
     <Card size="small" extra={manage && <Space><Button onClick={() => { setPairs((p) => [...p, []]); setDirty(true); }}>{tr("เพิ่มคู่")}</Button><Button loading={busy === "propose"} onClick={() => propose(true)}>{tr("ระบบเสนอคู่ใหม่")}</Button></Space>}>
       <Typography.Paragraph type="secondary">{tr("คู่ = คนขับ + เด็กรถ หรือคนขับ 2 คน · สลับทุกเดือน ไม่ซ้ำคู่เดือนก่อน · คนเดียว = ไปคนเดียว · แก้คู่แล้วกด \"เสนอตารางจากคู่นี้\"")}</Typography.Paragraph>
-      <Table
+      <Table scroll={{ x: "max-content" }}
         size="small" pagination={false} rowKey={(_, i) => String(i)} dataSource={pairs}
         columns={[
           { title: "#", width: 40, render: (_: any, __: any, i: number) => i + 1 },
@@ -166,7 +166,7 @@ export default function TransportRoster() {
   const fairTab = (
     <Card size="small" title={tr("เสมอภาคของเดือน (จำนวนเที่ยวต่อคน)")} extra={<Button size="small" onClick={actual.reload}>{tr("ดึงของจริงใหม่")}</Button>}>
       {actual.data?.error && <Alert type="warning" showIcon style={{ marginBottom: 8 }} message={`${tr("ของจริง")}: ${actual.data.error}`} />}
-      <Table
+      <Table scroll={{ x: "max-content" }}
         size="small" pagination={false} rowKey="employeeId" dataSource={activeMembers}
         columns={[
           { title: tr("ชื่อ"), dataIndex: "name" },
@@ -180,7 +180,7 @@ export default function TransportRoster() {
       />
       <Typography.Paragraph type="secondary" style={{ marginTop: 8 }}>{tr("ตัวเลขแรก = ตามตาราง · หลัง / = ของจริงจากโครงรถในระบบเดิม (ใช้คิดเบี้ยเลี้ยง/เบี้ยกลับเร็ว)")}</Typography.Paragraph>
       <Card size="small" title={tr("ช่องที่คนไปจริงไม่ตรงตาราง")}>
-        <Table
+        <Table scroll={{ x: "max-content" }}
           size="small" pagination={{ pageSize: 20 }} rowKey={(r: any) => r.date + r.tptlId} dataSource={actual.data?.diffs || []} loading={actual.loading}
           locale={{ emptyText: tr("ตรงทั้งหมด (หรือยังไม่มีข้อมูล)") }}
           columns={[
@@ -232,7 +232,7 @@ function Checkins({ manage, members }: { manage: boolean; members: any[] }) {
   return (
     <Card size="small" extra={<Space><DatePicker.RangePicker value={range} onChange={(v) => v && v[0] && v[1] && setRange([v[0], v[1]])} allowClear={false} format="DD/MM/YY" />{manage && <Button onClick={() => setForm({ date: dayjs(), time: null, note: "" })}>{tr("คีย์ / แก้เวลากลับ")}</Button>}</Space>}>
       <Typography.Paragraph type="secondary">{tr("รายการล่าสุดของวัน (ตัวหนา) ใช้คิดเบี้ยกลับเร็ว · แก้ = เพิ่มรายการใหม่ ประวัติเดิมคงอยู่")}</Typography.Paragraph>
-      <Table
+      <Table scroll={{ x: "max-content" }}
         size="small" rowKey="id" loading={list.loading} dataSource={list.data || []} pagination={{ pageSize: 30 }}
         columns={[
           { title: tr("วันที่"), dataIndex: "date", render: thDate },
@@ -305,7 +305,7 @@ function Setup({ data, reload, manage }: { data: any; reload: () => void; manage
       </Card>
       <Card size="small" title={tr("สายส่ง (จากระบบเดิม) — ระดับ / วันที่วิ่ง")}>
         {data.coreError && <Alert type="warning" showIcon style={{ marginBottom: 8 }} message={`${tr("อ่านรายชื่อสายจากระบบเดิมไม่ได้")}: ${data.coreError}`} />}
-        <Table
+        <Table scroll={{ x: "max-content" }}
           size="small" pagination={false} rowKey="tptlId" dataSource={lineRows}
           columns={[
             { title: tr("สาย"), dataIndex: "name", render: (v: string, l: any) => <Space>{v}{l.unset && <Tag>{tr("ยังไม่ตั้ง")}</Tag>}</Space> },

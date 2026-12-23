@@ -103,7 +103,7 @@ export default function PurchasingSettingsPage() {
         </ul>
       </PageCard>
       <PageCard title={tr("เหตุผลไม่รับ / ตีกลับ")}>
-        <Table rowKey="code" size="small" pagination={false} dataSource={reasons.data || []} columns={[{ title: tr("รหัส"), dataIndex: "code", width: 140 }, { title: tr("เหตุผล"), dataIndex: "label", render: (v: string) => trMsg(v) }]} />
+        <Table scroll={{ x: "max-content" }} rowKey="code" size="small" pagination={false} dataSource={reasons.data || []} columns={[{ title: tr("รหัส"), dataIndex: "code", width: 140 }, { title: tr("เหตุผล"), dataIndex: "label", render: (v: string) => trMsg(v) }]} />
       </PageCard>
     </div>
   );

@@ -125,7 +125,7 @@ export function UnitsTab({ product, refs, canEdit, canWeight, canBarcode, onChan
         {canEdit && <Button type="primary" icon={<PlusOutlined />} onClick={() => openUnit("new")}>{tr("เพิ่มหน่วย")}</Button>}
         {canBarcode && <Button icon={<PrinterOutlined />} onClick={() => { setCopies(Object.fromEntries(units.filter((u) => u.status === "active").map((u) => [u.id, u.isBase ? 1 : 0]))); setPrintOpen(true); }}>{tr("พิมพ์ป้ายบาร์โค้ด")}</Button>}
       </Space>
-      <Table
+      <Table scroll={{ x: "max-content" }}
         rowKey="id"
         pagination={false}
         dataSource={units}

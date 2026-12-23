@@ -261,19 +261,19 @@ const CalendarDriverPage: React.FC = ({}): React.ReactElement => {
           footer={null}
           width={600}>
           <Descriptions bordered column={1}>
-            <Descriptions.Item label="Transport Name">
+            <Descriptions.Item label="ชื่อสายขนส่ง">
               {selectedSchedule.transport.map((x) => x.name).join(", ")}
             </Descriptions.Item>
             <Descriptions.Item label="Duration">
               {formatDuration(selectedSchedule)}
             </Descriptions.Item>
-            {/* <Descriptions.Item label="Transport ID">
+            {/* <Descriptions.Item label="รหัสสายขนส่ง">
               {selectedSchedule.transportId}
             </Descriptions.Item> */}
-            <Descriptions.Item label="Team">
+            <Descriptions.Item label="ทีม">
               {selectedSchedule.calendarUser?.name || "No name"}
             </Descriptions.Item>
-            <Descriptions.Item label="Note">
+            <Descriptions.Item label="หมายเหตุ">
               {selectedSchedule.note || "No notes"}
             </Descriptions.Item>
             <Descriptions.Item label="Created">

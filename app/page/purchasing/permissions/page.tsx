@@ -45,7 +45,7 @@ function History({ service, state }: { service: ServiceName; state: State }) {
       );
     });
   return (
-    <Table
+    <Table scroll={{ x: "max-content" }}
       size="small"
       rowKey="id"
       loading={!rows}

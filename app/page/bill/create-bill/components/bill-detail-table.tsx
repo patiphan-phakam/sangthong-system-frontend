@@ -124,8 +124,8 @@ export const BillDetailTable: React.FC<Props> = ({
           description="ต้องการลบสินค้า ?"
           onConfirm={() => removeProductItems(index)}
           // onCancel={cancel}
-          okText="Yes"
-          cancelText="No"
+          okText="ยืนยัน"
+          cancelText="ยกเลิก"
         >
           <Button type="link" danger>
             ลบ

@@ -55,7 +55,7 @@ function CoreSyncCard() {
         </Space>
       </Space>
       {!!s?.errors?.length && (
-        <Table size="small" rowKey="customerId" style={{ marginTop: 12 }} pagination={false} dataSource={s.errors}
+        <Table scroll={{ x: "max-content" }} size="small" rowKey="customerId" style={{ marginTop: 12 }} pagination={false} dataSource={s.errors}
           columns={[
             { title: tr("ลูกค้า"), render: (_, r: any) => <Link href={`/page/master/customers/${r.customerId}`}>{r.code} · {r.displayName}</Link> },
             { title: tr("ครั้ง"), dataIndex: "attempts", width: 60 },
@@ -73,7 +73,7 @@ function CoreSyncCard() {
           <Typography.Text>{tr("ตรวจ {0} ราย · ไม่เปลี่ยน {1} · จะเปลี่ยน {2} · สร้างใหม่ {3} · ส่งไม่ได้ {4}", preview.checked, preview.unchanged, preview.changed, preview.created, preview.failed)}</Typography.Text>
           <div style={{ margin: "6px 0" }}>{Object.entries(preview.counts).map(([k, n]) => <Tag key={k}>{k} {String(n)}</Tag>)}</div>
           <Collapse size="small" items={[{ key: "s", label: tr("ตัวอย่าง ({0})", preview.samples.length), children: (
-            <Table size="small" rowKey="code" pagination={false} dataSource={preview.samples}
+            <Table scroll={{ x: "max-content" }} size="small" rowKey="code" pagination={false} dataSource={preview.samples}
               columns={[
                 { title: tr("ลูกค้า"), width: 260, render: (_, r: any) => `${r.code} (${r.legacyCode || "-"}) ${r.displayName}` },
                 { title: tr("สิ่งที่จะเปลี่ยนในระบบเดิม"), render: (_, r: any) => r.error ? <Typography.Text type="danger">{r.error}</Typography.Text> : r.changes.map((c: string, i: number) => <div key={i}>{c}</div>) },
@@ -118,7 +118,7 @@ function Decide({ req, onDone }: { req: any; onDone: () => void }) {
         <Alert type="warning" showIcon message={tr("อาจเป็นลูกค้าเดิม (เบอร์/เลขภาษีตรงกัน)")}
           description={req.duplicates.map((d: any) => <div key={d.id + d.match}><Link href={`/page/master/customers/${d.id}`} target="_blank">{d.code} · {d.displayName}</Link> <Tag>{d.match === "phone" ? tr("เบอร์") : tr("เลขภาษี")}</Tag></div>)} />
       )}
-      <Table size="small" rowKey="field" pagination={false} dataSource={req.diff}
+      <Table scroll={{ x: "max-content" }} size="small" rowKey="field" pagination={false} dataSource={req.diff}
         rowSelection={req.kind === "update" && pending ? { selectedRowKeys: fields, onChange: (k) => setFields(k as string[]) } : undefined}
         columns={[
           { title: tr("ช่อง"), dataIndex: "label", width: 170 },
@@ -165,7 +165,7 @@ export default function CustomerRequestsPage() {
           { value: "approved", label: tr("อนุมัติแล้ว") }, { value: "rejected", label: tr("ไม่อนุมัติ") }, { value: "all", label: tr("ทั้งหมด") },
         ]} />}>
         {!can("customer.approve") && <Alert type="warning" showIcon style={{ marginBottom: 12 }} message={tr("ต้องมีสิทธิ์ \"อนุมัติลูกค้าสมัครใหม่ / คำขอแก้ข้อมูล\" (customer.approve)")} />}
-        <Table size="small" rowKey="id" loading={list.loading} dataSource={rows} pagination={{ pageSize: 30 }}
+        <Table scroll={{ x: "max-content" }} size="small" rowKey="id" loading={list.loading} dataSource={rows} pagination={{ pageSize: 30 }}
           expandable={{ expandedRowRender: (r: any) => <Decide req={r} onDone={list.reload} />, expandRowByClick: true }}
           columns={[
             { title: tr("เมื่อ"), width: 150, render: (_, r: any) => dateTime(r.createdAt) },

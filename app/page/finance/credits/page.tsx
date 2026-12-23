@@ -72,7 +72,7 @@ export default function CreditsPage() {
         <SupplierSelect allowClear activeOnly={false} value={supplierId} onChange={setSupplierId} style={{ width: 320 }} />
       </PageCard>
       <PageCard title={tr("CN {0} ใบ", list.data?.length ?? 0)}>
-        <Table
+        <Table scroll={{ x: "max-content" }}
           rowKey="id"
           loading={list.loading}
           dataSource={list.data || []}

@@ -88,7 +88,7 @@ function BankTab({ s, canRequest, canApprove, onChanged }: { s: any; canRequest:
         message={tr("บัญชีรับเงินต้องมีคนขอและอีกคนอนุมัติ (คนขออนุมัติเองไม่ได้) — กันการเปลี่ยนบัญชีโดยไม่มีคนตรวจ · หน้านี้แสดงเลขบัญชีแค่ 4 ตัวท้าย")}
       />
       {canRequest && <Button icon={<PlusOutlined />} style={{ marginBottom: 12 }} onClick={() => { form.resetFields(); form.setFieldsValue({ isDefault: true, accountName: s.party?.legalName }); setOpen(true); }}>{tr("ขอเพิ่มบัญชี")}</Button>}
-      <Table
+      <Table scroll={{ x: "max-content" }}
         rowKey="id"
         size="small"
         pagination={false}
@@ -170,7 +170,7 @@ function ProductsTab({ s, canEdit, onChanged }: { s: any; canEdit: boolean; onCh
   return (
     <div>
       {canEdit && <Button icon={<PlusOutlined />} style={{ marginBottom: 12 }} onClick={() => open("new")}>{tr("เพิ่มสินค้าของผู้ขาย")}</Button>}
-      <Table
+      <Table scroll={{ x: "max-content" }}
         rowKey="id"
         size="small"
         dataSource={s.products || []}

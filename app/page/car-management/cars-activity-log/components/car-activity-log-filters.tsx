@@ -39,17 +39,17 @@ export const CarActivityLogFilters: React.FC<props> = ({
         <Row gutter={[8, 0]}>
           <Col span={6} md={6} sm={24}>
             <Form.Item name={`carId`} label={`รถยนต์`} required>
-              <Select placeholder={`Please Select`} options={optionsCars} />
+              <Select placeholder={`เลือก`} options={optionsCars} />
             </Form.Item>
           </Col>
           <Col span={6} md={6} sm={24}>
             <Form.Item name={`acId`} label={`ประเภทการจัดการ`} required>
-              <Select placeholder={`Please Select`} options={optionsActivity} />
+              <Select placeholder={`เลือก`} options={optionsActivity} />
             </Form.Item>
           </Col>
           <Col span={6} md={6} sm={24}>
             <Form.Item name={`userId`} label={`ผู้ใช้`} required>
-              <Select placeholder={`Please Select`} options={optionsUser} />
+              <Select placeholder={`เลือก`} options={optionsUser} />
             </Form.Item>
           </Col>
         </Row>

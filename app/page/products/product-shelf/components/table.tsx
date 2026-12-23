@@ -88,7 +88,7 @@ export const ProductShelfTable: React.FC<Props> = ({
   ];
 
   return (
-    <Table
+    <Table scroll={{ x: "max-content" }}
       size="small"
       dataSource={managementData.dataProductShelf}
       columns={columns}

@@ -41,7 +41,7 @@ function CoreSyncCard() {
         </Space>
       </Space>
       {!!s?.errors?.length && (
-        <Table size="small" rowKey="productId" style={{ marginTop: 12 }} pagination={false} dataSource={s.errors}
+        <Table scroll={{ x: "max-content" }} size="small" rowKey="productId" style={{ marginTop: 12 }} pagination={false} dataSource={s.errors}
           columns={[
             { title: tr("สินค้า"), render: (_, r: any) => <Link href={`/page/master/products/${r.productId}`}>{r.code} · {r.nameTh}</Link> },
             { title: tr("ครั้ง"), dataIndex: "attempts", width: 60 },
@@ -54,7 +54,7 @@ function CoreSyncCard() {
           <Typography.Text>{tr("ตรวจ {0} ตัว · ไม่เปลี่ยน {1} · จะเปลี่ยน {2} · ส่งไม่ได้ {3}", preview.checked, preview.unchanged, preview.changed, preview.failed)}</Typography.Text>
           <div style={{ margin: "6px 0" }}>{Object.entries(preview.counts).map(([k, n]) => <Tag key={k}>{k} {String(n)}</Tag>)}</div>
           <Collapse size="small" items={[{ key: "s", label: tr("ตัวอย่าง ({0})", preview.samples.length), children: (
-            <Table size="small" rowKey="code" pagination={false} dataSource={preview.samples}
+            <Table scroll={{ x: "max-content" }} size="small" rowKey="code" pagination={false} dataSource={preview.samples}
               columns={[
                 { title: tr("สินค้า"), width: 260, render: (_, r: any) => `${r.code} (${r.coreProId || "-"}) ${r.nameTh}` },
                 { title: tr("สิ่งที่จะเปลี่ยนในระบบเดิม"), render: (_, r: any) => r.error ? <Typography.Text type="danger">{r.error}</Typography.Text> : r.changes.map((c: string, i: number) => <div key={i}>{c}</div>) },
@@ -91,7 +91,7 @@ export default function ShelvesPage() {
         <Typography.Paragraph type="secondary">
           {tr("ชั้น/โซนที่วางสินค้าขายในร้าน — ใบหยิบ/ตรวจบิลเรียงตาม \"ลำดับเดินหยิบ\" แล้วตามลำดับของสินค้าในจุดนั้น และแสดงในหน้าร้าน (POS) · ย้ายสินค้าเข้าจุดวางที่หน้าสินค้า (มุมขวาบน) · ไม่ใช่จุดวางในคลังสินค้า")}
         </Typography.Paragraph>
-        <Table size="small" rowKey="id" loading={list.loading} dataSource={list.data || []} pagination={false}
+        <Table scroll={{ x: "max-content" }} size="small" rowKey="id" loading={list.loading} dataSource={list.data || []} pagination={false}
           columns={[
             { title: tr("ลำดับเดินหยิบ"), dataIndex: "sortOrder", width: 110 },
             { title: tr("รหัส"), dataIndex: "code", width: 120 },

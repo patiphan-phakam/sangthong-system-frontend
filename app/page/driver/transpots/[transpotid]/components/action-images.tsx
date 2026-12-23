@@ -216,7 +216,7 @@ const ActionImages: React.FC<porps> = ({
             <ConfigProvider
             // theme={{ components: { Table: { lineHeight: 5 } } }}
             >
-              <Table
+              <Table scroll={{ x: "max-content" }}
                 key={"id"}
                 dataSource={driverCarImageList}
                 size="small"

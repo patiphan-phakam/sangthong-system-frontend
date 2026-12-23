@@ -153,7 +153,7 @@ function Analysis({ id, onClose }: { id: string; onClose: () => void }) {
           <MonthBars data={a.series.map((s: any) => ({ month: s.month, total: s.amount, tone: s.phase, tip: tr("ปีก่อน {0}{1}", money(s.lastYear), s.complete ? "" : tr(" · เดือนยังไม่จบ")) }))} line={{ value: a.baselineAvg, label: tr("เฉลี่ยก่อนโปร") }} />
           <Typography.Paragraph type="secondary" style={{ fontSize: 12 }}>{tr("เขียว = ก่อนโปร · ส้ม = ช่วงโปร · เทา = หลังจบโปร (ดูยอดตกเพราะลูกค้าตุนของ)")}{a.afterDropPct !== null ? tr(" — หลังจบโปรเทียบก่อนโปร {0}{1}%", a.afterDropPct > 0 ? "+" : "", a.afterDropPct) : ""}
           </Typography.Paragraph>
-          <Table rowKey="month" size="small" pagination={false} dataSource={a.series} columns={[
+          <Table scroll={{ x: "max-content" }} rowKey="month" size="small" pagination={false} dataSource={a.series} columns={[
             { title: tr("เดือน"), dataIndex: "month", render: (m, s: any) => <>{monthLabel(m)} {s.phase === "during" && <Tag color="orange">{tr("โปร")}</Tag>}{!s.complete && <Tag>{tr("ยังไม่จบเดือน")}</Tag>}</> },
             { title: tr("ยอดขาย (บาท)"), dataIndex: "amount", align: "right", render: money },
             { title: tr("เทียบเฉลี่ยก่อนโปร"), align: "right", render: (_, s: any) => (a.baselineAvg ? `${(((s.amount - a.baselineAvg) / a.baselineAvg) * 100).toFixed(1)}%` : "-") },

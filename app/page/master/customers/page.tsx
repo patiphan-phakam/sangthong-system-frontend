@@ -62,7 +62,7 @@ export default function MasterCustomersPage() {
         <Input.Search allowClear placeholder={tr("รหัส / รหัส Membersoft / ชื่อ / เลขภาษี / เบอร์โทร")} style={{ width: 460 }} onSearch={(v) => { setPage(1); setQ(v.trim()); }} />
       </PageCard>
       <PageCard title={tr("ลูกค้า {0} ราย", list.data?.total ?? 0)}>
-        <Table
+        <Table scroll={{ x: "max-content" }}
           rowKey="id"
           size="middle"
           loading={list.loading}

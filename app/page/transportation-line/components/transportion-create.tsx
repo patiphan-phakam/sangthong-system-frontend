@@ -44,13 +44,13 @@ export const TransportCreat: React.FC<Props> = ({
           <Form.Item<TdataTransportCreateDto>
             label={`ชื่อสายขนส่ง`}
             name={`name`}
-            rules={[{ required: true, message: "Please input your name!" }]}
+            rules={[{ required: true, message: "กรอกชื่อ" }]}
           >
             <Input />
           </Form.Item>
         </div>
         <div>
-          <Form.Item<TdataTransportCreateDto> label={`Level`} name={`level`}>
+          <Form.Item<TdataTransportCreateDto> label={`ระดับ`} name={`level`}>
             <InputNumber />
           </Form.Item>
         </div>
@@ -91,9 +91,9 @@ export const TransportCreat: React.FC<Props> = ({
           <Form.Item>
             <Space>
               <Button type="primary" htmlType="submit">
-                Submit
+                บันทึก
               </Button>
-              <Button onClick={onCancelModal}>Cancel</Button>
+              <Button onClick={onCancelModal}>ยกเลิก</Button>
             </Space>
           </Form.Item>
         </div>

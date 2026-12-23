@@ -246,7 +246,7 @@ export const PageScanner: React.FC<Props> = ({
                       <div className="flex  space-x-1">
                         <Select
                           loading={statusSelect}
-                          placeholder={"Select Unit"}
+                          placeholder={"เลือกหน่วย"}
                           value={detail.proUnit}
                           onChange={(value: string, option) =>
                             changeUnitProduct(indexRow, option)

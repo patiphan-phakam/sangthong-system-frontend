@@ -19,7 +19,7 @@ function EditList({ rows, onSave, columns, blank, canEdit, removable }: { rows: 
   const set = (i: number, k: string, v: any) => setList(list.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
   return (
     <>
-      <Table size="small" rowKey={(_, i) => String(i)} pagination={false} dataSource={list}
+      <Table scroll={{ x: "max-content" }} size="small" rowKey={(_, i) => String(i)} pagination={false} dataSource={list}
         columns={[
           ...columns.map((c) => ({
             title: c.title,
@@ -72,7 +72,7 @@ function PlanEditor({ settings, canEdit, onSaved }: { settings: any; canEdit: bo
       </Space>
       {target && (
         <>
-          <Table size="small" rowKey="itemId" pagination={false} dataSource={list}
+          <Table scroll={{ x: "max-content" }} size="small" rowKey="itemId" pagination={false} dataSource={list}
             columns={[
               { title: tr("กำหนดเอง"), render: (_, x: any, i) => <Switch size="small" checked={x.use} disabled={!canEdit} onChange={(v) => set(i, "use", v)} /> },
               { title: tr("รายการ"), dataIndex: "name" },

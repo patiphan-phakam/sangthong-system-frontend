@@ -63,7 +63,7 @@ const ProductTypePage = () => {
   const onSubmitSave = async (form: any) => {
     const result = await producttypeservice.create(form);
     if (result) {
-      message.success(`Create Data Success`);
+      message.success("เพิ่มแล้ว");
       formAdd.resetFields();
       setOpenModalAdd(false);
       setLoading(true);
@@ -75,7 +75,7 @@ const ProductTypePage = () => {
       form
     );
     if (result) {
-      message.success(`Update Data Success`);
+      message.success("บันทึกแล้ว");
       formEdit.resetFields();
       setOpenModalEdit(false);
       setLoading(true);
@@ -93,7 +93,7 @@ const ProductTypePage = () => {
       onOk: async () => {
         const result = await producttypeservice.delete(id);
         if (result) {
-          message.success(`Delete Data Success`);
+          message.success("ลบแล้ว");
           setLoading(true);
         }
       },
@@ -116,7 +116,7 @@ const ProductTypePage = () => {
               className="flex justify-between text-center p-2 "
               style={{ padding: "10px" }}
             >
-              <div className="font-bold text-2xl flex items-center">{`Product Type`}</div>
+              <div className="font-bold text-2xl flex items-center">ประเภทสินค้า</div>
               <div className="flex items-center">
                 <ProductTypeCreate
                   formAdd={formAdd}

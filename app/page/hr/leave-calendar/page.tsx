@@ -158,7 +158,7 @@ export default function LeaveCalendar() {
       {!cal.loading && !leaves.length && <Alert style={{ marginTop: 12 }} type="info" showIcon message={tr("เดือนนี้ไม่มีใบลา")} />}
 
       <Card size="small" title={`${tr("สรุปวันลา")} ${tr(MONTH[month.month()])} ${month.year() + 543}`} style={{ marginTop: 16 }}>
-        <Table size="small" rowKey={(r) => r.employee.id} dataSource={summary} pagination={false} columns={[
+        <Table scroll={{ x: "max-content" }} size="small" rowKey={(r) => r.employee.id} dataSource={summary} pagination={false} columns={[
           { title: tr("พนักงาน"), render: (_: any, r: any) => <Space direction="vertical" size={0}><span>{who(r.employee)}</span><Typography.Text type="secondary" style={{ fontSize: 12 }}>{r.employee.department || ""}</Typography.Text></Space> },
           { title: tr("ลา (อนุมัติ)"), render: (_: any, r: any) => <Space wrap size={4}>{Object.entries(r.byType).map(([k, v]) => <Tag key={k}>{k} {fmtDays(v as number)}</Tag>)}</Space> },
           { title: tr("รวม (วัน)"), dataIndex: "total", render: (v: number) => (v ? fmtDays(v) : "") },
@@ -167,7 +167,7 @@ export default function LeaveCalendar() {
       </Card>
 
       <Drawer open={!!day} onClose={() => setDay(null)} title={day ? `${tr("ลาวันที่")} ${thDate(day)}${holidays.get(day) ? ` · ${holidays.get(day)}` : ""}` : ""} width={520}>
-        <Table size="small" rowKey="id" dataSource={dayList} pagination={false} onRow={(l) => ({ onClick: () => setOpen(l), style: { cursor: "pointer" } })} columns={[
+        <Table scroll={{ x: "max-content" }} size="small" rowKey="id" dataSource={dayList} pagination={false} onRow={(l) => ({ onClick: () => setOpen(l), style: { cursor: "pointer" } })} columns={[
           { title: tr("พนักงาน"), render: (_: any, l: any) => <Space direction="vertical" size={0}><span>{l.employee.displayName}{l.employee.nickname ? ` (${l.employee.nickname})` : ""}</span><Typography.Text type="secondary" style={{ fontSize: 12 }}>{l.employee.department || ""}</Typography.Text></Space> },
           { title: tr("ประเภท"), render: (_: any, l: any) => <Tag color={colorOf(l.leaveType.code)}>{l.leaveType.name}{part(l) ? ` ${part(l)}` : ""}</Tag> },
           { title: tr("สถานะ"), dataIndex: "status", render: (v: string) => <Tag color={STATUS[v]?.[1]}>{tr(STATUS[v]?.[0] || v)}</Tag> },

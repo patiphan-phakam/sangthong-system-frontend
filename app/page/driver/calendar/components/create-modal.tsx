@@ -96,7 +96,7 @@ export const DriverCalendarCreate: React.FC<props> = ({
               onChange={handleDatesChange}
               disablePastDates={false}
               maxDates={10}
-              placeholder="Select your dates"
+              placeholder="เลือกช่วงวันที่"
             />
           </Form.Item>
           <Form.Item name={`note`} label={`หมายเหตุ :`}>

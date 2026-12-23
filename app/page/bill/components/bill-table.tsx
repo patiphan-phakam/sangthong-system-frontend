@@ -60,9 +60,9 @@ export const BillTable: React.FC<Props> = ({
     billType: "bill" | "inprogress" | "pack"
   ) => {
     confirm({
-      title: "ยื่นยันที่จะกำเนินการต่อหรือไม่?",
+      title: "มีคนกำลังทำบิลนี้อยู่ — ทำต่อไหม?",
       icon: <ExclamationCircleFilled />,
-      content: "ขณะนี้มีผู้กำลังดำเนินการอยู่ ยื่นยันที่จะดำเนินการต่อหรือไม่?",
+      content: "ถ้าเข้าไปทำต่อ จะทำงานในบิลเดียวกันซ้อนกับคนนั้น",
       onOk: async () => {
         setloadingTable(true);
         const resBill = await billServices.findBillById(billId);

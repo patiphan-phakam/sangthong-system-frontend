@@ -47,7 +47,7 @@ export default function BillingNotesPage() {
         </Typography.Paragraph>
       </PageCard>
       <PageCard title={tr("{0} ใบ", list.data?.length ?? 0)}>
-        <Table
+        <Table scroll={{ x: "max-content" }}
           rowKey="id"
           size="small"
           loading={list.loading}
@@ -242,7 +242,7 @@ function NoteDrawer({ id, supName, onClose, onChange }: { id?: string; supName: 
           {Math.abs(d.summary.claimed - d.summary.system) > 0.01 && (
             <Alert style={{ marginBottom: 12 }} type="warning" showIcon message={tr("ยอดตามใบวางบิลต่างจากระบบ {0} — จ่ายตามระบบ แล้วแจ้งผู้แทนตรวจรายการที่ต่าง/ไม่มีในระบบ", money(r2(d.summary.claimed - d.summary.system)))} />
           )}
-          <Table
+          <Table scroll={{ x: "max-content" }}
             rowKey="id"
             size="small"
             pagination={false}

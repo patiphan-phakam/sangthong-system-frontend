@@ -101,7 +101,7 @@ export function ProductDrawer({ row: r, name, mode, config, qtyValue, canOrder, 
         </Card>
 
         <Card size="small" title={tr("ผู้ขายที่เคยซื้อ")}>
-          <Table
+          <Table scroll={{ x: "max-content" }}
             rowKey="id"
             size="small"
             pagination={false}
@@ -119,7 +119,7 @@ export function ProductDrawer({ row: r, name, mode, config, qtyValue, canOrder, 
 
         {hist.data?.decisions?.length > 0 && (
           <Card size="small" title={tr("ประวัติสั่งเกิน / ต่างจากแนะนำ")}>
-            <Table
+            <Table scroll={{ x: "max-content" }}
               rowKey="id"
               size="small"
               pagination={{ pageSize: 5, hideOnSinglePage: true }}
@@ -137,7 +137,7 @@ export function ProductDrawer({ row: r, name, mode, config, qtyValue, canOrder, 
         )}
 
         <Card size="small" title={tr("ประวัติราคาซื้อและดีล")}>
-          <Table
+          <Table scroll={{ x: "max-content" }}
             rowKey="id"
             size="small"
             pagination={{ pageSize: 10, hideOnSinglePage: true }}

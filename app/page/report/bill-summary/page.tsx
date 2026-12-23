@@ -121,7 +121,7 @@ const BillSummary: React.FC = (): React.ReactElement => {
           styles={{ body: { padding: 5 } }}
           title={
             <div className=" flex justify-between pb-2">
-              <div className=" font-bold text-2xl ">Report Bill Summary</div>
+              <div className=" font-bold text-2xl ">สรุปบิล</div>
             </div>
           }
         >

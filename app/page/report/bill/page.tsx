@@ -177,7 +177,7 @@ export default function ProductPage() {
         styles={{ body: { padding: 5 } }}
         title={
           <div className=" flex justify-between pb-2">
-            <div className=" font-bold text-2xl ">Report Bill Detail</div>
+            <div className=" font-bold text-2xl ">รายละเอียดบิล</div>
           </div>
         }
       >

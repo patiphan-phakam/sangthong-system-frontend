@@ -41,7 +41,7 @@ export const FiltersReadCheck: React.FC<props> = ({
         <div>
           <Form.Item label={`ชื่อสายขนส่ง`} name={`tptlName`} className="m-0">
             <Select
-              placeholder={`Please Select`}
+              placeholder={`เลือก`}
               optionFilterProp="label"
               showSearch
               allowClear

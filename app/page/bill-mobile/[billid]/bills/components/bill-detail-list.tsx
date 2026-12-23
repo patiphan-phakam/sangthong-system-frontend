@@ -277,7 +277,7 @@ export const BillDetailList: React.FC<Props> = ({
 
                         <div className="flex justify-start items-center">
                           <Select
-                            placeholder={"Select Unit"}
+                            placeholder={"เลือกหน่วย"}
                             value={withDrawDetail?.proUnit}
                             onChange={(
                               value: string,

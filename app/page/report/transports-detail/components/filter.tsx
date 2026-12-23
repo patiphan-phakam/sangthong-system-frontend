@@ -30,7 +30,7 @@ export const ComponentFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
             >
               <Select
                 onChange={onChangTypeDateFilter}
-                placeholder="Choose Date"
+                placeholder="เลือกวันที่"
                 allowClear
                 options={optionsDateFilter}
               />

@@ -30,7 +30,7 @@ export default function LocationsPage() {
         title={tr("จุดวาง (คลังหลัก)")}
         extra={can("location.manage") && <Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>{tr("เพิ่มจุดวาง")}</Button>}
       >
-        <Table
+        <Table scroll={{ x: "max-content" }}
           rowKey="id"
           loading={list.loading}
           dataSource={(list.data || []).filter((l) => l.code !== "UNASSIGNED")}

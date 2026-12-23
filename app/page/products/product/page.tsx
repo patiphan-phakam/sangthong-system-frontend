@@ -114,31 +114,31 @@ export default function ProductPage() {
       await productServices
         .updateProduct(proId, event)
         .then((response) => {
-          message.success("update success");
+          message.success("บันทึกแล้ว");
         })
         .catch((err) => {
           console.log(err);
-          message.error("error");
+          message.error(err?.response?.data?.message || "บันทึกไม่สำเร็จ — ลองใหม่อีกครั้ง");
         });
     } else if (isModalOpen.type === "create") {
       await productServices
         .createProduct(event)
         .then(({ data }) => {
-          message.success("create success");
+          message.success("เพิ่มแล้ว");
         })
         .catch((err) => {
           console.log(err);
-          message.error("error");
+          message.error(err?.response?.data?.message || "เพิ่มไม่สำเร็จ — ลองใหม่อีกครั้ง");
         });
     } else {
       await productServices
         .deleteProduct(event.proId as string)
         .then(({ data }) => {
-          message.success("delete success");
+          message.success("ลบแล้ว");
         })
         .catch((err) => {
           console.log(err);
-          message.error("error");
+          message.error(err?.response?.data?.message || "ลบไม่สำเร็จ — ลองใหม่อีกครั้ง");
         });
     }
     setIsModalOpen({ open: false, type: "create" });
@@ -158,7 +158,7 @@ export default function ProductPage() {
           styles={{ body: { padding: 5 } }}
           title={
             <div className=" flex justify-between pb-2">
-              <div className=" font-bold text-2xl ">Product</div>
+              <div className=" font-bold text-2xl ">สินค้า</div>
               <Button
                 type="primary"
                 onClick={() => onClickModal(true, "create", null)}

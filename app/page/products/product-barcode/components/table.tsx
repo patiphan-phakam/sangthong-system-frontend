@@ -95,7 +95,7 @@ export const ProductBarcodeTable: React.FC<Props> = ({
   ];
 
   return (
-    <Table
+    <Table scroll={{ x: "max-content" }}
       size="small"
       dataSource={managementData.dataProductBarcode}
       columns={columns}

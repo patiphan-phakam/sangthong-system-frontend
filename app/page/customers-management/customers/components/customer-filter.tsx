@@ -58,7 +58,7 @@ export const CustomerFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
         </div>
         <div>
           <Form.Item<ITCustomerSearchForm>
-            label={`Email`}
+            label={`อีเมล`}
             name={`email`}
             className="m-0"
           >
@@ -67,7 +67,7 @@ export const CustomerFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
         </div>
         <div>
           <Form.Item<ITCustomerSearchForm>
-            label={`Address`}
+            label={`ที่อยู่`}
             name={`address`}
             className="m-0"
           >

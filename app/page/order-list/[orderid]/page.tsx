@@ -85,7 +85,7 @@ export default function OrderDetailPage() {
       <Card styles={{ body: { padding: 5 } }}>
         <div className=" flex justify-between pb-2">
           <div className=" font-bold text-2xl ">รายละเอียดการสั่งซื้อ</div>
-          {/* <Button type="primary">Add</Button> */}
+          {/* <Button type="primary">เพิ่ม</Button> */}
         </div>
       </Card>
       <Card>

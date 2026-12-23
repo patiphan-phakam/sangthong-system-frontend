@@ -19,7 +19,7 @@ function Evidence({ cusId, proId, billId }: { cusId: string; proId: string; bill
   if (h.loading) return <Spin size="small" />;
   if (!h.data?.length) return <Alert type="warning" showIcon message={tr("ไม่พบประวัติซื้อสินค้านี้ของลูกค้ารายนี้ใน 24 เดือน — น่าจะไม่ใช่ของเรา")} />;
   return (
-    <Table rowKey={(r: any) => r.billId + r.proId} size="small" pagination={false} dataSource={h.data}
+    <Table scroll={{ x: "max-content" }} rowKey={(r: any) => r.billId + r.proId} size="small" pagination={false} dataSource={h.data}
       rowClassName={(r: any) => (r.billId === billId ? "ant-table-row-selected" : "")}
       columns={[
         { title: tr("บิล"), render: (_, r: any) => <>{r.billId}{r.billId === billId ? <Tag color="blue">{tr("บิลที่อ้าง")}</Tag> : null}</> },
@@ -247,7 +247,7 @@ export default function RtPage() {
 
       <Modal title={tr("สร้าง CN ลูกค้า (รอผู้ตรวจ CN)")} open={cnOpen} width={760} okText={tr("สร้าง CN")} cancelText={tr("ยกเลิก")} onOk={createCn} onCancel={() => setCnOpen(false)} destroyOnClose>
         <Form form={cnForm} layout="vertical">
-          <Table rowKey="id" size="small" pagination={false} dataSource={d.lines.filter((l: any) => cnLines.includes(l.id))} columns={[
+          <Table scroll={{ x: "max-content" }} rowKey="id" size="small" pagination={false} dataSource={d.lines.filter((l: any) => cnLines.includes(l.id))} columns={[
             { title: tr("สินค้า"), render: (_, l: any) => names[l.proId] || l.proId },
             { title: tr("จำนวน (หน่วยย่อย)"), render: (_, l: any) => qty(l.countedBase) },
             { title: tr("ราคาที่ซื้อ/หน่วยย่อย"), render: (_, l: any) => (l.priceBase !== null ? money(l.priceBase) : <Form.Item name={["price", l.id]} rules={[{ required: true, message: tr("ใส่ราคา") }]} style={{ margin: 0 }}><InputNumber min={0} /></Form.Item>) },

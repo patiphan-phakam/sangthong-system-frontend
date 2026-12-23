@@ -114,6 +114,10 @@ a:focus-visible,
   .ant-card { box-shadow: none !important; border: 1px solid #d9d9d9 !important; break-inside: avoid-page; }
   .ant-table-wrapper, .ant-table-content, .ant-table-container { overflow: visible !important; }
   .ant-table-body { overflow: visible !important; max-height: none !important; }
+  /* ตารางจอใช้ scroll x = max-content (เลื่อนแนวนอนบนมือถือ) — ตอนพิมพ์บีบให้พอดีกระดาษแทน */
+  .ant-table-content > table,
+  .ant-table-body > table,
+  .ant-table-header > table { width: 100% !important; min-width: 0 !important; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   @page { margin: 10mm; }
 }

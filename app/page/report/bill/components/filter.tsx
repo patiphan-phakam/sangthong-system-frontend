@@ -35,7 +35,7 @@ export const ReportFilter: React.FC<Props> = ({
             >
               <Select
                 onChange={onChangTypeDateFilter}
-                placeholder="Choose Date"
+                placeholder="เลือกวันที่"
                 allowClear
                 options={optionsDateFilter}
               />
@@ -77,7 +77,7 @@ export const ReportFilter: React.FC<Props> = ({
               <Select
                 showSearch
                 optionFilterProp="label"
-                placeholder="Please Select"
+                placeholder="เลือก"
                 allowClear
                 options={dropdownUser.map((values: any) => {
                   return {
@@ -98,7 +98,7 @@ export const ReportFilter: React.FC<Props> = ({
               <Select
                 showSearch
                 optionFilterProp="label"
-                placeholder="Please Select"
+                placeholder="เลือก"
                 allowClear
                 options={dropdownUser.map((values: any) => {
                   return {
@@ -119,7 +119,7 @@ export const ReportFilter: React.FC<Props> = ({
               <Select
                 showSearch
                 optionFilterProp="label"
-                placeholder="Please Select"
+                placeholder="เลือก"
                 allowClear
                 options={dropdownUser.map((values: any) => {
                   return {

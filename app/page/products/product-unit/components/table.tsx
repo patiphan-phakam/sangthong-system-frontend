@@ -64,7 +64,7 @@ export const ProductTable: React.FC<Props> = ({
   ];
 
   return (
-    <Table
+    <Table scroll={{ x: "max-content" }}
       size="small"
       dataSource={dataSource}
       columns={columns}

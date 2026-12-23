@@ -67,7 +67,7 @@ export const AssignRole: React.FC<Props> = ({
           <Col span={24} md={8}>
             <Form.Item
               name={"roleId"}
-              label={"Roles"}
+              label={"บทบาท"}
               rules={[{ required: true, message: "กรุณาเลือก Role" }]}
             >
               <Select
@@ -89,7 +89,7 @@ export const AssignRole: React.FC<Props> = ({
           <Col span={24} md={16}>
             <Form.Item className="m-0" label={" "}>
               <Button type="primary" htmlType="submit">
-                Submit
+                บันทึก
               </Button>
             </Form.Item>
           </Col>

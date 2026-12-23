@@ -50,10 +50,10 @@ export default function Login() {
         // callbackUrl: "/page",
       });
       if (result?.error) {
-        message.error("Failed to authenticate. Please try again.");
+        message.error("เข้าสู่ระบบไม่สำเร็จ — ตรวจชื่อผู้ใช้และรหัสผ่านแล้วลองใหม่");
       } else {
         // Manually redirect user after successful login
-        message.success("Login Success");
+        message.success("เข้าสู่ระบบแล้ว");
         router.push("/page"); // Redirect to the dashboard or any page
       }
     });

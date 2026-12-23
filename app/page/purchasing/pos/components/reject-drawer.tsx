@@ -93,7 +93,7 @@ export function RejectDrawer({
             </Form.Item>
           </Space>
         ) : (
-          <Table
+          <Table scroll={{ x: "max-content" }}
             rowKey="id"
             size="small"
             pagination={false}

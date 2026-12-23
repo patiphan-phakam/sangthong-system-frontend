@@ -77,14 +77,14 @@ export const CarManagementCreate: React.FC<props> = ({
             </Upload>
           </Form.Item>
           <Form.Item name={`carName`} label={`ชื่อรถยนต์ :`} required>
-            <Input placeholder="Please Input" />
+            <Input placeholder="กรอก" />
           </Form.Item>
           <div className="grid grid-cols-2 gap-2">
             <Form.Item name={`carBrand`} label={`ยี่ห้อ :`} required>
-              <Input placeholder="Please Input" />
+              <Input placeholder="กรอก" />
             </Form.Item>
             <Form.Item name={`carModel`} label={`รุ่นที่ผลิต :`} required>
-              <Input placeholder="Please Input" />
+              <Input placeholder="กรอก" />
             </Form.Item>
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -93,7 +93,7 @@ export const CarManagementCreate: React.FC<props> = ({
               label={`ป้ายทะเบียน :`}
               required
             >
-              <Input placeholder="Please Input" />
+              <Input placeholder="กรอก" />
             </Form.Item>
             <Form.Item name={`carMileage`} label={`เลขไมล์ :`} required>
               <InputNumber

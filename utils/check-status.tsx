@@ -41,9 +41,9 @@ export function checkStatusBill(values: TdataBill, billId: string) {
 
   const showConfirm = () => {
     confirm({
-      title: "ยื่นยันที่จะกำเนินการต่อหรือไม่?",
+      title: "มีคนกำลังทำบิลนี้อยู่ — ทำต่อไหม?",
       icon: <ExclamationCircleFilled />,
-      content: "ขณะนี้มีผู้กำลังดำเนินการอยู่ ยื่นยันที่จะดำเนินการต่อหรือไม่?",
+      content: "ถ้าเข้าไปทำต่อ จะทำงานในบิลเดียวกันซ้อนกับคนนั้น",
       onOk: async () => {
         const resBill = await billServices.findBillById(billId);
         await billServices.createBillLog({
@@ -110,9 +110,9 @@ export function checkStatusBillMobile(values: TdataBill, billId: string) {
 
   // const showConfirm = () => {
   //   confirm({
-  //     title: "ยื่นยันที่จะกำเนินการต่อหรือไม่?",
+  //     title: "มีคนกำลังทำบิลนี้อยู่ — ทำต่อไหม?",
   //     icon: <ExclamationCircleFilled />,
-  //     content: "ขณะนี้มีผู้กำลังดำเนินการอยู่ ยื่นยันที่จะดำเนินการต่อหรือไม่?",
+  //     content: "ถ้าเข้าไปทำต่อ จะทำงานในบิลเดียวกันซ้อนกับคนนั้น",
   //     onOk: async () => {
   //       const resBill = await billServices.findBillById(billId);
   //       await billServices.createBillLog({

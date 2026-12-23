@@ -99,11 +99,11 @@ export default function ProductShelfPage() {
         ...event,
         level: 1,
       });
-      message.success("create success");
+      message.success("เพิ่มแล้ว");
     } else {
       const id = form.getFieldValue("id");
       await productShelfServices.update(id, { ...event });
-      message.success("edit success");
+      message.success("บันทึกแล้ว");
     }
 
     form.resetFields();
@@ -128,7 +128,7 @@ export default function ProductShelfPage() {
         if (del) {
           form.resetFields();
           setManagementData({ ...managementData, loading: true });
-          message.success("delete success");
+          message.success("ลบแล้ว");
         }
       },
       onCancel() {
@@ -158,7 +158,7 @@ export default function ProductShelfPage() {
       styles={{ body: { padding: 5 } }}
       title={
         <div className=" flex justify-between pb-2">
-          <div className=" font-bold text-2xl ">Product Shelf</div>
+          <div className=" font-bold text-2xl ">จุดวางขาย (ระบบเดิม)</div>
         </div>
       }
     >

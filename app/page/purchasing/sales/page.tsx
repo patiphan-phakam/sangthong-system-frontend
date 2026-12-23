@@ -87,7 +87,7 @@ export default function SalesReportPage() {
 
       {promoMonths.length > 0 && (
         <PageCard title={tr("ผลของโปรโมชั่น")}>
-          <Table
+          <Table scroll={{ x: "max-content" }}
             rowKey="month"
             size="small"
             pagination={false}

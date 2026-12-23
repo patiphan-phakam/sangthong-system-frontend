@@ -136,7 +136,7 @@ function ClaimDrawer({ id, onClose, onChange }: { id: string; onClose: () => voi
           {p.goods.length > 0 && (
             <>
               <Typography.Title level={5}>{tr("สรุปของที่ขอคืน (หน่วยเล็กสุด)")}</Typography.Title>
-              <Table rowKey="proId" size="small" pagination={false} dataSource={p.goods} style={{ marginBottom: 12 }} columns={[
+              <Table scroll={{ x: "max-content" }} rowKey="proId" size="small" pagination={false} dataSource={p.goods} style={{ marginBottom: 12 }} columns={[
                 { title: tr("สินค้า"), render: (_, g: any) => <>{g.name}<div style={{ fontSize: 12, color: "#888" }}>{g.productCode}</div></> },
                 { title: tr("ขอคืน"), dataIndex: "claimed", align: "right", render: fq },
                 { title: tr("รับแล้ว"), dataIndex: "received", align: "right", render: fq },
@@ -146,7 +146,7 @@ function ClaimDrawer({ id, onClose, onChange }: { id: string; onClose: () => voi
             </>
           )}
           <Typography.Title level={5}>{tr("รายละเอียดทุกบิล")}</Typography.Title>
-          <Table rowKey="id" size="small" dataSource={c.lines} pagination={{ pageSize: 20 }} columns={[
+          <Table scroll={{ x: "max-content" }} rowKey="id" size="small" dataSource={c.lines} pagination={{ pageSize: 20 }} columns={[
             { title: tr("วันที่"), dataIndex: "paidAt", render: dateTime },
             { title: tr("บิล"), dataIndex: "saleDocNo" },
             { title: tr("ร้าน"), dataIndex: "customerName", render: (v) => v || tr("ลูกค้าทั่วไป") },
@@ -159,7 +159,7 @@ function ClaimDrawer({ id, onClose, onChange }: { id: string; onClose: () => voi
           {c.receipts.length > 0 && (
             <>
               <Typography.Title level={5}>{tr("การรับคืน")}</Typography.Title>
-              <Table rowKey="id" size="small" pagination={false} dataSource={c.receipts} columns={[
+              <Table scroll={{ x: "max-content" }} rowKey="id" size="small" pagination={false} dataSource={c.receipts} columns={[
                 { title: tr("เลขที่"), dataIndex: "no" },
                 { title: tr("วันที่"), dataIndex: "at", render: dateTime },
                 { title: tr("รับ"), render: (_, r: any) => (r.kind === "money" ? tr("เงิน {0} บาท", money(r.amount)) : r.lines.map((l: any, i: number) => <div key={i}>{p.goods.find((g: any) => g.proId === l.proId)?.name || l.proId} {fq(l.qtyBase)} · {tr("ล็อต")} {l.lotNo} · {tr("หมดอายุ")} {day(l.expDate)}</div>)) },
@@ -219,7 +219,7 @@ export default function PromoClaimsPage() {
               <Segmented value={status} onChange={(v) => setStatus(String(v))} options={[{ value: "", label: tr("ทั้งหมด") }, ...Object.entries(CLAIM_STATUS).map(([value, [label]]) => ({ value, label }))]} />
               <Typography.Text type="secondary">{tr("มูลค่ารวม {0} บาท", money(total))}</Typography.Text>
             </Space>
-            <Table rowKey="id" loading={list.loading} dataSource={list.data || []} columns={[
+            <Table scroll={{ x: "max-content" }} rowKey="id" loading={list.loading} dataSource={list.data || []} columns={[
               { title: tr("เลขที่"), dataIndex: "no", render: (v, c: any) => <a onClick={() => setOpen(c.id)}>{v}</a> },
               { title: tr("วันที่"), dataIndex: "createdAt", render: day },
               { title: tr("บริษัท"), render: (_, c: any) => `${c.supplier.code} ${c.supplier.name}` },

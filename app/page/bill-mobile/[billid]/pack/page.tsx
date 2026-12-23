@@ -537,12 +537,12 @@ export default function PageDetail() {
             <div>
               <Form.Item
                 name={"numberCrates"}
-                rules={[{ required: true, message: `Please Select` }]}
+                rules={[{ required: true, message: `เลือกค่า` }]}
               >
                 <Select
                   allowClear
                   size="small"
-                  placeholder={`Please Select`}
+                  placeholder={`เลือก`}
                   options={Array.from({ length: 150 }, (_, i) => i + 1).map(
                     (number) => ({ value: number })
                   )}

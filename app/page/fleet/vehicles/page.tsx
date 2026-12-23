@@ -31,7 +31,7 @@ export default function VehiclesPage() {
         </Space>
       </PageCard>
       <PageCard title={tr("{0} คัน", list.data?.length ?? 0)}>
-        <Table
+        <Table scroll={{ x: "max-content" }}
           rowKey="id"
           size="small"
           loading={list.loading}

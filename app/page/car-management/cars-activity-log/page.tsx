@@ -133,7 +133,7 @@ const page = () => {
       activityName: caractivity ? caractivity.label : "",
     });
     if (result) {
-      message.success(`Create Data Success`);
+      message.success("เพิ่มแล้ว");
       formAdd.resetFields();
       setOpenModalAdd(false);
       setLoading(true);
@@ -156,7 +156,7 @@ const page = () => {
       }
     );
     if (result) {
-      message.success(`Update Data Success`);
+      message.success("บันทึกแล้ว");
       formEdit.resetFields();
       setOpenModalEdit(false);
       setLoading(true);
@@ -174,7 +174,7 @@ const page = () => {
       onOk: async () => {
         const result = await caractivitylogservice.delete(id);
         if (result) {
-          message.success(`Delete Data Success`);
+          message.success("ลบแล้ว");
           setLoading(true);
         }
       },
@@ -196,7 +196,7 @@ const page = () => {
             className="flex justify-between text-center p-2 "
             style={{ padding: "10px" }}
           >
-            <div className="font-bold text-2xl flex items-center">{`Car Activity Log`}</div>
+            <div className="font-bold text-2xl flex items-center">ประวัติกิจกรรมรถ</div>
             <div className="flex items-center">
               <CarActivityLogCreate
                 formAdd={formAdd}

@@ -32,7 +32,7 @@ export default function PriceAlertsPage() {
         </Typography.Paragraph>
       </PageCard>
       <PageCard title={tr("{0} รายการ", list.data?.length ?? 0)}>
-        <Table
+        <Table scroll={{ x: "max-content" }}
           rowKey="id"
           size="small"
           loading={list.loading}

@@ -51,39 +51,39 @@ const ProductUnitCreateModal: React.FC<ProductUnitCreateModalProps> = ({
         initialValues={{ unitNumCheck: 0 }}>
         <Form.Item
           name="unitName"
-          label="Unit Name"
-          rules={[{ required: true, message: "Please input unit name" }]}>
+          label="ชื่อหน่วย"
+          rules={[{ required: true, message: "กรอกชื่อหน่วย" }]}>
           <Input />
         </Form.Item>
 
         <Form.Item
           name="orderUnit"
-          label="Order Unit"
-          rules={[{ required: true, message: "Please input order unit" }]}>
+          label="ลำดับหน่วย"
+          rules={[{ required: true, message: "กรอกลำดับหน่วย" }]}>
           <InputNumber min={0} style={{ width: "100%" }} />
         </Form.Item>
 
         <Form.Item
           name="unitNum"
-          label="Unit Number"
-          rules={[{ required: true, message: "Please input unit number" }]}>
+          label="จำนวนต่อหน่วย"
+          rules={[{ required: true, message: "กรอกจำนวนต่อหน่วย" }]}>
           <InputNumber min={0} style={{ width: "100%" }} />
         </Form.Item>
 
         <Form.Item
           name="unitNumCheck"
-          label="Unit Number Check"
+          label="จำนวนต่อหน่วย (เช็ค)"
           rules={[
-            { required: true, message: "Please input unit number check" },
+            { required: true, message: "กรอกจำนวนต่อหน่วย (เช็ค)" },
           ]}>
           <InputNumber min={0} style={{ width: "100%" }} />
         </Form.Item>
 
         <Form.Item
           name="unitNumPrice"
-          label="Unit Number Price"
+          label="จำนวนต่อหน่วย (ราคา)"
           rules={[
-            { required: true, message: "Please input unit number price" },
+            { required: true, message: "กรอกจำนวนต่อหน่วย (ราคา)" },
           ]}>
           <InputNumber min={0} style={{ width: "100%" }} />
         </Form.Item>

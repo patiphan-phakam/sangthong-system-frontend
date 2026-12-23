@@ -48,7 +48,7 @@ export function DecisionPanel({ po, st, onAddLine }: { po: any; st: string; onAd
       {noSales && (
         <Alert type="warning" showIcon style={{ marginBottom: 8 }} message={tr("ยังไม่เห็นยอดขายของสินค้าในใบนี้")} description={tr("ยอดขายซิงก์จาก core ล่าสุด: {0} — ถ้ายังไม่เคยซิงก์ ให้กด \"ดึงยอดขายใหม่\" ที่หน้าถึงจุดสั่งซื้อ", syncedAt ? dateTime(syncedAt) : tr("ยังไม่เคยซิงก์"))} />
       )}
-      <Table
+      <Table scroll={{ x: "max-content" }}
         rowKey={(d: any) => d.l.id}
         size="small"
         pagination={false}
@@ -91,7 +91,7 @@ export function DecisionPanel({ po, st, onAddLine }: { po: any; st: string; onAd
   const deptTab = (
     <div>
       <Typography.Paragraph type="secondary">{tr("สินค้าทุกตัวที่ผูกกับ")}{po.departmentId ? tr("แผนกนี้") : tr("บริษัทนี้")}{" "}{tr("เรียงตามที่ควรสั่งก่อน")}{" "}{editable ? tr("· กด \"เพิ่มลงใบนี้\" เพื่อเพิ่มรายการ (ใช้จำนวนแนะนำและราคาซื้อล่าสุด)") : ""}</Typography.Paragraph>
-      <Table
+      <Table scroll={{ x: "max-content" }}
         rowKey="proId"
         size="small"
         loading={reorder.loading}
@@ -118,7 +118,7 @@ export function DecisionPanel({ po, st, onAddLine }: { po: any; st: string; onAd
   const deals: any[] = ctx.data?.deals || [];
   const usedDeals = new Set((po.lines as any[]).map((l) => l.dealSnapshot?.name && `${l.proId}|${l.dealSnapshot.name}`).filter(Boolean));
   const dealsTab = (
-    <Table
+    <Table scroll={{ x: "max-content" }}
       rowKey="id"
       size="small"
       loading={ctx.loading}
@@ -134,7 +134,7 @@ export function DecisionPanel({ po, st, onAddLine }: { po: any; st: string; onAd
 
   const promos: any[] = ctx.data?.promotions || [];
   const promoTab = (
-    <Table
+    <Table scroll={{ x: "max-content" }}
       rowKey="id"
       size="small"
       loading={ctx.loading}
@@ -182,7 +182,7 @@ export function DecisionPanel({ po, st, onAddLine }: { po: any; st: string; onAd
         />
       )}
       <Typography.Title level={5}>{tr("ข้อตกลงระหว่างแสงทองกับบริษัท")}{" "}{canAgree && <Button size="small" icon={<PlusOutlined />} style={{ marginLeft: 8 }} onClick={() => openAgr()}>{tr("เพิ่มข้อตกลง")}</Button>}</Typography.Title>
-      <Table
+      <Table scroll={{ x: "max-content" }}
         rowKey="id"
         size="small"
         loading={ctx.loading}
@@ -196,7 +196,7 @@ export function DecisionPanel({ po, st, onAddLine }: { po: any; st: string; onAd
         ]}
       />
       <Typography.Title level={5} style={{ marginTop: 16 }}>{tr("เป้ายอดซื้อ / Rebate ที่ยังใช้อยู่")}</Typography.Title>
-      <Table
+      <Table scroll={{ x: "max-content" }}
         rowKey="id"
         size="small"
         pagination={false}

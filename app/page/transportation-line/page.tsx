@@ -102,32 +102,32 @@ export default function Page() {
           updatedAt: new Date(),
         })
         .then(({ data, err }) => {
-          message.success("success");
+          message.success("บันทึกแล้ว");
         })
         .catch((err) => {
           console.log(err);
-          message.error("error");
+          message.error(err?.response?.data?.message || "บันทึกไม่สำเร็จ — ลองใหม่อีกครั้ง");
         });
     } else if (managementData.titleModal === "delete") {
       console.log(event);
       await transportServices
         .deleteTransport(event.tptlId)
         .then(({ data, err }) => {
-          message.success("success");
+          message.success("ลบแล้ว");
         })
         .catch((err) => {
           console.log(err);
-          message.error("error");
+          message.error(err?.response?.data?.message || "ลบไม่สำเร็จ — ลองใหม่อีกครั้ง");
         });
     } else {
       await transportServices
         .createTransport(event)
         .then((response) => {
-          message.success("success");
+          message.success("เพิ่มแล้ว");
         })
         .catch((err) => {
           console.log(err);
-          message.error("error");
+          message.error(err?.response?.data?.message || "เพิ่มไม่สำเร็จ — ลองใหม่อีกครั้ง");
         });
     }
     form.resetFields();
@@ -164,12 +164,12 @@ export default function Page() {
     await transportServices
       .setTranspotLine(transpotId, form)
       .then(({ data, err }) => {
-        message.success("success");
+        message.success("บันทึกแล้ว");
         onManageLine(transpotId);
       })
       .catch((err) => {
         console.log(err);
-        message.error("error");
+        message.error(err?.response?.data?.message || "บันทึกไม่สำเร็จ — ลองใหม่อีกครั้ง");
       });
   }
 

@@ -85,11 +85,11 @@ export const ProductUnitTable: React.FC<Props> = ({
               size="small"
               onClick={() => onClickModal("edit", record)}>{`อัพเดต`}</Button>
             <Popconfirm
-              title="Delete"
-              description="Are you sure to delete?"
+              title="ลบหน่วยนี้?"
+              description="ต้องการลบรายการนี้หรือไม่?"
               onConfirm={() => confirm(record.unitId)}
-              okText="Yes"
-              cancelText="No">
+              okText="ยืนยัน"
+              cancelText="ยกเลิก">
               <Button type="primary" size="small" danger>
                 ลบ
               </Button>
@@ -109,7 +109,7 @@ export const ProductUnitTable: React.FC<Props> = ({
           className="mb-2">{`เพิ่มหน่วยสินค้า`}</Button>
       </div>
       <div>
-        <Table
+        <Table scroll={{ x: "max-content" }}
           size="small"
           loading={loading}
           dataSource={data}

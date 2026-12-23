@@ -73,7 +73,7 @@ export default function Page() {
         <span><Switch size="small" checked={inactive} onChange={setInactive} /> {tr("แสดงที่ซ่อน")}</span>
       </Space>
       {unseen.length > 0 && <Alert type="warning" showIcon style={{ marginBottom: 12 }} message={tr("ผู้แทนแนบเอกสารใหม่ {0} รายการ", unseen.length)} action={<Button size="small" icon={<CheckOutlined />} onClick={() => seen(unseen.map((d) => d.id))}>{tr("รับทราบทั้งหมด")}</Button>} />}
-      <Table
+      <Table scroll={{ x: "max-content" }}
         size="small" rowKey="id" loading={list.loading} dataSource={rows}
         rowClassName={(d) => (!d.active ? "opacity-50" : "")}
         columns={[

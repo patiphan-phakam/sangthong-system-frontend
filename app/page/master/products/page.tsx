@@ -115,7 +115,7 @@ export default function MasterProductsPage() {
         {q && list.data?.exactMatch === false && list.data.total > 0 && <Typography.Paragraph type="secondary" style={{ marginTop: 8, marginBottom: 0 }}>{tr("ไม่พบรหัส/บาร์โค้ดตรงตัว — แสดงชื่อที่ใกล้เคียง")}</Typography.Paragraph>}
       </PageCard>
       <PageCard title={tr("สินค้า {0} รายการ", list.data?.total ?? 0)}>
-        <Table
+        <Table scroll={{ x: "max-content" }}
           rowKey="id"
           size="middle"
           loading={list.loading}

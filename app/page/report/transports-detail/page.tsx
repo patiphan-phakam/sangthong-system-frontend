@@ -128,7 +128,7 @@ export default function DriverReportPage() {
         styles={{ body: { padding: 5 } }}
         title={
           <div className=" flex justify-between pb-2">
-            <div className=" font-bold text-2xl ">Report</div>
+            <div className=" font-bold text-2xl ">รายละเอียดการขนส่ง</div>
           </div>
         }
       >

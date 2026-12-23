@@ -120,11 +120,11 @@ const CalendarUserManagement: React.FC<Props> = ({
       width: 100,
       render: (calendarUserId: string) => (
         <Popconfirm
-          title="Delete the Team"
-          description="Are you sure to delete this Team?"
+          title="ลบทีมนี้?"
+          description="ต้องการลบทีมนี้หรือไม่?"
           onConfirm={() => confirmDelete(calendarUserId)}
-          okText="Yes"
-          cancelText="No">
+          okText="ยืนยัน"
+          cancelText="ยกเลิก">
           <Button type="primary" danger>
             Delete
           </Button>
@@ -143,7 +143,7 @@ const CalendarUserManagement: React.FC<Props> = ({
               setOpenModalAdd(true);
             }}>{`เพิ่ม`}</Button>
         </div>
-        <Table
+        <Table scroll={{ x: "max-content" }}
           columns={columns}
           dataSource={dataSource}
           pagination={false}

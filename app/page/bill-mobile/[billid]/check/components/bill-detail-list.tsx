@@ -368,7 +368,7 @@ export const BillDetailList: React.FC<Props> = ({
                           <div className="flex  space-x-1">
                             <Select
                               // size="small"
-                              placeholder={"Select Unit"}
+                              placeholder={"เลือกหน่วย"}
                               value={checkDetail.proUnit}
                               onChange={(value: string, option) =>
                                 changeUnitProduct(

@@ -66,7 +66,7 @@ export default function SpecialPricesPage() {
             </Space>
           }
         >
-          <Table
+          <Table scroll={{ x: "max-content" }}
             rowKey="id"
             size="small"
             loading={list.loading}
@@ -87,7 +87,7 @@ export default function SpecialPricesPage() {
       )}
 
       <PageCard title={tr("ประวัติการ reset")}>
-        <Table
+        <Table scroll={{ x: "max-content" }}
           rowKey="id"
           size="small"
           loading={resets.loading}

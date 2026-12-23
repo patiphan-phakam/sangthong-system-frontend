@@ -133,7 +133,7 @@ export const BillDetailFilter: React.FC<Props> = ({
       if (resUpdate) {
         setIsSuccess(true);
         setTimeout(() => setIsSuccess(false), 500);
-        message.success("update success");
+        message.success("บันทึกแล้ว");
         formSearchBarCode.setFieldValue("barcode", "");
         setManagementData({
           ...managementData,

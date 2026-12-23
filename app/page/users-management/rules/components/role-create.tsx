@@ -29,17 +29,17 @@ export const RoleCreate: React.FC<Props> = ({
       <Form onFinish={onFinish} labelCol={{ span: 6 }}>
         <Form.Item<TdataRoleCreateDto>
           name="roleName"
-          label="Role Name"
-          rules={[{ required: true, message: "Please input your Role Name!" }]}
+          label="ชื่อบทบาท"
+          rules={[{ required: true, message: "กรอกชื่อบทบาท" }]}
         >
           <Input />
         </Form.Item>
-        <Form.Item<TdataRoleCreateDto> name="description" label="Description">
+        <Form.Item<TdataRoleCreateDto> name="description" label="รายละเอียด">
           <Input />
         </Form.Item>
         <div className=" flex justify-end">
           <Form.Item className="m-0">
-            <Button type="primary" htmlType="submit">Submit</Button>
+            <Button type="primary" htmlType="submit">บันทึก</Button>
           </Form.Item>
         </div>
       </Form>

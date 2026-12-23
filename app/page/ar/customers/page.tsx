@@ -106,7 +106,7 @@ export default function ArCustomersPage() {
                   children: (
                     <>
                       <Checkbox checked={all} onChange={(e) => setAll(e.target.checked)} style={{ marginBottom: 8 }}>{tr("รวมบิลที่ชำระครบ/ยกเลิก")}</Checkbox>
-                      <Table
+                      <Table scroll={{ x: "max-content" }}
                         size="small" rowKey="id" dataSource={c.invoices} pagination={{ pageSize: 30 }}
                         columns={[
                           { title: tr("เลขที่"), dataIndex: "docNo", render: (v, r: any) => <>{v}{r.kind === "credit" && <Tag color="blue" style={{ marginLeft: 6 }}>{r.source === "advance" ? tr("ล่วงหน้า") : "CN"}</Tag>}</> },
@@ -125,7 +125,7 @@ export default function ArCustomersPage() {
                 {
                   key: "rc", label: tr("การรับเงิน ({0})", c.receipts.length),
                   children: (
-                    <Table
+                    <Table scroll={{ x: "max-content" }}
                       size="small" rowKey="id" dataSource={c.receipts} pagination={{ pageSize: 20 }}
                       rowClassName={() => "row-clickable"}
                       onRow={(r: any) => openRow(() => setReceiptId(r.id))}
@@ -144,7 +144,7 @@ export default function ArCustomersPage() {
                 {
                   key: "aj", label: tr("เอกสารตัดหนี้ ({0})", c.settlements?.length || 0),
                   children: (
-                    <Table
+                    <Table scroll={{ x: "max-content" }}
                       size="small" rowKey="id" dataSource={c.settlements || []} pagination={{ pageSize: 20 }}
                       rowClassName={() => "row-clickable"}
                       onRow={(r: any) => openRow(() => setSettleId(r.id))}

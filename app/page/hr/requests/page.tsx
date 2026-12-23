@@ -53,7 +53,7 @@ function Corrections() {
   return (
     <>
       <Segmented value={status} onChange={(v) => setStatus(String(v))} options={[{ value: "pending", label: tr("รออนุมัติ") }, { value: "all", label: tr("ทั้งหมด") }]} style={{ marginBottom: 12 }} />
-      <Table size="small" rowKey="id" loading={l.loading} dataSource={l.data || []} columns={[
+      <Table scroll={{ x: "max-content" }} size="small" rowKey="id" loading={l.loading} dataSource={l.data || []} columns={[
         { title: tr("พนักงาน"), render: (_, c: any) => c.employee.nickname || c.employee.displayName },
         { title: tr("ขอให้ลง"), render: (_, c: any) => <Typography.Text strong>{dayjs(c.workDate).format("DD/MM/YY")} · {tr(KIND_LABEL[c.kind])} {hhmm(c.requestedAt)}</Typography.Text> },
         { title: tr("เหตุผล"), dataIndex: "reason" },
@@ -77,7 +77,7 @@ function Devices() {
   return (
     <>
       <Segmented value={status} onChange={(v) => setStatus(String(v))} options={[{ value: "pending", label: tr("รออนุมัติ") }, { value: "active", label: tr("ใช้อยู่") }, { value: "all", label: tr("ทั้งหมด") }]} style={{ marginBottom: 12 }} />
-      <Table size="small" rowKey="id" loading={l.loading} dataSource={l.data || []} columns={[
+      <Table scroll={{ x: "max-content" }} size="small" rowKey="id" loading={l.loading} dataSource={l.data || []} columns={[
         { title: tr("พนักงาน"), render: (_, d: any) => d.employee.nickname || d.employee.displayName },
         { title: tr("เครื่อง"), dataIndex: "label", render: (v) => <Typography.Text type="secondary" style={{ fontSize: 12 }}>{v}</Typography.Text> },
         { title: tr("ขอเมื่อ"), dataIndex: "requestedAt", render: dateTime },
@@ -133,7 +133,7 @@ function Warnings() {
         <Select value={year} onChange={setYear} options={[0, 1, 2].map((k) => ({ value: dayjs().year() - k, label: String(dayjs().year() - k) }))} />
         <Button type="primary" onClick={() => setOpen(true)}>{tr("ออกใบเตือน")}</Button>
       </Space>
-      <Table size="small" rowKey="id" loading={l.loading} dataSource={l.data || []} columns={[
+      <Table scroll={{ x: "max-content" }} size="small" rowKey="id" loading={l.loading} dataSource={l.data || []} columns={[
         { title: tr("วันที่"), dataIndex: "date", render: (d: string) => dayjs(d).format("DD/MM/YYYY") },
         { title: tr("พนักงาน"), render: (_, w: any) => w.employee.nickname || w.employee.displayName },
         { title: tr("ระดับ"), dataIndex: "level", render: (v: string) => tr(WARN[v] || v) },

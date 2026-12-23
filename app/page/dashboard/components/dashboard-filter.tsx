@@ -82,10 +82,10 @@ const DashboardFilter: React.FC<Props> = ({
                 name={"rangeDate"}
                 className="m-0"
                 label="ช่วงเวลา"
-                rules={[{ required: true, message: "Please Select" }]}>
+                rules={[{ required: true, message: "เลือกค่า" }]}>
                 <Select
                   onChange={onChangTypeDateFilter}
-                  placeholder="Choose Date"
+                  placeholder="เลือกวันที่"
                   options={optionsDateFilter}
                   className="w-full"
                 />
@@ -97,7 +97,7 @@ const DashboardFilter: React.FC<Props> = ({
                 label="วันที่เริ่ม"
                 name={"startDate"}
                 className="m-0"
-                rules={[{ required: true, message: "Please Select" }]}>
+                rules={[{ required: true, message: "เลือกค่า" }]}>
                 <DatePicker
                   className="w-full"
                   allowClear={false}
@@ -112,7 +112,7 @@ const DashboardFilter: React.FC<Props> = ({
                 label="วันที่สิ้นสุด"
                 name={"endDate"}
                 className="m-0"
-                rules={[{ required: true, message: "Please Select" }]}>
+                rules={[{ required: true, message: "เลือกค่า" }]}>
                 <DatePicker
                   className="w-full"
                   allowClear={false}

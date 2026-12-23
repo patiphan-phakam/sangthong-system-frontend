@@ -203,7 +203,7 @@ const UserUpdateForm: React.FC<prop> = ({
               </Form.Item>
             </Col>
             <Col span={24} md={8}>
-              <Form.Item name={"lineId"} label={"Line Id"}>
+              <Form.Item name={"lineId"} label={"LINE ID"}>
                 <Input className=" disabled:text-black disabled:bg-white" />
               </Form.Item>
             </Col>
@@ -507,9 +507,9 @@ const UserUpdateForm: React.FC<prop> = ({
           </Row>
           {editStatus ? (
             <div className="flex justify-end gap-4">
-              <Button onClick={() => setEditStatus(false)}>Cancel</Button>
+              <Button onClick={() => setEditStatus(false)}>ยกเลิก</Button>
               <Button type="primary" htmlType="submit">
-                Save
+                บันทึก
               </Button>
             </div>
           ) : (
@@ -532,7 +532,7 @@ const UserUpdateForm: React.FC<prop> = ({
       )}
       <Modal
         open={resetPasswordStatus}
-        title="Reset Password"
+        title="รีเซ็ตรหัสผ่าน"
         onCancel={() => setResetPasswordStatus(false)}
         footer={[]}
       >
@@ -570,7 +570,7 @@ const UserUpdateForm: React.FC<prop> = ({
           </Form.Item>
           <div className=" flex justify-end space-x-4">
             <Button onClick={() => setResetPasswordStatus(false)}>
-              Cancel
+              ยกเลิก
             </Button>
             <Button type="primary" htmlType="submit">
               Confirm

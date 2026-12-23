@@ -98,13 +98,13 @@ export default function Page() {
     Modal.confirm({
       title: "แน่ใจแล้วใช่ไหม ?",
       icon: <ExclamationCircleFilled />,
-      content: "ยืนยันการจบบิน",
+      content: "สถานะบิลจะเปลี่ยนเป็น COMPLETE",
       okText: "ยืนยัน",
       cancelText: "ยกเลิก",
       async onOk() {
         const resDel = await billServices.CompleteBill(id);
         if (resDel) {
-          message.success("Bill Status Success");
+          message.success("จบบิลแล้ว");
           setManagementData({
             ...managementData,
             loading: true,
@@ -147,7 +147,7 @@ export default function Page() {
       <Card
         title={
           <div className="flex justify-between pb-2">
-            <div className="font-bold text-2xl">{`Bill`}</div>
+            <div className="font-bold text-2xl">บิล</div>
             <Link href={"/page/bill/create-bill"}>
               <Button type="primary">เพิ่ม</Button>
             </Link>

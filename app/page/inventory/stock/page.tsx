@@ -52,7 +52,7 @@ export default function StockPage() {
             <Typography.Text type="secondary">{tr("จำนวนทั้งหมดเป็นหน่วยย่อยที่สุด")}</Typography.Text>
           </PageCard>
           <PageCard title={tr("ตามล็อต / จุดวาง (หมดอายุก่อน อยู่บน — หยิบก่อน)")}>
-            <Table
+            <Table scroll={{ x: "max-content" }}
               rowKey={(r: any) => `${r.lotNo}|${r.location}|${r.status}`}
               size="small"
               loading={stock.loading}
@@ -68,7 +68,7 @@ export default function StockPage() {
             />
           </PageCard>
           <PageCard title={tr("ความเคลื่อนไหวล่าสุด")}>
-            <Table
+            <Table scroll={{ x: "max-content" }}
               rowKey="id"
               size="small"
               loading={moves.loading}

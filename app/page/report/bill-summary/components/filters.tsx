@@ -34,7 +34,7 @@ const FiltersReportBillSummary: React.FC<props> = ({
             >
               <Select
                 onChange={onChangTypeDateFilter}
-                placeholder="Choose Date"
+                placeholder="เลือกวันที่"
                 allowClear
                 options={optionsDateFilter}
               />
@@ -58,7 +58,7 @@ const FiltersReportBillSummary: React.FC<props> = ({
               <Select
                 showSearch
                 optionFilterProp="label"
-                placeholder="Please Select"
+                placeholder="เลือก"
                 allowClear
                 options={dropdownUser.map((values: any) => {
                   return {
