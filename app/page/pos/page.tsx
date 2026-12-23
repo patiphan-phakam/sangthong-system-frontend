@@ -17,6 +17,7 @@ import { TaxInvoiceModal } from "@/app/lib/pif/pos-tax";
 import { openReturnPrint, ReturnFromPos } from "@/app/lib/pif/pos-return";
 import { promptPayPayload } from "@/app/lib/pif/promptpay";
 import { ProofPicker } from "@/app/lib/pif/finance-ui";
+import { CreditPanel, CreditState } from "@/app/lib/pif/pos-credit";
 import { ControlForm, controlMissing, DrugSetPicker, LEGAL_CLASS_TAG, openLabels, useCustomerDisplay } from "@/app/lib/pif/pos-pharmacy";
 
 interface Unit { id: string; name: string; factor: number }
@@ -396,6 +397,9 @@ export default function PosPage() {
   const payable = allCash && quote?.cashPayable !== undefined ? quote.cashPayable : totals?.total || 0;
   const rounding = Math.round((payable - (totals?.total || 0)) * 100) / 100;
   const remain = Math.round((payable - received) * 100) / 100;
+  // ขายเชื่อ (ช่องทางชนิด credit = ลงบัญชี): ตรวจเครดิตกับลูกหนี้ ผ่าน/อนุมัติแล้วจึงยืนยันได้
+  const creditAmt = Math.round(pays.reduce((s, p) => s + (methodOf(p.method)?.kind === "credit" ? Number(p.amount) || 0 : 0), 0) * 100) / 100;
+  const [creditSt, setCreditSt] = useState<CreditState>({ ok: false, loading: false });
   const checkout = async () => {
     const r = await run<any>(
       api.sales.post("/sales/checkout", {
@@ -545,6 +549,7 @@ export default function PosPage() {
       // หน้าชำระ
       case "pay.confirm":
         if (controlMissing(quote?.control, ctl)) message.warning(tr("ยาควบคุม: กรอกช่องที่บังคับก่อน"));
+        else if (creditAmt > 0 && !creditSt.ok) message.warning(tr("ขายเชื่อยังไม่ผ่านการตรวจเครดิต"));
         else if (remain <= 0.004) checkout(); else message.warning(tr("รับเงินยังไม่ครบ"));
         return true;
       case "pay.exact": setPays([{ method: "CASH", amount: quote?.cashPayable ?? totals?.total ?? 0 }]); return true;
@@ -862,7 +867,7 @@ export default function PosPage() {
       </Modal>
 
       {/* ชำระเงิน */}
-      <Modal open={paying} onCancel={() => setPaying(false)} title={tr("รับชำระ {0} บาท", baht(totals?.total))} width={620} okText={tr("ยืนยันรับชำระ")} onOk={checkout} okButtonProps={{ disabled: remain > 0.004 || controlMissing(quote?.control, ctl) }}>
+      <Modal open={paying} onCancel={() => setPaying(false)} title={tr("รับชำระ {0} บาท", baht(totals?.total))} width={620} okText={tr("ยืนยันรับชำระ")} onOk={checkout} okButtonProps={{ disabled: remain > 0.004 || controlMissing(quote?.control, ctl) || (creditAmt > 0 && !creditSt.ok) }}>
         <ControlForm control={quote?.control} lines={bill.lines} value={ctl} onChange={setCtl} />
         <Space wrap style={{ marginBottom: 8 }}>
           {methods.map((m: any) => (
@@ -874,15 +879,16 @@ export default function PosPage() {
           return (
             <Row key={i} gutter={6} style={{ marginBottom: 6 }} align="middle">
               <Col span={7}><Select style={{ width: "100%" }} value={p.method} options={methods.map((x: any) => ({ value: x.code, label: x.name }))} onChange={(v) => setPays((all) => all.map((x, j) => (j === i ? { ...x, method: v } : x)))} /></Col>
-              <Col span={7}><InputNumber id={`pay-amt-${i}`} autoFocus={i === 0} min={0} style={{ width: "100%" }} value={p.amount} onPressEnter={() => (remain <= 0.004 ? checkout() : focusEl(`pay-amt-${i + 1}`))} onChange={(v) => setPays((all) => all.map((x, j) => (j === i ? { ...x, amount: v as number } : x)))} /></Col>
-              <Col span={8}>{m?.needsRef || m?.kind !== "cash" ? <Input placeholder={m?.needsRef ? tr("เลขอ้างอิง (ต้องกรอก)") : tr("เลขอ้างอิง")} value={p.ref} status={m?.needsRef && !p.ref ? "warning" : undefined} onChange={(e) => setPays((all) => all.map((x, j) => (j === i ? { ...x, ref: e.target.value } : x)))} /> : (
+              <Col span={7}><InputNumber id={`pay-amt-${i}`} autoFocus={i === 0} min={0} style={{ width: "100%" }} value={p.amount} onPressEnter={() => (remain <= 0.004 ? (creditAmt > 0 && !creditSt.ok ? undefined : checkout()) : focusEl(`pay-amt-${i + 1}`))} onChange={(v) => setPays((all) => all.map((x, j) => (j === i ? { ...x, amount: v as number } : x)))} /></Col>
+              <Col span={8}>{m?.kind === "credit" ? <Typography.Text type="secondary" style={{ fontSize: 12 }}>{tr("ลงบัญชีลูกหนี้ — ไม่รับเงิน")}</Typography.Text> : m?.needsRef || m?.kind !== "cash" ? <Input placeholder={m?.needsRef ? tr("เลขอ้างอิง (ต้องกรอก)") : tr("เลขอ้างอิง")} value={p.ref} status={m?.needsRef && !p.ref ? "warning" : undefined} onChange={(e) => setPays((all) => all.map((x, j) => (j === i ? { ...x, ref: e.target.value } : x)))} /> : (
                 <Space size={2}>{[100, 500, 1000].map((v) => <Button key={v} size="small" onClick={() => setPays((all) => all.map((x, j) => (j === i ? { ...x, amount: v } : x)))}>{v}</Button>)}</Space>
               )}</Col>
               <Col span={2}>{pays.length > 1 && <Button type="text" danger icon={<DeleteOutlined />} onClick={() => setPays((all) => all.filter((_, j) => j !== i))} />}</Col>
             </Row>
           );
         })}
-        {pays.some((p) => Number(p.amount) > 0 && methodOf(p.method)?.kind !== "cash") && (
+        <CreditPanel api={api} customer={bill.customer} amount={creditAmt} onState={setCreditSt} />
+        {pays.some((p) => Number(p.amount) > 0 && !['cash', 'credit'].includes(methodOf(p.method)?.kind)) && (
           <div style={{ margin: "6px 0" }}>
             <Typography.Text type="secondary" style={{ fontSize: 12 }}>{tr("รูปสลิปโอน (ไม่บังคับ)")}</Typography.Text>
             <ProofPicker value={slips} onChange={setSlips} max={5} />

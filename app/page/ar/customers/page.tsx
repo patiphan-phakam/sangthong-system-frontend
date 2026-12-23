@@ -1,10 +1,10 @@
 "use client";
 // ลูกหนี้ต่อร้าน: ยอดค้าง / เกินกำหนด / เครดิตคงเหลือ (CN, เงินล่วงหน้า) / รอยืนยัน → กดร้านดูบิลทุกใบ + ประวัติรับเงิน + รับเงิน
 // ช่วงที่ 2: หักเครดิต · ขอคืนเงิน · ปัดเศษ/หนี้สูญ · แท็บเอกสารตัดหนี้ (AJ)
-// API: GET /ar/summary, GET /ar/customers/:code (service finance)
+// API: GET /ar/summary?channel=pos|other, GET /ar/customers/:code (service finance) — channel pos = ขายเชื่อ/รับคืนหน้าร้าน
 import { tr } from "@/app/lib/pif/i18n";
 import { DollarOutlined, InteractionOutlined, RollbackOutlined, ScissorOutlined, SearchOutlined } from "@ant-design/icons";
-import { Button, Checkbox, Drawer, Input, Space, Statistic, Table, Tabs, Tag, Typography } from "antd";
+import { Button, Checkbox, Drawer, Input, Segmented, Space, Statistic, Table, Tabs, Tag, Typography } from "antd";
 import { useState } from "react";
 import { useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, day, money } from "@/app/lib/pif/labels";
@@ -19,7 +19,8 @@ export default function ArCustomersPage() {
   const [q, setQ] = useState("");
   const [query, setQuery] = useState("");
   const [overdue, setOverdue] = useState(false);
-  const list = useLoad<any>(() => (api.ready ? api.finance.get("/ar/summary", { params: { q: query || undefined, overdue: overdue ? 1 : undefined } }) : null), [api, query, overdue]);
+  const [channel, setChannel] = useState("");
+  const list = useLoad<any>(() => (api.ready ? api.finance.get("/ar/summary", { params: { q: query || undefined, overdue: overdue ? 1 : undefined, channel: channel || undefined } }) : null), [api, query, overdue, channel]);
   const [code, setCode] = useState<string>();
   const [all, setAll] = useState(false);
   const one = useLoad<any>(() => (api.ready && code ? api.finance.get(`/ar/customers/${encodeURIComponent(code)}`, { params: { all: all ? 1 : undefined } }) : null), [api, code, all]);
@@ -43,6 +44,7 @@ export default function ArCustomersPage() {
         </Space>
         <Space wrap style={{ marginTop: 12 }}>
           <Input.Search allowClear placeholder={tr("ชื่อร้าน / รหัส / รหัส MemberSoft / เลขที่บิล")} value={q} onChange={(e) => setQ(e.target.value)} onSearch={(v) => setQuery(v.trim())} enterButton={<SearchOutlined />} style={{ width: 380 }} />
+          <Segmented value={channel} onChange={(v) => setChannel(String(v))} options={[{ value: "", label: tr("ทุกช่องทาง") }, { value: "pos", label: tr("หน้าร้าน") }, { value: "other", label: tr("ช่องทางอื่น") }]} />
           <Checkbox checked={overdue} onChange={(e) => setOverdue(e.target.checked)}>{tr("เฉพาะร้านที่เกินกำหนด (รายชื่อโทรตาม)")}</Checkbox>
         </Space>
       </PageCard>

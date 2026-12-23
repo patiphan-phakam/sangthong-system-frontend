@@ -10,7 +10,7 @@ import config from "@/config";
 
 export type ServiceName = "purchasing" | "inventory" | "finance" | "returns" | "master" | "sales" | "fleet" | "notify" | "hr" | "partner";
 
-function errorText(e: any): string {
+export function errorText(e: any): string {
   const m = e?.response?.data?.message;
   if (m) return trMsg(m);
   if (e?.response?.status === 401) return tr("หมดเวลาเข้าสู่ระบบ — กรุณาเข้าสู่ระบบใหม่");

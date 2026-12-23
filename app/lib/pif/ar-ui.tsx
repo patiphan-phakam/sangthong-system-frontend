@@ -32,7 +32,7 @@ export const INVOICE_STATUS: Record<string, { label: string; color: string }> = 
 };
 export const AR_SOURCE: Record<string, string> = {
   opening: tr("ยกมา MemberSoft"), core_bill: tr("บิลส่ง"), pos: tr("หน้าร้าน"), web: tr("เว็บ"), manual: tr("ตั้งเอง"),
-  advance: tr("เงินรับล่วงหน้า"), cheque_return: tr("หนี้เช็คคืน"), returns_cn: tr("CN ลูกค้า (ระบบคืน)"),
+  advance: tr("เงินรับล่วงหน้า"), cheque_return: tr("หนี้เช็คคืน"), returns_cn: tr("CN ลูกค้า (ระบบคืน)"), pos_return: tr("รับคืนหน้าร้าน"),
 };
 export const SETTLE_KIND: Record<string, string> = { credit_apply: tr("หักเครดิต"), refund: tr("คืนเงิน"), writeoff: tr("หนี้สูญ"), rounding: tr("ปัดเศษ"), bounce: tr("เช็คคืน (ตัดเงินล่วงหน้า)") };
 export const SETTLE_STATUS: Record<string, { label: string; color: string }> = {
