@@ -3344,5 +3344,16 @@
  "เปิด/ปิดเมนู": "Toggle menu",
  "พิมพ์หน้านี้": "Print this page",
  "โหลดข้อมูลไม่สำเร็จ": "Couldn't load data",
- "ยังไม่มีข้อมูล": "No data yet"
+ "ยังไม่มีข้อมูล": "No data yet",
+ "กำลังหาตำแหน่ง…": "Locating…",
+ "ไม่ได้ตำแหน่ง": "No location",
+ "GPS ยังไม่แม่น": "GPS not accurate yet",
+ "อยู่ในจุดลงเวลา": "Inside the check-in area",
+ "นอกจุดลงเวลา": "Outside the check-in area",
+ "ยังไม่อยู่ในจุดลงเวลา — เข้าใกล้จุดแล้วกด \"หาตำแหน่งใหม่\" ก่อนลงเวลา": "Not inside the check-in area yet — move closer and tap \"Locate again\" before clocking",
+ "GPS ยังไม่แม่น — ออกไปที่โล่งแล้วกด \"หาตำแหน่งใหม่\"": "GPS not accurate yet — move to an open area and tap \"Locate again\"",
+ "ห่างจากจุด": "Distance",
+ "รัศมี": "Radius",
+ "ม.": "m",
+ "หาตำแหน่งใหม่": "Locate again"
 }

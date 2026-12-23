@@ -8,6 +8,7 @@ import dayjs, { Dayjs } from "dayjs";
 import { useEffect, useState } from "react";
 import { run, useLoad, usePif } from "@/app/lib/pif/api";
 import { PageCard } from "@/app/lib/pif/page-card";
+import { UI } from "@/config/theme";
 import { LoadState } from "@/app/lib/pif/load-state";
 import { deviceKey, getPosition } from "@/app/lib/pif/hr-ui";
 import { TIER_COLOR, TIER_LABEL, thDate } from "@/app/lib/pif/transport-ui";
@@ -59,6 +60,7 @@ export default function MyTransport() {
           <Alert type="info" showIcon message={tr("ยังไม่ได้อยู่ในทีมขนส่ง — ถ้าเป็นคนขับ/เด็กรถ แจ้งคนจัดตาราง")} />
         )}
         <Space>
+          <Typography.Text type="secondary">{tr("เดือน")}</Typography.Text>
           <DatePicker picker="month" value={month} onChange={(v) => v && setMonth(v)} allowClear={false} format="MM/YYYY" />
         </Space>
         {!m.published ? (
@@ -70,10 +72,11 @@ export default function MyTransport() {
             dataSource={m.items}
             locale={{ emptyText: tr("เดือนนี้ไม่มีงานส่ง") }}
             renderItem={(x: any) => (
-              <List.Item style={x.date === today ? { background: "#fffbe6" } : undefined}>
+              <List.Item style={x.date === today ? { background: UI.primarySoft, boxShadow: `inset 3px 0 0 ${UI.primary}` } : undefined}>
                 <Space direction="vertical" size={0}>
                   <Space wrap>
                     <Typography.Text strong>{thDate(x.date)}</Typography.Text>
+                    {x.date === today && <Tag color="green">{tr("วันนี้")}</Tag>}
                     <Typography.Text>{x.line}</Typography.Text>
                     {x.tier && <Tag color={TIER_COLOR[x.tier]}>{tr(TIER_LABEL[x.tier])}</Tag>}
                   </Space>
