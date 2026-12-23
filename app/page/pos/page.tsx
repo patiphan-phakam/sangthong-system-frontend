@@ -3,9 +3,9 @@
 // ใช้แป้นพิมพ์ล้วนได้: ปุ่มลัดตั้งได้รายคน (app/lib/pif/pos-keys.tsx, F1 = ดู/ตั้ง) · ยิงบาร์โค้ดได้ตลอด · "5*รหัส" = จำนวน 5
 // ↑↓ เลือกรายการ → Alt+Q/U/P/L แก้จำนวน/หน่วย/ราคา/ส่วนลด → Enter กลับช่องค้น · หน้าต่างเลือกหน่วย/บิลที่พัก กดเลข 1–9
 import { tr } from "@/app/lib/pif/i18n";
-import { DeleteOutlined, DesktopOutlined, GiftOutlined, MedicineBoxOutlined, PauseCircleOutlined, PlusOutlined, PrinterOutlined, RollbackOutlined, SettingOutlined, ThunderboltOutlined, UnorderedListOutlined, UserAddOutlined, UserOutlined, WalletOutlined, WarningOutlined } from "@ant-design/icons";
-import { Alert, AutoComplete, Badge, Button, Card, Col, Descriptions, Drawer, Empty, Form, Input, InputNumber, List, Modal, QRCode, Row, Select, Space, Table, Tabs, Tag, Tooltip, Typography, message, notification } from "antd";
-import Link from "next/link";
+import { DeleteOutlined, DesktopOutlined, EllipsisOutlined, SafetyOutlined, SwapOutlined, GiftOutlined, MedicineBoxOutlined, PauseCircleOutlined, PlusOutlined, PrinterOutlined, RollbackOutlined, SettingOutlined, ThunderboltOutlined, UnorderedListOutlined, UserAddOutlined, UserOutlined, WalletOutlined, WarningOutlined } from "@ant-design/icons";
+import { Alert, AutoComplete, Badge, Button, Card, Col, Descriptions, Drawer, Dropdown, Empty, Form, Input, InputNumber, List, Modal, QRCode, Row, Select, Space, Table, Tabs, Tag, Tooltip, Typography, message, notification } from "antd";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime } from "@/app/lib/pif/labels";
@@ -37,6 +37,7 @@ const unitsOf = (units: any[]): Unit[] =>
 
 export default function PosPage() {
   const api = usePif();
+  const router = useRouter();
   const { can, username } = usePerms("sales");
   const [terminalId, setTerminalId] = useTerminalId();
   const setup = useLoad<any>(() => (api.ready ? api.sales.get("/setup", { params: { terminalId: terminalId || undefined } }) : null), [api, terminalId]);
@@ -635,6 +636,28 @@ export default function PosPage() {
       </PageCard>
     );
   const needShift = eff.require_shift && shift.data === null && !shift.loading;
+  // เหตุผลที่ยังรับชำระไม่ได้ (null = ได้)
+  const payBlock = !bill.lines.length
+    ? tr("ยังไม่มีรายการ")
+    : needShift
+      ? tr("ยังไม่ได้เปิดกะ — กด \"เปิดกะ\" ด้านบนก่อน")
+      : hasError
+        ? tr("ยังรับชำระไม่ได้ — แก้รายการที่มีข้อความสีแดงก่อน")
+        : null;
+  const changeTerminal = () => {
+    const go = () => { localStorage.removeItem("pos.terminalId"); location.reload(); };
+    const open = bills.filter((b) => b.lines.length).length;
+    if (!open) return go();
+    Modal.confirm({
+      title: tr("เปลี่ยนเครื่องขาย?"),
+      content: tr("มี {0} บิลที่ยังไม่ได้ชำระหรือพักไว้ — เปลี่ยนเครื่องแล้วรายการในบิลเหล่านี้จะหาย", open),
+      okText: tr("เปลี่ยนเครื่อง"),
+      okButtonProps: { danger: true },
+      cancelText: tr("ยกเลิก"),
+      onOk: go,
+      onCancel: backToSearch,
+    });
+  };
   const S = shift.data;
 
   const columns: any[] = [
@@ -716,17 +739,30 @@ export default function PosPage() {
               <Button size="small" type="primary" onClick={() => { form.resetFields(); setShiftModal("open"); }}>{tr("เปิดกะ")}</Button>
             )}
           </Space>
+          {/* ปุ่มที่ใช้ระหว่างขายอยู่ด้านนอก — ที่เหลือรวมใน "เพิ่มเติม" (ปุ่มลัดแป้นพิมพ์ยังใช้ได้ทุกตัว) */}
           <Space wrap>
             <Badge count={held.data?.length || 0}><Button icon={<PauseCircleOutlined />} onClick={() => { held.reload(); setHeldOpen(true); }}>{withKey(tr("บิลที่พัก"), "held.open")}</Button></Badge>
-            <Button icon={<ThunderboltOutlined />} onClick={() => setKeysOpen(true)}>{withKey(tr("ปุ่มลัด"), "help")}</Button>
+            {can("sale.return") && <Button icon={<RollbackOutlined />} onClick={() => setReturnOpen(true)}>{withKey(tr("รับคืนสินค้า"), "return.open")}</Button>}
             <Button icon={<MedicineBoxOutlined />} onClick={() => setSetOpen(true)}>{withKey(tr("ชุดยา"), "drugset.open")}</Button>
             <Button icon={<PrinterOutlined />} onClick={printBillLabels}>{withKey(tr("ฉลากยา"), "label.print")}</Button>
-            {eff.customer_display && <Button icon={<DesktopOutlined />} onClick={display.open}>{withKey(tr("จอลูกค้า"), "display.open")}</Button>}
-            {can("sale.return") && <Button icon={<RollbackOutlined />} onClick={() => setReturnOpen(true)}>{withKey(tr("รับคืนสินค้า"), "return.open")}</Button>}
-            <Link href="/page/pos/sales"><Button icon={<UnorderedListOutlined />}>{tr("บิลขาย / กะ")}</Button></Link>
-            {can("control.report") && <Link href="/page/pos/controlled"><Button>{tr("บัญชียาควบคุม")}</Button></Link>}
-            {can("pos.settings") && <Link href="/page/pos/settings"><Button icon={<SettingOutlined />}>{tr("ตั้งค่า")}</Button></Link>}
-            <Button type="link" size="small" onClick={() => { localStorage.removeItem("pos.terminalId"); location.reload(); }}>{tr("เปลี่ยนเครื่อง")}</Button>
+            <Dropdown
+              trigger={["click"]}
+              placement="bottomRight"
+              menu={{
+                items: [
+                  ...(eff.customer_display ? [{ key: "display", icon: <DesktopOutlined />, label: withKey(tr("จอลูกค้า"), "display.open"), onClick: display.open }] : []),
+                  { key: "keys", icon: <ThunderboltOutlined />, label: withKey(tr("ปุ่มลัด"), "help"), onClick: () => setKeysOpen(true) },
+                  { type: "divider" as const },
+                  { key: "sales", icon: <UnorderedListOutlined />, label: tr("บิลขาย / กะ"), onClick: () => router.push("/page/pos/sales") },
+                  ...(can("control.report") ? [{ key: "controlled", icon: <SafetyOutlined />, label: tr("บัญชียาควบคุม"), onClick: () => router.push("/page/pos/controlled") }] : []),
+                  ...(can("pos.settings") ? [{ key: "settings", icon: <SettingOutlined />, label: tr("ตั้งค่าหน้าร้าน"), onClick: () => router.push("/page/pos/settings") }] : []),
+                  { type: "divider" as const },
+                  { key: "terminal", icon: <SwapOutlined />, label: tr("เปลี่ยนเครื่องขาย"), onClick: changeTerminal },
+                ],
+              }}
+            >
+              <Button icon={<EllipsisOutlined />}>{tr("เพิ่มเติม")}</Button>
+            </Dropdown>
           </Space>
         </Space>
       </Card>
@@ -759,6 +795,12 @@ export default function PosPage() {
             </AutoComplete>
             <Table size="small" rowKey="key" pagination={false} dataSource={bill.lines} columns={columns}
               onRow={(l: Line) => ({ onClick: () => setSel(l.key), style: l.key === selLine?.key ? { background: UI.primarySoft, boxShadow: `inset 3px 0 0 ${UI.primary}` } : undefined })} locale={{ emptyText: <Empty description={tr("ยังไม่มีรายการ — ยิงบาร์โค้ดหรือค้นชื่อสินค้า")} /> }} scroll={{ y: 460 }} />
+            {bill.lines.some((l) => l.unitPrice != null) && (
+              <Typography.Text type="secondary" style={{ fontSize: 12, display: "block", marginTop: 4 }}>
+                <span style={{ display: "inline-block", width: 10, height: 10, background: "#fffbe6", border: "1px solid #ffe58f", marginInlineEnd: 4, verticalAlign: "middle" }} />
+                {tr("ช่องราคาพื้นเหลือง = แก้ราคาเอง (ไม่ใช่ราคาระบบ)")}
+              </Typography.Text>
+            )}
             {(autoLines.length > 0 || P?.results?.length > 0 || P?.error || bill.promoRemoved?.length) && (
               <div style={{ marginTop: 8, padding: 8, border: "1px dashed #f759ab", borderRadius: 6, background: "#fff0f6" }}>
                 <Space wrap size={4} style={{ marginBottom: 4 }}>
@@ -851,15 +893,20 @@ export default function PosPage() {
               {totals?.exemptAmount > 0 && <Descriptions.Item label={tr("ยกเว้น VAT")}>{baht(totals.exemptAmount)}</Descriptions.Item>}
             </Descriptions>
             {/* ระหว่างคำนวณใหม่ คงตัวเลขเดิมไว้แต่จางลง (เดิมกลายเป็น "…" ทำให้ยอดหายไปชั่วขณะ) */}
-            <div className="tnum" aria-busy={quoting} style={{ textAlign: "right", fontSize: 34, fontWeight: 600, margin: "10px 0", color: UI.primaryDark, opacity: quoting && totals?.total != null ? 0.45 : 1, transition: "opacity .15s" }}>{quoting && totals?.total == null ? "…" : baht(totals?.total)}</div>
-            <Space direction="vertical" style={{ width: "100%" }}>
-              <Button type="primary" size="large" block icon={<WalletOutlined />} disabled={!bill.lines.length || hasError || needShift} onClick={() => openPay(false)}>{withKey(tr("ชำระเงิน"), "pay")}</Button>
-              <Space style={{ width: "100%" }}>
-                <Button block onClick={() => openPay(true)} disabled={!bill.lines.length || hasError || needShift}>{withKey(tr("แยกจ่าย"), "pay.split")}</Button>
+            <div className="flex justify-between items-baseline" style={{ margin: "10px 0" }}>
+              <Typography.Text type="secondary">{tr("ยอดสุทธิ")}</Typography.Text>
+              <div className="tnum" aria-busy={quoting} style={{ fontSize: 34, fontWeight: 600, lineHeight: 1.2, color: UI.primaryDark, opacity: quoting && totals?.total != null ? 0.45 : 1, transition: "opacity .15s" }}>{quoting && totals?.total == null ? "…" : baht(totals?.total)}</div>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Button type="primary" size="large" block icon={<WalletOutlined />} disabled={!!payBlock} onClick={() => openPay(false)}>{withKey(tr("ชำระเงิน"), "pay")}</Button>
+              {/* ปุ่มกดไม่ได้ต้องบอกเหตุผลข้างปุ่ม */}
+              {payBlock && bill.lines.length > 0 && <Typography.Text type={needShift ? "warning" : "danger"} style={{ fontSize: 13 }}>{payBlock}</Typography.Text>}
+              <div className="grid grid-cols-2 gap-2">
+                <Button block onClick={() => openPay(true)} disabled={!!payBlock}>{withKey(tr("แยกจ่าย"), "pay.split")}</Button>
                 <Button block icon={<PauseCircleOutlined />} onClick={holdBill} disabled={!bill.lines.length}>{withKey(tr("พักบิล"), "bill.hold")}</Button>
-              </Space>
-              {canDeliver && <Button block onClick={openDelivery} disabled={!bill.lines.length || hasError || needShift}>{tr("บันทึกใบส่งสินค้า (ขายส่ง)")}</Button>}
-            </Space>
+              </div>
+              {canDeliver && <Button block onClick={openDelivery} disabled={!!payBlock}>{tr("บันทึกใบส่งสินค้า (ขายส่ง)")}</Button>}
+            </div>
           </Card>
         </Col>
       </Row>

@@ -3355,5 +3355,13 @@
  "ห่างจากจุด": "Distance",
  "รัศมี": "Radius",
  "ม.": "m",
- "หาตำแหน่งใหม่": "Locate again"
+ "หาตำแหน่งใหม่": "Locate again",
+ "ยังไม่มีรายการ": "No items yet",
+ "ยังไม่ได้เปิดกะ — กด \"เปิดกะ\" ด้านบนก่อน": "Shift not open — tap \"Open shift\" above first",
+ "ยังรับชำระไม่ได้ — แก้รายการที่มีข้อความสีแดงก่อน": "Can't take payment yet — fix the items marked in red first",
+ "ช่องราคาพื้นเหลือง = แก้ราคาเอง (ไม่ใช่ราคาระบบ)": "Yellow price = manually edited (not the system price)",
+ "เพิ่มเติม": "More",
+ "เปลี่ยนเครื่องขาย": "Change terminal",
+ "เปลี่ยนเครื่องขาย?": "Change terminal?",
+ "มี {0} บิลที่ยังไม่ได้ชำระหรือพักไว้ — เปลี่ยนเครื่องแล้วรายการในบิลเหล่านี้จะหาย": "{0} bill(s) not paid or held — changing terminal will discard their items"
 }
