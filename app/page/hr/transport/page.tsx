@@ -3,13 +3,13 @@
 // จัดทีละเดือน: ระบบเสนอคู่ (สลับทุกเดือน ไม่ซ้ำเดือนก่อน · คนใหม่จับคนที่จำทางได้) + สายแต่ละวัน (เวียนใกล้/กลาง/ไกลให้เท่ากัน) → แก้เอง → บันทึก → ประกาศ
 // คำเตือน (คนลา ไม่มีใครจำทาง ไม่มีคนขับ คนเดียว 2 สาย คู่ซ้ำ) แสดงที่ช่อง — ไม่บล็อก · ของจริงนับจากโครงรถในระบบเดิม
 import { tr } from "@/app/lib/pif/i18n";
-import { Alert, Badge, Button, Card, Checkbox, DatePicker, Form, Input, Modal, Popconfirm, Select, Space, Switch, Table, Tabs, Tag, TimePicker, Tooltip, Typography } from "antd";
+import { Alert, Badge, Button, Card, Checkbox, DatePicker, Form, Input, Modal, Popconfirm, Segmented, Select, Space, Switch, Table, Tabs, Tag, TimePicker, Tooltip, Typography } from "antd";
 import { WarningOutlined } from "@ant-design/icons";
 import dayjs, { Dayjs } from "dayjs";
 import { useEffect, useMemo, useState } from "react";
 import { run, useLoad, usePerms, usePif } from "@/app/lib/pif/api";
 import { PageCard } from "@/app/lib/pif/page-card";
-import { ROLE_LABEL, thDate, TIER_COLOR, TIER_LABEL, TIERS, WEEKDAYS } from "@/app/lib/pif/transport-ui";
+import { CREW_HINT, CREW_LABEL, Crew, EVERY_OPTS, isoWd, nextWeekday, ROLE_LABEL, Run, runOn, runText, scheduleOf, thDate, TIER_COLOR, TIER_LABEL, TIERS, WEEKDAYS } from "@/app/lib/pif/transport-ui";
 
 type Asg = { date: string; tptlId: string; employeeIds: string[]; note?: string | null };
 type Warn = { date: string; tptlId?: string; message: string };
@@ -121,7 +121,7 @@ export default function TransportRoster() {
                   status={w.length ? "warning" : undefined}
                   value={c?.employeeIds || []} options={memberOpts}
                   onChange={(v) => setCell(d, l.tptlId, v)}
-                  placeholder={l.weekdays.includes(((dayjs(d).day() + 6) % 7) + 1) ? tr("ว่าง") : "-"}
+                  placeholder={(() => { const r = runOn(l, d); return r ? (r.joinWith ? `${tr("รวมกับ")} ${lines.find((x: any) => x.tptlId === r.joinWith)?.name || r.joinWith}` : `${tr("ว่าง")} · ${CREW_LABEL[r.crew]}`) : "-"; })()}
                 />
               );
               return (
@@ -267,15 +267,21 @@ function Setup({ data, reload, manage }: { data: any; reload: () => void; manage
   const api = usePif();
   const emps = useLoad<any[]>(() => (api.ready ? api.hr.get("/employees") : null), [api]);
   const [add, setAdd] = useState<{ employeeId?: string; role: string }>({ role: "driver" });
+  const [editing, setEditing] = useState<any>(null);
+  const [learnOpen, setLearnOpen] = useState(false);
   if (!data) return null;
   const members: any[] = data.members || [];
   const lines: any[] = data.lines || [];
   const knows = new Map<string, Set<string>>((data.knows || []).map((k: any) => [k.employeeId, new Set(k.tptlIds)]));
-  const lineRows = [...lines, ...(data.coreLines || []).filter((c: any) => !lines.some((l) => l.tptlId === c.tptlId)).map((c: any) => ({ ...c, tier: null, weekdays: [1, 2, 3, 4, 5, 6], solo: false, active: true, unset: true }))];
+  const lineRows = [...lines, ...(data.coreLines || []).filter((c: any) => !lines.some((l) => l.tptlId === c.tptlId)).map((c: any) => ({ ...c, tier: null, weekdays: [], schedule: [], fixedIds: [], solo: false, active: true, unset: true }))];
+  const lineName = (id: string) => lines.find((l) => l.tptlId === id)?.name || id;
+  const memberName = (id: string) => { const m = members.find((x) => x.employeeId === id); return m ? m.employee.nickname || m.employee.displayName : id; };
   const putMember = async (employeeId: string, role: string, active = true) => (await run(api.hr.put(`/transport/members/${employeeId}`, { role, active }), tr("บันทึกแล้ว"))) && reload();
   const putLine = async (l: any, patch: any) => {
-    const next = { name: l.name, tier: l.tier || "near", weekdays: l.weekdays || [], solo: !!l.solo, active: l.active !== false, ...patch };
-    (await run(api.hr.put(`/transport/lines/${encodeURIComponent(l.tptlId)}`, next))) && reload();
+    const next = { name: l.name, tier: l.tier || "near", schedule: l.unset ? [] : scheduleOf(l), fixedIds: l.fixedIds || [], active: l.active !== false, ...patch };
+    const ok = await run(api.hr.put(`/transport/lines/${encodeURIComponent(l.tptlId)}`, next));
+    if (ok) reload();
+    return !!ok;
   };
   const toggleKnow = async (employeeId: string, tptlId: string, v: boolean) => (await run(api.hr.post("/transport/knows", { employeeId, tptlId, knows: v }))) && reload();
   const activeLines = lines.filter((l) => l.active);
@@ -303,19 +309,157 @@ function Setup({ data, reload, manage }: { data: any; reload: () => void; manage
         />
         <Typography.Text type="secondary">{tr("ติ๊ก = จำทางสายนั้นได้ · คนที่ยังจำทางไม่ได้ ระบบจะจับคู่กับคนที่จำได้")}</Typography.Text>
       </Card>
-      <Card size="small" title={tr("สายส่ง (จากระบบเดิม) — ระดับ / วันที่วิ่ง")}>
+      <Card size="small" title={tr("สายส่ง (จากระบบเดิม) — ระดับ / รอบวิ่ง")} extra={manage && <Button onClick={() => setLearnOpen(true)}>{tr("ตั้งค่าอัตโนมัติจากตาราง")}</Button>}>
         {data.coreError && <Alert type="warning" showIcon style={{ marginBottom: 8 }} message={`${tr("อ่านรายชื่อสายจากระบบเดิมไม่ได้")}: ${data.coreError}`} />}
         <Table scroll={{ x: "max-content" }}
           size="small" pagination={false} rowKey="tptlId" dataSource={lineRows}
           columns={[
             { title: tr("สาย"), dataIndex: "name", render: (v: string, l: any) => <Space>{v}{l.unset && <Tag>{tr("ยังไม่ตั้ง")}</Tag>}</Space> },
             { title: tr("ระดับ"), width: 130, render: (_: any, l: any) => <Select size="small" style={{ width: 110 }} disabled={!manage} value={l.tier} placeholder={tr("เลือก")} onChange={(v) => putLine(l, { tier: v })} options={TIERS.map((t) => ({ value: t, label: tr(TIER_LABEL[t]) }))} /> },
-            { title: tr("วันที่วิ่ง"), render: (_: any, l: any) => <Checkbox.Group disabled={!manage || l.unset} value={l.weekdays} onChange={(v) => putLine(l, { weekdays: v })} options={WEEKDAYS.map((w) => ({ ...w, label: tr(w.label) }))} /> },
-            { title: tr("ไปคนเดียว"), width: 90, render: (_: any, l: any) => <Switch size="small" disabled={!manage || l.unset} checked={l.solo} onChange={(v) => putLine(l, { solo: v })} /> },
+            {
+              title: tr("รอบวิ่ง"),
+              render: (_: any, l: any) => {
+                const runs = l.unset ? [] : scheduleOf(l);
+                return (
+                  <Space size={[4, 4]} wrap>
+                    {runs.length ? runs.map((r: Run) => <Tag key={r.wd} color={r.crew === "solo" ? "blue" : r.crew === "pair" ? "green" : undefined}>{runText(r, lineName)}</Tag>) : <Typography.Text type="secondary">{l.unset ? tr("ตั้งระดับก่อน") : tr("ไม่วิ่ง")}</Typography.Text>}
+                    {manage && !l.unset && <Button size="small" type="link" onClick={() => setEditing(l)}>{tr("แก้")}</Button>}
+                  </Space>
+                );
+              },
+            },
+            { title: tr("คนประจำสาย"), width: 160, render: (_: any, l: any) => (l.fixedIds || []).map((id: string) => <Tag key={id}>{memberName(id)}</Tag>) },
             { title: tr("ใช้ในตาราง"), width: 90, render: (_: any, l: any) => <Switch size="small" disabled={!manage || l.unset} checked={l.active} onChange={(v) => putLine(l, { active: v })} /> },
           ]}
         />
+        <Typography.Text type="secondary">{tr("รอบวิ่ง: ต่อวัน — ทุกสัปดาห์/เว้นสัปดาห์ · อัตโนมัติ (ระบบเลือกคู่หรือคนเดียวตามคนที่มี) / คู่ / คนเดียว · รวมเที่ยว = ไปพร้อมสายอื่นคนชุดเดียวกัน · คนประจำสาย = ไปสายนี้ทุกครั้งที่วิ่ง (เพิ่มจากคนตามรอบ)")}</Typography.Text>
       </Card>
+      {editing && <ScheduleEditor line={editing} lines={activeLines} members={members} memberName={memberName} onClose={() => setEditing(null)} onSave={async (patch) => (await putLine(editing, patch)) && setEditing(null)} />}
+      {learnOpen && <LearnModal lineName={lineName} memberName={memberName} onClose={() => setLearnOpen(false)} onApplied={() => { setLearnOpen(false); reload(); }} />}
     </Space>
+  );
+}
+
+// แก้รอบวิ่งของสาย — 1 แถวต่อวัน กดวันเพื่อเปิด/ปิด แล้วเลือก ทุกกี่สัปดาห์ · คู่/คนเดียว · รวมเที่ยว
+function ScheduleEditor({ line, lines, members, memberName, onClose, onSave }: { line: any; lines: any[]; members: any[]; memberName: (id: string) => string; onClose: () => void; onSave: (patch: any) => Promise<any> }) {
+  const [runs, setRuns] = useState<Run[]>(() => scheduleOf(line).map((r) => ({ ...r })));
+  const [fixedIds, setFixedIds] = useState<string[]>(line.fixedIds || []);
+  const [saving, setSaving] = useState(false);
+  const byWd = new Map(runs.map((r) => [r.wd, r]));
+  const set = (wd: number, patch: Partial<Run> | null) =>
+    setRuns((cur) => {
+      const rest = cur.filter((r) => r.wd !== wd);
+      if (patch === null) return rest;
+      const prev = cur.find((r) => r.wd === wd) || { wd, every: 1, crew: "auto" as Crew };
+      const next = { ...prev, ...patch };
+      if (next.every > 1 && !next.start) next.start = nextWeekday(wd);
+      if (next.every === 1) delete next.start;
+      return [...rest, next].sort((a, b) => a.wd - b.wd);
+    });
+  const others = lines.filter((l) => l.tptlId !== line.tptlId);
+  const preset = (wds: number[], crew: Crew) => setRuns(wds.map((wd) => ({ wd, every: 1, crew })));
+  return (
+    <Modal open width={860} title={`${tr("รอบวิ่ง")} — ${line.name}`} onCancel={onClose} okText={tr("บันทึก")} confirmLoading={saving}
+      onOk={async () => { setSaving(true); try { await onSave({ schedule: runs.map((r) => ({ ...r, joinWith: r.joinWith || undefined })), fixedIds }); } finally { setSaving(false); } }}>
+      <Space wrap style={{ marginBottom: 12 }}>
+        <Typography.Text type="secondary">{tr("ตั้งเร็ว")}:</Typography.Text>
+        <Button size="small" onClick={() => preset([1, 2, 3, 4, 5, 6], "auto")}>{tr("จ.–ส. อัตโนมัติ")}</Button>
+        <Button size="small" onClick={() => preset([1, 2, 3, 4, 5, 6], "pair")}>{tr("จ.–ส. คู่")}</Button>
+        <Button size="small" onClick={() => preset([1, 2, 3, 4, 5, 6], "solo")}>{tr("จ.–ส. คนเดียว")}</Button>
+        <Button size="small" danger onClick={() => setRuns([])}>{tr("ล้าง")}</Button>
+      </Space>
+      <Table size="small" pagination={false} rowKey="value" dataSource={WEEKDAYS}
+        columns={[
+          { title: tr("วัน"), width: 80, render: (_: any, w: any) => <Checkbox checked={byWd.has(w.value)} onChange={(e) => set(w.value, e.target.checked ? {} : null)}>{w.label}</Checkbox> },
+          {
+            title: tr("ทุก"), width: 230, render: (_: any, w: any) => {
+              const r = byWd.get(w.value);
+              if (!r) return null;
+              return (
+                <Space size={4}>
+                  <Select size="small" style={{ width: 120 }} value={r.every} options={EVERY_OPTS} onChange={(v) => set(w.value, { every: v })} />
+                  {r.every > 1 && (
+                    <Tooltip title={tr("สัปดาห์ที่วิ่ง — นับจากวันนี้ทุก N สัปดาห์")}>
+                      <DatePicker size="small" style={{ width: 100 }} allowClear={false} format="DD/MM/YY" value={r.start ? dayjs(r.start) : null}
+                        disabledDate={(d) => isoWd(d.format("YYYY-MM-DD")) !== w.value} onChange={(d) => d && set(w.value, { start: d.format("YYYY-MM-DD") })} />
+                    </Tooltip>
+                  )}
+                </Space>
+              );
+            },
+          },
+          {
+            title: tr("ไป"), width: 230, render: (_: any, w: any) => {
+              const r = byWd.get(w.value);
+              return r && <Tooltip title={CREW_HINT[r.crew]}><Segmented size="small" value={r.crew} onChange={(v) => set(w.value, { crew: v as Crew })} options={(["auto", "pair", "solo"] as Crew[]).map((c) => ({ value: c, label: CREW_LABEL[c] }))} /></Tooltip>;
+            },
+          },
+          {
+            title: <Tooltip title={tr("สายนี้ไปพร้อมสายที่เลือก คนชุดเดียวกัน (นับเสมอภาคครั้งเดียว)")}>{tr("รวมเที่ยวกับ")}</Tooltip>, render: (_: any, w: any) => {
+              const r = byWd.get(w.value);
+              return r && <Select size="small" allowClear style={{ width: "100%" }} placeholder={tr("ไม่รวม")} value={r.joinWith || undefined} onChange={(v) => set(w.value, { joinWith: v || null })} options={others.map((l) => ({ value: l.tptlId, label: l.name }))} showSearch optionFilterProp="label" />;
+            },
+          },
+        ]}
+      />
+      <Form layout="vertical" style={{ marginTop: 12 }}>
+        <Form.Item label={tr("คนประจำสาย (ไม่เกิน 3 — ไปทุกครั้งที่สายวิ่ง เพิ่มจากคนตามรอบ)")} style={{ marginBottom: 0 }}>
+          <Select mode="multiple" maxCount={3} allowClear value={fixedIds} onChange={setFixedIds} placeholder={tr("ไม่มี")}
+            options={members.filter((m) => m.active).map((m) => ({ value: m.employeeId, label: `${memberName(m.employeeId)} (${ROLE_LABEL[m.role]})` }))} optionFilterProp="label" />
+        </Form.Item>
+      </Form>
+    </Modal>
+  );
+}
+
+// ตั้งค่าอัตโนมัติ: เลือกเดือนที่คีย์ตารางไว้แล้ว (เช่น ลอกจากตารางกระดาษ) → ระบบเดารอบวิ่งทุกสาย → ดู เลือกสาย แล้วกดใช้
+function LearnModal({ lineName, memberName, onClose, onApplied }: { lineName: (id: string) => string; memberName: (id: string) => string; onClose: () => void; onApplied: () => void }) {
+  const api = usePif();
+  const [month, setMonth] = useState<Dayjs>(dayjs().subtract(1, "month"));
+  const [res, setRes] = useState<any>(null);
+  const [pick, setPick] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const preview = async () => {
+    setBusy(true);
+    try {
+      const r: any = await run(api.hr.post("/transport/lines/learn", { month: month.format("YYYY-MM") }));
+      if (r) { setRes(r); setPick(r.items.filter((x: any) => x.current).map((x: any) => x.tptlId)); }
+    } finally { setBusy(false); }
+  };
+  const apply = async () => {
+    setBusy(true);
+    try {
+      const r: any = await run(api.hr.post("/transport/lines/learn", { month: month.format("YYYY-MM"), tptlIds: pick, apply: true }), tr("ตั้งรอบวิ่งแล้ว"));
+      if (r) onApplied();
+    } finally { setBusy(false); }
+  };
+  const txt = (runs: Run[]) => (runs?.length ? runs.map((r) => runText(r, lineName)).join(" / ") : "-");
+  return (
+    <Modal open width={900} title={tr("ตั้งค่าอัตโนมัติจากตาราง")} onCancel={onClose}
+      footer={<Space><Button onClick={onClose}>{tr("ปิด")}</Button><Button type="primary" disabled={!res || !pick.length} loading={busy} onClick={apply}>{`${tr("ใช้กับ")} ${pick.length} ${tr("สาย")}`}</Button></Space>}>
+      <Typography.Paragraph type="secondary">{tr("คีย์ตารางเดือนที่ผ่านมา (เช่น ลอกจากกระดาษ) แล้วบันทึกก่อน — ระบบจะอ่านว่าแต่ละสายวิ่งวันไหน เว้นสัปดาห์ไหม ไปคู่หรือคนเดียว รวมเที่ยวกับสายไหน และมีคนประจำไหม แล้วเสนอให้ดูก่อนใช้")}</Typography.Paragraph>
+      <Space style={{ marginBottom: 12 }}>
+        <DatePicker picker="month" allowClear={false} value={month} onChange={(v) => v && (setMonth(v), setRes(null))} format="MM/YYYY" />
+        <Button loading={busy} onClick={preview}>{tr("อ่านตาราง")}</Button>
+      </Space>
+      {res && (
+        <Table size="small" pagination={false} rowKey="tptlId" dataSource={res.items}
+          rowSelection={{ selectedRowKeys: pick, onChange: (k) => setPick(k as string[]), getCheckboxProps: (x: any) => ({ disabled: !x.current }) }}
+          columns={[
+            { title: tr("สาย"), width: 140, render: (_: any, x: any) => <Space direction="vertical" size={0}>{x.name}{!x.current && <Tag>{tr("ยังไม่ตั้งระดับ")}</Tag>}</Space> },
+            { title: tr("ตอนนี้"), render: (_: any, x: any) => <Typography.Text type="secondary">{txt(x.current?.schedule)}</Typography.Text> },
+            {
+              title: tr("ระบบอ่านได้"), render: (_: any, x: any) => (
+                <Space direction="vertical" size={0}>
+                  <span>{txt(x.schedule)}</span>
+                  {!!x.fixedIds.length && <span>{tr("คนประจำ")}: {x.fixedIds.map(memberName).join(", ")}</span>}
+                  {x.notes.map((n: string, i: number) => <Typography.Text key={i} type="warning">{n}</Typography.Text>)}
+                </Space>
+              ),
+            },
+          ]}
+        />
+      )}
+    </Modal>
   );
 }
