@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Card,
@@ -120,11 +121,11 @@ export default function Page() {
       await roleServices
         .createRole(event)
         .then((response) => {
-          message.success("เพิ่มแล้ว");
+          message.success(tr("เพิ่มแล้ว"));
         })
         .catch((err) => {
           console.log(err);
-          message.error(err?.response?.data?.message || "เพิ่มไม่สำเร็จ — ลองใหม่อีกครั้ง");
+          message.error(err?.response?.data?.message || tr("เพิ่มไม่สำเร็จ — ลองใหม่อีกครั้ง"));
         });
     }
     form.resetFields();
@@ -140,7 +141,7 @@ export default function Page() {
         <Card
           style={{ minHeight: "450px" }}
           styles={{ body: { padding: 15 } }}
-          title={<div className=" font-bold text-2xl">บทบาท (Role)</div>}
+          title={<div className=" font-bold text-2xl">{tr("บทบาท (Role)")}</div>}
         >
           <div className=" flex justify-end">
             <Button type="primary" onClick={() => onClickModal("create", null)}>
@@ -158,7 +159,7 @@ export default function Page() {
           <Card
             style={{ minHeight: "450px" }}
             styles={{ body: { padding: 15 } }}
-            title={<div className=" font-bold text-2xl">รายละเอียดบทบาท</div>}
+            title={<div className=" font-bold text-2xl">{tr("รายละเอียดบทบาท")}</div>}
           >
             <div>
               <RoleDetail

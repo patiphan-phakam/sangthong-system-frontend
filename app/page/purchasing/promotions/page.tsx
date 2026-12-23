@@ -16,7 +16,7 @@ const STATUS: Record<string, [string, string]> = { draft: [tr("ร่าง"), "
 const SCOPE: Record<string, string> = { products: tr("สินค้าที่เลือก"), supplier: tr("สินค้าทั้งบริษัท"), department: tr("สินค้าทั้งแผนก"), any: tr("สินค้าอะไรก็ได้ในร้าน") };
 const CAP: Record<string, string> = { none: tr("ไม่จำกัด"), bill: tr("ต่อบิล"), customer: tr("ต่อร้านลูกค้า ตลอดโปร"), total: tr("รวมทั้งโปร (ของแถมหมด = จบโปร)") };
 // ค่าที่ส่ง backend เป็นภาษาไทยเสมอ (backend ตรวจรายการนี้) — แปลเฉพาะป้าย
-const CHANNELS = ["หน้าร้าน", "เว็บ", "สายส่ง", "ขนส่งเอกชน", "ลูกค้าเครดิต"].map((v) => ({ value: v, label: tr(v) }));
+const CHANNELS = [tr("หน้าร้าน"), tr("เว็บ"), tr("สายส่ง"), tr("ขนส่งเอกชน"), tr("ลูกค้าเครดิต")].map((v) => ({ value: v, label: tr(v) }));
 const VERDICT_COLOR: Record<string, string> = { go: "green", stop: "red", watch: "gold", too_early: "default" };
 
 function FreeItemRow({ name, remove }: { name: number; remove: () => void }) {

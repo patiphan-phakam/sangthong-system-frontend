@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import React, { useEffect, useState } from "react";
 import {
   Button,
@@ -144,15 +145,15 @@ export default function CreateUserPage() {
 
   function handdleDeleteImage(bciId: string): void {
     Modal.confirm({
-      title: "แน่ใจแล้วใช่ไหม ?",
+      title: tr("แน่ใจแล้วใช่ไหม ?"),
       icon: <ExclamationCircleFilled />,
-      content: "ยืนยันการลบ",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
+      content: tr("ยืนยันการลบ"),
+      okText: tr("ยืนยัน"),
+      cancelText: tr("ยกเลิก"),
       async onOk() {
         const resDel = await frameServices.deleteFrameBillImages(bciId);
         if (resDel) {
-          message.success("สำเร็จ");
+          message.success(tr("สำเร็จ"));
           setManagementData({
             ...managementData,
             loading: true,
@@ -178,7 +179,7 @@ export default function CreateUserPage() {
         remark: events.remark,
       }
     );
-    message.success("สำเร็จ");
+    message.success(tr("สำเร็จ"));
     try {
       setManagementData({
         ...managementData,
@@ -193,7 +194,7 @@ export default function CreateUserPage() {
   return (
     <Spin spinning={managementData.loading} size="large">
       <Divider orientation="left" orientationMargin="0">
-        <div className=" font-bold text-2xl ">จัดการการขึ้นโครง</div>
+        <div className=" font-bold text-2xl ">{tr("จัดการการขึ้นโครง")}</div>
       </Divider>
       <Card styles={{ body: { padding: "15px" } }}>
         {frameData && (

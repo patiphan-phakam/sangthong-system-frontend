@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Result, Spin } from "antd";
 import { signOut } from "next-auth/react";
 import { useEffect, useState } from "react";
@@ -21,15 +22,13 @@ export default function Page() {
   return (
     <Result
       status="404"
-      title="Unauthorized"
-      subTitle="ไม่มีสิทธิเข้าถึงระบบ"
+      title={tr("ไม่มีสิทธิ์เข้าหน้านี้")}
+      subTitle={tr("ไม่มีสิทธิเข้าถึงระบบ")}
       extra={
         <Button
           type="primary"
           onClick={() => signOut({ callbackUrl: "/", redirect: true })}
-        >
-          เข้าสู่ระบบ
-        </Button>
+        >{tr("เข้าสู่ระบบ")}</Button>
       }
     />
   );

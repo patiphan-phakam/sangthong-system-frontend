@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Table, TableColumnsType, TablePaginationConfig } from "antd";
 import React from "react";
 import { ITypeBillSummary } from "../common";
@@ -24,7 +25,7 @@ const TableReportBillSummary: React.FC<prop> = ({
 }): React.ReactElement => {
   const columns: TableColumnsType<ITypeBillSummary> = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       render: (_: number, records: ITypeBillSummary, index: number) =>
@@ -33,7 +34,7 @@ const TableReportBillSummary: React.FC<prop> = ({
           : null,
     },
     {
-      title: "ชื่อพนักงาน",
+      title: tr("ชื่อพนักงาน"),
       dataIndex: "id",
       key: "id",
       render: (_: number, records: ITypeBillSummary, index: number) => {
@@ -43,26 +44,26 @@ const TableReportBillSummary: React.FC<prop> = ({
       },
     },
     {
-      title: "ชื่อเล่น",
+      title: tr("ชื่อเล่น"),
       dataIndex: "nickname",
       key: "nickname",
     },
-    { title: "บิลเบิก", dataIndex: "withdraw", key: "withdraw", sorter: true },
+    { title: tr("บิลเบิก"), dataIndex: "withdraw", key: "withdraw", sorter: true },
     {
-      title: "จำนวนรายการ",
+      title: tr("จำนวนรายการ"),
       dataIndex: "withdrawItem",
       key: "withdrawItem",
       sorter: true,
     },
-    { title: "บิลเช็ค", dataIndex: "check", key: "check", sorter: true },
+    { title: tr("บิลเช็ค"), dataIndex: "check", key: "check", sorter: true },
     {
-      title: "จำนวนรายการ",
+      title: tr("จำนวนรายการ"),
       dataIndex: "checkItem",
       key: "checkItem",
       sorter: true,
     },
-    { title: "บิลแพ็ค", dataIndex: "pack", key: "pack", sorter: true },
-    { title: "จำนวนลัง", dataIndex: "packItem", key: "packItem", sorter: true },
+    { title: tr("บิลแพ็ค"), dataIndex: "pack", key: "pack", sorter: true },
+    { title: tr("จำนวนลัง"), dataIndex: "packItem", key: "packItem", sorter: true },
   ];
   return (
     <div>

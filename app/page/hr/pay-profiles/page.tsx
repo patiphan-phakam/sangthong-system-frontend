@@ -159,9 +159,9 @@ export default function HrPayProfiles() {
 }
 
 const FIELDS: [string, string, number?][] = [
-  ["diligenceAmount", "เบี้ยขยันต่อรอบ (บาท)"], ["latePerMinute", "สายในช่วงผ่อน หักเบี้ยขยันนาทีละ (บาท)"], ["lateMinorMaxCount", "สายในช่วงผ่อนครบกี่ครั้ง = เสียเบี้ยขยันทั้งรอบ"],
-  ["diligenceAlertMonths", "เตือนพิจารณาเบี้ยขยันครั้งแรกเมื่อทำงานครบ (เดือน)"], ["daysPerMonth", "รายเดือน: หารวันต่อเดือน"],
-  ["driverPerRoute", "เบี้ยเลี้ยงคนขับต่อสาย (บาท — หารตามจำนวนคน)"], ["ssoRate", "ประกันสังคม อัตรา (0.05 = 5%)", 0.01], ["ssoBaseMin", "ฐานประกันสังคมต่ำสุด"], ["ssoBaseMax", "ฐานประกันสังคมสูงสุด"],
+  ["diligenceAmount", tr("เบี้ยขยันต่อรอบ (บาท)")], ["latePerMinute", tr("สายในช่วงผ่อน หักเบี้ยขยันนาทีละ (บาท)")], ["lateMinorMaxCount", tr("สายในช่วงผ่อนครบกี่ครั้ง = เสียเบี้ยขยันทั้งรอบ")],
+  ["diligenceAlertMonths", tr("เตือนพิจารณาเบี้ยขยันครั้งแรกเมื่อทำงานครบ (เดือน)")], ["daysPerMonth", tr("รายเดือน: หารวันต่อเดือน")],
+  ["driverPerRoute", tr("เบี้ยเลี้ยงคนขับต่อสาย (บาท — หารตามจำนวนคน)")], ["ssoRate", tr("ประกันสังคม อัตรา (0.05 = 5%)"), 0.01], ["ssoBaseMin", tr("ฐานประกันสังคมต่ำสุด")], ["ssoBaseMax", tr("ฐานประกันสังคมสูงสุด")],
 ];
 
 function SettingsDrawer({ open, data, canEdit, onClose, onSaved }: { open: boolean; data: any; canEdit: boolean; onClose: () => void; onSaved: () => void }) {

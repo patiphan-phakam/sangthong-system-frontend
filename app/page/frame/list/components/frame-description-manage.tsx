@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Checkbox,
@@ -112,7 +113,7 @@ export const FrameDescriptionManage: React.FC<Props> = ({
   const columns: any = [
     { key: "sort", align: "center", width: 80, render: () => <DragHandle /> },
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       align: "center",
@@ -120,7 +121,7 @@ export const FrameDescriptionManage: React.FC<Props> = ({
     },
 
     {
-      title: "ชื่อสายขนส่ง",
+      title: tr("ชื่อสายขนส่ง"),
       dataIndex: "tptlName",
       key: "tptlName",
     },
@@ -165,7 +166,7 @@ export const FrameDescriptionManage: React.FC<Props> = ({
           dataDetail
         );
       if (transportationRouteDetailCreateManyInput.count > 0) {
-        message.success("สำเร็จ");
+        message.success(tr("สำเร็จ"));
         onCloseFrameManagement();
       }
     }
@@ -173,14 +174,14 @@ export const FrameDescriptionManage: React.FC<Props> = ({
 
   return (
     <Modal
-      title={"จัดการข้อมูลขึ้นโครง"}
+      title={tr("จัดการข้อมูลขึ้นโครง")}
       open={true}
       onCancel={onCloseFrameManagement}
       footer={false}
     >
       <Spin
         spinning={loadingConfrime}
-        tip="กำลังดำเนินการสร้างโปรดรอสักครู่...."
+        tip={tr("กำลังดำเนินการสร้างโปรดรอสักครู่....")}
       >
         <DndContext modifiers={[restrictToVerticalAxis]} onDragEnd={onDragEnd}>
           <SortableContext
@@ -200,9 +201,7 @@ export const FrameDescriptionManage: React.FC<Props> = ({
           </SortableContext>
         </DndContext>
         <div className=" flex justify-end pt-2">
-          <Button type="primary" onClick={confirmOrder}>
-            ยืนยัน
-          </Button>
+          <Button type="primary" onClick={confirmOrder}>{tr("ยืนยัน")}</Button>
         </div>
       </Spin>
     </Modal>

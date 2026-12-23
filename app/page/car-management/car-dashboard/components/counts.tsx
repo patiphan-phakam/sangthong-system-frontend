@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Card, Col, Row } from "antd";
 import React from "react";
 import { ITypeDashboardCar } from "../common";
@@ -15,25 +16,25 @@ export interface props {
 const CaountsPage: React.FC<props> = ({ dataManage }) => {
   const summaryData = [
     {
-      title: "รถทั้งหมด",
+      title: tr("รถทั้งหมด"),
       value: dataManage.count,
       icon: "🚗",
       bg: "bg-blue-100 text-blue-600",
     },
     {
-      title: "สามารถใช้งานได้",
+      title: tr("สามารถใช้งานได้"),
       value: dataManage.countUse,
       icon: "🚗",
       bg: "bg-green-100 text-green-600",
     },
     {
-      title: "จะถึงรอบเช็ค",
+      title: tr("จะถึงรอบเช็ค"),
       value: dataManage.nearCheck,
       icon: "⏰",
       bg: "bg-yellow-100 text-yellow-600",
     },
     {
-      title: "เกินกำหนดตรวจสภาพ",
+      title: tr("เกินกำหนดตรวจสภาพ"),
       value: dataManage.findOver,
       icon: "❗",
       bg: "bg-red-100 text-red-600",

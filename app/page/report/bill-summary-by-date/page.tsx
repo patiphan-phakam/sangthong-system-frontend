@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import { Card, message, Spin, TablePaginationConfig } from "antd";
 import React, { useEffect, useState } from "react";
 import FiltersReportBillSummary from "./components/filters";
@@ -69,7 +70,7 @@ const BillSummary: React.FC = (): React.ReactElement => {
       const start = event.startDate;
       const end = event.endDate;
       if (start > end) {
-        return message.warning("กรุณาเลือกวันที่เริ่ม น้อยกว่า วันที่สิ้นสุด");
+        return message.warning(tr("กรุณาเลือกวันที่เริ่ม น้อยกว่า วันที่สิ้นสุด"));
       }
     }
     const filter = {

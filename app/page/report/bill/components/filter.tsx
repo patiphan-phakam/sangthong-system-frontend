@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, DatePicker, Form, FormInstance, Input, Select } from "antd";
 import React from "react";
 import { TFilterReport } from "../common";
@@ -30,22 +31,22 @@ export const ReportFilter: React.FC<Props> = ({
             <Form.Item
               name={"rangeDate"}
               className="m-0"
-              label="ช่วงเวลา"
+              label={tr("ช่วงเวลา")}
               rules={[{ required: true }]}
             >
               <Select
                 onChange={onChangTypeDateFilter}
-                placeholder="เลือกวันที่"
+                placeholder={tr("เลือกวันที่")}
                 allowClear
                 options={optionsDateFilter}
               />
             </Form.Item>
           </div>
           <div className=" grid grid-cols-2 gap-2">
-            <Form.Item label="วันที่เริ่ม" name={"startDate"} className=" m-0">
+            <Form.Item label={tr("วันที่เริ่ม")} name={"startDate"} className=" m-0">
               <DatePicker className="w-full" allowClear />
             </Form.Item>
-            <Form.Item label="วันที่สิ้นสุด" name={"endDate"} className=" m-0">
+            <Form.Item label={tr("วันที่สิ้นสุด")} name={"endDate"} className=" m-0">
               <DatePicker className="w-full" allowClear />
             </Form.Item>
           </div>
@@ -53,31 +54,31 @@ export const ReportFilter: React.FC<Props> = ({
             <Form.Item<TFilterReport>
               name={`storeId`}
               className="m-0"
-              label="	รหัสร้าน"
+              label={tr("\tรหัสร้าน")}
             >
-              <Input placeholder="รหัสร้าน" allowClear />
+              <Input placeholder={tr("รหัสร้าน")} allowClear />
             </Form.Item>
           </div>
           <div>
             <Form.Item<TFilterReport>
               name={`storeName`}
               className="m-0"
-              label="ชื่อร้านค้า"
+              label={tr("ชื่อร้านค้า")}
             >
-              <Input placeholder="ชื่อร้านค้า" allowClear />
+              <Input placeholder={tr("ชื่อร้านค้า")} allowClear />
             </Form.Item>
           </div>
           <div>
             <Form.Item<TFilterReport>
               name={`withdrawName`}
               className="m-0"
-              label="ชื่อผู้เบิก"
+              label={tr("ชื่อผู้เบิก")}
             >
               {/* <Input placeholder="ชื่อผู้เบิก" allowClear /> */}
               <Select
                 showSearch
                 optionFilterProp="label"
-                placeholder="เลือก"
+                placeholder={tr("เลือก")}
                 allowClear
                 options={dropdownUser.map((values: any) => {
                   return {
@@ -92,13 +93,13 @@ export const ReportFilter: React.FC<Props> = ({
             <Form.Item<TFilterReport>
               name={`checkName`}
               className="m-0"
-              label="ชื่อผู้เช็ก"
+              label={tr("ชื่อผู้เช็ก")}
             >
               {/* <Input placeholder="ชื่อผู้เช็ก" allowClear /> */}
               <Select
                 showSearch
                 optionFilterProp="label"
-                placeholder="เลือก"
+                placeholder={tr("เลือก")}
                 allowClear
                 options={dropdownUser.map((values: any) => {
                   return {
@@ -113,13 +114,13 @@ export const ReportFilter: React.FC<Props> = ({
             <Form.Item<TFilterReport>
               name={`packName`}
               className="m-0"
-              label="ชื่อผู้แพ็ก"
+              label={tr("ชื่อผู้แพ็ก")}
             >
               {/* <Input placeholder="ชื่อผู้แพ็ก" allowClear /> */}
               <Select
                 showSearch
                 optionFilterProp="label"
-                placeholder="เลือก"
+                placeholder={tr("เลือก")}
                 allowClear
                 options={dropdownUser.map((values: any) => {
                   return {
@@ -134,26 +135,26 @@ export const ReportFilter: React.FC<Props> = ({
             <Form.Item<TFilterReport>
               name={`billId`}
               className="m-0"
-              label="เลขที่บิล"
+              label={tr("เลขที่บิล")}
             >
-              <Input placeholder="เลขที่บิล" allowClear />
+              <Input placeholder={tr("เลขที่บิล")} allowClear />
             </Form.Item>
           </div>
           <div>
             <Form.Item<any>
               name={`deliveryStatus`}
               className="m-0"
-              label="ประเภทการจัดส่ง"
+              label={tr("ประเภทการจัดส่ง")}
             >
               <Select
-                placeholder="ประเภทการจัดส่ง"
+                placeholder={tr("ประเภทการจัดส่ง")}
                 allowClear
                 options={[
-                  { value: "ซื้อหน้าร้าน", option: "ซื้อหน้าร้าน" },
-                  { value: "ขนส่งร้าน", option: "ขนส่งร้าน" },
-                  { value: "ขนส่งเอกชน", option: "ขนส่งเอกชน" },
-                  { value: "มารับเอง", option: "มารับเอง" },
-                  { value: "ส่งรอบเมือง", option: "ส่งรอบเมือง" },
+                  { value: "ซื้อหน้าร้าน", option: tr("ซื้อหน้าร้าน") },
+                  { value: "ขนส่งร้าน", option: tr("ขนส่งร้าน") },
+                  { value: "ขนส่งเอกชน", option: tr("ขนส่งเอกชน") },
+                  { value: "มารับเอง", option: tr("มารับเอง") },
+                  { value: "ส่งรอบเมือง", option: tr("ส่งรอบเมือง") },
                 ]}
               />
             </Form.Item>
@@ -161,9 +162,7 @@ export const ReportFilter: React.FC<Props> = ({
         </div>
         <div className=" flex justify-end">
           <Form.Item className="m-0 pt-1">
-            <Button type="primary" htmlType="submit">
-              ค้นหา
-            </Button>
+            <Button type="primary" htmlType="submit">{tr("ค้นหา")}</Button>
           </Form.Item>
         </div>
       </Form>

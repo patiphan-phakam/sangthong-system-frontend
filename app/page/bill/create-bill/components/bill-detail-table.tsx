@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Space,
@@ -38,7 +39,7 @@ export const BillDetailTable: React.FC<Props> = ({
 }) => {
   const columns: TableProps<TBillProducts>["columns"] = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       width: 10,
@@ -46,20 +47,20 @@ export const BillDetailTable: React.FC<Props> = ({
     },
 
     {
-      title: "รหัสสินค้า",
+      title: tr("รหัสสินค้า"),
       dataIndex: "proId",
       key: "proId",
       width: 20,
     },
     {
-      title: "ชื่อสินค้า",
+      title: tr("ชื่อสินค้า"),
       dataIndex: "nameThai",
       key: "nameThai",
       width: 50,
     },
 
     {
-      title: "หน่วย",
+      title: tr("หน่วย"),
       dataIndex: "proUnit",
       key: "proUnit",
       width: 50,
@@ -80,7 +81,7 @@ export const BillDetailTable: React.FC<Props> = ({
       ),
     },
     {
-      title: "จำนวน",
+      title: tr("จำนวน"),
       dataIndex: "proNum",
       key: "proNum",
       width: 10,
@@ -101,35 +102,33 @@ export const BillDetailTable: React.FC<Props> = ({
       ),
     },
     {
-      title: "ราคาต่อหน่วย",
+      title: tr("ราคาต่อหน่วย"),
       dataIndex: "proPrice",
       key: "proPrice",
       width: 20,
       render: (proPrice: number, record, index: number) => proPrice,
     },
     {
-      title: "ราคารวมต่อสินค้า",
+      title: tr("ราคารวมต่อสินค้า"),
       dataIndex: "proPriceTotal",
       key: "proPriceTotal",
       width: 20,
     },
     {
-      title: "ลบ",
+      title: tr("ลบ"),
       dataIndex: "id",
       key: "id",
       width: 10,
       render: (proId: string, record, index: number) => (
         <Popconfirm
-          title="ลบสินค้า"
-          description="ต้องการลบสินค้า ?"
+          title={tr("ลบสินค้า")}
+          description={tr("ต้องการลบสินค้า ?")}
           onConfirm={() => removeProductItems(index)}
           // onCancel={cancel}
-          okText="ยืนยัน"
-          cancelText="ยกเลิก"
+          okText={tr("ยืนยัน")}
+          cancelText={tr("ยกเลิก")}
         >
-          <Button type="link" danger>
-            ลบ
-          </Button>
+          <Button type="link" danger>{tr("ลบ")}</Button>
         </Popconfirm>
       ),
     },

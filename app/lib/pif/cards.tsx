@@ -12,8 +12,8 @@ import { fmtMoney, fmtQty } from "@/app/lib/pif/master";
 
 export interface CardFilter { from: string; to: string; channel?: "ECOM" | "POS" }
 export const CHANNEL: Record<string, { label: string; color: string }> = {
-  ECOM: { label: "ออนไลน์/สายส่ง", color: "blue" },
-  POS: { label: "หน้าร้าน", color: "green" },
+  ECOM: { label: tr("ออนไลน์/สายส่ง"), color: "blue" },
+  POS: { label: tr("หน้าร้าน"), color: "green" },
 };
 export const cardHref = (type: string, id: string) => `/page/cards?type=${type}&id=${encodeURIComponent(id)}`;
 
@@ -94,7 +94,7 @@ export function SalesLines({ filter, scope, hide = [] }: { filter: CardFilter; s
           size="small"
           icon={<DownloadOutlined />}
           disabled={!d?.rows?.length}
-          onClick={() => downloadCsv("sales-lines.csv", [["วันที่", "ช่องทาง", "เลขบิล", "รหัสลูกค้า", "ลูกค้า", "รหัสสินค้า", "สินค้า", "จำนวน", "หน่วย", "ราคา/หน่วย", "ส่วนลด", "ยอด", "ผู้ขาย"], ...d.rows.map((r: any) => [dayjs(r.at).format("YYYY-MM-DD HH:mm"), r.channel, r.docNo, r.customerCode, r.customerName, r.productCode, r.productName, r.qty, r.unitName, r.unitPrice, r.discount, r.amount, r.seller || ""])])}
+          onClick={() => downloadCsv("sales-lines.csv", [[tr("วันที่"), tr("ช่องทาง"), tr("เลขบิล"), tr("รหัสลูกค้า"), tr("ลูกค้า"), tr("รหัสสินค้า"), tr("สินค้า"), tr("จำนวน"), tr("หน่วย"), tr("ราคา/หน่วย"), tr("ส่วนลด"), tr("ยอด"), tr("ผู้ขาย")], ...d.rows.map((r: any) => [dayjs(r.at).format("YYYY-MM-DD HH:mm"), r.channel, r.docNo, r.customerCode, r.customerName, r.productCode, r.productName, r.qty, r.unitName, r.unitPrice, r.discount, r.amount, r.seller || ""])])}
         >
           {tr("CSV (หน้านี้)")}
         </Button>
@@ -149,7 +149,7 @@ export function SalesGroup({ filter, scope, by, title }: { filter: CardFilter; s
           size="small"
           icon={<DownloadOutlined />}
           disabled={!d?.rows?.length}
-          onClick={() => downloadCsv(`sales-by-${by}.csv`, [[...dims.flatMap((k) => [`รหัส${dimLabel(k)}`, dimLabel(k)]), "บิล", "จำนวนหน่วยย่อย", "ยอดขาย", "ออนไลน์/สายส่ง", "หน้าร้าน", "ล่าสุด"], ...d.rows.map((r: any) => [...dims.flatMap((k) => [r[k]?.code, r[k]?.label]), r.bills, r.qtyBase, r.amount, r.ECOM, r.POS, r.lastAt ? dayjs(r.lastAt).format("YYYY-MM-DD HH:mm") : ""])])}
+          onClick={() => downloadCsv(`sales-by-${by}.csv`, [[...dims.flatMap((k) => [tr("รหัส{0}", dimLabel(k)), dimLabel(k)]), tr("บิล"), tr("จำนวนหน่วยย่อย"), tr("ยอดขาย"), tr("ออนไลน์/สายส่ง"), tr("หน้าร้าน"), tr("ล่าสุด")], ...d.rows.map((r: any) => [...dims.flatMap((k) => [r[k]?.code, r[k]?.label]), r.bills, r.qtyBase, r.amount, r.ECOM, r.POS, r.lastAt ? dayjs(r.lastAt).format("YYYY-MM-DD HH:mm") : ""])])}
         >
           CSV
         </Button>

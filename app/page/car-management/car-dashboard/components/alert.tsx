@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Alert } from "antd";
 import React from "react";
 import { ITypeDashboardCar } from "../common";
@@ -26,7 +27,7 @@ const AlertPage: React.FC<props> = ({ data }): React.ReactElement => {
               (daysLeft !== null && daysLeft > 0 && daysLeft <= 1)
             ) {
               color = "warning";
-              text = "ใกล้ถึงวันเช็คสภาพ";
+              text = tr("ใกล้ถึงวันเช็คสภาพ");
             }
             // เกินกำหนด
             else if (
@@ -34,7 +35,7 @@ const AlertPage: React.FC<props> = ({ data }): React.ReactElement => {
               (daysLeft !== null && daysLeft < 0)
             ) {
               color = "error";
-              text = "เลยกำหนดเช็คสภาพ";
+              text = tr("เลยกำหนดเช็คสภาพ");
             } else {
               return null;
             }
@@ -42,7 +43,7 @@ const AlertPage: React.FC<props> = ({ data }): React.ReactElement => {
             return (
               <Alert
                 key={values.carRegistration}
-                message={`รถทะเบียน ${values.carRegistration} ${text}`}
+                message={tr("รถทะเบียน {0} {1}", values.carRegistration, text)}
                 type={color}
                 className="mb-2"
               />
@@ -53,7 +54,7 @@ const AlertPage: React.FC<props> = ({ data }): React.ReactElement => {
         return alerts.length > 0 ? (
           alerts
         ) : (
-          <Alert message="ไม่มีข้อมูล" type="info" />
+          <Alert message={tr("ไม่มีข้อมูล")} type="info" />
         );
       })()}
     </div>

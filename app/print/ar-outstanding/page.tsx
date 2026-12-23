@@ -16,7 +16,7 @@ function Report() {
   const params = cleanFilter(Object.fromEntries(OUTSTANDING_FILTERS.map((k) => [k, sp.get(k) || ""])));
   const { data: d, loading } = useLoad<any>(() => (api.ready ? api.finance.get("/ar/reports/outstanding", { params }) : null), [api, sp.toString()]);
   useEffect(() => { if (status === "unauthenticated") location.href = `/signin?callbackUrl=${encodeURIComponent(location.href)}`; }, [status]);
-  useEffect(() => { if (d?.asOf) { document.title = `ลูกหนี้ค้างชำระ ${d.asOf}`; setTimeout(() => window.print(), 400); } }, [d]);
+  useEffect(() => { if (d?.asOf) { document.title = tr("ลูกหนี้ค้างชำระ {0}", d.asOf); setTimeout(() => window.print(), 400); } }, [d]);
   if (!d) return <div style={{ padding: 20, fontFamily: "sans-serif" }}>{api.ready && !loading ? tr("โหลดรายงานไม่ได้") : tr("กำลังโหลด…")}</div>;
   const ch: Record<string, string> = { pos: tr("หน้าร้าน"), other: tr("ช่องทางอื่น") };
   const filt = [

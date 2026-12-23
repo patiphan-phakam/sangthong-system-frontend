@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Card,
@@ -89,7 +90,7 @@ export default function ProductBarcodePage() {
     const { proId, barcode } = event;
     const check = await productServices.checkbeforeCreate(proId, barcode);
     if (check.checkData === 200) {
-      message.error("มี ProId และ barcode นี้อยู่แล้ว");
+      message.error(tr("มี ProId และ barcode นี้อยู่แล้ว"));
       return false;
     }
     if (status === "create") {
@@ -97,11 +98,11 @@ export default function ProductBarcodePage() {
         ...event,
         unitName: "",
       });
-      message.success("เพิ่มแล้ว");
+      message.success(tr("เพิ่มแล้ว"));
     } else {
       const barcodeId = form.getFieldValue("barcodeId");
       await productServices.update(barcodeId, { ...event });
-      message.success("บันทึกแล้ว");
+      message.success(tr("บันทึกแล้ว"));
     }
     form.resetFields();
     setManagementData({ ...managementData, loading: true, statusModal: false });
@@ -109,18 +110,18 @@ export default function ProductBarcodePage() {
 
   const showDeleteConfirm = (barcodeId: string) => {
     confirm({
-      title: "ต้องการลบข้อมูลนี้หรือไม่?",
+      title: tr("ต้องการลบข้อมูลนี้หรือไม่?"),
       icon: <ExclamationCircleFilled />,
-      content: "ตรวจสอบข้อมูลก่อนลบ",
-      okText: "ใช่",
+      content: tr("ตรวจสอบข้อมูลก่อนลบ"),
+      okText: tr("ใช่"),
       okType: "danger",
-      cancelText: "ไม่",
+      cancelText: tr("ไม่"),
       onOk: async () => {
         const del = await productServices.delete(barcodeId);
         if (del) {
           form.resetFields();
           setManagementData({ ...managementData, loading: true });
-          message.success("ลบแล้ว");
+          message.success(tr("ลบแล้ว"));
         }
       },
       onCancel() {
@@ -155,15 +156,13 @@ export default function ProductBarcodePage() {
       styles={{ body: { padding: 5 } }}
       title={
         <div className=" flex justify-between pb-2">
-          <div className=" font-bold text-2xl ">บาร์โค้ดสินค้า</div>
+          <div className=" font-bold text-2xl ">{tr("บาร์โค้ดสินค้า")}</div>
         </div>
       }
     >
       <Card styles={{ body: { padding: 5 } }}>
         <div className=" flex justify-end">
-          <Button type="primary" onClick={() => onClickModal("create", null)}>
-            สร้าง
-          </Button>
+          <Button type="primary" onClick={() => onClickModal("create", null)}>{tr("สร้าง")}</Button>
         </div>
         <Form
           form={formFilter}
@@ -172,16 +171,16 @@ export default function ProductBarcodePage() {
           onFinish={onSubmitFilters}
         >
           <div className=" grid grid-cols-2 gap-2">
-            <Form.Item label="รหัสสินค้า :" name={"proId"} className=" m-1">
-              <Input placeholder="กรอก" />
+            <Form.Item label={tr("รหัสสินค้า :")} name={"proId"} className=" m-1">
+              <Input placeholder={tr("กรอก")} />
             </Form.Item>
-            <Form.Item label="บาร์โค้ด :" name={"barcode"} className=" m-1">
-              <Input placeholder="กรอก" />
+            <Form.Item label={tr("บาร์โค้ด :")} name={"barcode"} className=" m-1">
+              <Input placeholder={tr("กรอก")} />
             </Form.Item>
           </div>
           <div className=" flex justify-end">
             <Form.Item className=" m-1">
-              <Button htmlType="submit">ค้นหา</Button>
+              <Button htmlType="submit">{tr("ค้นหา")}</Button>
             </Form.Item>
           </div>
         </Form>

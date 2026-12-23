@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Modal,
@@ -60,9 +61,9 @@ export const BillTable: React.FC<Props> = ({
     billType: "bill" | "inprogress" | "pack"
   ) => {
     confirm({
-      title: "มีคนกำลังทำบิลนี้อยู่ — ทำต่อไหม?",
+      title: tr("มีคนกำลังทำบิลนี้อยู่ — ทำต่อไหม?"),
       icon: <ExclamationCircleFilled />,
-      content: "ถ้าเข้าไปทำต่อ จะทำงานในบิลเดียวกันซ้อนกับคนนั้น",
+      content: tr("ถ้าเข้าไปทำต่อ จะทำงานในบิลเดียวกันซ้อนกับคนนั้น"),
       onOk: async () => {
         setloadingTable(true);
         const resBill = await billServices.findBillById(billId);
@@ -89,7 +90,7 @@ export const BillTable: React.FC<Props> = ({
 
   const columns: TableProps<TdataBill>["columns"] = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       render: (id: number, row: TdataBill, index: number) => {
@@ -125,9 +126,7 @@ export const BillTable: React.FC<Props> = ({
               onClick={() =>
                 onClickBill(billId, record.billWithdrawStatus, `bill`)
               }
-            >
-              เบิก
-            </Button>
+            >{tr("เบิก")}</Button>
             <Button
               className={checkstatusColor(record.billCheckStatus)}
               size="small"
@@ -135,9 +134,7 @@ export const BillTable: React.FC<Props> = ({
               onClick={() =>
                 onClickBill(billId, record.billCheckStatus, `inprogress`)
               }
-            >
-              เช็ค
-            </Button>
+            >{tr("เช็ค")}</Button>
             <Button
               className={checkstatusColor(record.billPackingStatus)}
               size="small"
@@ -145,69 +142,67 @@ export const BillTable: React.FC<Props> = ({
               onClick={() =>
                 onClickBill(billId, record.billPackingStatus, `pack`)
               }
-            >
-              แพ็ก
-            </Button>
+            >{tr("แพ็ก")}</Button>
           </Space>
         </div>
       ),
     },
     {
-      title: "รหัสลูกค้า",
+      title: tr("รหัสลูกค้า"),
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
       render: (value: string) => (value ? value : `-`),
     },
     {
-      title: "ชื่อร้าน",
+      title: tr("ชื่อร้าน"),
       dataIndex: "storeName",
       key: "storeName",
     },
     {
-      title: "ประเภทการจัดส่ง",
+      title: tr("ประเภทการจัดส่ง"),
       dataIndex: "deliveryStatus",
       key: "deliveryStatus",
       render: checkBillStatus,
     },
     {
-      title: "วันที่",
+      title: tr("วันที่"),
       dataIndex: "billDate",
       key: "billDate",
       render: formatDateTime,
     },
     {
-      title: "เลขที่บิล",
+      title: tr("เลขที่บิล"),
       dataIndex: "billId",
       key: "billId",
     },
     {
-      title: "ยอดรวม",
+      title: tr("ยอดรวม"),
       dataIndex: "totalPrice",
       key: "totalPrice",
       align: "right",
       render: formatNumberWithCommas,
     },
     {
-      title: "หมายเหตุ",
+      title: tr("หมายเหตุ"),
       dataIndex: "remark",
       key: "remark",
       render: (data) => (data && data !== "null" ? data : ""),
     },
     {
-      title: "สถานะบิล",
+      title: tr("สถานะบิล"),
       dataIndex: "billStatus",
       key: "billStatus",
       align: "center",
       render: checkBillStatus,
     },
     {
-      title: "จำนวนลัง",
+      title: tr("จำนวนลัง"),
       dataIndex: "numberCrates",
       key: "numberCrates",
       align: "center",
     },
     {
-      title: "รายละเอียด",
+      title: tr("รายละเอียด"),
       dataIndex: "billId",
       key: "billId",
       render: (billId: number, record: TdataBill) => (
@@ -216,9 +211,7 @@ export const BillTable: React.FC<Props> = ({
             size="small"
             type="default"
             onClick={() => onClickModal("detail", record)}
-          >
-            รายละเอียด
-          </Button>
+          >{tr("รายละเอียด")}</Button>
         </div>
       ),
     },
@@ -237,9 +230,7 @@ export const BillTable: React.FC<Props> = ({
                 ? true
                 : false
             }
-          >
-            จบบิล
-          </Button>
+          >{tr("จบบิล")}</Button>
         </div>
       ),
     },

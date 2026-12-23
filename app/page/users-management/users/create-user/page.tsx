@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import React, { useEffect, useState } from "react";
 import {
   Button,
@@ -38,11 +39,11 @@ export default function CreateUserPage() {
           formData.append("files", imageFiles[0].originFileObj);
           await userServices.uploadImageFiles(data.userId, formData);
         }
-        message.success("สร้าง User สำเร็จ");
+        message.success(tr("สร้าง User สำเร็จ"));
         router.push("/page/users-management/users");
       })
       .catch((err) => {
-        message.error("ผิดพลาด กรุณาลองใหม่");
+        message.error(tr("ผิดพลาด กรุณาลองใหม่"));
       });
   }
 
@@ -50,7 +51,7 @@ export default function CreateUserPage() {
     <Spin spinning={loading} size="large">
       <Card
         styles={{ body: { padding: 15 } }}
-        title={<div className=" font-bold text-2xl ">เพิ่มผู้ใช้งาน</div>}
+        title={<div className=" font-bold text-2xl ">{tr("เพิ่มผู้ใช้งาน")}</div>}
       >
         <UserCreateForm addUserForm={addUserForm} onCreateUser={onCreateUser} />
       </Card>

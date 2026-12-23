@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Col,
@@ -39,7 +40,7 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
     if (
       imageFiles.find((imageFile: UploadFile) => imageFile.name === file.name)
     ) {
-      message.warning(`ชื่อไฟล์ ${file.name} ซ้ำ`);
+      message.warning(tr("ชื่อไฟล์ {0} ซ้ำ", file.name));
       return false;
     }
     return false;
@@ -54,7 +55,7 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
     >
       <Row gutter={[20, 0]}>
         <Col span={24} md={24} className=" flex ml-5 mb-5 space-x-4">
-          <Form.Item label={"รูปภาพพนักงาน"}>
+          <Form.Item label={tr("รูปภาพพนักงาน")}>
             <Upload
               accept="image/png, image/jpeg"
               fileList={imageFiles}
@@ -71,8 +72,8 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
         <Col span={24} md={8}>
           <Form.Item
             name={"username"}
-            label={"ชื่อผู้ใช้"}
-            rules={[{ required: true, message: "กรุณากรอก Username" }]}
+            label={tr("ชื่อผู้ใช้")}
+            rules={[{ required: true, message: tr("กรุณากรอก Username") }]}
           >
             <Input placeholder="input text" />
           </Form.Item>
@@ -80,8 +81,8 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
         <Col span={24} md={8}>
           <Form.Item
             name={"password"}
-            label={"รหัสผ่าน"}
-            rules={[{ required: true, message: "กรุณากรอก Password" }]}
+            label={tr("รหัสผ่าน")}
+            rules={[{ required: true, message: tr("กรุณากรอก Password") }]}
           >
             <Input.Password placeholder="input text" />
           </Form.Item>
@@ -89,15 +90,15 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
         <Col span={24} md={8}>
           <Form.Item
             name={"confirmPassword"}
-            label={"ยืนยันรหัสผ่าน"}
+            label={tr("ยืนยันรหัสผ่าน")}
             rules={[
-              { required: true, message: "กรุณากรอก Password" },
+              { required: true, message: tr("กรุณากรอก Password") },
               ({ getFieldValue }) => ({
                 validator(_, value) {
                   const password = addUserForm.getFieldValue("password");
                   // console.log(password, value);
                   if (password !== value) {
-                    return Promise.reject(new Error("รหัสผ่านไม่ถูกต้อง"));
+                    return Promise.reject(new Error(tr("รหัสผ่านไม่ถูกต้อง")));
                   } else {
                     return Promise.resolve();
                   }
@@ -109,53 +110,49 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
           </Form.Item>
         </Col>
         <Col span={24} md={24}>
-          <Divider orientation="left" orientationMargin={0}>
-            ข้อมูลส่วนตัว
-          </Divider>
+          <Divider orientation="left" orientationMargin={0}>{tr("ข้อมูลส่วนตัว")}</Divider>
         </Col>
         <Col span={24} md={8}>
           <Form.Item
             name={"firstName"}
-            label={"ชื่อ"}
-            rules={[{ required: true, message: "โปรดระบุ" }]}
+            label={tr("ชื่อ")}
+            rules={[{ required: true, message: tr("โปรดระบุ") }]}
           >
-            <Input placeholder="โปรดระบุ" />
+            <Input placeholder={tr("โปรดระบุ")} />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
           <Form.Item
             name={"lastName"}
-            label={"นามสกุล"}
-            rules={[{ required: true, message: "โปรดระบุ" }]}
+            label={tr("นามสกุล")}
+            rules={[{ required: true, message: tr("โปรดระบุ") }]}
           >
-            <Input placeholder="โปรดระบุ" />
+            <Input placeholder={tr("โปรดระบุ")} />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
           <Form.Item
             name={"nickname"}
-            label={"ชื่อเล่น"}
-            rules={[{ required: true, message: "โปรดระบุ" }]}
+            label={tr("ชื่อเล่น")}
+            rules={[{ required: true, message: tr("โปรดระบุ") }]}
           >
-            <Input placeholder="โปรดระบุ" />
+            <Input placeholder={tr("โปรดระบุ")} />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
           <Form.Item
             name={"idCardCode"}
-            label={"รหัสบัตรประชาชน"}
-            rules={[{ required: true, message: "โปรดระบุ" }]}
+            label={tr("รหัสบัตรประชาชน")}
+            rules={[{ required: true, message: tr("โปรดระบุ") }]}
           >
-            <Input maxLength={13} placeholder="โปรดระบุตัวเลข 13 หลัก" />
+            <Input maxLength={13} placeholder={tr("โปรดระบุตัวเลข 13 หลัก")} />
           </Form.Item>
         </Col>
         <Col span={24} md={24}>
-          <Divider orientation="left" orientationMargin={0}>
-            ข้อมูลการติดต่อ
-          </Divider>
+          <Divider orientation="left" orientationMargin={0}>{tr("ข้อมูลการติดต่อ")}</Divider>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"email"} label={"อีเมล"}>
+          <Form.Item name={"email"} label={tr("อีเมล")}>
             <Input />
           </Form.Item>
         </Col>
@@ -172,16 +169,16 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
         <Col span={24} md={24}>
           <Form.Item
             name={"address"}
-            label={"ที่อยู่"}
-            rules={[{ required: true, message: "โปรดระบุ" }]}
+            label={tr("ที่อยู่")}
+            rules={[{ required: true, message: tr("โปรดระบุ") }]}
           >
-            <TextArea maxLength={255} showCount placeholder="โปรดระบุ " />
+            <TextArea maxLength={255} showCount placeholder={tr("โปรดระบุ ")} />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"liveWith"} label={"อาศัยอยู่กับครอบครัว"}>
+          <Form.Item name={"liveWith"} label={tr("อาศัยอยู่กับครอบครัว")}>
             <Select
-              placeholder={"เลือก"}
+              placeholder={tr("เลือก")}
               options={[
                 { value: "อาศัยกับครอบครัว" },
                 { value: "บ้านตัวเอง" },
@@ -192,34 +189,34 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"homeNumber"} label={"เบอร์บ้าน"}>
+          <Form.Item name={"homeNumber"} label={tr("เบอร์บ้าน")}>
             <Input />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"telephoneNumber"} label={"เบอร์โทรศัพท์"}>
+          <Form.Item name={"telephoneNumber"} label={tr("เบอร์โทรศัพท์")}>
             <Input />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"dateOfBirth"} label={"วันเกิด"}>
+          <Form.Item name={"dateOfBirth"} label={tr("วันเกิด")}>
             <DatePicker format={"DD/MM/YYYY"} className=" w-full" />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"height"} label={"ส่วนสูง"}>
+          <Form.Item name={"height"} label={tr("ส่วนสูง")}>
             <InputNumber min={0} className=" w-full" />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"weight"} label={"น้ำหนัก"}>
+          <Form.Item name={"weight"} label={tr("น้ำหนัก")}>
             <InputNumber min={0} className=" w-full" />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"militaryCondition"} label={"สภาพทางทหาร"}>
+          <Form.Item name={"militaryCondition"} label={tr("สภาพทางทหาร")}>
             <Select
-              placeholder={"เลือก"}
+              placeholder={tr("เลือก")}
               options={[
                 { value: "ได้รับการยกเว้น" },
                 { value: "ปลดเป็นทหารกองหนุน" },
@@ -229,9 +226,9 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"status"} label={"สถานภาพ"}>
+          <Form.Item name={"status"} label={tr("สถานภาพ")}>
             <Select
-              placeholder={"เลือก"}
+              placeholder={tr("เลือก")}
               options={[
                 { value: "โสด" },
                 { value: "แต่งงาน" },
@@ -242,116 +239,112 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"congenitalDisease"} label={"โรคประจำตัว"}>
+          <Form.Item name={"congenitalDisease"} label={tr("โรคประจำตัว")}>
             <Select
-              placeholder={"เลือก"}
+              placeholder={tr("เลือก")}
               options={[{ value: "ไม่มี" }, { value: "มี" }]}
             />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"smoking"} label={"สูบบุหรี่"}>
+          <Form.Item name={"smoking"} label={tr("สูบบุหรี่")}>
             <Select
-              placeholder={"เลือก"}
+              placeholder={tr("เลือก")}
               options={[{ value: "ไม่สูบ" }, { value: "สูบ" }]}
             />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"drinkAlcohol"} label={"ดื่มเหล้า"}>
+          <Form.Item name={"drinkAlcohol"} label={tr("ดื่มเหล้า")}>
             <Select
-              placeholder={"เลือก"}
+              placeholder={tr("เลือก")}
               options={[{ value: "ไม่ดื่ม" }, { value: "ดื่ม" }]}
             />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"monthlyExpenses"} label={"ค่าใช้จ่ายรายเดือน"}>
+          <Form.Item name={"monthlyExpenses"} label={tr("ค่าใช้จ่ายรายเดือน")}>
             <InputNumber min={0} className=" w-full" />
           </Form.Item>
         </Col>
         <Col span={24} md={24}>
-          <Divider orientation="left" orientationMargin={0}>
-            ประวัติครอบครัว
-          </Divider>
+          <Divider orientation="left" orientationMargin={0}>{tr("ประวัติครอบครัว")}</Divider>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"fatherName"} label={"ชื่อ-บิดา"}>
+          <Form.Item name={"fatherName"} label={tr("ชื่อ-บิดา")}>
             <Input />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"fatherAge"} label={"อายุ-บิดา"}>
+          <Form.Item name={"fatherAge"} label={tr("อายุ-บิดา")}>
             <InputNumber min={0} className=" w-full" />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"fatherWork"} label={"อาชีพ-บิดา"}>
+          <Form.Item name={"fatherWork"} label={tr("อาชีพ-บิดา")}>
             <Input />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"motherName"} label={"ชื่อ-มารดา"}>
+          <Form.Item name={"motherName"} label={tr("ชื่อ-มารดา")}>
             <Input />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"motherAge"} label={"อายุ-มารดา"}>
+          <Form.Item name={"motherAge"} label={tr("อายุ-มารดา")}>
             <InputNumber min={0} className=" w-full" />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"motherWork"} label={"อาชีพ-มารดา"}>
+          <Form.Item name={"motherWork"} label={tr("อาชีพ-มารดา")}>
             <Input />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"boyfriendOrGirlfriend"} label={"ชื่อแฟน"}>
+          <Form.Item name={"boyfriendOrGirlfriend"} label={tr("ชื่อแฟน")}>
             <Input />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"bogWorkplace"} label={"สถานที่ทำงาน"}>
+          <Form.Item name={"bogWorkplace"} label={tr("สถานที่ทำงาน")}>
             <Input />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"bogPosition"} label={"ตำแหน่ง"}>
+          <Form.Item name={"bogPosition"} label={tr("ตำแหน่ง")}>
             <Input />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"child"} label={"จำนวนบุตร"}>
+          <Form.Item name={"child"} label={tr("จำนวนบุตร")}>
             <InputNumber min={0} className=" w-full" />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
           <Form.Item
             name={"applicantIsSiblings"}
-            label={"พี่น้องของผู้สมัคร รวมผู้สมัคร"}
+            label={tr("พี่น้องของผู้สมัคร รวมผู้สมัคร")}
           >
             <InputNumber min={0} className=" w-full" />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"man"} label={"พี่น้องผู้ชาย"}>
+          <Form.Item name={"man"} label={tr("พี่น้องผู้ชาย")}>
             <InputNumber min={0} className=" w-full" />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"female"} label={"พี่น้องผู้หญิง"}>
+          <Form.Item name={"female"} label={tr("พี่น้องผู้หญิง")}>
             <InputNumber min={0} className=" w-full" />
           </Form.Item>
         </Col>
         <Col span={24} md={24}>
-          <Divider orientation="left" orientationMargin={0}>
-            ประวัติการศึกษา
-          </Divider>
+          <Divider orientation="left" orientationMargin={0}>{tr("ประวัติการศึกษา")}</Divider>
         </Col>
         <Col span={24} md={8}>
           <Form.Item
             name={"seniorHighSchool"}
-            label={"ชื่อสถานศึกษาระดับการศึกษา มัธยม/สาขาวิชา"}
+            label={tr("ชื่อสถานศึกษาระดับการศึกษา มัธยม/สาขาวิชา")}
           >
             <Input />
           </Form.Item>
@@ -359,7 +352,7 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
         <Col span={24} md={8}>
           <Form.Item
             name={"vocationalCertificate"}
-            label={"ชื่อสถานศึกษาระดับการศึกษา ปวช/สาขาวิชา"}
+            label={tr("ชื่อสถานศึกษาระดับการศึกษา ปวช/สาขาวิชา")}
           >
             <Input />
           </Form.Item>
@@ -367,7 +360,7 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
         <Col span={24} md={8}>
           <Form.Item
             name={"highVocationalCertificate"}
-            label={"ชื่อสถานศึกษาระดับการศึกษา ปวส/สาขาวิชา"}
+            label={tr("ชื่อสถานศึกษาระดับการศึกษา ปวส/สาขาวิชา")}
           >
             <Input />
           </Form.Item>
@@ -375,21 +368,21 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
         <Col span={24} md={8}>
           <Form.Item
             name={"bachelorDegree"}
-            label={"ชื่อสถานศึกษาระดับการศึกษา ป.ตรี/สาขาวิชา"}
+            label={tr("ชื่อสถานศึกษาระดับการศึกษา ป.ตรี/สาขาวิชา")}
           >
             <Input />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"nameJobApplicationPhoto"} label={"ชื่อรูปสมัครงาน"}>
+          <Form.Item name={"nameJobApplicationPhoto"} label={tr("ชื่อรูปสมัครงาน")}>
             <Input />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
           <Form.Item
             name={"accountStatus"}
-            label={"สถานะบัญชี"}
-            rules={[{ required: true, message: "โปรดระบุ" }]}
+            label={tr("สถานะบัญชี")}
+            rules={[{ required: true, message: tr("โปรดระบุ") }]}
           >
             <Select
               defaultValue={"Active"}
@@ -402,22 +395,20 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
           </Form.Item>
         </Col>
         <Col span={24} md={24}>
-          <Form.Item name={"workBefore"} label={"รายละเอียดงานที่ผ่านมา"}>
+          <Form.Item name={"workBefore"} label={tr("รายละเอียดงานที่ผ่านมา")}>
             <TextArea maxLength={255} showCount />
           </Form.Item>
         </Col>
         <Col span={24} md={24}>
-          <Form.Item name={"talent"} label={"ความสามาถพิเศษ"}>
+          <Form.Item name={"talent"} label={tr("ความสามาถพิเศษ")}>
             <TextArea maxLength={255} showCount />
           </Form.Item>
         </Col>
       </Row>
       <div className="flex justify-end gap-4">
-        <Button href="/page/users-management/users">ยกเลิก</Button>
+        <Button href="/page/users-management/users">{tr("ยกเลิก")}</Button>
 
-        <Button type="primary" htmlType="submit">
-          บันทึก
-        </Button>
+        <Button type="primary" htmlType="submit">{tr("บันทึก")}</Button>
       </div>
     </Form>
     // </Modal>

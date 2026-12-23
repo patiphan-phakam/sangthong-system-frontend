@@ -1,5 +1,6 @@
 // รายการบิล (เบิก / เช็ค / แพ็ก) — มือถือแสดงเป็นการ์ดรายบิล, จอใหญ่แสดงเป็นตาราง
 // สถานะแต่ละขั้นบอกทั้งไอคอน + คำ (ไม่ใช้สีอย่างเดียว) — ดู docs/ui-guidelines.md
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Card,
@@ -36,27 +37,27 @@ const { Text } = Typography;
 type Step = "bills" | "check" | "pack";
 const STEPS: { key: Step; label: string; field: "billWithdrawStatus" | "billCheckStatus" | "billPackingStatus"; log: string }[] = [
   // log = ข้อความที่บันทึกลง bill log ตอนเข้าไปทำต่อ (ค่าเดิมของระบบ — ห้ามเปลี่ยน เพราะหน้า bill/ ใช้ค่าเดียวกัน)
-  { key: "bills", label: "เบิก", field: "billWithdrawStatus", log: "เบิคบิล" },
-  { key: "check", label: "เช็ค", field: "billCheckStatus", log: "เช็คของ" },
-  { key: "pack", label: "แพ็ก", field: "billPackingStatus", log: "แพ็กของ" },
+  { key: "bills", label: tr("เบิก"), field: "billWithdrawStatus", log: tr("เบิคบิล") },
+  { key: "check", label: tr("เช็ค"), field: "billCheckStatus", log: tr("เช็คของ") },
+  { key: "pack", label: tr("แพ็ก"), field: "billPackingStatus", log: tr("แพ็กของ") },
 ];
 
 // สถานะของขั้นตอน (เบิก/เช็ค/แพ็ก)
 const stepState = (s?: string | null) => {
   switch (s) {
     case "COMPLETE":
-      return { text: "เสร็จ", color: UI.success, icon: <CheckCircleFilled /> };
+      return { text: tr("เสร็จ"), color: UI.success, icon: <CheckCircleFilled /> };
     case "INPROGRESS":
-      return { text: "กำลังทำ", color: "#0958d9", icon: <SyncOutlined /> };
+      return { text: tr("กำลังทำ"), color: "#0958d9", icon: <SyncOutlined /> };
     case "PAUSE":
-      return { text: "พักไว้", color: UI.warning, icon: <PauseCircleFilled /> };
+      return { text: tr("พักไว้"), color: UI.warning, icon: <PauseCircleFilled /> };
     case "EDIT":
-      return { text: "แก้ไข", color: "#531dab", icon: <EditOutlined /> };
+      return { text: tr("แก้ไข"), color: "#531dab", icon: <EditOutlined /> };
     case "NEW":
     case null:
     case undefined:
     case "null":
-      return { text: "ยังไม่ทำ", color: UI.textSecondary, icon: <MinusCircleOutlined /> };
+      return { text: tr("ยังไม่ทำ"), color: UI.textSecondary, icon: <MinusCircleOutlined /> };
     default:
       return { text: s, color: UI.danger, icon: <ExclamationCircleFilled /> };
   }
@@ -64,12 +65,12 @@ const stepState = (s?: string | null) => {
 
 // สถานะบิลทั้งใบ
 const BILL_STATUS: Record<string, { text: string; color: string }> = {
-  NEW: { text: "ใหม่", color: "gold" },
-  INPROGRESS: { text: "กำลังทำ", color: "blue" },
-  PAUSE: { text: "พักไว้", color: "orange" },
-  EDIT: { text: "แก้ไข", color: "purple" },
-  COMPLETE: { text: "เสร็จ", color: "green" },
-  CANCEL: { text: "ยกเลิก", color: "red" },
+  NEW: { text: tr("ใหม่"), color: "gold" },
+  INPROGRESS: { text: tr("กำลังทำ"), color: "blue" },
+  PAUSE: { text: tr("พักไว้"), color: "orange" },
+  EDIT: { text: tr("แก้ไข"), color: "purple" },
+  COMPLETE: { text: tr("เสร็จ"), color: "green" },
+  CANCEL: { text: tr("ยกเลิก"), color: "red" },
 };
 export const BillStatusTag = ({ status }: { status?: string | null }) => {
   const s = status && status !== "null" ? BILL_STATUS[status] || { text: status, color: "default" } : BILL_STATUS.NEW;
@@ -101,11 +102,11 @@ export const BillTable: React.FC<Props> = ({ onClickModal, managementData, onCha
   const openStep = (record: TdataBill, step: (typeof STEPS)[number]) => {
     if (record[step.field] !== "INPROGRESS") return go(record.billId, step.key);
     confirm({
-      title: `มีคนกำลัง${step.label}บิลนี้อยู่`,
+      title: tr("มีคนกำลัง{0}บิลนี้อยู่", step.label),
       icon: <ExclamationCircleFilled />,
-      content: `บิล ${record.billId} — ถ้าเข้าไปทำต่อ จะทำงานในขั้น "${step.label}" ซ้อนกับคนนั้น`,
-      okText: "เข้าไปทำต่อ",
-      cancelText: "ยกเลิก",
+      content: tr("บิล {0} — ถ้าเข้าไปทำต่อ จะทำงานในขั้น \"{1}\" ซ้อนกับคนนั้น", record.billId, step.label),
+      okText: tr("เข้าไปทำต่อ"),
+      cancelText: tr("ยกเลิก"),
       onOk: async () => {
         setOpening(true);
         try {
@@ -119,7 +120,7 @@ export const BillTable: React.FC<Props> = ({ onClickModal, managementData, onCha
           });
           go(record.billId, step.key);
         } catch (e: any) {
-          message.error(e?.response?.data?.message || "เปิดบิลไม่สำเร็จ — ลองใหม่อีกครั้ง");
+          message.error(e?.response?.data?.message || tr("เปิดบิลไม่สำเร็จ — ลองใหม่อีกครั้ง"));
         } finally {
           setOpening(false);
         }
@@ -168,7 +169,7 @@ export const BillTable: React.FC<Props> = ({ onClickModal, managementData, onCha
         loading={loading}
         dataSource={managementData.dataBill}
         rowKey={(r) => r.id}
-        locale={{ emptyText: "ไม่พบบิลในช่วงวันที่นี้ — เปลี่ยนช่วงเวลาหรือเลขที่บิลแล้วกดค้นหา" }}
+        locale={{ emptyText: tr("ไม่พบบิลในช่วงวันที่นี้ — เปลี่ยนช่วงเวลาหรือเลขที่บิลแล้วกดค้นหา") }}
         pagination={{
           total: pagination.total,
           current: pagination.current,
@@ -192,25 +193,21 @@ export const BillTable: React.FC<Props> = ({ onClickModal, managementData, onCha
               <Text type="secondary">
                 {r.billDate ? formatDateTime(String(r.billDate)) : "-"}
                 {clean(r.deliveryStatus) && ` · ${r.deliveryStatus}`}
-                {r.numberCrates ? ` · ${r.numberCrates} ลัง` : ""}
+                {r.numberCrates ? tr(" · {0} ลัง", r.numberCrates) : ""}
               </Text>
               <b className="tnum">{formatNumberWithCommas(r.totalPrice)}</b>
             </div>
             {clean(r.remark) && (
               <div className="mt-1" style={{ fontSize: 13 }}>
-                <Text type="secondary">หมายเหตุ: </Text>
+                <Text type="secondary">{tr("หมายเหตุ:")}{" "}</Text>
                 {r.remark}
               </div>
             )}
             <div className="mt-2">{stepButtons(r, true)}</div>
             <div className="flex justify-between mt-2">
-              <Button type="link" size="small" style={{ paddingInline: 0 }} onClick={() => onClickModal("detail", r)}>
-                ดูรายละเอียด
-              </Button>
+              <Button type="link" size="small" style={{ paddingInline: 0 }} onClick={() => onClickModal("detail", r)}>{tr("ดูรายละเอียด")}</Button>
               {!finished(r) && (
-                <Button size="small" onClick={() => showConfirm(r.billId)}>
-                  จบบิล
-                </Button>
+                <Button size="small" onClick={() => showConfirm(r.billId)}>{tr("จบบิล")}</Button>
               )}
             </div>
           </Card>
@@ -222,15 +219,15 @@ export const BillTable: React.FC<Props> = ({ onClickModal, managementData, onCha
   // ---------- จอใหญ่: ตาราง ----------
   const columns: TableProps<TdataBill>["columns"] = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       key: "no",
       width: 56,
       render: (_: any, __: TdataBill, index: number) =>
         (Number(managementData.pagination.pageSize) || 10) * ((Number(managementData.pagination.current) || 1) - 1) + 1 + index,
     },
-    { title: "เลขที่บิล", dataIndex: "billId", key: "billId" },
+    { title: tr("เลขที่บิล"), dataIndex: "billId", key: "billId" },
     {
-      title: "ร้าน",
+      title: tr("ร้าน"),
       dataIndex: "storeName",
       key: "storeName",
       render: (v: string, r: TdataBill) => (
@@ -242,12 +239,12 @@ export const BillTable: React.FC<Props> = ({ onClickModal, managementData, onCha
         </div>
       ),
     },
-    { title: "วันที่", dataIndex: "billDate", key: "billDate", render: formatDateTime },
-    { title: "การจัดส่ง", dataIndex: "deliveryStatus", key: "deliveryStatus", render: (v) => clean(v) || "-" },
-    { title: "ยอดรวม", dataIndex: "totalPrice", key: "totalPrice", align: "right", render: formatNumberWithCommas },
-    { title: "ลัง", dataIndex: "numberCrates", key: "numberCrates", align: "center", render: (v) => v || "-" },
+    { title: tr("วันที่"), dataIndex: "billDate", key: "billDate", render: formatDateTime },
+    { title: tr("การจัดส่ง"), dataIndex: "deliveryStatus", key: "deliveryStatus", render: (v) => clean(v) || "-" },
+    { title: tr("ยอดรวม"), dataIndex: "totalPrice", key: "totalPrice", align: "right", render: formatNumberWithCommas },
+    { title: tr("ลัง"), dataIndex: "numberCrates", key: "numberCrates", align: "center", render: (v) => v || "-" },
     {
-      title: "หมายเหตุ",
+      title: tr("หมายเหตุ"),
       dataIndex: "remark",
       key: "remark",
       render: (v) => (
@@ -256,9 +253,9 @@ export const BillTable: React.FC<Props> = ({ onClickModal, managementData, onCha
         </Tooltip>
       ),
     },
-    { title: "สถานะบิล", dataIndex: "billStatus", key: "billStatus", align: "center", render: (v) => <BillStatusTag status={v} /> },
+    { title: tr("สถานะบิล"), dataIndex: "billStatus", key: "billStatus", align: "center", render: (v) => <BillStatusTag status={v} /> },
     {
-      title: "เบิก / เช็ค / แพ็ก",
+      title: tr("เบิก / เช็ค / แพ็ก"),
       key: "steps",
       fixed: "right",
       render: (_: any, r: TdataBill) => stepButtons(r),
@@ -268,8 +265,8 @@ export const BillTable: React.FC<Props> = ({ onClickModal, managementData, onCha
       fixed: "right",
       render: (_: any, r: TdataBill) => (
         <div className="flex gap-1">
-          <Button size="small" onClick={() => onClickModal("detail", r)}>รายละเอียด</Button>
-          {!finished(r) && <Button size="small" onClick={() => showConfirm(r.billId)}>จบบิล</Button>}
+          <Button size="small" onClick={() => onClickModal("detail", r)}>{tr("รายละเอียด")}</Button>
+          {!finished(r) && <Button size="small" onClick={() => showConfirm(r.billId)}>{tr("จบบิล")}</Button>}
         </div>
       ),
     },
@@ -285,7 +282,7 @@ export const BillTable: React.FC<Props> = ({ onClickModal, managementData, onCha
       rowKey={(r) => r.id}
       scroll={{ x: "max-content" }}
       loading={loading}
-      locale={{ emptyText: "ไม่พบบิลในช่วงวันที่นี้ — เปลี่ยนช่วงเวลาหรือเลขที่บิลแล้วกดค้นหา" }}
+      locale={{ emptyText: tr("ไม่พบบิลในช่วงวันที่นี้ — เปลี่ยนช่วงเวลาหรือเลขที่บิลแล้วกดค้นหา") }}
     />
   );
 };

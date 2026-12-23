@@ -5,8 +5,8 @@ import { EnvironmentOutlined } from "@ant-design/icons";
 import { Alert, Button, Space, Tag, Typography } from "antd";
 import dayjs from "dayjs";
 
-const STATUS: Record<string, [string, string]> = { approved: ["นัดแล้ว", "blue"], done: ["เสร็จแล้ว", "green"], no_show: ["ไม่ได้มา", "orange"], cancelled: ["ยกเลิก", "default"] };
-const WD = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
+const STATUS: Record<string, [string, string]> = { approved: [tr("นัดแล้ว"), "blue"], done: [tr("เสร็จแล้ว"), "green"], no_show: [tr("ไม่ได้มา"), "orange"], cancelled: [tr("ยกเลิก"), "default"] };
+const WD = [tr("อา."), tr("จ."), tr("อ."), tr("พ."), tr("พฤ."), tr("ศ."), tr("ส.")];
 export const hm = (v: any) => dayjs(v).format("HH:mm");
 export const dayLabel = (v: any) => `${tr(WD[dayjs(v).day()])} ${dayjs(v).format("DD/MM/")}${dayjs(v).year() + 543}`;
 
@@ -21,7 +21,7 @@ export function ApptNotice({ x, onAck }: { x: any; onAck: (id: string) => void }
   );
 }
 
-const MON = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+const MON = [tr("ม.ค."), tr("ก.พ."), tr("มี.ค."), tr("เม.ย."), tr("พ.ค."), tr("มิ.ย."), tr("ก.ค."), tr("ส.ค."), tr("ก.ย."), tr("ต.ค."), tr("พ.ย."), tr("ธ.ค.")];
 
 // นัด 1 แถว: กล่องวันที่ด้านซ้าย + เวลา/สถานะ/เรื่อง/สถานที่
 export function ApptLine({ x, extra }: { x: any; extra?: React.ReactNode }) {

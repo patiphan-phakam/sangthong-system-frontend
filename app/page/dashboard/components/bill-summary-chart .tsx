@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { formatDate } from "@/utils";
 import { Row, Col, Card } from "antd";
 import dayjs from "dayjs";
@@ -32,7 +33,7 @@ const BillSummaryChart: React.FC<Props> = ({ chartBillData }) => {
   return (
     <Row gutter={[16, 16]}>
       <Col xs={24} lg={24}>
-        <Card title={`จำนวนบิลและจำนวนรายการสินค้า`}>
+        <Card title={tr("จำนวนบิลและจำนวนรายการสินค้า")}>
           <ResponsiveContainer width="100%" height={350}>
             <ComposedChart data={chartBillData}>
               <CartesianGrid strokeDasharray="3 3" />

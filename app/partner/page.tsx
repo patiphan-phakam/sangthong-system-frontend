@@ -15,7 +15,7 @@ import { useCallback, useEffect, useState } from "react";
 import { PartnerShell, useRepMe } from "./shell";
 import { BRAND, Pill, Section, StatTile, TodoRow } from "./ui";
 
-const PROPOSAL_STATUS: Record<string, [string, "teal" | "orange" | "red" | "gray"]> = { approved: ["ร้านรับแล้ว", "teal"], rejected: ["ร้านไม่รับ", "red"], needs_change: ["ร้านขอให้แก้", "orange"] };
+const PROPOSAL_STATUS: Record<string, [string, "teal" | "orange" | "red" | "gray"]> = { approved: [tr("ร้านรับแล้ว"), "teal"], rejected: [tr("ร้านไม่รับ"), "red"], needs_change: [tr("ร้านขอให้แก้"), "orange"] };
 
 function Hero({ onReload, busy }: { onReload: () => void; busy: boolean }) {
   const { me } = useRepMe();
@@ -65,7 +65,7 @@ function Dashboard() {
     if (c.poToShip) todos.push(<TodoRow key={`s${g.repId}`} tone="blue" title={tr("รอแจ้งจัดส่ง {0} ใบ", c.poToShip)} detail={who} action={<Link href={base}><Button size="small">{tr("แจ้งส่ง")}</Button></Link>} />);
   }
   for (const p of data.productProposals?.notices || []) {
-    const [label, tone] = PROPOSAL_STATUS[p.status] || ["อัปเดต", "gray"];
+    const [label, tone] = PROPOSAL_STATUS[p.status] || [tr("อัปเดต"), "gray"];
     todos.push(<TodoRow key={`pp${p.id}`} tone={tone === "teal" ? "teal" : tone === "red" ? "red" : "orange"} title={<>{tr(label)}: {p.nameTh}{p.masterProductCode ? ` (${p.masterProductCode})` : ""}</>} detail={p.staffNote} action={<span style={{ display: "flex", gap: 6 }}><Link href="/partner/products"><Button size="small">{tr("ดู")}</Button></Link><Button size="small" onClick={() => ackProposal(p.id)}>{tr("รับทราบ")}</Button></span>} />);
   }
   const apptNotices = data.appointments?.notices || [];

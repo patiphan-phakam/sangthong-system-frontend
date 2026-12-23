@@ -6,7 +6,7 @@ import dayjs from "dayjs";
 import { useState } from "react";
 import { run, useLoad, usePif } from "@/app/lib/pif/api";
 
-const WD = ["", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา."];
+const WD = ["", tr("จ."), tr("อ."), tr("พ."), tr("พฤ."), tr("ศ."), tr("ส."), tr("อา.")];
 const thDate = (d: string) => dayjs(d).format("DD/MM/YYYY");
 const today = () => dayjs().format("YYYY-MM-DD");
 
@@ -24,7 +24,7 @@ function showLeaves(leaves: any[] | undefined, what: string) {
           { title: tr("ประเภท"), dataIndex: "type" },
           { title: tr("วันที่"), render: (_: any, r: any) => (r.startDate === r.endDate ? thDate(r.startDate) : `${thDate(r.startDate)} – ${thDate(r.endDate)}`) },
           { title: tr("วัน"), dataIndex: "days" },
-          { title: tr("สถานะ"), dataIndex: "status", render: (v: string) => <Tag color={v === "approved" ? "green" : "gold"}>{tr(v === "approved" ? "อนุมัติ" : "รออนุมัติ")}</Tag> },
+          { title: tr("สถานะ"), dataIndex: "status", render: (v: string) => <Tag color={v === "approved" ? "green" : "gold"}>{tr(v === "approved" ? tr("อนุมัติ") : tr("รออนุมัติ"))}</Tag> },
         ]} />
       </>
     ),
@@ -46,7 +46,7 @@ export function HolidaysAdmin() {
     const v = await form.validateFields();
     const body = { from: v.range[0].format("YYYY-MM-DD"), to: v.range[1].format("YYYY-MM-DD"), name: v.name, note: v.note || null, reason: v.reason || undefined, payMultiplier: v.payMultiplier ?? undefined };
     const r: any = await run(api.hr.post("/holidays", body), tr("เพิ่มวันหยุดแล้ว"));
-    if (r) { setAdding(false); l.reload(); showLeaves(r.leaves, "เพิ่ม"); }
+    if (r) { setAdding(false); l.reload(); showLeaves(r.leaves, tr("เพิ่ม")); }
   };
   const saveEdit = async () => {
     const v = await editForm.validateFields();
@@ -69,7 +69,7 @@ export function HolidaysAdmin() {
         const r: any = await run(api.hr.delete(`/holidays/${h.id}`, { data: past ? { reason } : {} }), tr("ลบแล้ว"));
         if (!r) throw new Error("x");
         l.reload();
-        showLeaves(r.leaves, "ลบ");
+        showLeaves(r.leaves, tr("ลบ"));
       },
     });
   };
@@ -80,9 +80,9 @@ export function HolidaysAdmin() {
       onOk: async () => {
         const r: any = await run(api.hr.post("/holidays/copy", { fromYear: year - 1, toYear: year }));
         if (!r) throw new Error("x");
-        Modal.success({ title: tr(`คัดลอก ${r.created} วัน${r.skipped ? ` (ข้าม ${r.skipped} วันที่มีแล้ว)` : ""}`) });
+        Modal.success({ title: tr(`คัดลอก ${r.created} วัน${r.skipped ? tr(" (ข้าม {0} วันที่มีแล้ว)", r.skipped) : ""}`) });
         l.reload();
-        showLeaves(r.leaves, "เพิ่ม");
+        showLeaves(r.leaves, tr("เพิ่ม"));
       },
     });
 

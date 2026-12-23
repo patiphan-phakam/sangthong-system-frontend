@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Table, TablePaginationConfig } from "antd";
 import React from "react";
 import { formatDateTimeTh } from "@/utils";
@@ -17,7 +18,7 @@ export const ProductTable: React.FC<Props> = ({
 }) => {
   const columns: any = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       width: "5%",
@@ -31,33 +32,33 @@ export const ProductTable: React.FC<Props> = ({
       },
     },
     {
-      title: "สินค้า",
+      title: tr("สินค้า"),
       dataIndex: "proId",
       key: "proId",
       width: "5%",
     },
     {
-      title: "ชื่อสินค้า",
+      title: tr("ชื่อสินค้า"),
       dataIndex: "nameThai",
       key: "nameThai",
       width: "25%",
     },
     {
-      title: "วันที่สร้าง",
+      title: tr("วันที่สร้าง"),
       dataIndex: "createdAt",
       key: "createdAt",
       width: "10%",
       render: (value: string | Date) => formatDateTimeTh(value),
     },
     {
-      title: "จัดการ",
+      title: tr("จัดการ"),
       dataIndex: "proId",
       key: "proId",
       align: "center",
       width: "10%",
       render: (proId: string) => (
         <Link href={`/page/products/product-unit/${proId}`}>
-          <Button type="primary">รายละเอียด</Button>
+          <Button type="primary">{tr("รายละเอียด")}</Button>
         </Link>
       ),
     },

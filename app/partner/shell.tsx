@@ -16,7 +16,7 @@ export type RepMe = { username: string; displayName: string; nickname?: string; 
 const MeCtx = createContext<{ me: RepMe | null; reload: () => void }>({ me: null, reload: () => undefined });
 export const useRepMe = () => useContext(MeCtx);
 
-export const SHOP_NAME = "คลังยาแสงทองเภสัช";
+export const SHOP_NAME = tr("คลังยาแสงทองเภสัช");
 
 const Logo = ({ h = 36 }: { h?: number }) => <img src="/sangthong.png" alt={SHOP_NAME} style={{ height: h, width: "auto", display: "block" }} />;
 
@@ -44,12 +44,12 @@ export function PartnerPlain({ children }: { children: ReactNode }) {
 }
 
 const NAV = [
-  { href: "/partner", icon: <HomeOutlined />, label: "หน้าแรก", tab: true },
-  { href: "/partner/work", icon: <ShoppingCartOutlined />, label: "งาน PO / ดีล", tab: true },
-  { href: "/partner/appointments", icon: <CalendarOutlined />, label: "นัดหมาย", tab: true },
-  { href: "/partner/products", icon: <ExperimentOutlined />, label: "เสนอสินค้าใหม่", tab: true },
-  { href: "/partner/documents", icon: <FileProtectOutlined />, label: "เอกสาร / สัญญา" },
-  { href: "/partner/profile", icon: <UserOutlined />, label: "ข้อมูลของฉัน" },
+  { href: "/partner", icon: <HomeOutlined />, label: tr("หน้าแรก"), tab: true },
+  { href: "/partner/work", icon: <ShoppingCartOutlined />, label: tr("งาน PO / ดีล"), tab: true },
+  { href: "/partner/appointments", icon: <CalendarOutlined />, label: tr("นัดหมาย"), tab: true },
+  { href: "/partner/products", icon: <ExperimentOutlined />, label: tr("เสนอสินค้าใหม่"), tab: true },
+  { href: "/partner/documents", icon: <FileProtectOutlined />, label: tr("เอกสาร / สัญญา") },
+  { href: "/partner/profile", icon: <UserOutlined />, label: tr("ข้อมูลของฉัน") },
 ];
 const active = (path: string, href: string) => (href === "/partner" ? path === href : path === href || path.startsWith(href + "/"));
 
@@ -118,7 +118,7 @@ export function PartnerShell({ children }: { children: ReactNode }) {
           <>
             <div className="rep-tabbar" style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 20, background: "#fff", borderTop: "1px solid #e6ecea", display: "flex", paddingBottom: "env(safe-area-inset-bottom)" }}>
               {NAV.filter((n) => n.tab).map((n) => (
-                <Link key={n.href} href={n.href} className={active(path, n.href) ? "on" : ""}>{n.icon}<span>{tr(n.label).replace(" / ดีล", "")}</span></Link>
+                <Link key={n.href} href={n.href} className={active(path, n.href) ? "on" : ""}>{n.icon}<span>{tr(n.label).replace(tr(" / ดีล"), "")}</span></Link>
               ))}
               <a href="#" onClick={(e) => { e.preventDefault(); setMore(true); }} className={NAV.some((n) => !n.tab && active(path, n.href)) ? "on" : ""}><AppstoreOutlined /><span>{tr("เพิ่มเติม")}</span></a>
             </div>

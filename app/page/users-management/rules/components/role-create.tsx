@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Form, FormInstance, Input, Modal, Space } from "antd";
 import React from "react";
 import {
@@ -29,17 +30,17 @@ export const RoleCreate: React.FC<Props> = ({
       <Form onFinish={onFinish} labelCol={{ span: 6 }}>
         <Form.Item<TdataRoleCreateDto>
           name="roleName"
-          label="ชื่อบทบาท"
-          rules={[{ required: true, message: "กรอกชื่อบทบาท" }]}
+          label={tr("ชื่อบทบาท")}
+          rules={[{ required: true, message: tr("กรอกชื่อบทบาท") }]}
         >
           <Input />
         </Form.Item>
-        <Form.Item<TdataRoleCreateDto> name="description" label="รายละเอียด">
+        <Form.Item<TdataRoleCreateDto> name="description" label={tr("รายละเอียด")}>
           <Input />
         </Form.Item>
         <div className=" flex justify-end">
           <Form.Item className="m-0">
-            <Button type="primary" htmlType="submit">บันทึก</Button>
+            <Button type="primary" htmlType="submit">{tr("บันทึก")}</Button>
           </Form.Item>
         </div>
       </Form>

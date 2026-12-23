@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Table, TablePaginationConfig, TableProps } from "antd";
 import React from "react";
 import {
@@ -29,7 +30,7 @@ export const ReportTable: React.FC<Props> = ({
 }) => {
   const columns: TableProps<TDatasourceReport>["columns"] = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       render: (data: string, records: TDatasourceReport, index: number) =>
@@ -41,49 +42,49 @@ export const ReportTable: React.FC<Props> = ({
           : null,
     },
     {
-      title: "วันที่",
+      title: tr("วันที่"),
       dataIndex: "billDate",
       key: "billDate",
       sorter: true,
       render: formatDateTime,
     },
     {
-      title: "เลขที่บิล",
+      title: tr("เลขที่บิล"),
       dataIndex: "billId",
       key: "billId",
       sorter: true,
     },
     {
-      title: "รหัสร้าน",
+      title: tr("รหัสร้าน"),
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
       sorter: true,
     },
     {
-      title: "ชื่อร้านค้า",
+      title: tr("ชื่อร้านค้า"),
       dataIndex: "storeName",
       key: "storeName",
     },
     {
-      title: "เบิก",
+      title: tr("เบิก"),
       dataIndex: ["billWithdrawUser", "nickName"],
       key: "billWithdrawUser",
       render: (value: string) => value || "",
     },
     {
-      title: "เช็ก",
+      title: tr("เช็ก"),
       dataIndex: ["billCheckUser", "nickName"],
       key: "billCheckUser",
       render: (value: string, record: TDatasourceReport, index) => value || "",
     },
     {
-      title: "แพ็ก",
+      title: tr("แพ็ก"),
       dataIndex: ["billPackUser", "nickName"],
       key: "billPackUser",
       render: (value: string, record: TDatasourceReport, index) => value || "",
     },
     {
-      title: "ดูรายละเอียด",
+      title: tr("ดูรายละเอียด"),
       dataIndex: "billId",
       key: "billId",
       render: (value: string) => (
@@ -92,21 +93,17 @@ export const ReportTable: React.FC<Props> = ({
             size="small"
             type="primary"
             onClick={() => onClickDetail(value)}
-          >
-            รายละเอียด
-          </Button>
+          >{tr("รายละเอียด")}</Button>
         </div>
       ),
     },
     {
-      title: "ดู API",
+      title: tr("ดู API"),
       dataIndex: "billId",
       key: "billId",
       render: (value: string) => (
         <div className=" flex space-x-2">
-          <Button size="small" type="primary" onClick={() => onClickApi(value)}>
-            ดู API
-          </Button>
+          <Button size="small" type="primary" onClick={() => onClickApi(value)}>{tr("ดู API")}</Button>
         </div>
       ),
     },

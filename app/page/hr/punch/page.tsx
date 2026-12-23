@@ -47,14 +47,14 @@ export default function HrPunch() {
   const inside = dist !== null && dist <= site.radiusM && pos!.accuracy <= (t?.maxAccuracyM ?? 100);
   // ป้ายสถานะตำแหน่ง (เงื่อนไขเดียวกับฝั่ง API: GPS แม่นพอก่อน แล้วค่อยดูระยะ)
   const geo = locating
-    ? { key: "locating", label: "กำลังหาตำแหน่ง…", color: "processing" }
+    ? { key: "locating", label: tr("กำลังหาตำแหน่ง…"), color: "processing" }
     : !pos || dist === null
-      ? posErr ? { key: "none", label: "ไม่ได้ตำแหน่ง", color: "error" } : null
+      ? posErr ? { key: "none", label: tr("ไม่ได้ตำแหน่ง"), color: "error" } : null
       : pos.accuracy > (t?.maxAccuracyM ?? 100)
-        ? { key: "weak", label: "GPS ยังไม่แม่น", color: "warning" }
+        ? { key: "weak", label: tr("GPS ยังไม่แม่น"), color: "warning" }
         : inside
-          ? { key: "inside", label: "อยู่ในจุดลงเวลา", color: "success" }
-          : { key: "outside", label: "นอกจุดลงเวลา", color: "error" };
+          ? { key: "inside", label: tr("อยู่ในจุดลงเวลา"), color: "success" }
+          : { key: "outside", label: tr("นอกจุดลงเวลา"), color: "error" };
 
   const punch = async (kind: string) => {
     const photo = cam.current?.capture();
@@ -105,7 +105,7 @@ export default function HrPunch() {
               <Alert type="info" showIcon message={tr("ส่งคำขอแล้ว — รอ HR อนุมัติ")} description={tr("อนุมัติแล้วกลับมาหน้านี้ (รีเฟรช)")} action={<Button size="small" onClick={today.reload}>{tr("รีเฟรช")}</Button>} />
             ) : (
               <Space direction="vertical">
-                {(dev === "revoked" || dev === "rejected") && <Alert type="warning" showIcon message={`${tr(dev === "revoked" ? "เครื่องนี้ถูกยกเลิก" : "คำขอไม่ผ่าน")}${t.device.reason ? `: ${t.device.reason}` : ""}`} />}
+                {(dev === "revoked" || dev === "rejected") && <Alert type="warning" showIcon message={`${tr(dev === "revoked" ? tr("เครื่องนี้ถูกยกเลิก") : tr("คำขอไม่ผ่าน"))}${t.device.reason ? `: ${t.device.reason}` : ""}`} />}
                 <Typography.Text>{tr("ลงเวลาได้จากมือถือที่ HR อนุมัติเท่านั้น (1 คน 1 เครื่อง) — ใช้เครื่องนี้ประจำแล้วกดขอผูก")}</Typography.Text>
                 <Button type="primary" onClick={requestDevice}>{tr("ขอผูกเครื่องนี้")}</Button>
               </Space>
@@ -193,7 +193,7 @@ function History() {
         <Card size="small" title={tr("คำขอแก้เวลาของฉัน")}>
           <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={{ pageSize: 5 }} dataSource={mine.data} columns={[
             { title: tr("วันที่"), render: (_, c: any) => `${dayjs(c.workDate).format("DD/MM")} ${tr(KIND_LABEL[c.kind])} ${hhmm(c.requestedAt)}` },
-            { title: tr("สถานะ"), dataIndex: "status", render: (s, c: any) => <Space><Tag color={{ pending: "gold", approved: "green", rejected: "red" }[s as string]}>{tr({ pending: "รอ", approved: "อนุมัติ", rejected: "ไม่อนุมัติ", cancelled: "ยกเลิก" }[s as string] || s)}</Tag>{c.decisionNote && <Typography.Text type="secondary">{c.decisionNote}</Typography.Text>}</Space> },
+            { title: tr("สถานะ"), dataIndex: "status", render: (s, c: any) => <Space><Tag color={{ pending: "gold", approved: "green", rejected: "red" }[s as string]}>{tr({ pending: tr("รอ"), approved: tr("อนุมัติ"), rejected: tr("ไม่อนุมัติ"), cancelled: tr("ยกเลิก") }[s as string] || s)}</Tag>{c.decisionNote && <Typography.Text type="secondary">{c.decisionNote}</Typography.Text>}</Space> },
             { render: (_, c: any) => c.status === "pending" && <Button size="small" onClick={() => cancel(c.id)}>{tr("ยกเลิก")}</Button> },
           ]} />
         </Card>

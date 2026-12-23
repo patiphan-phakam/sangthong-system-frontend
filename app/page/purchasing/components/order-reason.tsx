@@ -6,7 +6,7 @@ import Link from "next/link";
 import { day, qty } from "@/app/lib/pif/labels";
 
 // เก็บค่าเป็นภาษาไทยเสมอ (เป็นข้อมูล) แสดงตามภาษาหน้าจอ
-const REASONS = ["คาดว่าของจะขาดในอนาคต", "ราคาจะขึ้น", "สั่งให้ถึงดีล/โปร", "เตรียมช่วงขายดี", "ลูกค้าสั่งล่วงหน้า", "สินค้าใหม่"];
+const REASONS = [tr("คาดว่าของจะขาดในอนาคต"), tr("ราคาจะขึ้น"), tr("สั่งให้ถึงดีล/โปร"), tr("เตรียมช่วงขายดี"), tr("ลูกค้าสั่งล่วงหน้า"), tr("สินค้าใหม่")];
 const REASON_LABELS = [tr("คาดว่าของจะขาดในอนาคต"), tr("ราคาจะขึ้น"), tr("สั่งให้ถึงดีล/โปร"), tr("เตรียมช่วงขายดี"), tr("ลูกค้าสั่งล่วงหน้า"), tr("สินค้าใหม่")];
 
 export function ReasonInput({ value, onChange, over, suggested }: { value?: string; onChange?: (v: string) => void; over: boolean; suggested: number }) {

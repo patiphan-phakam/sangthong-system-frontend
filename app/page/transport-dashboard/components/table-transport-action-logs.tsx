@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Table, Typography } from "antd";
 import { ColumnsType, TablePaginationConfig } from "antd/es/table";
 import React from "react";
@@ -20,24 +21,24 @@ const TableTransportActionLogsPage: React.FC<props> = ({
 }): React.ReactElement => {
   const actionColumns: ColumnsType<TTransportActionDashboard> = [
     {
-      title: "สายขนส่ง",
+      title: tr("สายขนส่ง"),
       dataIndex: "transportName",
       key: "transportName",
       render: (text) => <Typography.Text code>{text}</Typography.Text>,
     },
     {
-      title: "รายละเอียด",
+      title: tr("รายละเอียด"),
       dataIndex: "remark",
       key: "remark",
       width: "40%",
     },
     {
-      title: "สร้างโดย",
+      title: tr("สร้างโดย"),
       dataIndex: "createdBy",
       key: "createdBy",
     },
     {
-      title: "เวลาที่ทำ",
+      title: tr("เวลาที่ทำ"),
       dataIndex: "createdAt",
       key: "createdAt",
       render: (date) => dayjs(date).format("DD/MM/YYYY HH:mm"),

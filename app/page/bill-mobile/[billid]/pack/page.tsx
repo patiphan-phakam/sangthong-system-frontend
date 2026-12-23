@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Card,
@@ -144,7 +145,7 @@ export default function PageDetail() {
         action: "CREATE",
         cusId: resBill.cusId,
         storeName: resBill.storeName,
-        detail: "แพ็คของ",
+        detail: tr("แพ็คของ"),
       });
     }
     // กรณีถูกสร้างแล้วแต่ยังเป็น NEW
@@ -230,9 +231,9 @@ export default function PageDetail() {
 
   // const stopBillPack = async () => {
   //   modal.confirm({
-  //     title: "ยินยัน",
+  //     title: "ยืนยัน",
   //     icon: <ExclamationCircleOutlined />,
-  //     content: "ยินยันการหยุด",
+  //     content: "ยืนยันการหยุด",
   //     okText: "ยืนยัน",
   //     cancelText: "ยกเลิก",
   //     onOk: async () => {
@@ -261,9 +262,9 @@ export default function PageDetail() {
 
   // const resetBillPack = async () => {
   //   modal.confirm({
-  //     title: "ยินยัน",
+  //     title: "ยืนยัน",
   //     icon: <ExclamationCircleOutlined />,
-  //     content: "ยินยันการรีเซ็ต",
+  //     content: "ยืนยันการรีเซ็ต",
   //     okText: "ยืนยัน",
   //     cancelText: "ยกเลิก",
   //     onOk: async () => {
@@ -292,9 +293,9 @@ export default function PageDetail() {
 
   // const submitBillPack = async () => {
   //   modal.confirm({
-  //     title: "ยินยัน",
+  //     title: "ยืนยัน",
   //     icon: <ExclamationCircleOutlined />,
-  //     content: "ยินยันการเบิกแพ็กของ",
+  //     content: "ยืนยันการเบิกแพ็กของ",
   //     okText: "ยืนยัน",
   //     cancelText: "ยกเลิก",
   //     onOk: async () => {
@@ -339,15 +340,15 @@ export default function PageDetail() {
 
   function handdleDeleteImage(bpiId: string): void {
     Modal.confirm({
-      title: "แน่ใจแล้วใช่ไหม ?",
+      title: tr("แน่ใจแล้วใช่ไหม ?"),
       icon: <ExclamationCircleFilled />,
-      content: "ยืนยันการลบ",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
+      content: tr("ยืนยันการลบ"),
+      okText: tr("ยืนยัน"),
+      cancelText: tr("ยกเลิก"),
       async onOk() {
         const resDel = await billPackServices.deleteBillPackImageByBpiId(bpiId);
         if (resDel) {
-          message.success("สำเร็จ");
+          message.success(tr("สำเร็จ"));
           setManagementData({
             ...managementData,
             loading: true,
@@ -370,54 +371,7 @@ export default function PageDetail() {
       const printWindow = window.open("", "_blank");
       if (printWindow) {
         printWindow.document.open();
-        printWindow.document.write(`
-          <html>
-            <head>
-              <title>Print</title>
-              <style>
-                @media print {
-                  @page {
-                    size: A4;
-                    margin: 0;
-                  }
-                  body, html {
-                    width: 100%;
-                    margin: 0;
-                    padding: 0;
-                    font-family: Arial, sans-serif;
-                  }
-                  .print-section {
-                    width: 50mm; /* กำหนดความกว้างเท่ากับ 1/6 ของหน้ากระดาษ A4 */
-                    padding: 10px;
-                    border: 1px solid #000;
-                    box-sizing: border-box;
-                    display: flex;
-                    flex-direction: column;
-                    gap: 8px;
-                    font-size: 12px;
-                    margin: 2mm auto 0; /* จัดกึ่งกลางแนวนอน + เว้นระยะจากขอบบน */
-                    page-break-after: always; /* ขึ้นหน้าใหม่ต่อ 1 ลัง */
-                  }
-                  .print-section:last-child {
-                    page-break-after: auto;
-                  }
-                  .header {
-                    font-size: 16px;
-                    font-weight: bold;
-                    text-align: center;
-                  }
-                  .info-label {
-                    font-size: 12px;
-                    text-transform: uppercase;
-                  }
-                }
-              </style>
-            </head>
-            <body>
-                ${printContent}
-            </body>
-          </html>
-        `);
+        printWindow.document.write(`\n          <html>\n            <head>\n              <title>Print</title>\n              <style>\n                @media print {\n                  @page {\n                    size: A4;\n                    margin: 0;\n                  }\n                  body, html {\n                    width: 100%;\n                    margin: 0;\n                    padding: 0;\n                    font-family: Arial, sans-serif;\n                  }\n                  .print-section {\n                    width: 50mm; /* กำหนดความกว้างเท่ากับ 1/6 ของหน้ากระดาษ A4 */\n                    padding: 10px;\n                    border: 1px solid #000;\n                    box-sizing: border-box;\n                    display: flex;\n                    flex-direction: column;\n                    gap: 8px;\n                    font-size: 12px;\n                    margin: 2mm auto 0; /* จัดกึ่งกลางแนวนอน + เว้นระยะจากขอบบน */\n                    page-break-after: always; /* ขึ้นหน้าใหม่ต่อ 1 ลัง */\n                  }\n                  .print-section:last-child {\n                    page-break-after: auto;\n                  }\n                  .header {\n                    font-size: 16px;\n                    font-weight: bold;\n                    text-align: center;\n                  }\n                  .info-label {\n                    font-size: 12px;\n                    text-transform: uppercase;\n                  }\n                }\n              </style>\n            </head>\n            <body>\n                ${printContent}\n            </body>\n          </html>\n        `);
         printWindow.document.close();
         printWindow.print();
       }
@@ -430,7 +384,7 @@ export default function PageDetail() {
       numberCrates: value.toString(),
     });
     if (resSave) {
-      message.success("บันทึกจำนวนลังสำเร็จ");
+      message.success(tr("บันทึกจำนวนลังสำเร็จ"));
       setManagementData((prev) => ({
         ...prev,
         dataBill: prev.dataBill
@@ -438,7 +392,7 @@ export default function PageDetail() {
           : prev.dataBill,
       }));
     } else {
-      message.error("บันทึกจำนวนลังไม่สำเร็จ");
+      message.error(tr("บันทึกจำนวนลังไม่สำเร็จ"));
     }
   };
 
@@ -447,7 +401,7 @@ export default function PageDetail() {
       const newEvent = { numberCrates: event.numberCrates.toString() };
       const resCrete = await billServices.updateBill(params.billid, newEvent);
       if (resCrete) {
-        message.success("สำเร็จ");
+        message.success(tr("สำเร็จ"));
       }
       setManagementData({
         ...managementData,
@@ -466,7 +420,7 @@ export default function PageDetail() {
       );
       if (storeName) {
         await playAudio(storeName, useAxiosAuth);
-        await playAudio("แพ็กของสำเร็จ", useAxiosAuth);
+        await playAudio(tr("แพ็กของสำเร็จ"), useAxiosAuth);
       }
     } catch (error) {
       console.error("Error handling audio playback:", error);
@@ -488,7 +442,7 @@ export default function PageDetail() {
           action: "UPDATE",
           cusId: managementData.dataBill?.cusId,
           storeName: managementData.dataBill?.storeName,
-          detail: "บันทึกแพ็คของ",
+          detail: tr("บันทึกแพ็คของ"),
         });
         await billServices.updateBill(params.billid, {
           billPackingStatus: "COMPLETE",
@@ -498,13 +452,13 @@ export default function PageDetail() {
           completeAt: new Date(),
         });
         await handleAudioPlayback();
-        message.success("ดำเนินการแพ็กของสำเร็จ");
+        message.success(tr("ดำเนินการแพ็กของสำเร็จ"));
         setManagementData({
           ...managementData,
           loading: true,
         });
       } else {
-        message.success("ผิดพลาด");
+        message.success(tr("ผิดพลาด"));
       }
     }
     router.push("/page/bill-mobile");
@@ -528,21 +482,19 @@ export default function PageDetail() {
           )}
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3">
-          <div>รายการทั้งหมด {managementData.dataBill?.billDetail?.length}</div>
-          <div>
-            ราคารวม{" "}
-            {formatNumberWithCommas(managementData.dataBill?.totalPrice)} บาท
-          </div>{" "}
+          <div>{tr("รายการทั้งหมด")}{" "}{managementData.dataBill?.billDetail?.length}</div>
+          <div>{tr("ราคารวม")}{" "}
+            {formatNumberWithCommas(managementData.dataBill?.totalPrice)}{" "}{tr("บาท")}</div>{" "}
           <Form onFinish={submitBillPack} form={packForm}>
             <div>
               <Form.Item
                 name={"numberCrates"}
-                rules={[{ required: true, message: `เลือกค่า` }]}
+                rules={[{ required: true, message: tr("เลือกค่า") }]}
               >
                 <Select
                   allowClear
                   size="small"
-                  placeholder={`เลือก`}
+                  placeholder={tr("เลือก")}
                   options={Array.from({ length: 150 }, (_, i) => i + 1).map(
                     (number) => ({ value: number })
                   )}
@@ -551,9 +503,7 @@ export default function PageDetail() {
               </Form.Item>
             </div>
             <div>
-              <Button type="primary" size="small" htmlType="submit">
-                บันทึก
-              </Button>
+              <Button type="primary" size="small" htmlType="submit">{tr("บันทึก")}</Button>
             </div>
           </Form>
         </div>
@@ -564,17 +514,15 @@ export default function PageDetail() {
               icon={<PrinterOutlined />}
               onClick={handlePrint}
               danger
-            >
-              พิมพ์
-            </Button>
+            >{tr("พิมพ์")}</Button>
           </Col>
         </Row>
       </Card>
-      <Card title="รูปภาพการเช็คของ">
+      <Card title={tr("รูปภาพการเช็คของ")}>
         <BillDetailImagCheck images={billCheckImages} />
       </Card>
 
-      <Card title="รูปภาพการแพ็กของ">
+      <Card title={tr("รูปภาพการแพ็กของ")}>
         <BillDetailImageForm
           handleSaveImage={handleSaveImage}
           images={managementData.dataBillPackImage}
@@ -614,24 +562,20 @@ export default function PageDetail() {
         <div ref={printRef} className="print-section">
           <div className="print-section">
             <div>
-              <span className="header">
-                รหัสลูกค้า: {customer.cusIdMembersoft}
+              <span className="header">{tr("รหัสลูกค้า:")}{" "}{customer.cusIdMembersoft}
               </span>
             </div>
             <div>
-              <span className="header">ชื่อร้าน: {customer.storeName}</span>
+              <span className="header">{tr("ชื่อร้าน:")}{" "}{customer.storeName}</span>
             </div>
             <div>
-              <span className="header">
-                จำนวนลัง:{" "}
+              <span className="header">{tr("จำนวนลัง:")}{" "}
                 {managementData && managementData.dataBill?.numberCrates
                   ? managementData.dataBill?.numberCrates.toString()
-                  : "0"}{" "}
-                ลัง
-              </span>
+                  : "0"}{" "}{tr("ลัง")}</span>
             </div>
             <div>
-              <span className="info-label">ที่อยู่: {customer.address}</span>
+              <span className="info-label">{tr("ที่อยู่:")}{" "}{customer.address}</span>
             </div>
           </div>
         </div>

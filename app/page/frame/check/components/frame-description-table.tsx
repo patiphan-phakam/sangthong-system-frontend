@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Table, TablePaginationConfig } from "antd";
 import React, { useState } from "react";
 import { TdataTransport, TmanagementDataDescription } from "../../common";
@@ -18,7 +19,7 @@ export const FrameDescriptionTable: React.FC<Props> = ({
 }) => {
   const columns: any = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "name",
       key: "name",
       align: "center",
@@ -46,40 +47,40 @@ export const FrameDescriptionTable: React.FC<Props> = ({
     //   key: "carRegistration",
     // },
     {
-      title: "ชื่อสายขนส่ง",
+      title: tr("ชื่อสายขนส่ง"),
       dataIndex: "detailNames",
       key: "detailNames",
     },
     {
-      title: "วันที่สร้าง",
+      title: tr("วันที่สร้าง"),
       dataIndex: "createAt",
       key: "createAt",
       align: "center",
       render: (date: string) => formatDate(date),
     },
     {
-      title: "เวลา",
+      title: tr("เวลา"),
       dataIndex: "createAt",
       key: "createAt",
       align: "center",
       render: (date: string) => formatTime(date),
     },
     {
-      title: "วันที่แก้ไข",
+      title: tr("วันที่แก้ไข"),
       dataIndex: "createAt",
       key: "updatedAt",
       align: "center",
       render: (date: string) => formatDate(date),
     },
     {
-      title: "เส้นทาง",
+      title: tr("เส้นทาง"),
       dataIndex: "trId",
       key: "trId",
       align: "center",
       fixed: "right",
       render: (trId: string, record: TdataTransport, index: number) => (
         <Link href={`/page/frame/check/${trId}`}>
-          <Button type="link">แสดง</Button>
+          <Button type="link">{tr("แสดง")}</Button>
         </Link>
       ),
     },

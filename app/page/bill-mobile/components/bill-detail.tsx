@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Col,
   ConfigProvider,
@@ -51,7 +52,7 @@ export const BillDetail: React.FC<Props> = ({
   };
   const columns: TableProps<TdataBillDetail>["columns"] = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       render: (value: number, row: TdataBillDetail, index: number) => {
@@ -66,7 +67,7 @@ export const BillDetail: React.FC<Props> = ({
       },
     },
     {
-      title: "สถานะ",
+      title: tr("สถานะ"),
       dataIndex: "status",
       key: "status",
       render: (value) =>
@@ -77,40 +78,40 @@ export const BillDetail: React.FC<Props> = ({
         ),
     },
     {
-      title: "รหัสสินค้า",
+      title: tr("รหัสสินค้า"),
       dataIndex: "proId",
       key: "proId",
     },
     {
-      title: "ชื่อสินค้า",
+      title: tr("ชื่อสินค้า"),
       dataIndex: "proName",
       key: "proName",
     },
     {
-      title: "จำนวน",
+      title: tr("จำนวน"),
       dataIndex: "proNum",
       key: "proNum",
       align: "right",
     },
     {
-      title: "หน่วย",
+      title: tr("หน่วย"),
       dataIndex: "proUnit",
       key: "proUnit",
     },
     {
-      title: "ราคาต่อหน่วย",
+      title: tr("ราคาต่อหน่วย"),
       dataIndex: "proPrice",
       key: "proPrice",
       align: "right",
     },
     {
-      title: "ราคารวมต่อสินค้า",
+      title: tr("ราคารวมต่อสินค้า"),
       dataIndex: "proPriceTotal",
       key: "proPriceTotal",
       align: "right",
     },
     {
-      title: "ส่วนลด",
+      title: tr("ส่วนลด"),
       dataIndex: "discount",
       key: "discount",
       align: "right",
@@ -131,7 +132,7 @@ export const BillDetail: React.FC<Props> = ({
       style={{ top: 30 }}
       width={900}
       title={
-        <div className="font-bold text-xl underline">{`รายละเอียดบิล`}</div>
+        <div className="font-bold text-xl underline">{tr("รายละเอียดบิล")}</div>
       }
     >
       <ConfigProvider theme={{ components: { Form: { itemMarginBottom: 2 } } }}>
@@ -140,7 +141,7 @@ export const BillDetail: React.FC<Props> = ({
             <Col xs={24} sm={12} md={12} lg={12}>
               <Form.Item
                 label={
-                  <div className="font-bold text-base">{`รหัสลูกค้า`}</div>
+                  <div className="font-bold text-base">{tr("รหัสลูกค้า")}</div>
                 }
               >
                 <Typography className="text-base">{`${
@@ -150,7 +151,7 @@ export const BillDetail: React.FC<Props> = ({
             </Col>
             <Col xs={24} sm={12} md={12} lg={12}>
               <Form.Item
-                label={<div className="font-bold text-base">{`เลขที่บิล`}</div>}
+                label={<div className="font-bold text-base">{tr("เลขที่บิล")}</div>}
               >
                 <Typography className="text-base">{`${
                   form?.billId ?? form?.billId
@@ -160,7 +161,7 @@ export const BillDetail: React.FC<Props> = ({
             <Col xs={24} sm={12} md={12} lg={12}>
               <Form.Item
                 label={
-                  <div className="font-bold text-base">{`ชื่อลูกค้า`}</div>
+                  <div className="font-bold text-base">{tr("ชื่อลูกค้า")}</div>
                 }
               >
                 <Typography className="text-base">{`${
@@ -170,7 +171,7 @@ export const BillDetail: React.FC<Props> = ({
             </Col>
             <Col xs={24} sm={12} md={12} lg={12}>
               <Form.Item
-                label={<div className="font-bold text-base">{`วันที่`}</div>}
+                label={<div className="font-bold text-base">{tr("วันที่")}</div>}
               >
                 <Typography className="text-base">{`${formatDateTimeTh(
                   form?.createdAt ?? form?.createdAt
@@ -179,7 +180,7 @@ export const BillDetail: React.FC<Props> = ({
             </Col>
             <Col xs={24} sm={12} md={12} lg={12}>
               <Form.Item
-                label={<div className="font-bold text-base">{`ชื่อร้าน`}</div>}
+                label={<div className="font-bold text-base">{tr("ชื่อร้าน")}</div>}
               >
                 <Typography className="text-base">{`${
                   form?.storeName ?? form?.storeName
@@ -188,7 +189,7 @@ export const BillDetail: React.FC<Props> = ({
             </Col>
             <Col xs={24} sm={12} md={12} lg={12}>
               <Form.Item
-                label={<div className="font-bold text-base">{`หมายเหตุ`}</div>}
+                label={<div className="font-bold text-base">{tr("หมายเหตุ")}</div>}
               >
                 <Typography className="text-base">{`${
                   form?.remark ? form?.remark : "-"
@@ -199,7 +200,7 @@ export const BillDetail: React.FC<Props> = ({
         </Form>
       </ConfigProvider>
       <Divider orientation="left" plain>
-        {`ตารางสินค้า`}
+        {tr("ตารางสินค้า")}
       </Divider>
       <div className="mt-5">
         <Table

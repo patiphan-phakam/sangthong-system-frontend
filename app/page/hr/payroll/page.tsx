@@ -11,10 +11,10 @@ import { baht, dmy } from "@/app/lib/pif/bonus-ui";
 import { PayItems, ROUND_STATUS } from "@/app/lib/pif/pay-ui";
 
 const MANUAL = [
-  { value: "wht", label: "ภาษีหัก ณ ที่จ่าย (หัก)" },
-  { value: "holiday_work", label: "มาทำงานวันหยุด (รับ)" },
-  { value: "other:earning", label: "อื่น ๆ (รับ)" },
-  { value: "other:deduction", label: "อื่น ๆ (หัก)" },
+  { value: "wht", label: tr("ภาษีหัก ณ ที่จ่าย (หัก)") },
+  { value: "holiday_work", label: tr("มาทำงานวันหยุด (รับ)") },
+  { value: "other:earning", label: tr("อื่น ๆ (รับ)") },
+  { value: "other:deduction", label: tr("อื่น ๆ (หัก)") },
 ];
 
 export default function HrPayroll() {

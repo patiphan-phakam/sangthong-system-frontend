@@ -5,10 +5,10 @@ import { Button, Space, Typography } from "antd";
 import { CameraOutlined, ReloadOutlined } from "@ant-design/icons";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 
-export const KIND_LABEL: Record<string, string> = { in: "เข้างาน", break_start: "เริ่มพัก", break_end: "จบพัก", out: "ออกงาน" };
-export const SOURCE_LABEL: Record<string, string> = { self: "ลงเอง", proxy: "ลงแทน", correction: "แก้เวลา" };
+export const KIND_LABEL: Record<string, string> = { in: tr("เข้างาน"), break_start: tr("เริ่มพัก"), break_end: tr("จบพัก"), out: tr("ออกงาน") };
+export const SOURCE_LABEL: Record<string, string> = { self: tr("ลงเอง"), proxy: tr("ลงแทน"), correction: tr("แก้เวลา") };
 export const STATUS_COLOR: Record<string, string> = { present: "green", late: "orange", absent: "red", not_yet: "default", working: "blue", incomplete: "volcano", off: "default", holiday: "cyan", leave: "purple", leave_pending: "magenta" };
-export const STATUS_LABEL: Record<string, string> = { off: "วันหยุด", holiday: "วันหยุดบริษัท", not_yet: "ยังไม่มา", present: "มา", late: "สาย", absent: "ขาด", working: "กำลังทำงาน", incomplete: "ไม่ได้ลงออก", leave: "ลา", leave_pending: "ลา (รออนุมัติ)" };
+export const STATUS_LABEL: Record<string, string> = { off: tr("วันหยุด"), holiday: tr("วันหยุดบริษัท"), not_yet: tr("ยังไม่มา"), present: tr("มา"), late: tr("สาย"), absent: tr("ขาด"), working: tr("กำลังทำงาน"), incomplete: tr("ไม่ได้ลงออก"), leave: tr("ลา"), leave_pending: tr("ลา (รออนุมัติ)") };
 export const hhmm = (d?: string | null) => (d ? new Date(d).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" }) : "-");
 
 // รหัสเครื่อง: สุ่มครั้งแรกแล้วเก็บในเบราว์เซอร์นี้ (ล้างข้อมูลเว็บ = ต้องขอผูกเครื่องใหม่)

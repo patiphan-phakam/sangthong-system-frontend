@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { IPriceStats } from "@/utils/chart-helper";
 import {
   DollarOutlined,
@@ -32,7 +33,7 @@ const StatisticsCards: React.FC<Props> = ({
       <Col xs={24} sm={12} md={6}>
         <Card>
           <Statistic
-            title="ยอดขายทั้งหมด"
+            title={tr("ยอดขายทั้งหมด")}
             value={priceStats.totalPrice}
             prefix={<DollarOutlined />}
             precision={2}
@@ -43,7 +44,7 @@ const StatisticsCards: React.FC<Props> = ({
       <Col xs={24} sm={12} md={6}>
         <Card>
           <Statistic
-            title="ยอดขายเฉลี่ย/วัน"
+            title={tr("ยอดขายเฉลี่ย/วัน")}
             value={priceStats.avgPricePerDay}
             prefix={<DollarOutlined />}
             precision={2}
@@ -54,7 +55,7 @@ const StatisticsCards: React.FC<Props> = ({
       <Col xs={24} sm={12} md={6}>
         <Card>
           <Statistic
-            title="บิลทั้งหมด"
+            title={tr("บิลทั้งหมด")}
             value={billStats.totalBills}
             prefix={<FileTextOutlined />}
             valueStyle={{ color: "#722ed1" }}
@@ -64,7 +65,7 @@ const StatisticsCards: React.FC<Props> = ({
       <Col xs={24} sm={12} md={6}>
         <Card>
           <Statistic
-            title="รายการสินค้าทั้งหมด"
+            title={tr("รายการสินค้าทั้งหมด")}
             value={billStats.totalItems}
             prefix={<ShoppingOutlined />}
             valueStyle={{ color: "#52c41a" }}

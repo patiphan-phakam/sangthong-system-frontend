@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Card,
@@ -22,33 +23,33 @@ const OrderListTable: React.FC<prop> = ({
 }) => {
   const columns: TableColumnsType<TOrder> = [
     {
-      title: "รหัสคำสั่งซื้อ",
+      title: tr("รหัสคำสั่งซื้อ"),
       dataIndex: "orderId",
       key: "orderId",
     },
     {
-      title: "วันที่สั่งซื้อ",
+      title: tr("วันที่สั่งซื้อ"),
       dataIndex: "createdAt",
       key: "createdAt",
       render: (value: string) => formatDateTimeTh(value),
     },
     {
-      title: "รหัสลูกค้า",
+      title: tr("รหัสลูกค้า"),
       dataIndex: "cusNo",
       key: "cusNo",
     },
     {
-      title: "ชื่อร้าน",
+      title: tr("ชื่อร้าน"),
       dataIndex: "storeName",
       key: "storeName",
     },
     {
-      title: "ชื่อลูกค้า",
+      title: tr("ชื่อลูกค้า"),
       dataIndex: "cusName",
       key: "cusName",
     },
     {
-      title: "ราคารวม",
+      title: tr("ราคารวม"),
       dataIndex: "totalPrice",
       key: "totalPrice",
       render(value: number) {
@@ -57,7 +58,7 @@ const OrderListTable: React.FC<prop> = ({
     },
 
     {
-      title: "รายละเอียด",
+      title: tr("รายละเอียด"),
       dataIndex: "orderId",
       key: "orderId",
       render: (orderId: string) => (
@@ -65,9 +66,7 @@ const OrderListTable: React.FC<prop> = ({
           href={`/page/order-list/${orderId}`}
           size="small"
           type="primary"
-        >
-          รายละเอียด
-        </Button>
+        >{tr("รายละเอียด")}</Button>
       ),
     },
   ];

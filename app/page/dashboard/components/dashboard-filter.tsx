@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { optionsDateFilter, TypeDateFilter } from "@/app/common";
 import { getRangeDate } from "@/utils";
 import { TTimePeriod } from "@/utils/chart-helper";
@@ -81,11 +82,11 @@ const DashboardFilter: React.FC<Props> = ({
               <Form.Item
                 name={"rangeDate"}
                 className="m-0"
-                label="ช่วงเวลา"
-                rules={[{ required: true, message: "เลือกค่า" }]}>
+                label={tr("ช่วงเวลา")}
+                rules={[{ required: true, message: tr("เลือกค่า") }]}>
                 <Select
                   onChange={onChangTypeDateFilter}
-                  placeholder="เลือกวันที่"
+                  placeholder={tr("เลือกวันที่")}
                   options={optionsDateFilter}
                   className="w-full"
                 />
@@ -94,10 +95,10 @@ const DashboardFilter: React.FC<Props> = ({
 
             <Col xs={24} sm={24} md={12} lg={6} xl={6}>
               <Form.Item
-                label="วันที่เริ่ม"
+                label={tr("วันที่เริ่ม")}
                 name={"startDate"}
                 className="m-0"
-                rules={[{ required: true, message: "เลือกค่า" }]}>
+                rules={[{ required: true, message: tr("เลือกค่า") }]}>
                 <DatePicker
                   className="w-full"
                   allowClear={false}
@@ -109,10 +110,10 @@ const DashboardFilter: React.FC<Props> = ({
 
             <Col xs={24} sm={24} md={12} lg={6} xl={6}>
               <Form.Item
-                label="วันที่สิ้นสุด"
+                label={tr("วันที่สิ้นสุด")}
                 name={"endDate"}
                 className="m-0"
-                rules={[{ required: true, message: "เลือกค่า" }]}>
+                rules={[{ required: true, message: tr("เลือกค่า") }]}>
                 <DatePicker
                   className="w-full"
                   allowClear={false}
@@ -130,9 +131,7 @@ const DashboardFilter: React.FC<Props> = ({
               xl={6}
               className="flex items-end">
               <Form.Item className="w-full">
-                <Button type="primary" htmlType="submit" className="w-full">
-                  ค้นหา
-                </Button>
+                <Button type="primary" htmlType="submit" className="w-full">{tr("ค้นหา")}</Button>
               </Form.Item>
             </Col>
           </Row>

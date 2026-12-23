@@ -11,7 +11,7 @@ import { LeaveBalance, LeaveForm, LeaveTable } from "@/app/lib/pif/leave-ui";
 import { HolidayList } from "@/app/lib/pif/holiday-ui";
 import { MyBonus } from "@/app/lib/pif/bonus-ui";
 
-const WARN: Record<string, string> = { verbal: "ตักเตือนด้วยวาจา", written: "หนังสือเตือน", final: "เตือนครั้งสุดท้าย" };
+const WARN: Record<string, string> = { verbal: tr("ตักเตือนด้วยวาจา"), written: tr("หนังสือเตือน"), final: tr("เตือนครั้งสุดท้าย") };
 
 export default function MyLeave() {
   const api = usePif();

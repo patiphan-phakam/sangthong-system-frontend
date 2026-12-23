@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Card,
@@ -102,32 +103,32 @@ export default function Page() {
           updatedAt: new Date(),
         })
         .then(({ data, err }) => {
-          message.success("บันทึกแล้ว");
+          message.success(tr("บันทึกแล้ว"));
         })
         .catch((err) => {
           console.log(err);
-          message.error(err?.response?.data?.message || "บันทึกไม่สำเร็จ — ลองใหม่อีกครั้ง");
+          message.error(err?.response?.data?.message || tr("บันทึกไม่สำเร็จ — ลองใหม่อีกครั้ง"));
         });
     } else if (managementData.titleModal === "delete") {
       console.log(event);
       await transportServices
         .deleteTransport(event.tptlId)
         .then(({ data, err }) => {
-          message.success("ลบแล้ว");
+          message.success(tr("ลบแล้ว"));
         })
         .catch((err) => {
           console.log(err);
-          message.error(err?.response?.data?.message || "ลบไม่สำเร็จ — ลองใหม่อีกครั้ง");
+          message.error(err?.response?.data?.message || tr("ลบไม่สำเร็จ — ลองใหม่อีกครั้ง"));
         });
     } else {
       await transportServices
         .createTransport(event)
         .then((response) => {
-          message.success("เพิ่มแล้ว");
+          message.success(tr("เพิ่มแล้ว"));
         })
         .catch((err) => {
           console.log(err);
-          message.error(err?.response?.data?.message || "เพิ่มไม่สำเร็จ — ลองใหม่อีกครั้ง");
+          message.error(err?.response?.data?.message || tr("เพิ่มไม่สำเร็จ — ลองใหม่อีกครั้ง"));
         });
     }
     form.resetFields();
@@ -164,12 +165,12 @@ export default function Page() {
     await transportServices
       .setTranspotLine(transpotId, form)
       .then(({ data, err }) => {
-        message.success("บันทึกแล้ว");
+        message.success(tr("บันทึกแล้ว"));
         onManageLine(transpotId);
       })
       .catch((err) => {
         console.log(err);
-        message.error(err?.response?.data?.message || "บันทึกไม่สำเร็จ — ลองใหม่อีกครั้ง");
+        message.error(err?.response?.data?.message || tr("บันทึกไม่สำเร็จ — ลองใหม่อีกครั้ง"));
       });
   }
 
@@ -191,17 +192,15 @@ export default function Page() {
       <Card
         title={
           <div className="flex justify-between pb-2">
-            <div className=" font-bold text-2xl">สายการขนส่ง</div>
-            <Button type="primary" onClick={() => onClickModal("create", null)}>
-              เพิ่ม
-            </Button>
+            <div className=" font-bold text-2xl">{tr("สายการขนส่ง")}</div>
+            <Button type="primary" onClick={() => onClickModal("create", null)}>{tr("เพิ่ม")}</Button>
           </div>
         }
         styles={{ body: { padding: 15 } }}
       >
         <TransportFilter formFilter={formFilter} onFilter={onFilter} />
       </Card>
-      <Card styles={{ body: { padding: 5 } }} title={`ข้อมูล`}>
+      <Card styles={{ body: { padding: 5 } }} title={tr("ข้อมูล")}>
         <TransportTable
           onClickModal={onClickModal}
           managementData={managementData}

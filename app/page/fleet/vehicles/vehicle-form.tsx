@@ -41,7 +41,7 @@ export function VehicleForm({ open, vehicle, onClose, onSaved }: { open: boolean
           <Col span={4}><Form.Item name="color" label={tr("สี")}><Input maxLength={50} /></Form.Item></Col>
           <Col span={8}><Form.Item name="chassisNo" label={tr("เลขตัวถัง")}><Input maxLength={60} /></Form.Item></Col>
           <Col span={8}><Form.Item name="engineNo" label={tr("เลขเครื่อง")}><Input maxLength={60} /></Form.Item></Col>
-          <Col span={8}><Form.Item name="fuelType" label={tr("ชนิดน้ำมัน")}><Select allowClear options={["ดีเซล", "แก๊สโซฮอล์ 91", "แก๊สโซฮอล์ 95", "E20", "เบนซิน", "NGV/LPG", "ไฟฟ้า"].map((x) => ({ value: x, label: tr(x) }))} /></Form.Item></Col>
+          <Col span={8}><Form.Item name="fuelType" label={tr("ชนิดน้ำมัน")}><Select allowClear options={[tr("ดีเซล"), tr("แก๊สโซฮอล์ 91"), tr("แก๊สโซฮอล์ 95"), "E20", tr("เบนซิน"), "NGV/LPG", tr("ไฟฟ้า")].map((x) => ({ value: x, label: tr(x) }))} /></Form.Item></Col>
           <Col span={6}><Form.Item name="payloadKg" label={tr("น้ำหนักบรรทุก (กก.)")}><InputNumber min={0} style={{ width: "100%" }} /></Form.Item></Col>
           <Col span={6}><Form.Item name="crateCapacity" label={tr("ขนได้ (ลัง)")}><InputNumber min={0} style={{ width: "100%" }} /></Form.Item></Col>
           <Col span={6}><Form.Item name="acquiredAt" label={tr("วันที่ได้รถ")}><DatePicker style={{ width: "100%" }} /></Form.Item></Col>

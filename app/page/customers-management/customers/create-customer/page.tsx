@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import React, { useEffect, useState } from "react";
 import {
   Button,
@@ -29,11 +30,11 @@ export default function CreateCustomerPage() {
     await customerServices
       .createCustomer(createForm)
       .then((data) => {
-        message.success("สร้าง Customer สำเร็จ");
+        message.success(tr("สร้าง Customer สำเร็จ"));
         router.push("/page/customers-management/customers");
       })
       .catch((err) => {
-        message.error("ผิดพลาด กรุณาลองใหม่");
+        message.error(tr("ผิดพลาด กรุณาลองใหม่"));
       });
   }
 
@@ -41,7 +42,7 @@ export default function CreateCustomerPage() {
     <Spin spinning={loading} size="large">
       <Card
         styles={{ body: { padding: 15 } }}
-        title={<div className=" font-bold text-2xl ">เพิ่มลูกค้า</div>}
+        title={<div className=" font-bold text-2xl ">{tr("เพิ่มลูกค้า")}</div>}
       >
         <CustomerCreateForm
           addCustomerForm={addCustomerForm}

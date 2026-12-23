@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Space,
@@ -138,9 +139,7 @@ export const BillDetailList: React.FC<Props> = ({
             setPageType("ALL");
             onChangePage();
           }}
-        >
-          รายการทั้งหมด
-        </Button>
+        >{tr("รายการทั้งหมด")}</Button>
         <Button
           className={pageType === "PAGE" ? "hidden" : ""}
           // size="small"
@@ -148,9 +147,7 @@ export const BillDetailList: React.FC<Props> = ({
             setPageType("PAGE");
             onChangePage({ page: 1, pageSize: 50 });
           }}
-        >
-          รายการแต่ละหน้า
-        </Button>
+        >{tr("รายการแต่ละหน้า")}</Button>
         <Pagination
           className={pageType !== "PAGE" ? "hidden" : ""}
           defaultCurrent={1}
@@ -272,7 +269,7 @@ export const BillDetailList: React.FC<Props> = ({
                                           : "#0f68f1"
                                       }
                                     >
-                                      <div className="font-bold">{`จำนวน ${unitDetail.num} ${unitDetail.unit}`}</div>
+                                      <div className="font-bold">{tr("จำนวน {0} {1}", unitDetail.num, unitDetail.unit)}</div>
                                     </Tag>
                                   ))}
                             </div>
@@ -292,18 +289,18 @@ export const BillDetailList: React.FC<Props> = ({
                           <Tag color="#f1870f">
                             {
                               <div className=" font-bold">
-                                {`  ${formatNumberWithCommas(
+                                {tr("  {0} บาท /{1}", formatNumberWithCommas(
                                   +detail.proPrice
-                                )} บาท /${detail.proUnit}`}
+                                ), detail.proUnit)}
                               </div>
                             }
                           </Tag>
                           <Tag color="#db25a9">
                             {
                               <div className="  font-bold">
-                                {`${formatNumberWithCommas(
+                                {tr("{0} บาท", formatNumberWithCommas(
                                   +detail.proPriceTotal
-                                )} บาท`}
+                                ))}
                               </div>
                             }
                           </Tag>
@@ -317,15 +314,11 @@ export const BillDetailList: React.FC<Props> = ({
                                 <Tag className="m-1 font-bold">-</Tag>
                               )}
                               {Number(checkDetail.countStock) < 0 && (
-                                <Tag className="m-1 font-bold" color="#f50">
-                                  ขาด :
-                                  {(-Number(checkDetail.countStock)).toFixed(2)}
+                                <Tag className="m-1 font-bold" color="#f50">{tr("ขาด :")}{(-Number(checkDetail.countStock)).toFixed(2)}
                                 </Tag>
                               )}
                               {Number(checkDetail.countStock) > 0 && (
-                                <Tag className="m-1 font-bold" color="#108ee9">
-                                  เกิน :
-                                  {Number(checkDetail.countStock).toFixed(2)}
+                                <Tag className="m-1 font-bold" color="#108ee9">{tr("เกิน :")}{Number(checkDetail.countStock).toFixed(2)}
                                 </Tag>
                               )}
                             </div>
@@ -368,7 +361,7 @@ export const BillDetailList: React.FC<Props> = ({
                           <div className="flex  space-x-1">
                             <Select
                               // size="small"
-                              placeholder={"เลือกหน่วย"}
+                              placeholder={tr("เลือกหน่วย")}
                               value={checkDetail.proUnit}
                               onChange={(value: string, option) =>
                                 changeUnitProduct(
@@ -393,7 +386,7 @@ export const BillDetailList: React.FC<Props> = ({
                               onClick={() =>
                                 onConfirmBillDetail(checkDetail.bcdId)
                               }
-                            >{`ยืนยัน`}</Button>
+                            >{tr("ยืนยัน")}</Button>
                             {/* <Button type="default" size="small">{`แพ็ค`}</Button> */}
                           </div>
                         </div>

@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Table,
   TablePaginationConfig,
@@ -54,7 +55,7 @@ export const BillDetailImageForm: React.FC<Props> = ({
 
   const handleChange: UploadProps["onChange"] = ({ fileList: newFileList }) => {
     if (newFileList.length > 6) {
-      message.error("อัพโหลดรูปได้ไม่เกิน 6 รูป");
+      message.error(tr("อัพโหลดรูปได้ไม่เกิน 6 รูป"));
     } else {
       handleSaveImage(newFileList);
     }
@@ -63,7 +64,7 @@ export const BillDetailImageForm: React.FC<Props> = ({
   const uploadButton = (
     <button style={{ border: 0, background: "none" }} type="button">
       <PlusOutlined />
-      <div style={{ marginTop: 8 }}>Upload</div>
+      <div style={{ marginTop: 8 }}>{tr("อัปโหลด")}</div>
     </button>
   );
   const beforUploadImageFiles = (file: RcFile) => {
@@ -98,9 +99,7 @@ export const BillDetailImageForm: React.FC<Props> = ({
                   danger
                   type="primary"
                   onClick={() => handdleDeleteImage(img.bciId)}
-                >
-                  ลบ
-                </Button>
+                >{tr("ลบ")}</Button>
               </div>
             </div>
           ))}

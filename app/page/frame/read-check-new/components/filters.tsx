@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, DatePicker, Form, FormInstance, Select } from "antd";
 import { Dayjs } from "dayjs";
 import React from "react";
@@ -22,26 +23,26 @@ export const FiltersReadCheck: React.FC<props> = ({
       <div className=" grid md:grid-cols-4   gap-2">
         <div className=" grid grid-cols-2 gap-2">
           <Form.Item
-            label="วันที่เริ่ม"
+            label={tr("วันที่เริ่ม")}
             name={"startDate"}
             className=" m-0"
-            rules={[{ required: true, message: "กรุณาเลือก" }]}
+            rules={[{ required: true, message: tr("กรุณาเลือก") }]}
           >
             <DatePicker className="w-full" allowClear />
           </Form.Item>
           <Form.Item
-            label="วันที่สิ้นสุด"
+            label={tr("วันที่สิ้นสุด")}
             name={"endDate"}
             className=" m-0"
-            rules={[{ required: true, message: "กรุณาเลือก" }]}
+            rules={[{ required: true, message: tr("กรุณาเลือก") }]}
           >
             <DatePicker className="w-full" allowClear />
           </Form.Item>
         </div>
         <div>
-          <Form.Item label={`ชื่อสายขนส่ง`} name={`tptlName`} className="m-0">
+          <Form.Item label={tr("ชื่อสายขนส่ง")} name={`tptlName`} className="m-0">
             <Select
-              placeholder={`เลือก`}
+              placeholder={tr("เลือก")}
               optionFilterProp="label"
               showSearch
               allowClear
@@ -60,7 +61,7 @@ export const FiltersReadCheck: React.FC<props> = ({
       <div className=" flex justify-end">
         <Form.Item className="m-0 pt-1">
           <Button type="primary" htmlType="submit">
-            {`ค้นหา`}
+            {tr("ค้นหา")}
           </Button>
         </Form.Item>
       </div>

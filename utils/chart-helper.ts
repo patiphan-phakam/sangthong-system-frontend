@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 export interface IBillSummaryPriceDaily {
   id: number;
   bspdId: string;
@@ -42,10 +43,10 @@ export interface IBillStats {
 export type TTimePeriod = "day" | "yesterday" | "week" | "month";
 
 export const timeRanges: Record<TTimePeriod, TTimeRange> = {
-  day: { days: 1, label: "วันนี้" },
-  yesterday: { days: 2, label: "เมื่อวาน" },
-  week: { days: 7, label: "อาทิตย์นี้" },
-  month: { days: 30, label: "เดือนนี้" },
+  day: { days: 1, label: tr("วันนี้") },
+  yesterday: { days: 2, label: tr("เมื่อวาน") },
+  week: { days: 7, label: tr("อาทิตย์นี้") },
+  month: { days: 30, label: tr("เดือนนี้") },
 };
 
 export const formatTooltipDate = (

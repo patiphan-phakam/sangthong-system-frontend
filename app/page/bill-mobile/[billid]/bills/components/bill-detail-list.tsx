@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Space,
@@ -96,9 +97,7 @@ export const BillDetailList: React.FC<Props> = ({
             setPageType("ALL");
             onChangePage();
           }}
-        >
-          รายการทั้งหมด
-        </Button>
+        >{tr("รายการทั้งหมด")}</Button>
         <Button
           className={pageType === "PAGE" ? "hidden" : ""}
           // size="small"
@@ -106,9 +105,7 @@ export const BillDetailList: React.FC<Props> = ({
             setPageType("PAGE");
             onChangePage({ page: 1, pageSize: 50 });
           }}
-        >
-          รายการแต่ละหน้า
-        </Button>
+        >{tr("รายการแต่ละหน้า")}</Button>
         <Pagination
           className={pageType !== "PAGE" ? "hidden" : ""}
           defaultCurrent={1}
@@ -225,7 +222,7 @@ export const BillDetailList: React.FC<Props> = ({
                                           : "#0f68f1"
                                       }
                                     >
-                                      <div className="font-bold">{`จำนวน ${unitDetail.num} ${unitDetail.unit}`}</div>
+                                      <div className="font-bold">{tr("จำนวน {0} {1}", unitDetail.num, unitDetail.unit)}</div>
                                     </Tag>
                                   ))}
                             </div>
@@ -241,7 +238,7 @@ export const BillDetailList: React.FC<Props> = ({
                             onClick={() =>
                               onConfirmNoBillDetail(withDrawDetail?.bwddId)
                             }
-                          >{`ไม่มี`}</Button>
+                          >{tr("ไม่มี")}</Button>
                         </div>
                         <div className=" grid grid-cols-3 ">
                           <Button
@@ -277,7 +274,7 @@ export const BillDetailList: React.FC<Props> = ({
 
                         <div className="flex justify-start items-center">
                           <Select
-                            placeholder={"เลือกหน่วย"}
+                            placeholder={tr("เลือกหน่วย")}
                             value={withDrawDetail?.proUnit}
                             onChange={(
                               value: string,
@@ -310,7 +307,7 @@ export const BillDetailList: React.FC<Props> = ({
                                 detail
                               )
                             }
-                          >{`ยืนยัน`}</Button>
+                          >{tr("ยืนยัน")}</Button>
                         </div>
                       </div>
                     </div>

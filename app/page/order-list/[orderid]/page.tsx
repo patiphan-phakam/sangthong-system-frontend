@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import React, { useEffect, useState } from "react";
 import OrderListTable from "./components/order-detail-table";
 import {
@@ -84,7 +85,7 @@ export default function OrderDetailPage() {
     <Spin spinning={managementData.loading} size="large">
       <Card styles={{ body: { padding: 5 } }}>
         <div className=" flex justify-between pb-2">
-          <div className=" font-bold text-2xl ">รายละเอียดการสั่งซื้อ</div>
+          <div className=" font-bold text-2xl ">{tr("รายละเอียดการสั่งซื้อ")}</div>
           {/* <Button type="primary">เพิ่ม</Button> */}
         </div>
       </Card>
@@ -98,7 +99,7 @@ export default function OrderDetailPage() {
             items={[
               {
                 key: "1",
-                label: "Filter",
+                label: tr("ตัวกรอง"),
                 children: (
                   <OrderDetailFilter
                     formFilter={formFilter}

@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import { Card, Form, message, Modal, TablePaginationConfig } from "antd";
 import React, { useEffect, useState } from "react";
 import { TranspotsFilters } from "./components/transpot-filter";
@@ -112,7 +113,7 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
             : endDate.toDate?.() ?? new Date(endDate);
         if (start > end) {
           return message.warning(
-            "กรุณาเลือกวันที่เริ่ม น้อยกว่า วันที่สิ้นสุด"
+            tr("กรุณาเลือกวันที่เริ่ม น้อยกว่า วันที่สิ้นสุด")
           );
         }
       }
@@ -204,7 +205,7 @@ const TranspotsPage: React.FC = ({}): React.ReactElement => {
       <Card
         title={
           <div className="flex justify-between pb-2">
-            <div className=" font-bold text-2xl">สายขนส่ง</div>
+            <div className=" font-bold text-2xl">{tr("สายขนส่ง")}</div>
           </div>
         }
         styles={{ body: { padding: 15 } }}

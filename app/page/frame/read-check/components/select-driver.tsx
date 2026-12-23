@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Form,
   Select,
@@ -100,7 +101,7 @@ const TableReadcheck: React.FC<props> = ({
     );
 
     if (isDuplicate) {
-      message.warning(`ชื่อไฟล์ ${file.name} ซ้ำ`);
+      message.warning(tr("ชื่อไฟล์ {0} ซ้ำ", file.name));
       return Upload.LIST_IGNORE;
     }
 
@@ -125,7 +126,7 @@ const TableReadcheck: React.FC<props> = ({
 
   const columns: any = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "name",
       key: "name",
       align: "center",
@@ -135,7 +136,7 @@ const TableReadcheck: React.FC<props> = ({
           : "",
     },
     {
-      title: "แถว 1",
+      title: tr("แถว 1"),
       dataIndex: "rowpri",
       key: "rowpri",
       render: (
@@ -147,7 +148,7 @@ const TableReadcheck: React.FC<props> = ({
       },
     },
     {
-      title: "แถว 2",
+      title: tr("แถว 2"),
       dataIndex: "rowsec",
       key: "rowsec",
       render: (
@@ -159,7 +160,7 @@ const TableReadcheck: React.FC<props> = ({
       },
     },
     {
-      title: "แถว 3 ",
+      title: tr("แถว 3 "),
       dataIndex: "rowThree",
       key: "rowThree",
       render: (
@@ -171,7 +172,7 @@ const TableReadcheck: React.FC<props> = ({
       },
     },
     {
-      title: "แถว 4",
+      title: tr("แถว 4"),
       dataIndex: "rowFour",
       key: "rowFour",
       render: (
@@ -183,7 +184,7 @@ const TableReadcheck: React.FC<props> = ({
       },
     },
     {
-      title: "แถว 5",
+      title: tr("แถว 5"),
       dataIndex: "rowFive",
       key: "rowFive",
       render: (
@@ -195,18 +196,18 @@ const TableReadcheck: React.FC<props> = ({
       },
     },
     {
-      title: "รหัสร้าน",
+      title: tr("รหัสร้าน"),
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
       align: "center",
     },
     {
-      title: "ชื่อร้าน",
+      title: tr("ชื่อร้าน"),
       dataIndex: "storeName",
       key: "storeName",
     },
     {
-      title: "จำนวนลัง",
+      title: tr("จำนวนลัง"),
       dataIndex: "numberCrates",
       key: "numberCrates",
       align: "center",
@@ -215,7 +216,7 @@ const TableReadcheck: React.FC<props> = ({
       },
     },
     {
-      title: "รูปภาพ",
+      title: tr("รูปภาพ"),
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
       align: "center",
@@ -235,7 +236,7 @@ const TableReadcheck: React.FC<props> = ({
             beforeUpload={beforeUploadImageFiles(id)}
           >
             <Button size="small" type="primary">
-              Upload
+              {tr("อัปโหลด")}
             </Button>
           </Upload>
           <Upload
@@ -249,9 +250,7 @@ const TableReadcheck: React.FC<props> = ({
             maxCount={3}
             capture="environment"
           >
-            <Button size="small" type="primary">
-              ถ่ายรูป
-            </Button>
+            <Button size="small" type="primary">{tr("ถ่ายรูป")}</Button>
           </Upload>
         </div>
       ),
@@ -278,9 +277,7 @@ const TableReadcheck: React.FC<props> = ({
               )
             }
             disabled={record.readStatus === "COMPLETE" ? true : false}
-          >
-            ยืนยัน
-          </Button>
+          >{tr("ยืนยัน")}</Button>
         </>
       ),
     },
@@ -302,29 +299,29 @@ const TableReadcheck: React.FC<props> = ({
       >
         <div className=" grid md:grid-cols-4   gap-2">
           <Form.Item<any>
-            label={`วันที่สร้าง`}
+            label={tr("วันที่สร้าง")}
             name={`createdAt`}
             className="m-0"
-            rules={[{ required: true, message: "กรุณาเลือก" }]}
+            rules={[{ required: true, message: tr("กรุณาเลือก") }]}
           >
           </Form.Item>
           <div>
             <Form.Item<any>
-              label={`สายขนส่ง :`}
+              label={tr("สายขนส่ง :")}
               name={`trid`}
               className="m-0"
-              rules={[{ required: true, message: "กรุณาเลือก" }]}
+              rules={[{ required: true, message: tr("กรุณาเลือก") }]}
             >
               <Select
                 optionFilterProp="label"
                 allowClear
-                placeholder={`เลือก`}
+                placeholder={tr("เลือก")}
                 options={filteredOptions}
               />
             </Form.Item>
           </div>
           <div className="flex justify-start items-end">
-            <Button type="primary" htmlType="submit">{`ค้นหา`}</Button>
+            <Button type="primary" htmlType="submit">{tr("ค้นหา")}</Button>
           </div>
         </div>
       </Form>

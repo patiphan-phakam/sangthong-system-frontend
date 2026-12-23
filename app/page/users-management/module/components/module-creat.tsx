@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Form, FormInstance, Input, Modal, Space } from "antd";
 import React from "react";
 import {
@@ -36,7 +37,7 @@ export const ModuleCreat: React.FC<Props> = ({
           <Form.Item<TdataModuleCreateDto>
             label={`name`}
             name={`name`}
-            rules={[{ required: true, message: "กรอกชื่อ" }]}
+            rules={[{ required: true, message: tr("กรอกชื่อ") }]}
           >
             <Input />
           </Form.Item>
@@ -80,10 +81,8 @@ export const ModuleCreat: React.FC<Props> = ({
         <div className=" flex justify-end">
           <Form.Item>
             <Space>
-              <Button type="primary" htmlType="submit">
-                บันทึก
-              </Button>
-              <Button onClick={onCancelModal}>ยกเลิก</Button>
+              <Button type="primary" htmlType="submit">{tr("บันทึก")}</Button>
+              <Button onClick={onCancelModal}>{tr("ยกเลิก")}</Button>
             </Space>
           </Form.Item>
         </div>

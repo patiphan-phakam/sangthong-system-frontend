@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { formatDateTime } from "@/utils";
 import { blankImage } from "@/utils/default";
 import { PlusOutlined } from "@ant-design/icons";
@@ -64,13 +65,13 @@ const ActionImages: React.FC<porps> = ({
   const cameraButton = (
     <button style={{ border: 0, background: "none" }} type="button">
       <PlusOutlined />
-      <div style={{ marginTop: 8 }}>Camera</div>
+      <div style={{ marginTop: 8 }}>{tr("ถ่ายรูป")}</div>
     </button>
   );
 
   const actionColumns: TableColumnsType<any> = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       align: "center",
@@ -78,7 +79,7 @@ const ActionImages: React.FC<porps> = ({
       render: (value, record, index) => index + 1,
     },
     {
-      title: "เวลา",
+      title: tr("เวลา"),
       dataIndex: "createdAt",
       key: "createdAt",
       width: "200px",
@@ -87,7 +88,7 @@ const ActionImages: React.FC<porps> = ({
       render: (value: string) => formatDateTime(value),
     },
     {
-      title: "รูปภาพ",
+      title: tr("รูปภาพ"),
       dataIndex: "image",
       key: "image",
       width: "200px",
@@ -104,12 +105,12 @@ const ActionImages: React.FC<porps> = ({
       ),
     },
     {
-      title: "หมายเหตุ",
+      title: tr("หมายเหตุ"),
       dataIndex: "remark",
       key: "remark",
     },
     {
-      title: "ดำเนินการ",
+      title: tr("ดำเนินการ"),
       dataIndex: "driverCarImageId",
       key: "driverCarImageId",
       width: "150px",
@@ -119,16 +120,14 @@ const ActionImages: React.FC<porps> = ({
           type="primary"
           danger
           onClick={() => onDeleteDriverCarImage(driverCarImageId)}
-        >
-          ลบ
-        </Button>
+        >{tr("ลบ")}</Button>
       ),
     },
   ];
   const validationImage = (rule: any, value: any, callback: any) => {
     console.log(1);
     if (!imageFilesCar) {
-      throw new Error("กรุณาเลือกรูป");
+      throw new Error(tr("กรุณาเลือกรูป"));
     }
   };
   return (
@@ -144,15 +143,15 @@ const ActionImages: React.FC<porps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <Form.Item
                 name={"remark"}
-                label={"หมายเหตุ"}
-                rules={[{ required: true, message: "กรุณากรอก" }]}
+                label={tr("หมายเหตุ")}
+                rules={[{ required: true, message: tr("กรุณากรอก") }]}
               >
                 <Input
                 // onChange={}
                 />
               </Form.Item>
               <Form.Item
-                label="รูปภาพ"
+                label={tr("รูปภาพ")}
                 // name="image"
                 className="col-span-1 sm:col-span-2"
                 // rules={[
@@ -177,9 +176,7 @@ const ActionImages: React.FC<porps> = ({
                     showUploadList={false}
                     // showUploadList={false}
                   >
-                    <Button type="primary" className=" w-20">
-                      เลือกรูป
-                    </Button>
+                    <Button type="primary" className=" w-20">{tr("เลือกรูป")}</Button>
                   </Upload>
                   <Upload
                     accept="image/png, image/jpeg"
@@ -193,9 +190,7 @@ const ActionImages: React.FC<porps> = ({
                     listType="picture"
                   >
                     {/* {imageFilesCar.length >= 6 ? null : cameraButton} */}
-                    <Button type="primary" className=" w-20">
-                      ถ่ายรูป
-                    </Button>
+                    <Button type="primary" className=" w-20">{tr("ถ่ายรูป")}</Button>
                   </Upload>
                 </div>
               </Form.Item>
@@ -203,9 +198,7 @@ const ActionImages: React.FC<porps> = ({
             </div>
 
             <div className="flex justify-end mt-4">
-              <Button type="primary" htmlType="submit">
-                ยืนยัน
-              </Button>
+              <Button type="primary" htmlType="submit">{tr("ยืนยัน")}</Button>
             </div>
           </Form>
         </Card>

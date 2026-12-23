@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Space,
@@ -24,7 +25,7 @@ export const BillDetailTable: React.FC<Props> = ({
 }) => {
   const columns: TableProps<TdataBillWithDrawDetail>["columns"] = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       render: (value: number, record, index: number) => {
@@ -38,7 +39,7 @@ export const BillDetailTable: React.FC<Props> = ({
       },
     },
     {
-      title: "สถานะ",
+      title: tr("สถานะ"),
       dataIndex: "status",
       key: "status",
       align: "center",
@@ -50,7 +51,7 @@ export const BillDetailTable: React.FC<Props> = ({
         ),
     },
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       render: (value, record, index) => (
@@ -67,38 +68,38 @@ export const BillDetailTable: React.FC<Props> = ({
       ),
     },
     {
-      title: "รหัสสินค้า",
+      title: tr("รหัสสินค้า"),
       dataIndex: "proId",
       key: "proId",
     },
     {
-      title: "ชื่อสินค้า",
+      title: tr("ชื่อสินค้า"),
       dataIndex: "proName",
       key: "proName",
     },
     {
-      title: "จำนวน",
+      title: tr("จำนวน"),
       dataIndex: "proNum",
       key: "proNum",
     },
     {
-      title: "หน่วย",
+      title: tr("หน่วย"),
       dataIndex: "proUnit",
       key: "proUnit",
     },
     {
-      title: "ราคาต่อหน่วย",
+      title: tr("ราคาต่อหน่วย"),
       dataIndex: "proPrice",
       key: "proPrice",
       align: "right",
     },
     {
-      title: "ดิสเคาท์",
+      title: tr("ดิสเคาท์"),
       dataIndex: "discount",
       key: "discount",
     },
     {
-      title: "ราคารวมต่อสินค้า",
+      title: tr("ราคารวมต่อสินค้า"),
       dataIndex: "proPriceTotal",
       key: "proPriceTotal",
       align: "right",

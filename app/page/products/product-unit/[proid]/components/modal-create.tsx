@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/app/lib/pif/i18n";
 import React from "react";
 import { Modal, Form, Input, InputNumber, Button } from "antd";
 import type { FormInstance } from "antd/es/form";
@@ -42,8 +43,8 @@ const ProductUnitCreateModal: React.FC<ProductUnitCreateModalProps> = ({
         onCancel();
       }}
       onOk={handleOk}
-      okText={action === "create" ? "Create" : "Update"}
-      cancelText="Cancel">
+      okText={action === "create" ? tr("เพิ่ม") : tr("บันทึก")}
+      cancelText={tr("ยกเลิก")}>
       <Form
         form={form}
         layout="vertical"
@@ -51,39 +52,39 @@ const ProductUnitCreateModal: React.FC<ProductUnitCreateModalProps> = ({
         initialValues={{ unitNumCheck: 0 }}>
         <Form.Item
           name="unitName"
-          label="ชื่อหน่วย"
-          rules={[{ required: true, message: "กรอกชื่อหน่วย" }]}>
+          label={tr("ชื่อหน่วย")}
+          rules={[{ required: true, message: tr("กรอกชื่อหน่วย") }]}>
           <Input />
         </Form.Item>
 
         <Form.Item
           name="orderUnit"
-          label="ลำดับหน่วย"
-          rules={[{ required: true, message: "กรอกลำดับหน่วย" }]}>
+          label={tr("ลำดับหน่วย")}
+          rules={[{ required: true, message: tr("กรอกลำดับหน่วย") }]}>
           <InputNumber min={0} style={{ width: "100%" }} />
         </Form.Item>
 
         <Form.Item
           name="unitNum"
-          label="จำนวนต่อหน่วย"
-          rules={[{ required: true, message: "กรอกจำนวนต่อหน่วย" }]}>
+          label={tr("จำนวนต่อหน่วย")}
+          rules={[{ required: true, message: tr("กรอกจำนวนต่อหน่วย") }]}>
           <InputNumber min={0} style={{ width: "100%" }} />
         </Form.Item>
 
         <Form.Item
           name="unitNumCheck"
-          label="จำนวนต่อหน่วย (เช็ค)"
+          label={tr("จำนวนต่อหน่วย (เช็ค)")}
           rules={[
-            { required: true, message: "กรอกจำนวนต่อหน่วย (เช็ค)" },
+            { required: true, message: tr("กรอกจำนวนต่อหน่วย (เช็ค)") },
           ]}>
           <InputNumber min={0} style={{ width: "100%" }} />
         </Form.Item>
 
         <Form.Item
           name="unitNumPrice"
-          label="จำนวนต่อหน่วย (ราคา)"
+          label={tr("จำนวนต่อหน่วย (ราคา)")}
           rules={[
-            { required: true, message: "กรอกจำนวนต่อหน่วย (ราคา)" },
+            { required: true, message: tr("กรอกจำนวนต่อหน่วย (ราคา)") },
           ]}>
           <InputNumber min={0} style={{ width: "100%" }} />
         </Form.Item>

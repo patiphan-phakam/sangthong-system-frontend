@@ -12,10 +12,10 @@ import { Alert, Button, DatePicker, Descriptions, Drawer, Form, Input, InputNumb
 import dayjs, { Dayjs } from "dayjs";
 import { useMemo, useState } from "react";
 
-const WD = ["จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา."];
-const MONTH = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+const WD = [tr("จ."), tr("อ."), tr("พ."), tr("พฤ."), tr("ศ."), tr("ส."), tr("อา.")];
+const MONTH = [tr("มกราคม"), tr("กุมภาพันธ์"), tr("มีนาคม"), tr("เมษายน"), tr("พฤษภาคม"), tr("มิถุนายน"), tr("กรกฎาคม"), tr("สิงหาคม"), tr("กันยายน"), tr("ตุลาคม"), tr("พฤศจิกายน"), tr("ธันวาคม")];
 const COLORS = ["#1677ff", "#389e0d", "#c41d7f", "#d48806", "#08979c", "#531dab", "#d4380d"];
-const APPT_STATUS: Record<string, [string, string]> = { approved: ["นัดแล้ว", "blue"], done: ["มาตามนัด", "green"], no_show: ["ไม่มา", "orange"], cancelled: ["ยกเลิก", "default"] };
+const APPT_STATUS: Record<string, [string, string]> = { approved: [tr("นัดแล้ว"), "blue"], done: [tr("มาตามนัด"), "green"], no_show: [tr("ไม่มา"), "orange"], cancelled: [tr("ยกเลิก"), "default"] };
 const hm = (v: any) => dayjs(v).format("HH:mm");
 const ymd = (v: any) => dayjs(v).format("YYYY-MM-DD");
 

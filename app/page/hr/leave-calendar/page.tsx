@@ -12,17 +12,17 @@ import { useLoad, usePif } from "@/app/lib/pif/api";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { fmtDays } from "@/app/lib/pif/leave-ui";
 
-const WD = ["จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา."];
-const MONTH = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+const WD = [tr("จ."), tr("อ."), tr("พ."), tr("พฤ."), tr("ศ."), tr("ส."), tr("อา.")];
+const MONTH = [tr("มกราคม"), tr("กุมภาพันธ์"), tr("มีนาคม"), tr("เมษายน"), tr("พฤษภาคม"), tr("มิถุนายน"), tr("กรกฎาคม"), tr("สิงหาคม"), tr("กันยายน"), tr("ตุลาคม"), tr("พฤศจิกายน"), tr("ธันวาคม")];
 const TYPE_COLOR: Record<string, string> = { sick: "#cf1322", personal: "#1677ff", vacation: "#389e0d", maternity: "#c41d7f", ordination: "#d48806", unpaid: "#595959" };
 const EXTRA = ["#08979c", "#531dab", "#d4380d", "#7cb305", "#1d39c4", "#ad6800"];
 const colorOf = (code: string) => TYPE_COLOR[code] || EXTRA[code.split("").reduce((a, c) => a + c.charCodeAt(0), 0) % EXTRA.length];
-const ACTION: Record<string, string> = { submit: "ยื่นใบลา", approve: "อนุมัติ", reject: "ไม่อนุมัติ", cancel: "ยกเลิก" };
+const ACTION: Record<string, string> = { submit: tr("ยื่นใบลา"), approve: tr("อนุมัติ"), reject: tr("ไม่อนุมัติ"), cancel: tr("ยกเลิก") };
 const ACTION_COLOR: Record<string, string> = { submit: "blue", approve: "green", reject: "red", cancel: "gray" };
-const STATUS: Record<string, [string, string]> = { pending: ["รออนุมัติ", "gold"], approved: ["อนุมัติ", "green"] };
+const STATUS: Record<string, [string, string]> = { pending: [tr("รออนุมัติ"), "gold"], approved: [tr("อนุมัติ"), "green"] };
 const thDate = (d: string) => dayjs(d).format("DD/MM/YYYY");
 const who = (e: any) => e.nickname || e.displayName;
-const part = (l: any) => (l.unit === "half" ? (l.halfPart === "am" ? "ครึ่งเช้า" : "ครึ่งบ่าย") : l.unit === "hour" ? `${l.startTime}–${l.endTime}` : "");
+const part = (l: any) => (l.unit === "half" ? (l.halfPart === "am" ? tr("ครึ่งเช้า") : tr("ครึ่งบ่าย")) : l.unit === "hour" ? `${l.startTime}–${l.endTime}` : "");
 const perDay = (l: any) => (l.unit === "full" ? 1 : l.days);
 
 export default function LeaveCalendar() {

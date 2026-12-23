@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import useAxiosAuth from "@/app/lib/axios/hooks/userAxiosAuth";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import {
@@ -75,7 +76,7 @@ const page = () => {
   const onSubmitSave = async (form: any) => {
     const result = await caractivityservice.create(form);
     if (result) {
-      message.success("เพิ่มแล้ว");
+      message.success(tr("เพิ่มแล้ว"));
       formAdd.resetFields();
       setOpenModalAdd(false);
       setLoading(true);
@@ -87,7 +88,7 @@ const page = () => {
       form
     );
     if (result) {
-      message.success("บันทึกแล้ว");
+      message.success(tr("บันทึกแล้ว"));
       formEdit.resetFields();
       setOpenModalEdit(false);
       setLoading(true);
@@ -105,7 +106,7 @@ const page = () => {
       onOk: async () => {
         const result = await caractivityservice.delete(id);
         if (result) {
-          message.success("ลบแล้ว");
+          message.success(tr("ลบแล้ว"));
           setLoading(true);
         }
       },
@@ -127,7 +128,7 @@ const page = () => {
             className="flex justify-between text-center p-2 "
             style={{ padding: "10px" }}
           >
-            <div className="font-bold text-2xl flex items-center">กิจกรรมรถ</div>
+            <div className="font-bold text-2xl flex items-center">{tr("กิจกรรมรถ")}</div>
             <div className="flex items-center">
               <CarActivityCreate
                 formAdd={formAdd}

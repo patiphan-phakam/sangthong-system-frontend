@@ -84,7 +84,7 @@ export default function HrAttendance() {
             render: (_: any, r: any) => (
               <Space wrap size={4}>
                 {r.punches.map((p: any) => (
-                  <Tag key={p.id} style={{ cursor: p.hasPhoto ? "pointer" : undefined }} onClick={() => p.hasPhoto && showPhoto(p.id)} title={[p.distanceM !== null ? `${p.distanceM} ม.` : "", p.source !== "self" ? `${tr(SOURCE_LABEL[p.source])} ${tr("โดย")} ${p.by}` : "", p.note || ""].filter(Boolean).join(" · ")}>
+                  <Tag key={p.id} style={{ cursor: p.hasPhoto ? "pointer" : undefined }} onClick={() => p.hasPhoto && showPhoto(p.id)} title={[p.distanceM !== null ? tr("{0} ม.", p.distanceM) : "", p.source !== "self" ? `${tr(SOURCE_LABEL[p.source])} ${tr("โดย")} ${p.by}` : "", p.note || ""].filter(Boolean).join(" · ")}>
                     {tr(KIND_LABEL[p.kind])} {hhmm(p.at)}{p.source !== "self" ? ` (${tr(SOURCE_LABEL[p.source])})` : ""}{p.hasPhoto ? " 📷" : ""}
                   </Tag>
                 ))}
@@ -130,7 +130,7 @@ function ProxyModal({ open, onClose, onDone }: { open: boolean; onClose: () => v
   useEffect(() => { if (!open) { setEmp(undefined); setKind("in"); } }, [open]);
   const submit = async () => {
     const photo = cam.current?.capture();
-    if (!emp || !photo) return Modal.error({ title: tr(!emp ? "เลือกพนักงาน" : "ยังไม่ได้ภาพจากกล้อง") });
+    if (!emp || !photo) return Modal.error({ title: tr(!emp ? tr("เลือกพนักงาน") : tr("ยังไม่ได้ภาพจากกล้อง")) });
     setBusy(true);
     try {
       const p = await getPosition();

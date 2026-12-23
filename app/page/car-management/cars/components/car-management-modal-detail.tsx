@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import React, { useEffect, useState } from "react";
 import { ITypeCar } from "../common";
 import {
@@ -91,28 +92,28 @@ export const CarManagementModalDetail: React.FC<
     {
       key: "activityName",
       dataIndex: "activityName",
-      title: "ประเภทการซ่อมบำรุง",
+      title: tr("ประเภทการซ่อมบำรุง"),
     },
     {
       key: "id",
       dataIndex: ["carActivity", "wayOfCalculator"],
-      title: "รอบตรวจเช็ค",
+      title: tr("รอบตรวจเช็ค"),
     },
     {
       key: "id",
       dataIndex: ["carActivity", "numbersOrDays"],
-      title: "กำหนดที่ต้องไปตรวจ",
+      title: tr("กำหนดที่ต้องไปตรวจ"),
       render: formatNumber,
     },
     {
       key: "username",
       dataIndex: "username",
-      title: "คนทำรายการ",
+      title: tr("คนทำรายการ"),
     },
     {
       key: "id",
       dataIndex: ["carActivity", "createdAt"],
-      title: "วันที่ทำรายการ",
+      title: tr("วันที่ทำรายการ"),
       render: (e: string) => formatDate(e),
     },
   ];
@@ -121,34 +122,34 @@ export const CarManagementModalDetail: React.FC<
     {
       key: "id",
       dataIndex: ["carActivity", "activityName"],
-      title: "ประเภทการซ่อมบำรุง",
+      title: tr("ประเภทการซ่อมบำรุง"),
     },
     {
       key: "id",
       dataIndex: ["carActivity", "wayOfCalculator"],
-      title: "รอบตรวจเช็ค",
+      title: tr("รอบตรวจเช็ค"),
     },
     {
       key: "id",
       dataIndex: ["carActivity", "numbersOrDays"],
-      title: "กำหนดที่ต้องไปตรวจ",
+      title: tr("กำหนดที่ต้องไปตรวจ"),
       render: formatNumber,
     },
     {
       key: "username",
       dataIndex: "username",
-      title: "คนทำรายการ",
+      title: tr("คนทำรายการ"),
     },
     {
       key: "id",
       dataIndex: ["carActivity", "createdAtLog"],
-      title: "วันที่ทำรายการ",
+      title: tr("วันที่ทำรายการ"),
       render: (e: string) => formatDate(e),
     },
     {
       key: "id",
       dataIndex: ["carActivity", "totalSum"],
-      title: "กำหนดรายการ",
+      title: tr("กำหนดรายการ"),
       render: (e: string) => {
         if (typeof e === "number") {
           return formatNumber(e);
@@ -162,7 +163,7 @@ export const CarManagementModalDetail: React.FC<
   return (
     <>
       <Button type="primary" ghost onClick={() => setModalOpen(true)}>
-        {`รายละเอียด`}
+        {tr("รายละเอียด")}
       </Button>
       <Modal
         style={{ top: 20 }}
@@ -173,7 +174,7 @@ export const CarManagementModalDetail: React.FC<
       >
         <Divider orientation="left" plain>
           <Typography className="font-bold text-lg">
-            {`รายละเอียดรถยนต์`}
+            {tr("รายละเอียดรถยนต์")}
           </Typography>
         </Divider>
         <Form
@@ -186,7 +187,7 @@ export const CarManagementModalDetail: React.FC<
             <Col md={24} sm={24}>
               <Form.Item
                 name={"carImage"}
-                label={<div className="font-bold">{`รูปภาพ :`}</div>}
+                label={<div className="font-bold">{tr("รูปภาพ :")}</div>}
                 className="text-center"
               >
                 <Image
@@ -203,7 +204,7 @@ export const CarManagementModalDetail: React.FC<
             <Col md={6} sm={12} xs={12}>
               <Form.Item
                 name={"carName"}
-                label={<div className="font-bold">{`ชื่อรถยนต์ :`}</div>}
+                label={<div className="font-bold">{tr("ชื่อรถยนต์ :")}</div>}
               >
                 <Input className="border-none" />
               </Form.Item>
@@ -211,7 +212,7 @@ export const CarManagementModalDetail: React.FC<
             <Col md={6} sm={12} xs={12}>
               <Form.Item
                 name={"carBrand"}
-                label={<div className="font-bold">{`ยี่ห้อรถยนต์ :`}</div>}
+                label={<div className="font-bold">{tr("ยี่ห้อรถยนต์ :")}</div>}
               >
                 <Input className="border-none" />
               </Form.Item>
@@ -219,7 +220,7 @@ export const CarManagementModalDetail: React.FC<
             <Col md={6} sm={12} xs={12}>
               <Form.Item
                 name={"carModel"}
-                label={<div className="font-bold">{`รุ่นที่ผลิต :`}</div>}
+                label={<div className="font-bold">{tr("รุ่นที่ผลิต :")}</div>}
               >
                 <Input className="border-none" />
               </Form.Item>
@@ -227,7 +228,7 @@ export const CarManagementModalDetail: React.FC<
             <Col md={6} sm={12} xs={12}>
               <Form.Item
                 name={"carMileage"}
-                label={<div className="font-bold">{`ระยะไมล์ที่ใช้งาน :`}</div>}
+                label={<div className="font-bold">{tr("ระยะไมล์ที่ใช้งาน :")}</div>}
               >
                 <InputNumber
                   className="border-none w-full"
@@ -247,17 +248,17 @@ export const CarManagementModalDetail: React.FC<
             <Col md={6} sm={12} xs={12}>
               <Form.Item
                 name={"status"}
-                label={<div className="font-bold">{`สถานะรถยนต์ :`}</div>}
+                label={<div className="font-bold">{tr("สถานะรถยนต์ :")}</div>}
               >
                 <Tag color={detail.status === true ? "green" : "red"}>
-                  {detail.status === true ? "พร้อมใช้งาน" : "ไม่พร้อมใช้งาน"}
+                  {detail.status === true ? tr("พร้อมใช้งาน") : tr("ไม่พร้อมใช้งาน")}
                 </Tag>
               </Form.Item>
             </Col>
           </Row>
         </Form>
         <Divider orientation="left" plain>
-          <Typography className="font-bold  text-lg">{`รายละเอียดและกำหนดเวลา`}</Typography>
+          <Typography className="font-bold  text-lg">{tr("รายละเอียดและกำหนดเวลา")}</Typography>
         </Divider>
         <Table
           dataSource={dataActivityTimeExpired}
@@ -267,7 +268,7 @@ export const CarManagementModalDetail: React.FC<
           scroll={{ x: "max-content" }}
         />
         <Divider orientation="left" plain>
-          <Typography className="font-bold  text-lg">{`ตารางประวัติการซ่อมบำรุง`}</Typography>
+          <Typography className="font-bold  text-lg">{tr("ตารางประวัติการซ่อมบำรุง")}</Typography>
         </Divider>
         <Table
           dataSource={dataSource}

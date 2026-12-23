@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Card,
@@ -137,7 +138,7 @@ export default function PageDetail() {
         action: "CREATE",
         cusId: resBill.cusId,
         storeName: resBill.storeName,
-        detail: "แพ็กของ",
+        detail: tr("แพ็กของ"),
       });
     }
 
@@ -184,11 +185,11 @@ export default function PageDetail() {
 
   const confirm = () => {
     modal.confirm({
-      title: "เริ่มแพ็กของ",
+      title: tr("เริ่มแพ็กของ"),
       icon: <ExclamationCircleOutlined />,
-      content: "เริ่มแพ็กของ",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
+      content: tr("เริ่มแพ็กของ"),
+      okText: tr("ยืนยัน"),
+      cancelText: tr("ยกเลิก"),
       onOk: async () => {
         await billServices.createBillLog({
           billId: params.billid,
@@ -213,18 +214,18 @@ export default function PageDetail() {
 
   const stopBillPack = async () => {
     modal.confirm({
-      title: "ยินยัน",
+      title: tr("ยืนยัน"),
       icon: <ExclamationCircleOutlined />,
-      content: "ยินยันการหยุด",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
+      content: tr("ยืนยันการหยุด"),
+      okText: tr("ยืนยัน"),
+      cancelText: tr("ยกเลิก"),
       onOk: async () => {
         await billServices.createBillLog({
           billId: params.billid,
           action: "UPDATE",
           cusId: managementData.dataBill?.cusId,
           storeName: managementData.dataBill?.storeName,
-          detail: "หยุดแพ็กของ",
+          detail: tr("หยุดแพ็กของ"),
         });
         await billServices.updateBill(params.billid, {
           billPackingStatus: "PAUSE",
@@ -233,7 +234,7 @@ export default function PageDetail() {
           status: "PAUSE",
           completeAt: new Date(),
         });
-        message.success("ดำเนินการแพ็กของสำเร็จ");
+        message.success(tr("ดำเนินการแพ็กของสำเร็จ"));
         setManagementData({
           ...managementData,
           loading: true,
@@ -244,18 +245,18 @@ export default function PageDetail() {
 
   const resetBillPack = async () => {
     modal.confirm({
-      title: "ยินยัน",
+      title: tr("ยืนยัน"),
       icon: <ExclamationCircleOutlined />,
-      content: "ยินยันการรีเซ็ต",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
+      content: tr("ยืนยันการรีเซ็ต"),
+      okText: tr("ยืนยัน"),
+      cancelText: tr("ยกเลิก"),
       onOk: async () => {
         await billServices.createBillLog({
           billId: params.billid,
           action: "UPDATE",
           cusId: managementData.dataBill?.cusId,
           storeName: managementData.dataBill?.storeName,
-          detail: "รีเซ็ตแพ็กของ",
+          detail: tr("รีเซ็ตแพ็กของ"),
         });
         await billServices.updateBill(params.billid, {
           billPackingStatus: "NEW",
@@ -264,7 +265,7 @@ export default function PageDetail() {
           status: "NEW",
         });
         await billPackServices.resetBillPackDetail(params.billid);
-        message.success("ดำเนินการแพ็กของสำเร็จ");
+        message.success(tr("ดำเนินการแพ็กของสำเร็จ"));
         setManagementData({
           ...managementData,
           loading: true,
@@ -275,11 +276,11 @@ export default function PageDetail() {
 
   const submitBillPack = async () => {
     modal.confirm({
-      title: "ยินยัน",
+      title: tr("ยืนยัน"),
       icon: <ExclamationCircleOutlined />,
-      content: "ยินยันการเบิกแพ็กของ",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
+      content: tr("ยืนยันการเบิกแพ็กของ"),
+      okText: tr("ยืนยัน"),
+      cancelText: tr("ยกเลิก"),
       onOk: async () => {
         await billPackServices.saveBillPack(params.billid);
         await billServices.createBillLog({
@@ -287,7 +288,7 @@ export default function PageDetail() {
           action: "UPDATE",
           cusId: managementData.dataBill?.cusId,
           storeName: managementData.dataBill?.storeName,
-          detail: "บันทึกแพ็กของ",
+          detail: tr("บันทึกแพ็กของ"),
         });
         await billServices.updateBill(params.billid, {
           billPackingStatus: "COMPLETE",
@@ -296,7 +297,7 @@ export default function PageDetail() {
           status: "COMPLETE",
           completeAt: new Date(),
         });
-        message.success("ดำเนินการแพ็กของสำเร็จ");
+        message.success(tr("ดำเนินการแพ็กของสำเร็จ"));
         setManagementData({
           ...managementData,
           loading: true,
@@ -322,15 +323,15 @@ export default function PageDetail() {
 
   function handdleDeleteImage(bpiId: string): void {
     Modal.confirm({
-      title: "แน่ใจแล้วใช่ไหม ?",
+      title: tr("แน่ใจแล้วใช่ไหม ?"),
       icon: <ExclamationCircleFilled />,
-      content: "ยืนยันการลบ",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
+      content: tr("ยืนยันการลบ"),
+      okText: tr("ยืนยัน"),
+      cancelText: tr("ยกเลิก"),
       async onOk() {
         const resDel = await billPackServices.deleteBillPackImageByBpiId(bpiId);
         if (resDel) {
-          message.success("สำเร็จ");
+          message.success(tr("สำเร็จ"));
           setManagementData({
             ...managementData,
             loading: true,
@@ -347,54 +348,7 @@ export default function PageDetail() {
       const printWindow = window.open("", "_blank");
       if (printWindow) {
         printWindow.document.open();
-        printWindow.document.write(`
-          <html>
-            <head>
-              <title>Print</title>
-              <style>
-                @media print {
-                  @page {
-                    size: A4;
-                    margin: 0;
-                  }
-                  body, html {
-                    width: 100%;
-                    height: 100%;
-                    margin: 0;
-                    padding: 0;
-                    font-family: Arial, sans-serif;
-                    display: flex;
-                    justify-content: center;
-                    align-items: flex-start; /* จัดให้ชิดขอบบน */
-                  }
-                  .print-section {
-                    width: 50mm; /* กำหนดความกว้างเท่ากับ 1/6 ของหน้ากระดาษ A4 */
-                    padding: 10px;
-                    border: 1px solid #000;
-                    box-sizing: border-box;
-                    display: flex;
-                    flex-direction: column;
-                    gap: 8px;
-                    font-size: 12px;
-                    margin-top: 2mm; /* เพิ่มระยะห่างจากขอบบนกระดาษเล็กน้อย */
-                  }
-                  .header {
-                    font-size: 16px;
-                    font-weight: bold;
-                    text-align: center;
-                  }
-                  .info-label {
-                    font-size: 12px;
-                    text-transform: uppercase;
-                  }
-                }
-              </style>
-            </head>
-            <body>
-                ${printContent}
-            </body>
-          </html>
-        `);
+        printWindow.document.write(`\n          <html>\n            <head>\n              <title>Print</title>\n              <style>\n                @media print {\n                  @page {\n                    size: A4;\n                    margin: 0;\n                  }\n                  body, html {\n                    width: 100%;\n                    height: 100%;\n                    margin: 0;\n                    padding: 0;\n                    font-family: Arial, sans-serif;\n                    display: flex;\n                    justify-content: center;\n                    align-items: flex-start; /* จัดให้ชิดขอบบน */\n                  }\n                  .print-section {\n                    width: 50mm; /* กำหนดความกว้างเท่ากับ 1/6 ของหน้ากระดาษ A4 */\n                    padding: 10px;\n                    border: 1px solid #000;\n                    box-sizing: border-box;\n                    display: flex;\n                    flex-direction: column;\n                    gap: 8px;\n                    font-size: 12px;\n                    margin-top: 2mm; /* เพิ่มระยะห่างจากขอบบนกระดาษเล็กน้อย */\n                  }\n                  .header {\n                    font-size: 16px;\n                    font-weight: bold;\n                    text-align: center;\n                  }\n                  .info-label {\n                    font-size: 12px;\n                    text-transform: uppercase;\n                  }\n                }\n              </style>\n            </head>\n            <body>\n                ${printContent}\n            </body>\n          </html>\n        `);
         printWindow.document.close();
         printWindow.print();
       }
@@ -406,7 +360,7 @@ export default function PageDetail() {
       const newEvent = { numberCrates: event.numberCrates.toString() };
       const resCrete = await billServices.updateBill(params.billid, newEvent);
       if (resCrete) {
-        message.success("สำเร็จ");
+        message.success(tr("สำเร็จ"));
       }
       setManagementData({
         ...managementData,
@@ -422,9 +376,7 @@ export default function PageDetail() {
       <Card
         title={
           <div className="md:flex md:justify-between space-y-4">
-            <div className=" text-1xl  items-center mt-2">
-              รายละเอียดแพ็กของ
-            </div>
+            <div className=" text-1xl  items-center mt-2">{tr("รายละเอียดแพ็กของ")}</div>
             <div>
               {managementData.dataBillPack && (
                 <Space>
@@ -438,9 +390,7 @@ export default function PageDetail() {
                         ? false
                         : true
                     }
-                  >
-                    เริ่มแพ็กของ
-                  </Button>
+                  >{tr("เริ่มแพ็กของ")}</Button>
                   <Button
                     type="primary"
                     disabled={
@@ -449,9 +399,7 @@ export default function PageDetail() {
                         : true
                     }
                     onClick={stopBillPack}
-                  >
-                    หยุด
-                  </Button>
+                  >{tr("หยุด")}</Button>
                   <Button
                     type="primary"
                     disabled={
@@ -461,9 +409,7 @@ export default function PageDetail() {
                         : true
                     }
                     onClick={resetBillPack}
-                  >
-                    รีเซ็ต
-                  </Button>
+                  >{tr("รีเซ็ต")}</Button>
                   <Button
                     type="primary"
                     onClick={submitBillPack}
@@ -472,9 +418,7 @@ export default function PageDetail() {
                     //     ? false
                     //     : true
                     // }
-                  >
-                    บันทึก
-                  </Button>
+                  >{tr("บันทึก")}</Button>
                   <Button
                     type="primary"
                     onClick={() => {
@@ -489,9 +433,7 @@ export default function PageDetail() {
                     //     ? false
                     //     : true
                     // }
-                  >
-                    กำหนดลังแพ็กของ
-                  </Button>
+                  >{tr("กำหนดลังแพ็กของ")}</Button>
                 </Space>
               )}
             </div>
@@ -500,14 +442,14 @@ export default function PageDetail() {
         styles={{ body: { paddingTop: "0px" } }}
       >
         <div className=" flex justify-center">
-          <Title level={4}>เบิกแพ็กของ</Title>
+          <Title level={4}>{tr("เบิกแพ็กของ")}</Title>
         </div>
         <Form size="small" labelCol={{ span: 6 }} wrapperCol={{ span: 18 }}>
           <Row gutter={[2, 0]}>
             <Col xs={24} sm={24} md={8} lg={8}>
               <Form.Item
                 label={
-                  <div className="font-bold text-base">{`รหัสลูกค้า`}</div>
+                  <div className="font-bold text-base">{tr("รหัสลูกค้า")}</div>
                 }
               >
                 <Typography className="text-base">{`${
@@ -520,7 +462,7 @@ export default function PageDetail() {
 
             <Col xs={24} sm={24} md={8} lg={8}>
               <Form.Item
-                label={<div className="font-bold text-base">{`ชื่อร้าน`}</div>}
+                label={<div className="font-bold text-base">{tr("ชื่อร้าน")}</div>}
               >
                 <Typography className="text-base">{`${managementData.dataBill?.cusName}`}</Typography>
               </Form.Item>
@@ -529,7 +471,7 @@ export default function PageDetail() {
             <Col xs={24} sm={24} md={8} lg={8}>
               <Form.Item
                 label={
-                  <div className="font-bold text-base">{`เลขที่แพ็กของ`}</div>
+                  <div className="font-bold text-base">{tr("เลขที่แพ็กของ")}</div>
                 }
               >
                 <Typography className="text-base">{`${managementData.dataBill?.billId}`}</Typography>
@@ -538,7 +480,7 @@ export default function PageDetail() {
 
             <Col xs={24} sm={24} md={8} lg={8}>
               <Form.Item
-                label={<div className="font-bold text-base">{`วันที่`}</div>}
+                label={<div className="font-bold text-base">{tr("วันที่")}</div>}
               >
                 <Typography className="text-base">{`${formatDateTimeTh(
                   managementData?.dataBill?.createdAt
@@ -547,7 +489,7 @@ export default function PageDetail() {
             </Col>
             <Col xs={24} sm={24} md={8} lg={8}>
               <Form.Item
-                label={<div className="font-bold text-base">{`หมายเหตุ`}</div>}
+                label={<div className="font-bold text-base">{tr("หมายเหตุ")}</div>}
               >
                 <Typography className="text-base">{`${managementData.dataBill?.remark}`}</Typography>
               </Form.Item>
@@ -560,9 +502,7 @@ export default function PageDetail() {
                 icon={<PrinterOutlined />}
                 onClick={handlePrint}
                 danger
-              >
-                พิมพ์
-              </Button>
+              >{tr("พิมพ์")}</Button>
             </Col>
           </Row>
         </Form>
@@ -574,17 +514,17 @@ export default function PageDetail() {
           setManagementData={setManagementData}
         />
       </Card>
-      <Card title="ข้อมูล">
+      <Card title={tr("ข้อมูล")}>
         <BillDetailTable
           managementData={managementData}
           onChangePagination={onChangePagination}
         />
       </Card>
-      <Card title="รูปภาพการเช็คของ">
+      <Card title={tr("รูปภาพการเช็คของ")}>
         <BillDetailImagCheck images={billCheckImages} />
       </Card>
 
-      <Card title="รูปภาพการแพ็กของ">
+      <Card title={tr("รูปภาพการแพ็กของ")}>
         <BillDetailImageForm
           handleSaveImage={handleSaveImage}
           images={managementData.dataBillPackImage}
@@ -593,7 +533,7 @@ export default function PageDetail() {
       </Card>
       {contextHolder}
       <Modal
-        title="จำนวนลัง"
+        title={tr("จำนวนลัง")}
         open={modalCrates}
         footer={[]}
         onCancel={() => {
@@ -606,16 +546,12 @@ export default function PageDetail() {
           </Form.Item>
           <Form.Item className=" flex justify-center">
             <Space>
-              <Button htmlType="submit" type="primary">
-                ยืนยัน
-              </Button>
+              <Button htmlType="submit" type="primary">{tr("ยืนยัน")}</Button>
               <Button
                 onClick={() => {
                   setModalCrates(false), formCrates.resetFields();
                 }}
-              >
-                ยกเลิก
-              </Button>
+              >{tr("ยกเลิก")}</Button>
             </Space>
           </Form.Item>
         </Form>
@@ -624,24 +560,20 @@ export default function PageDetail() {
         <div ref={printRef} className="print-section">
           <div className="print-section">
             <div>
-              <span className="header">
-                รหัสลูกค้า: {customer.cusIdMembersoft}
+              <span className="header">{tr("รหัสลูกค้า:")}{" "}{customer.cusIdMembersoft}
               </span>
             </div>
             <div>
-              <span className="header">ชื่อร้าน: {customer.storeName}</span>
+              <span className="header">{tr("ชื่อร้าน:")}{" "}{customer.storeName}</span>
             </div>
             <div>
-              <span className="header">
-                จำนวนลัง:{" "}
+              <span className="header">{tr("จำนวนลัง:")}{" "}
                 {managementData && managementData.dataBill?.numberCrates
                   ? managementData.dataBill?.numberCrates.toString()
-                  : "0"}{" "}
-                ลัง
-              </span>
+                  : "0"}{" "}{tr("ลัง")}</span>
             </div>
             <div>
-              <span className="info-label">ที่อยู่: {customer.address}</span>
+              <span className="info-label">{tr("ที่อยู่:")}{" "}{customer.address}</span>
             </div>
           </div>
         </div>

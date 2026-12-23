@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, message, Popconfirm, PopconfirmProps, Table } from "antd";
 import React from "react";
 import { formatDateTimeTh } from "@/utils";
@@ -22,58 +23,58 @@ export const ProductUnitTable: React.FC<Props> = ({
 
   const columns: any = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       width: "5%",
       render: (value: number, data: IProductUnit, index: number) => index + 1,
     },
     {
-      title: "รหัสสินค้า",
+      title: tr("รหัสสินค้า"),
       dataIndex: "proId",
       key: "proId",
       width: "5%",
     },
     {
-      title: "ชื่อหน่วย",
+      title: tr("ชื่อหน่วย"),
       dataIndex: "unitName",
       key: "unitName",
       width: "10%",
     },
     {
-      title: "ลำดับหน่วย",
+      title: tr("ลำดับหน่วย"),
       dataIndex: "orderUnit",
       key: "orderUnit",
       width: "10%",
     },
 
     {
-      title: "จำนวนต่อหน่วย",
+      title: tr("จำนวนต่อหน่วย"),
       dataIndex: "unitNum",
       key: "unitNum",
       width: "10%",
     },
     {
-      title: "จำนวนต่อหน่วย (เช็ค)",
+      title: tr("จำนวนต่อหน่วย (เช็ค)"),
       dataIndex: "unitNumCheck",
       key: "unitNumCheck",
       width: "10%",
     },
     {
-      title: "จำนวนต่อหน่วย (ราคา)",
+      title: tr("จำนวนต่อหน่วย (ราคา)"),
       dataIndex: "unitNumPrice",
       key: "unitNumPrice",
       width: "10%",
     },
     {
-      title: "วันที่สร้าง",
+      title: tr("วันที่สร้าง"),
       dataIndex: "createdAt",
       key: "createdAt",
       width: "10%",
       render: (value: string | Date) => formatDateTimeTh(value),
     },
     {
-      title: "จัดการ",
+      title: tr("จัดการ"),
       dataIndex: "id",
       key: "id",
       width: "10%",
@@ -83,16 +84,14 @@ export const ProductUnitTable: React.FC<Props> = ({
             <Button
               type="primary"
               size="small"
-              onClick={() => onClickModal("edit", record)}>{`อัพเดต`}</Button>
+              onClick={() => onClickModal("edit", record)}>{tr("อัพเดต")}</Button>
             <Popconfirm
-              title="ลบหน่วยนี้?"
-              description="ต้องการลบรายการนี้หรือไม่?"
+              title={tr("ลบหน่วยนี้?")}
+              description={tr("ต้องการลบรายการนี้หรือไม่?")}
               onConfirm={() => confirm(record.unitId)}
-              okText="ยืนยัน"
-              cancelText="ยกเลิก">
-              <Button type="primary" size="small" danger>
-                ลบ
-              </Button>
+              okText={tr("ยืนยัน")}
+              cancelText={tr("ยกเลิก")}>
+              <Button type="primary" size="small" danger>{tr("ลบ")}</Button>
             </Popconfirm>
           </div>
         );
@@ -106,7 +105,7 @@ export const ProductUnitTable: React.FC<Props> = ({
         <Button
           type="primary"
           onClick={() => onClickModal("create", {} as IProductUnit)}
-          className="mb-2">{`เพิ่มหน่วยสินค้า`}</Button>
+          className="mb-2">{tr("เพิ่มหน่วยสินค้า")}</Button>
       </div>
       <div>
         <Table scroll={{ x: "max-content" }}

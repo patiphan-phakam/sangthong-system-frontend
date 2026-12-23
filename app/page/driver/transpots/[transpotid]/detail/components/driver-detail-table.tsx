@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { TDriverDetail } from "@/app/page/driver/common";
 import { formatNumberWithCommas } from "@/utils";
 import {
@@ -35,45 +36,41 @@ const DriverDetailTable: React.FC<props> = ({
   };
   const columns: TableColumnsType<TDriverDetail> = [
     {
-      title: "จัดการ",
+      title: tr("จัดการ"),
       dataIndex: "id",
       key: "id",
       width: 50,
       render: (value, record, index) => (
         <>
-          <Button type="link" onClick={() => onActionDriverDetaill(record)}>
-            เลือก
-          </Button>
+          <Button type="link" onClick={() => onActionDriverDetaill(record)}>{tr("เลือก")}</Button>
         </>
       ),
     },
     {
-      title: "ลายเซ็นต์",
+      title: tr("ลายเซ็นต์"),
       dataIndex: "id",
       key: "id",
       width: 50,
       render: (value, record, index) => (
         <>
-          <Button type="link" onClick={() => onShowSignature(record)}>
-            ลายเซ็นต์
-          </Button>
+          <Button type="link" onClick={() => onShowSignature(record)}>{tr("ลายเซ็นต์")}</Button>
         </>
       ),
     },
     {
-      title: "สถานะ",
+      title: tr("สถานะ"),
       dataIndex: "status",
       key: "status",
       align: "center",
       render: (value, record, index) =>
         value === "COMPLETE" ? (
-          <Tag color="green">Complete</Tag>
+          <Tag color="green">{tr("เสร็จแล้ว")}</Tag>
         ) : (
-          <Tag>Waiting</Tag>
+          <Tag>{tr("รอดำเนินการ")}</Tag>
         ),
     },
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       align: "center",
@@ -84,18 +81,18 @@ const DriverDetailTable: React.FC<props> = ({
     // { title: "ชื่อลูกค้า", dataIndex: "cusName", key: "cusName" },
     {
       width: 50,
-      title: "รหัสร้าน",
+      title: tr("รหัสร้าน"),
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
     },
     {
-      title: "ชื่อร้านค้า",
+      title: tr("ชื่อร้านค้า"),
       dataIndex: "storeName",
       key: "storeName",
       width: 100,
     },
     {
-      title: "แผนที่",
+      title: tr("แผนที่"),
       dataIndex: "latitude",
       key: "storeName",
       align: "center",
@@ -106,22 +103,20 @@ const DriverDetailTable: React.FC<props> = ({
             onClick={() =>
               gotoMap(String(record.latitude), String(record.longitude))
             }
-          >
-            แผนที่
-          </Button>
+          >{tr("แผนที่")}</Button>
         ) : (
           ""
         ),
     },
     {
-      title: "จำนวนลัง",
+      title: tr("จำนวนลัง"),
       dataIndex: "numberCrates",
       key: "numberCrates",
       align: "center",
       render: (value, record, index) => formatNumberWithCommas(Number(value)),
     },
     {
-      title: "รูปเช็คของ",
+      title: tr("รูปเช็คของ"),
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
       align: "center",
@@ -131,13 +126,11 @@ const DriverDetailTable: React.FC<props> = ({
           onClick={() =>
             onShowModalImage(record?.frameId || "", value, "check")
           }
-        >
-          รูปเช็ค
-        </Button>
+        >{tr("รูปเช็ค")}</Button>
       ),
     },
     {
-      title: "รูปแพ็คของ",
+      title: tr("รูปแพ็คของ"),
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
       align: "center",
@@ -145,14 +138,12 @@ const DriverDetailTable: React.FC<props> = ({
         <Button
           type="link"
           onClick={() => onShowModalImage(record?.frameId || "", value, "pack")}
-        >
-          รูปลัง
-        </Button>
+        >{tr("รูปลัง")}</Button>
       ),
     },
 
     {
-      title: "ราคารวม",
+      title: tr("ราคารวม"),
       dataIndex: "billPrice",
       key: "billPrice",
       align: "right",
@@ -161,7 +152,7 @@ const DriverDetailTable: React.FC<props> = ({
       },
     },
     {
-      title: "จำนวนเงินที่ชำระ",
+      title: tr("จำนวนเงินที่ชำระ"),
       dataIndex: "payment",
       key: "payment",
       // align: "right",
@@ -170,21 +161,18 @@ const DriverDetailTable: React.FC<props> = ({
           {record.payment ? (
             <div>
               {record.payment.cash && (
-                <div>
-                  เงินสด : {formatNumberWithCommas(record.payment.cash)}
+                <div>{tr("เงินสด :")}{" "}{formatNumberWithCommas(record.payment.cash)}
                 </div>
               )}
               {record.payment.check && (
-                <div>เช็ค : {formatNumberWithCommas(record.payment.check)}</div>
+                <div>{tr("เช็ค :")}{" "}{formatNumberWithCommas(record.payment.check)}</div>
               )}
               {record.payment.transfer && (
-                <div>
-                  โอน : {formatNumberWithCommas(record.payment.transfer)}
+                <div>{tr("โอน :")}{" "}{formatNumberWithCommas(record.payment.transfer)}
                 </div>
               )}
               {record.payment.credit && (
-                <div>
-                  เครดิต : {formatNumberWithCommas(record.payment.credit)}
+                <div>{tr("เครดิต :")}{" "}{formatNumberWithCommas(record.payment.credit)}
                 </div>
               )}
             </div>
@@ -212,12 +200,12 @@ const DriverDetailTable: React.FC<props> = ({
     //   render: (value, record, index) => <></>,
     // },
     {
-      title: "แก้ไขโดย",
+      title: tr("แก้ไขโดย"),
       dataIndex: "userName",
       key: "userName",
     },
     {
-      title: "กรอกคืนของ",
+      title: tr("กรอกคืนของ"),
       dataIndex: "return",
       key: "return",
     },

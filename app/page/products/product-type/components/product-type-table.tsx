@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Table, TableColumnsType, TablePaginationConfig } from "antd";
 import React from "react";
 
@@ -20,7 +21,7 @@ export const ProductTypeTable: React.FC<prop> = ({
 }) => {
   const columns: TableColumnsType<any> = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       fixed: "left",
@@ -35,13 +36,13 @@ export const ProductTypeTable: React.FC<prop> = ({
       },
     },
     {
-      title: "ชื่อประเภทสินค้า",
+      title: tr("ชื่อประเภทสินค้า"),
       dataIndex: "name",
       key: "name",
       fixed: "left",
     },
     {
-      title: "จัดการ",
+      title: tr("จัดการ"),
       dataIndex: "id",
       width: "10%",
       key: "id",
@@ -54,7 +55,7 @@ export const ProductTypeTable: React.FC<prop> = ({
             size="small"
             type="primary"
           >
-            Edit
+            {tr("แก้ไข")}
           </Button>
           <Button
             onClick={() => onShowDeleteModal(row.proTypeNo)}
@@ -62,7 +63,7 @@ export const ProductTypeTable: React.FC<prop> = ({
             danger
             type="primary"
           >
-            Delete
+            {tr("ลบ")}
           </Button>
         </div>
       ),

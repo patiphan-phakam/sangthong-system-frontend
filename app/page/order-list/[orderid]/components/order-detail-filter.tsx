@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Form, FormInstance, Input, Space } from "antd";
 import React from "react";
 import { TOrderDetailFormSearch } from "../../common";
@@ -21,7 +22,7 @@ export const OrderDetailFilter: React.FC<Props> = ({
       <div className=" grid grid-cols-1 md:grid-cols-4   gap-2">
         <div>
           <Form.Item<TOrderDetailFormSearch>
-            label={`รหัสสินค้า`}
+            label={tr("รหัสสินค้า")}
             name={`proNo`}
             className="m-0"
           >
@@ -30,7 +31,7 @@ export const OrderDetailFilter: React.FC<Props> = ({
         </div>
         <div>
           <Form.Item<TOrderDetailFormSearch>
-            label={`ชื่อสินค้า`}
+            label={tr("ชื่อสินค้า")}
             name={`proName`}
             className="m-0"
           >
@@ -42,7 +43,7 @@ export const OrderDetailFilter: React.FC<Props> = ({
         <Form.Item className="m-0 pt-1">
           <Space>
             <Button type="primary" htmlType="submit">
-              Submit
+              {tr("ยืนยัน")}
             </Button>
           </Space>
         </Form.Item>

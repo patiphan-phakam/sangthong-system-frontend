@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { formatDate, formatDateTime } from "@/utils";
 import { Button, Table, TablePaginationConfig } from "antd";
 import Link from "next/link";
@@ -16,7 +17,7 @@ const TableReadCheck: React.FC<props> = ({
 }) => {
   const columns: any = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "id",
       key: "id",
       align: "center",
@@ -27,34 +28,34 @@ const TableReadCheck: React.FC<props> = ({
     },
 
     {
-      title: "ชื่อสายขนส่ง",
+      title: tr("ชื่อสายขนส่ง"),
       dataIndex: "detailNames",
       key: "detailNames",
     },
 
     {
-      title: "วันที่สร้าง",
+      title: tr("วันที่สร้าง"),
       dataIndex: "createAt",
       key: "createAt",
       align: "center",
       render: (date: string) => formatDateTime(date),
     },
     {
-      title: "วันที่แก้ไข",
+      title: tr("วันที่แก้ไข"),
       dataIndex: "updateAt",
       key: "updateAt",
       align: "center",
       render: (date: string) => formatDateTime(date),
     },
     {
-      title: "เส้นทาง",
+      title: tr("เส้นทาง"),
       dataIndex: "trId",
       key: "trId",
       align: "center",
       render: (trId: string, record: any, index: number) => {
         return (
           <Link href={`/page/frame/read-check-new/${trId}`}>
-            <Button type="link">ไปหน้าถัดไป</Button>
+            <Button type="link">{tr("ไปหน้าถัดไป")}</Button>
           </Link>
         );
       },

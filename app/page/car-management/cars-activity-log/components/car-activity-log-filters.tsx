@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Col,
@@ -38,23 +39,23 @@ export const CarActivityLogFilters: React.FC<props> = ({
       >
         <Row gutter={[8, 0]}>
           <Col span={6} md={6} sm={24}>
-            <Form.Item name={`carId`} label={`รถยนต์`} required>
-              <Select placeholder={`เลือก`} options={optionsCars} />
+            <Form.Item name={`carId`} label={tr("รถยนต์")} required>
+              <Select placeholder={tr("เลือก")} options={optionsCars} />
             </Form.Item>
           </Col>
           <Col span={6} md={6} sm={24}>
-            <Form.Item name={`acId`} label={`ประเภทการจัดการ`} required>
-              <Select placeholder={`เลือก`} options={optionsActivity} />
+            <Form.Item name={`acId`} label={tr("ประเภทการจัดการ")} required>
+              <Select placeholder={tr("เลือก")} options={optionsActivity} />
             </Form.Item>
           </Col>
           <Col span={6} md={6} sm={24}>
-            <Form.Item name={`userId`} label={`ผู้ใช้`} required>
-              <Select placeholder={`เลือก`} options={optionsUser} />
+            <Form.Item name={`userId`} label={tr("ผู้ใช้")} required>
+              <Select placeholder={tr("เลือก")} options={optionsUser} />
             </Form.Item>
           </Col>
         </Row>
         <div className="flex justify-end ">
-          <Button type="primary" htmlType="submit">{`ค้นหา`}</Button>
+          <Button type="primary" htmlType="submit">{tr("ค้นหา")}</Button>
         </div>
       </Form>
     </div>

@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Button,
@@ -154,15 +155,15 @@ export default function PageCheckById() {
 
   function handdleDeleteImage(bciId: string): void {
     Modal.confirm({
-      title: "แน่ใจแล้วใช่ไหม ?",
+      title: tr("แน่ใจแล้วใช่ไหม ?"),
       icon: <ExclamationCircleFilled />,
-      content: "ยืนยันการลบ",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
+      content: tr("ยืนยันการลบ"),
+      okText: tr("ยืนยัน"),
+      cancelText: tr("ยกเลิก"),
       async onOk() {
         const resDel = await frameServices.deleteFrameBillImages(bciId);
         if (resDel) {
-          message.success("สำเร็จ");
+          message.success(tr("สำเร็จ"));
           setManagementData({
             ...managementData,
             loading: true,
@@ -194,7 +195,7 @@ export default function PageCheckById() {
         readStatus: null,
       }
     );
-    message.success("สำเร็จ");
+    message.success(tr("สำเร็จ"));
     try {
       setManagementData({
         ...managementData,
@@ -221,7 +222,7 @@ export default function PageCheckById() {
       } as FrameLogCreateManyInput;
       await frameServices.transportationRouteUpdate(params.checkid, data);
       await frameServices.createFrameLog(dataLog);
-      message.success("สำเร็จ");
+      message.success(tr("สำเร็จ"));
     }
   };
 
@@ -241,7 +242,7 @@ export default function PageCheckById() {
       loading: true,
     });
     setIsModalOpenUpdateBill(false);
-    message.success("สำเร็จ");
+    message.success(tr("สำเร็จ"));
   };
 
   const handlePrint = async () => {
@@ -250,54 +251,7 @@ export default function PageCheckById() {
       const printWindow = window.open("", "_blank");
       if (printWindow) {
         printWindow.document.open();
-        printWindow.document.write(`
-          <html>
-            <head>
-              <title>Print</title>
-              <style>
-                @media print {
-                  @page {
-                    size: A4;
-                    margin: 0;
-                  }
-                  body, html {
-                    width: 100%;
-                    height: 100%;
-                    margin: 10;
-                    padding: 0;
-                    font-family: Arial, sans-serif;
-                    display: flex;
-                    justify-content: center;
-                    align-items: flex-start; /* จัดให้ชิดขอบบน */
-                  }
-                  .print-section {
-                    width: 50mm; /* กำหนดความกว้างเท่ากับ 1/6 ของหน้ากระดาษ A4 */
-                    padding: 10px;
-                    border: 1px solid #000;
-                    box-sizing: border-box;
-                    display: flex;
-                    flex-direction: column;
-                    gap: 8px;
-                    font-size: 12px;
-                    margin-top: 2mm; /* เพิ่มระยะห่างจากขอบบนกระดาษเล็กน้อย */
-                  }
-                  .header {
-                    font-size: 16px;
-                    font-weight: bold;
-                    text-align: center;
-                  }
-                  .info-label {
-                    font-size: 12px;
-                    text-transform: uppercase;
-                  }
-                }
-              </style>
-            </head>
-            <body>
-                ${printContent}
-            </body>
-          </html>
-        `);
+        printWindow.document.write(`\n          <html>\n            <head>\n              <title>Print</title>\n              <style>\n                @media print {\n                  @page {\n                    size: A4;\n                    margin: 0;\n                  }\n                  body, html {\n                    width: 100%;\n                    height: 100%;\n                    margin: 10;\n                    padding: 0;\n                    font-family: Arial, sans-serif;\n                    display: flex;\n                    justify-content: center;\n                    align-items: flex-start; /* จัดให้ชิดขอบบน */\n                  }\n                  .print-section {\n                    width: 50mm; /* กำหนดความกว้างเท่ากับ 1/6 ของหน้ากระดาษ A4 */\n                    padding: 10px;\n                    border: 1px solid #000;\n                    box-sizing: border-box;\n                    display: flex;\n                    flex-direction: column;\n                    gap: 8px;\n                    font-size: 12px;\n                    margin-top: 2mm; /* เพิ่มระยะห่างจากขอบบนกระดาษเล็กน้อย */\n                  }\n                  .header {\n                    font-size: 16px;\n                    font-weight: bold;\n                    text-align: center;\n                  }\n                  .info-label {\n                    font-size: 12px;\n                    text-transform: uppercase;\n                  }\n                }\n              </style>\n            </head>\n            <body>\n                ${printContent}\n            </body>\n          </html>\n        `);
         printWindow.document.close();
         printWindow.print();
       }
@@ -307,7 +261,7 @@ export default function PageCheckById() {
   return (
     <Spin spinning={managementData.loading} size="large">
       <Divider orientation="left" orientationMargin="0">
-        <div className=" font-bold text-2xl ">จัดการการขึ้นโครง</div>
+        <div className=" font-bold text-2xl ">{tr("จัดการการขึ้นโครง")}</div>
       </Divider>
       <Card
         styles={{ body: { padding: 1 } }}
@@ -318,9 +272,7 @@ export default function PageCheckById() {
               icon={<PrinterOutlined />}
               onClick={handlePrint}
               danger
-            >
-              พิมพ์
-            </Button>
+            >{tr("พิมพ์")}</Button>
           </div>
         }
       >

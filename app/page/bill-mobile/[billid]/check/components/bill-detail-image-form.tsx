@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Table,
   TablePaginationConfig,
@@ -78,7 +79,7 @@ export const BillDetailImageForm: React.FC<Props> = ({
   const openCamera = async () => {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       message.error(
-        "เบราว์เซอร์นี้ไม่รองรับกล้อง หรือหน้านี้ไม่ได้เปิดผ่าน HTTPS/localhost (กล้องต้องใช้การเชื่อมต่อที่ปลอดภัยเท่านั้น) กรุณาใช้ปุ่ม Upload/Camera แทน"
+        tr("เบราว์เซอร์นี้ไม่รองรับกล้อง หรือหน้านี้ไม่ได้เปิดผ่าน HTTPS/localhost (กล้องต้องใช้การเชื่อมต่อที่ปลอดภัยเท่านั้น) กรุณาใช้ปุ่ม Upload/Camera แทน")
       );
       return;
     }
@@ -96,7 +97,7 @@ export const BillDetailImageForm: React.FC<Props> = ({
       setCameraOpen(true);
     } catch (err) {
       console.error("[camera] getUserMedia failed", err);
-      message.error("ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตการใช้งานกล้องในเบราว์เซอร์");
+      message.error(tr("ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตการใช้งานกล้องในเบราว์เซอร์"));
     }
   };
 
@@ -142,7 +143,7 @@ export const BillDetailImageForm: React.FC<Props> = ({
 
   const handleChange: UploadProps["onChange"] = ({ fileList: newFileList }) => {
     if (newFileList.length > 6) {
-      message.error("อัพโหลดรูปได้ไม่เกิน 6 รูป");
+      message.error(tr("อัพโหลดรูปได้ไม่เกิน 6 รูป"));
     } else {
       handleSaveImage(newFileList);
     }
@@ -151,14 +152,14 @@ export const BillDetailImageForm: React.FC<Props> = ({
   const uploadButton = (
     <button style={{ border: 0, background: "none" }} type="button">
       <PlusOutlined />
-      <div style={{ marginTop: 8 }}>Upload</div>
+      <div style={{ marginTop: 8 }}>{tr("อัปโหลด")}</div>
     </button>
   );
 
   const cameraButton = (
     <button style={{ border: 0, background: "none" }} type="button">
       <PlusOutlined />
-      <div style={{ marginTop: 8 }}>Camera</div>
+      <div style={{ marginTop: 8 }}>{tr("ถ่ายรูป")}</div>
     </button>
   );
 
@@ -195,9 +196,7 @@ export const BillDetailImageForm: React.FC<Props> = ({
                   type="primary"
                   onClick={() => handdleDeleteImage(img.bciId)}
                   // size="small"
-                >
-                  ลบ
-                </Button>
+                >{tr("ลบ")}</Button>
               </div>
             </div>
           ))}
@@ -233,22 +232,18 @@ export const BillDetailImageForm: React.FC<Props> = ({
             className="w-[102px] h-[102px] border border-dashed border-gray-300 rounded-md flex flex-col items-center justify-center bg-gray-50"
           >
             <PlusOutlined />
-            <div style={{ marginTop: 8 }}>ถ่ายรูป</div>
+            <div style={{ marginTop: 8 }}>{tr("ถ่ายรูป")}</div>
           </button>
         )}
       </div>
       <Modal
-        title="ถ่ายรูป"
+        title={tr("ถ่ายรูป")}
         open={cameraOpen}
         onCancel={closeCamera}
         destroyOnClose
         footer={[
-          <Button key="cancel" onClick={closeCamera}>
-            ยกเลิก
-          </Button>,
-          <Button key="capture" type="primary" onClick={captureFromCamera}>
-            ถ่ายรูป
-          </Button>,
+          <Button key="cancel" onClick={closeCamera}>{tr("ยกเลิก")}</Button>,
+          <Button key="capture" type="primary" onClick={captureFromCamera}>{tr("ถ่ายรูป")}</Button>,
         ]}
       >
         <video

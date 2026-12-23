@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   FileTextOutlined,
   ShopOutlined,
@@ -25,7 +26,7 @@ const DropboxSummaryPage: React.FC<props> = ({
         <Col xs={24} sm={12} lg={6}>
           <Card className="h-full border-l-4 border-l-green-500 shadow-lg hover:shadow-xl transition-shadow duration-300">
             <Statistic
-              title="สายขนส่งทั้งหมด"
+              title={tr("สายขนส่งทั้งหมด")}
               value={totalTransports}
               prefix={<TruckOutlined className="text-green-600" />}
               valueStyle={{ color: "#059669" }}
@@ -35,7 +36,7 @@ const DropboxSummaryPage: React.FC<props> = ({
         <Col xs={24} sm={12} lg={6}>
           <Card className="h-full border-l-4 border-l-blue-500 shadow-lg hover:shadow-xl transition-shadow duration-300">
             <Statistic
-              title="ร้านค้าทั้งหมด"
+              title={tr("ร้านค้าทั้งหมด")}
               value={totalStores}
               prefix={<ShopOutlined className="text-blue-600" />}
               valueStyle={{ color: "#2563eb" }}
@@ -45,7 +46,7 @@ const DropboxSummaryPage: React.FC<props> = ({
         <Col xs={24} sm={12} lg={6}>
           <Card className="h-full border-l-4 border-l-orange-500 shadow-lg hover:shadow-xl transition-shadow duration-300">
             <Statistic
-              title="ร้านที่ส่งแล้ว"
+              title={tr("ร้านที่ส่งแล้ว")}
               value={completedStores}
               prefix={<ShopOutlined className="text-orange-600" />}
               valueStyle={{ color: "#ea580c" }}
@@ -55,7 +56,7 @@ const DropboxSummaryPage: React.FC<props> = ({
         <Col xs={24} sm={12} lg={6}>
           <Card className="h-full border-l-4 border-l-purple-500 shadow-lg hover:shadow-xl transition-shadow duration-300">
             <Statistic
-              title="กิจกรรมทั้งหมด"
+              title={tr("กิจกรรมทั้งหมด")}
               value={totalActions}
               prefix={<FileTextOutlined className="text-purple-600" />}
               valueStyle={{ color: "#9333ea" }}

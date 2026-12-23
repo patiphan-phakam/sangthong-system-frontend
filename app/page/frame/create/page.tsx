@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import React, { useEffect, useState } from "react";
 import {
   Button,
@@ -63,7 +64,7 @@ export default function CreateUserPage() {
     total: 0,
     showSizeChanger: true,
     pageSizeOptions: [10, 20, 50, 100],
-    showTotal: (total) => `ทั้งหมด ${total} รายการ`,
+    showTotal: (total) => tr("ทั้งหมด {0} รายการ", total),
   });
   // เงื่อนไขของการค้นหาล่าสุด ใช้ตอนเปลี่ยนหน้า และตอน "ยืนยัน" ดึงบิลทั้งหมดไปผูกกับโครง
   const [searchParams, setSearchParams] = useState<{
@@ -132,7 +133,7 @@ export default function CreateUserPage() {
       await frameServices.createFrameDetailAll(frameId, billIdList);
       router.push(`/page/frame/${response.frameId}`);
     } else {
-      message.error("ผิดพลาด");
+      message.error(tr("ผิดพลาด"));
     }
     setLoading(false);
   }
@@ -173,7 +174,7 @@ export default function CreateUserPage() {
           ? endDate
           : endDate.toDate?.() ?? new Date(endDate);
       if (start > end) {
-        return message.warning("กรุณาเลือกวันที่เริ่ม น้อยกว่า วันที่สิ้นสุด");
+        return message.warning(tr("กรุณาเลือกวันที่เริ่ม น้อยกว่า วันที่สิ้นสุด"));
       }
     }
     const date = [dayjs(startDate).startOf("day"), dayjs(endDate).endOf("day")];
@@ -183,7 +184,7 @@ export default function CreateUserPage() {
       setSearchParams(params);
       await fetchBillPage(params, 1, pagination.pageSize ?? 10);
     } else {
-      message.warning("กรุณา เลือกสายขนส่ง และ วันที่ บิล");
+      message.warning(tr("กรุณา เลือกสายขนส่ง และ วันที่ บิล"));
     }
   };
 
@@ -237,7 +238,7 @@ export default function CreateUserPage() {
     <Spin spinning={loading} size="large">
       <Card
         styles={{ body: { padding: 15 } }}
-        title={<div className=" font-bold text-2xl ">สร้างโครง</div>}
+        title={<div className=" font-bold text-2xl ">{tr("สร้างโครง")}</div>}
       >
         <Form form={createForm} onFinish={handdleSaveFrame} layout="vertical">
           <CreateFrameForm
@@ -258,9 +259,7 @@ export default function CreateUserPage() {
             onTableChange={onTableChange}
           />
           <Form.Item className=" flex justify-end m-2">
-            <Button htmlType="submit" type="primary">
-              ยืนยัน
-            </Button>
+            <Button htmlType="submit" type="primary">{tr("ยืนยัน")}</Button>
           </Form.Item>
         </Form>
       </Card>

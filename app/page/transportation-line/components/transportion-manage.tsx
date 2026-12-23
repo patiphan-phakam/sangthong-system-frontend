@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Card,
@@ -104,23 +105,23 @@ const TransportionManage: React.FC<prop> = ({
 
   const columns: TableColumnsType<ITTransportForm> = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "level",
       key: "level",
       align: "center",
     },
     {
-      title: "รหัสร้าน",
+      title: tr("รหัสร้าน"),
       dataIndex: ["customer", "cusIdMembersoft"],
       key: "cusName",
     },
     {
-      title: "ร้านค้า",
+      title: tr("ร้านค้า"),
       dataIndex: ["customer", "storeName"],
       key: "Customer",
     },
     {
-      title: "ลบ",
+      title: tr("ลบ"),
       dataIndex: "level",
       key: "level",
       align: "center",
@@ -130,9 +131,7 @@ const TransportionManage: React.FC<prop> = ({
           onClick={() => deleteLine(data)}
           type="primary"
           danger
-        >
-          ลบ
-        </Button>
+        >{tr("ลบ")}</Button>
       ),
     },
   ];
@@ -187,7 +186,7 @@ const TransportionManage: React.FC<prop> = ({
       };
       onSaveRoadMap(transpotLineManage.tptlId, [...dataSource, data]);
     } else {
-      message.error("ผิดพลาด ไม่สามาถเพิ่ม ลูกค้าได้");
+      message.error(tr("ผิดพลาด ไม่สามาถเพิ่ม ลูกค้าได้"));
     }
   }
 
@@ -202,9 +201,7 @@ const TransportionManage: React.FC<prop> = ({
         <br />
       </div>
       <div className="flex justify-end ">
-        <Button size="small" onClick={onAddRoadMap} type="primary">
-          เพิ่มร้านค้า
-        </Button>
+        <Button size="small" onClick={onAddRoadMap} type="primary">{tr("เพิ่มร้านค้า")}</Button>
         {/* <Button type="primary">บันทึก</Button> */}
       </div>
       <div className="  p-10 ">
@@ -256,13 +253,13 @@ const TransportionManage: React.FC<prop> = ({
       </Card>
 
       <Modal
-        title={"เพิ่มร้านค้า"}
+        title={tr("เพิ่มร้านค้า")}
         open={addShopStatus}
         footer={[]}
         onCancel={() => setAddShopStatus(false)}
       >
         <Form onFinish={addShopToLine} form={addCusForm}>
-          <Form.Item label="ร้านค้า" name="cusId">
+          <Form.Item label={tr("ร้านค้า")} name="cusId">
             <Select
               showSearch
               optionFilterProp="label"
@@ -276,9 +273,7 @@ const TransportionManage: React.FC<prop> = ({
               }))}
             />
           </Form.Item>
-          <Button type="primary" htmlType="submit">
-            เพิ่ม
-          </Button>
+          <Button type="primary" htmlType="submit">{tr("เพิ่ม")}</Button>
         </Form>
       </Modal>
     </Modal>

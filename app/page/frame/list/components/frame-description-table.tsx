@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Checkbox,
@@ -44,7 +45,7 @@ export const FrameDescriptionTable: React.FC<Props> = ({
       ),
     },
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "name",
       key: "name",
       align: "center",
@@ -72,59 +73,57 @@ export const FrameDescriptionTable: React.FC<Props> = ({
     //   key: "carRegistration",
     // },
     {
-      title: "ชื่อสายขนส่ง",
+      title: tr("ชื่อสายขนส่ง"),
       dataIndex: "tptlName",
       key: "tptlName",
     },
 
     {
-      title: "วันที่สร้าง",
+      title: tr("วันที่สร้าง"),
       dataIndex: "createdAt",
       key: "createdAt",
       align: "center",
       render: (date: string) => formatDate(date),
     },
     {
-      title: "เวลา",
+      title: tr("เวลา"),
       dataIndex: "createdAt",
       key: "createdAt",
       align: "center",
       render: (date: string) => formatTime(date),
     },
     {
-      title: "วันที่แก้ไข",
+      title: tr("วันที่แก้ไข"),
       dataIndex: "updatedAt",
       key: "updatedAt",
       align: "center",
       render: (date: string) => formatDate(date),
     },
     {
-      title: "เส้นทาง",
+      title: tr("เส้นทาง"),
       dataIndex: "frameId",
       key: "frameId",
       align: "center",
       render: (frameId: string, record: TdataTransport, index: number) => (
         <Link href={`/page/frame/${frameId}`}>
-          <Button type="link">แสดง</Button>
+          <Button type="link">{tr("แสดง")}</Button>
         </Link>
       ),
     },
     {
-      title: "ลบ",
+      title: tr("ลบ"),
       dataIndex: "frameId",
       key: "delete",
       align: "center",
       render: (frameId: string) => (
         <Popconfirm
-          title="ลบข้อมูลขึ้นโครง"
-          description="ต้องการลบข้อมูลนี้ใช่หรือไม่ ?"
+          title={tr("ลบข้อมูลขึ้นโครง")}
+          description={tr("ต้องการลบข้อมูลนี้ใช่หรือไม่ ?")}
           onConfirm={() => onDeleteFrame(frameId)}
-          okText="ใช่"
-          cancelText="ยกเลิก"
+          okText={tr("ใช่")}
+          cancelText={tr("ยกเลิก")}
         >
-          <Button type="link" danger>
-            ลบ
-          </Button>
+          <Button type="link" danger>{tr("ลบ")}</Button>
         </Popconfirm>
       ),
     },

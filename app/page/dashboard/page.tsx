@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import React, { useState, useMemo, useEffect } from "react";
 import DashboardFilter, {
   IDateRange,
@@ -48,13 +49,13 @@ const BillDashboard: React.FC = () => {
   const timeRanges: Record<TimePeriod, TimeRange> = {
     day: {
       days: 1,
-      label: "Today",
+      label: tr("วันนี้"),
       startDate: dayjs().startOf("day").toDate(),
       endDate: dayjs().endOf("day").toDate(),
     },
     yesterday: {
       days: 2,
-      label: "Yesterday vs Today",
+      label: tr("เมื่อวาน เทียบ วันนี้"),
       startDate: dayjs().subtract(1, "day").startOf("day").toDate(),
       endDate: dayjs().subtract(1, "day").endOf("day").toDate(),
     },

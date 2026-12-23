@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Image } from "antd";
 import { RcFile } from "antd/es/upload";
 import React, { useRef, useState, useEffect } from "react";
@@ -129,9 +130,9 @@ const DriverSignature: React.FC<props> = ({
         onTouchCancel={stopDrawing}
       />
       <div style={{ marginTop: "10px" }} className=" space-x-2">
-        <Button onClick={clearCanvas}>Clear</Button>
+        <Button onClick={clearCanvas}>{tr("ล้าง")}</Button>
         <Button onClick={saveImage} type="primary">
-          Save
+          {tr("บันทึก")}
         </Button>
       </div>
       {signatureShow.image && (

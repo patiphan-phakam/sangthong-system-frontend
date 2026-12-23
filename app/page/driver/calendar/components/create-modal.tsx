@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Form,
@@ -47,13 +48,13 @@ export const DriverCalendarCreate: React.FC<props> = ({
           type="primary"
           onClick={() => {
             setOpenModalAdd(true);
-          }}>{`เพิ่ม`}</Button>
+          }}>{tr("เพิ่ม")}</Button>
       </div>
       <Modal
         title={
           <div className="flex justify-start gap-2">
             <CarOutlined />
-            {`สร้าง`}
+            {tr("สร้าง")}
           </div>
         }
         open={openModalAdd}
@@ -68,8 +69,8 @@ export const DriverCalendarCreate: React.FC<props> = ({
           onFinish={onSubmitSave}>
           <Form.Item
             name={`calendarUserId`}
-            label={`ชื่อ :`}
-            rules={[{ required: true, message: "กรุณากรอกข้อมูล" }]}>
+            label={tr("ชื่อ :")}
+            rules={[{ required: true, message: tr("กรุณากรอกข้อมูล") }]}>
             <Select
               options={calendarUser.map((cUser) => ({
                 value: cUser.calendarUserId,
@@ -79,8 +80,8 @@ export const DriverCalendarCreate: React.FC<props> = ({
           </Form.Item>
           <Form.Item
             name={`transport`}
-            label={`สายขนส่ง :`}
-            rules={[{ required: true, message: "กรุณากรอกข้อมูล" }]}>
+            label={tr("สายขนส่ง :")}
+            rules={[{ required: true, message: tr("กรุณากรอกข้อมูล") }]}>
             <Select
               options={transportations.map((transpot) => ({
                 value: transpot.tptlId,
@@ -91,15 +92,15 @@ export const DriverCalendarCreate: React.FC<props> = ({
             />
           </Form.Item>
 
-          <Form.Item name={`date`} label={`วันที่ :`} required>
+          <Form.Item name={`date`} label={tr("วันที่ :")} required>
             <MultiDatePicker
               onChange={handleDatesChange}
               disablePastDates={false}
               maxDates={10}
-              placeholder="เลือกช่วงวันที่"
+              placeholder={tr("เลือกช่วงวันที่")}
             />
           </Form.Item>
-          <Form.Item name={`note`} label={`หมายเหตุ :`}>
+          <Form.Item name={`note`} label={tr("หมายเหตุ :")}>
             <Input.TextArea />
           </Form.Item>
           <div className="flex justify-end gap-2">
@@ -109,10 +110,10 @@ export const DriverCalendarCreate: React.FC<props> = ({
                   setOpenModalAdd(false), formAdd.resetFields();
                 }}
                 type="primary"
-                danger>{`ยกเลิก`}</Button>
+                danger>{tr("ยกเลิก")}</Button>
             </Form.Item>
             <Form.Item>
-              <Button htmlType="submit" type="primary">{`ยืนยัน`}</Button>
+              <Button htmlType="submit" type="primary">{tr("ยืนยัน")}</Button>
             </Form.Item>
           </div>
         </Form>

@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Card,
@@ -114,31 +115,31 @@ export default function ProductPage() {
       await productServices
         .updateProduct(proId, event)
         .then((response) => {
-          message.success("บันทึกแล้ว");
+          message.success(tr("บันทึกแล้ว"));
         })
         .catch((err) => {
           console.log(err);
-          message.error(err?.response?.data?.message || "บันทึกไม่สำเร็จ — ลองใหม่อีกครั้ง");
+          message.error(err?.response?.data?.message || tr("บันทึกไม่สำเร็จ — ลองใหม่อีกครั้ง"));
         });
     } else if (isModalOpen.type === "create") {
       await productServices
         .createProduct(event)
         .then(({ data }) => {
-          message.success("เพิ่มแล้ว");
+          message.success(tr("เพิ่มแล้ว"));
         })
         .catch((err) => {
           console.log(err);
-          message.error(err?.response?.data?.message || "เพิ่มไม่สำเร็จ — ลองใหม่อีกครั้ง");
+          message.error(err?.response?.data?.message || tr("เพิ่มไม่สำเร็จ — ลองใหม่อีกครั้ง"));
         });
     } else {
       await productServices
         .deleteProduct(event.proId as string)
         .then(({ data }) => {
-          message.success("ลบแล้ว");
+          message.success(tr("ลบแล้ว"));
         })
         .catch((err) => {
           console.log(err);
-          message.error(err?.response?.data?.message || "ลบไม่สำเร็จ — ลองใหม่อีกครั้ง");
+          message.error(err?.response?.data?.message || tr("ลบไม่สำเร็จ — ลองใหม่อีกครั้ง"));
         });
     }
     setIsModalOpen({ open: false, type: "create" });
@@ -158,12 +159,12 @@ export default function ProductPage() {
           styles={{ body: { padding: 5 } }}
           title={
             <div className=" flex justify-between pb-2">
-              <div className=" font-bold text-2xl ">สินค้า</div>
+              <div className=" font-bold text-2xl ">{tr("สินค้า")}</div>
               <Button
                 type="primary"
                 onClick={() => onClickModal(true, "create", null)}
               >
-                Add
+                {tr("เพิ่ม")}
               </Button>
             </div>
           }

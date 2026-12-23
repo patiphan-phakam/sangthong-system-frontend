@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import React, { useState, useEffect } from "react";
 import { Card, TablePaginationConfig, Typography } from "antd";
 import { TruckOutlined } from "@ant-design/icons";
@@ -114,9 +115,7 @@ const TransportDashboard: React.FC = () => {
             <TruckOutlined className="mr-3" />
             Transport Dashboard
           </Title>
-          <Text className="text-gray-600">
-            ระบบจัดการการขนส่งและติดตามสถานะ
-          </Text>
+          <Text className="text-gray-600">{tr("ระบบจัดการการขนส่งและติดตามสถานะ")}</Text>
         </div>
         <div>
           <DropboxSummaryPage
@@ -127,7 +126,7 @@ const TransportDashboard: React.FC = () => {
           />
         </div>
         <Card
-          title="ข้อมูลการขนส่ง"
+          title={tr("ข้อมูลการขนส่ง")}
           className="mb-8 shadow-lg hover:shadow-xl transition-shadow duration-300"
           extra={<TruckOutlined className="text-green-600" />}
         >
@@ -138,7 +137,7 @@ const TransportDashboard: React.FC = () => {
           />
         </Card>
         <Card
-          title="ประวัติกิจกรรม"
+          title={tr("ประวัติกิจกรรม")}
           className="shadow-lg hover:shadow-xl transition-shadow duration-300"
         >
           <TableTransportActionLogsPage

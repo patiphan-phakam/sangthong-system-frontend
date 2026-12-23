@@ -107,7 +107,7 @@ const ListEdit = ({ name, label, extra, picker }: { name: string; label: string;
 );
 
 // ---------- ความยินยอม (PDPA: ข้อมูลสุขภาพต้องได้รับความยินยอมโดยชัดแจ้งก่อนบันทึก) ----------
-const CONSENT_METHOD: Record<string, string> = { verbal: "ยินยอมด้วยวาจา (อ่านให้ฟัง)", signed: "ลงนามในแบบฟอร์ม" };
+const CONSENT_METHOD: Record<string, string> = { verbal: tr("ยินยอมด้วยวาจา (อ่านให้ฟัง)"), signed: tr("ลงนามในแบบฟอร์ม") };
 
 // แบบฟอร์มให้ลูกค้าลงนาม — ส่งข้อมูลทาง sessionStorage (ไม่ใส่ชื่อลูกค้าใน URL)
 export const openConsentForm = (customer: { code: string; name: string } | null, consent: { version: number; text: string }) => {
@@ -242,7 +242,7 @@ export function ConsentSettings({ api, canEdit }: { api: any; canEdit: boolean }
 }
 
 // ---------- แต้มของลูกค้า ----------
-const KIND: Record<string, string> = { earn: "ได้แต้ม", redeem: "ใช้แต้ม", expire: "หมดอายุ", reverse_earn: "ถอนแต้ม (ยกเลิกบิล)", restore_redeem: "คืนแต้ม (ยกเลิกบิล)", void_reverse: "ได้แต้มกลับ (ยกเลิกใบรับคืน)", void_restore: "ตัดแต้มที่เคยคืน (ยกเลิกใบรับคืน)", adjust: "ปรับมือ" };
+const KIND: Record<string, string> = { earn: tr("ได้แต้ม"), redeem: tr("ใช้แต้ม"), expire: tr("หมดอายุ"), reverse_earn: tr("ถอนแต้ม (ยกเลิกบิล)"), restore_redeem: tr("คืนแต้ม (ยกเลิกบิล)"), void_reverse: tr("ได้แต้มกลับ (ยกเลิกใบรับคืน)"), void_restore: tr("ตัดแต้มที่เคยคืน (ยกเลิกใบรับคืน)"), adjust: tr("ปรับมือ") };
 export function PointsDrawer({ api, customer, open, onClose, canAdjust, onChanged }: { api: any; customer: { id: string; code: string; name: string } | null; open: boolean; onClose: () => void; canAdjust: boolean; onChanged?: () => void }) {
   const p = useLoad<any>(() => (open && customer ? api.sales.get(`/members/${customer.id}/points`) : null), [open, customer?.id]);
   const [form] = Form.useForm();
@@ -277,9 +277,9 @@ export function PointsDrawer({ api, customer, open, onClose, canAdjust, onChange
 }
 
 // ---------- ตั้งค่าโปรแกรม/กฎแต้ม (หน้าตั้งค่าหน้าร้าน) ----------
-const OP: Record<string, string> = { mul: "× คูณ", add: "+ บวก", sub: "− ลบ", none: "ไม่ให้แต้ม" };
-const WEEKDAYS = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
-const EXPIRY: Record<string, string> = { never: "ไม่หมดอายุ", months: "นับเดือนจากวันที่ได้", year_end: "สิ้นปี (+ จำนวนปี)" };
+const OP: Record<string, string> = { mul: tr("× คูณ"), add: tr("+ บวก"), sub: tr("− ลบ"), none: tr("ไม่ให้แต้ม") };
+const WEEKDAYS = [tr("อา."), tr("จ."), tr("อ."), tr("พ."), tr("พฤ."), tr("ศ."), tr("ส.")];
+const EXPIRY: Record<string, string> = { never: tr("ไม่หมดอายุ"), months: tr("นับเดือนจากวันที่ได้"), year_end: tr("สิ้นปี (+ จำนวนปี)") };
 const splitList = (s: string) => String(s || "").split(/[,\s]+/).map((x) => x.trim()).filter(Boolean);
 function condText(c: any) {
   const out: string[] = [];

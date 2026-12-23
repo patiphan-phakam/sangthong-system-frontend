@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import { Avatar, Badge, Card, Table } from "antd";
 import { ColumnsType } from "antd/es/table";
 import { motion } from "framer-motion";
@@ -14,7 +15,7 @@ export const TableEfficiency: React.FC<props> = ({
 }): React.ReactElement => {
   const createColumns = (): ColumnsType<IWallboardType> => [
     {
-      title: "อันดับ",
+      title: tr("อันดับ"),
       dataIndex: "key",
       key: "key",
       width: 80,
@@ -24,7 +25,7 @@ export const TableEfficiency: React.FC<props> = ({
       ),
     },
     {
-      title: "ชื่อ",
+      title: tr("ชื่อ"),
       dataIndex: "fullName",
       key: "fullName",
       render: (text, record) => (
@@ -39,7 +40,7 @@ export const TableEfficiency: React.FC<props> = ({
       ),
     },
     {
-      title: "คะแนน",
+      title: tr("คะแนน"),
       dataIndex: "itemCount",
       key: "itemCount",
       width: 100,
@@ -120,7 +121,7 @@ export const TableEfficiency: React.FC<props> = ({
                 <span className="text-white text-[28px]">🤝</span>
               </div>
               <span className="text-[38px] font-bold text-gray-800">
-                {`เช็คของ`}
+                {tr("เช็คของ")}
               </span>
             </div>
           }

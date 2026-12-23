@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   ResponsiveContainer,
   LineChart,
@@ -79,13 +80,13 @@ const PriceChart: React.FC<Props> = ({
       const total = payload.reduce((sum, entry) => sum + (entry.value || 0), 0);
       return (
         <div className="bg-white  border-gray-200 rounded shadow-lg p-2">
-          <p className="font-medium text-gray-800 mb-2">{`วันที่: ${label}`}</p>
+          <p className="font-medium text-gray-800 mb-2">{tr("วันที่: {0}", label)}</p>
           <p className="font-medium text-gray-800 mb-2">
-            {`รวม: ฿${total.toLocaleString()}`}
+            {tr("รวม: ฿{0}", total.toLocaleString())}
           </p>
           {payload.map((entry: any, index) => (
             <p key={index} style={{ color: entry.color }} className="text-sm">
-              {`${entry.name}: ฿${entry.value?.toLocaleString()}`}
+              {tr("{0}: ฿{1}", entry.name, entry.value?.toLocaleString())}
             </p>
           ))}
         </div>
@@ -96,18 +97,18 @@ const PriceChart: React.FC<Props> = ({
 
   const formatYAxis = (value: number): string => {
     if (value >= 1000000) {
-      return `฿${(value / 1000000).toFixed(1)}M`;
+      return tr("฿{0}M", (value / 1000000).toFixed(1));
     } else if (value >= 1000) {
-      return `฿${(value / 1000).toFixed(0)}K`;
+      return tr("฿{0}K", (value / 1000).toFixed(0));
     }
-    return `฿${value}`;
+    return tr("฿{0}", value);
   };
 
   return (
     <div className="w-full bg-white">
       <div className="p-6">
         <p className="text-base font-bold text-gray-800 mb-6 ">
-          {`ยอดขายตามประเภทการขนส่ง`}
+          {tr("ยอดขายตามประเภทการขนส่ง")}
         </p>
 
         <div className="h-96">

@@ -12,9 +12,9 @@ export const CANCELLABLE = ["draft", "pending_approval", "approved", "sent", "re
 export interface PoRef { id: string; no: string; status: string }
 
 // เก็บค่าเป็นภาษาไทยเสมอ (เป็นข้อมูล)
-const FOLLOW = ["ยังไม่ได้ของ ขอวันส่งที่แน่นอน", "ของใกล้หมดแล้ว ขอเร่งส่ง", "ส่งมาไม่ครบ ขอส่วนที่เหลือ", "ยังไม่ตอบกลับ PO"];
+const FOLLOW = [tr("ยังไม่ได้ของ ขอวันส่งที่แน่นอน"), tr("ของใกล้หมดแล้ว ขอเร่งส่ง"), tr("ส่งมาไม่ครบ ขอส่วนที่เหลือ"), tr("ยังไม่ตอบกลับ PO")];
 const FOLLOW_LABEL = [tr("ยังไม่ได้ของ ขอวันส่งที่แน่นอน"), tr("ของใกล้หมดแล้ว ขอเร่งส่ง"), tr("ส่งมาไม่ครบ ขอส่วนที่เหลือ"), tr("ยังไม่ตอบกลับ PO")];
-const CANCEL = ["ผู้แทนไม่มีของ", "ราคา/เงื่อนไขไม่ตกลงกัน", "สั่งซ้ำ / สั่งผิด", "รอนานเกินไป สั่งเจ้าอื่นแทน"];
+const CANCEL = [tr("ผู้แทนไม่มีของ"), tr("ราคา/เงื่อนไขไม่ตกลงกัน"), tr("สั่งซ้ำ / สั่งผิด"), tr("รอนานเกินไป สั่งเจ้าอื่นแทน")];
 const CANCEL_LABEL = [tr("ผู้แทนไม่มีของ"), tr("ราคา/เงื่อนไขไม่ตกลงกัน"), tr("สั่งซ้ำ / สั่งผิด"), tr("รอนานเกินไป สั่งเจ้าอื่นแทน")];
 
 const Reason = ({ value, onChange, placeholder, values, labels }: { value: string; onChange: (v: string) => void; placeholder: string; values: string[]; labels: string[] }) => (

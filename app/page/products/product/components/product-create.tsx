@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   DatePicker,
@@ -52,16 +53,16 @@ export const ProductCreate: React.FC<Props> = ({
             onFinish={onFinish}
           >
             <Form.Item<TproductCreateDto>
-              label={`ชื่อไทย`}
+              label={tr("ชื่อไทย")}
               name={`nameThai`}
               rules={[
-                { required: true, message: "กรอกชื่อไทย" },
+                { required: true, message: tr("กรอกชื่อไทย") },
               ]}
             >
               <Input />
             </Form.Item>
             <Form.Item<TproductCreateDto>
-              label={`ชื่ออังกฤษ`}
+              label={tr("ชื่ออังกฤษ")}
               name={`nameEnglish`}
             >
               <Input />
@@ -79,7 +80,7 @@ export const ProductCreate: React.FC<Props> = ({
               label={`TypeNo`}
               name={`typeNo`}
               rules={[
-                { required: true, message: "กรอกชื่อไทย" },
+                { required: true, message: tr("กรอกชื่อไทย") },
               ]}
             >
               <Input />
@@ -103,7 +104,7 @@ export const ProductCreate: React.FC<Props> = ({
               label={`image`}
               name={`image`}
               rules={[
-                { required: true, message: "กรอกชื่อไทย" },
+                { required: true, message: tr("กรอกชื่อไทย") },
               ]}
             >
               <Input />
@@ -124,7 +125,7 @@ export const ProductCreate: React.FC<Props> = ({
               label={`ProSold`}
               name={`proSold`}
               rules={[
-                { required: true, message: "กรอกชื่อไทย" },
+                { required: true, message: tr("กรอกชื่อไทย") },
               ]}
             >
               <InputNumber />
@@ -141,12 +142,8 @@ export const ProductCreate: React.FC<Props> = ({
             <div className=" flex justify-end">
               <Form.Item>
                 <Space>
-                  <Button type="primary" htmlType="submit">
-                    บันทึก
-                  </Button>
-                  <Button onClick={() => onClickModal(false, "close", null)}>
-                    ยกเลิก
-                  </Button>
+                  <Button type="primary" htmlType="submit">{tr("บันทึก")}</Button>
+                  <Button onClick={() => onClickModal(false, "close", null)}>{tr("ยกเลิก")}</Button>
                 </Space>
               </Form.Item>
             </div>
@@ -168,11 +165,11 @@ export const ProductCreate: React.FC<Props> = ({
             <Form.Item<TproductCreateDto> label={`ID`} name={`proId`} hidden>
               <Input disabled />
             </Form.Item>
-            <Form.Item<TproductCreateDto> label={`ชื่อไทย`} name={`nameThai`}>
+            <Form.Item<TproductCreateDto> label={tr("ชื่อไทย")} name={`nameThai`}>
               <Input disabled />
             </Form.Item>
             <Form.Item<TproductCreateDto>
-              label={`ชื่ออังกฤษ`}
+              label={tr("ชื่ออังกฤษ")}
               name={`nameEnglish`}
             >
               <Input disabled />
@@ -200,11 +197,9 @@ export const ProductCreate: React.FC<Props> = ({
               <Form.Item>
                 <Space>
                   <Button type="primary" htmlType="submit">
-                    Delete
+                    {tr("ลบ")}
                   </Button>
-                  <Button onClick={() => onClickModal(false, "close", null)}>
-                    ยกเลิก
-                  </Button>
+                  <Button onClick={() => onClickModal(false, "close", null)}>{tr("ยกเลิก")}</Button>
                 </Space>
               </Form.Item>
             </div>

@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import { Card, message, TablePaginationConfig } from "antd";
 import React, { useEffect, useState } from "react";
 import { FrameDescriptionFilter } from "./components/frame-desciption-filters";
@@ -97,7 +98,7 @@ const PagesFrameCheck: React.FC = (): React.ReactElement => {
     }
     if (event.startDate && event.endDate) {
       if (event.startDate > event.endDate) {
-        return message.warning("กรุณาเลือกวันที่เริ่ม น้อยกว่า วันที่สิ้นสุด");
+        return message.warning(tr("กรุณาเลือกวันที่เริ่ม น้อยกว่า วันที่สิ้นสุด"));
       }
       params = {
         ...params,
@@ -130,7 +131,7 @@ const PagesFrameCheck: React.FC = (): React.ReactElement => {
         <Card
           title={
             <div className="flex justify-between pb-2">
-              <div className=" font-bold text-2xl">รายละเอียดขึ้นโครง</div>
+              <div className=" font-bold text-2xl">{tr("รายละเอียดขึ้นโครง")}</div>
             </div>
           }
           styles={{ body: { padding: 15 } }}

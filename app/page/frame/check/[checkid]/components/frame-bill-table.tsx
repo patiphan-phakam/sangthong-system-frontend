@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Form,
@@ -120,7 +121,7 @@ export const FrameBillTable: React.FC<Props> = ({
 
   const columns: TableProps<TransportationRouteListCheckDetail>["columns"] = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "fdFrameId",
       key: "fdFrameId",
       width: "5%",
@@ -133,20 +134,20 @@ export const FrameBillTable: React.FC<Props> = ({
           : null,
     },
     {
-      title: "รหัสร้าน",
+      title: tr("รหัสร้าน"),
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
       align: "center",
       width: "10%",
     },
     {
-      title: "ชื่อร้าน",
+      title: tr("ชื่อร้าน"),
       dataIndex: "storeName",
       key: "storeName",
       width: "30%",
     },
     {
-      title: "จำนวนลัง",
+      title: tr("จำนวนลัง"),
       dataIndex: "numberCrates",
       key: "numberCrates",
       align: "center",
@@ -160,7 +161,7 @@ export const FrameBillTable: React.FC<Props> = ({
       },
     },
     {
-      title: "แถว1",
+      title: tr("แถว1"),
       dataIndex: "rowpri",
       key: "rowpri",
       width: "10%",
@@ -171,7 +172,7 @@ export const FrameBillTable: React.FC<Props> = ({
               setValueNumpad(value ? value : "");
               setModalRow({
                 status: true,
-                title: "แถว1",
+                title: tr("แถว1"),
                 field: "rowpri",
                 index: index,
               });
@@ -185,7 +186,7 @@ export const FrameBillTable: React.FC<Props> = ({
       },
     },
     {
-      title: "แถว2",
+      title: tr("แถว2"),
       dataIndex: "rowsec",
       key: "rowsec",
       width: "10%",
@@ -196,7 +197,7 @@ export const FrameBillTable: React.FC<Props> = ({
               setValueNumpad(value ? value : "");
               setModalRow({
                 status: true,
-                title: "แถว2",
+                title: tr("แถว2"),
                 field: "rowsec",
                 index: index,
               });
@@ -210,7 +211,7 @@ export const FrameBillTable: React.FC<Props> = ({
       },
     },
     {
-      title: "แถว3",
+      title: tr("แถว3"),
       dataIndex: "rowThree",
       key: "rowThree",
       width: "10%",
@@ -222,7 +223,7 @@ export const FrameBillTable: React.FC<Props> = ({
               setValueNumpad(value ? value : "");
               setModalRow({
                 status: true,
-                title: "แถว3",
+                title: tr("แถว3"),
                 field: "rowThree",
                 index: index,
               });
@@ -236,7 +237,7 @@ export const FrameBillTable: React.FC<Props> = ({
       },
     },
     {
-      title: "แถว4",
+      title: tr("แถว4"),
       dataIndex: "rowFour",
       key: "rowFour",
       width: "10%",
@@ -248,7 +249,7 @@ export const FrameBillTable: React.FC<Props> = ({
               setValueNumpad(value ? value : "");
               setModalRow({
                 status: true,
-                title: "แถว4",
+                title: tr("แถว4"),
                 field: "rowFour",
                 index: index,
               });
@@ -262,7 +263,7 @@ export const FrameBillTable: React.FC<Props> = ({
       },
     },
     {
-      title: "แถว5",
+      title: tr("แถว5"),
       dataIndex: "rowFive",
       key: "rowFive",
       width: "10%",
@@ -274,7 +275,7 @@ export const FrameBillTable: React.FC<Props> = ({
               setValueNumpad(value ? value : "");
               setModalRow({
                 status: true,
-                title: "แถว5",
+                title: tr("แถว5"),
                 field: "rowFive",
                 index: index,
               });
@@ -297,9 +298,7 @@ export const FrameBillTable: React.FC<Props> = ({
       render: (value, row, index) => {
         // handleSubmit(values.items[index], row);
         return (
-          <Button onClick={() => handleSubmit(row)} type="primary">
-            ยืนยัน
-          </Button>
+          <Button onClick={() => handleSubmit(row)} type="primary">{tr("ยืนยัน")}</Button>
         );
       },
     },
@@ -312,22 +311,22 @@ export const FrameBillTable: React.FC<Props> = ({
     numberCrates: string;
   }>["columns"] = [
     {
-      title: "รหัสร้าน",
+      title: tr("รหัสร้าน"),
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
     },
     {
-      title: "ชื่อร้าน",
+      title: tr("ชื่อร้าน"),
       dataIndex: "storeName",
       key: "storeName",
     },
     {
-      title: "รหัสบิล",
+      title: tr("รหัสบิล"),
       dataIndex: "billId",
       key: "billId",
     },
     {
-      title: "จำนวนลัง",
+      title: tr("จำนวนลัง"),
       dataIndex: "numberCrates",
       key: "numberCrates",
       render: (value, record, index) => {
@@ -376,7 +375,7 @@ export const FrameBillTable: React.FC<Props> = ({
 
   const columnsPrint = [
     {
-      title: "ลำดับ",
+      title: tr("ลำดับ"),
       dataIndex: "fdFrameId",
       key: "fdFrameId",
       align: "center",
@@ -395,7 +394,7 @@ export const FrameBillTable: React.FC<Props> = ({
       },
     },
     {
-      title: "รหัส",
+      title: tr("รหัส"),
       dataIndex: "cusIdMembersoft",
       key: "cusIdMembersoft",
       align: "center",
@@ -405,7 +404,7 @@ export const FrameBillTable: React.FC<Props> = ({
       ),
     },
     {
-      title: "ชื่อร้าน",
+      title: tr("ชื่อร้าน"),
       dataIndex: "storeName",
       key: "storeName",
       render: (value: string) => (
@@ -413,7 +412,7 @@ export const FrameBillTable: React.FC<Props> = ({
       ),
     },
     {
-      title: "ของคืน",
+      title: tr("ของคืน"),
       dataIndex: "storeName",
       key: "storeName",
       render: () => {
@@ -421,7 +420,7 @@ export const FrameBillTable: React.FC<Props> = ({
       },
     },
     {
-      title: "เหตุผล",
+      title: tr("เหตุผล"),
       dataIndex: "remark",
       key: "remark",
       render: () => {
@@ -429,7 +428,7 @@ export const FrameBillTable: React.FC<Props> = ({
       },
     },
     {
-      title: "จำนวนลัง",
+      title: tr("จำนวนลัง"),
       dataIndex: "numberCrates",
       key: "numberCrates",
       align: "center",
@@ -479,12 +478,10 @@ export const FrameBillTable: React.FC<Props> = ({
         pagination={false}
       />
       <div className="flex justify-end">
-        <Button type="primary" onClick={onConfrimFram}>
-          ยืนยัน
-        </Button>
+        <Button type="primary" onClick={onConfrimFram}>{tr("ยืนยัน")}</Button>
       </div>
       <Modal
-        title="แก้ใขบิล"
+        title={tr("แก้ใขบิล")}
         closable={{ "aria-label": "Custom Close Button" }}
         open={isModalOpenUpdateBill}
         onCancel={() => setIsModalOpenUpdateBill(false)}
@@ -503,18 +500,14 @@ export const FrameBillTable: React.FC<Props> = ({
           </div>
           <Form.Item className=" flex justify-end m-0">
             <Space>
-              <Button onClick={() => setIsModalOpenUpdateBill(false)}>
-                ยกเลิก
-              </Button>
-              <Button htmlType="submit" type="primary">
-                ยืนยัน
-              </Button>
+              <Button onClick={() => setIsModalOpenUpdateBill(false)}>{tr("ยกเลิก")}</Button>
+              <Button htmlType="submit" type="primary">{tr("ยืนยัน")}</Button>
             </Space>
           </Form.Item>
         </Form>
       </Modal>
       <Modal
-        title="แก้ใขบิล"
+        title={tr("แก้ใขบิล")}
         closable={{ "aria-label": "Custom Close Button" }}
         open={isModalOpenUpdateBill}
         onCancel={() => setIsModalOpenUpdateBill(false)}
@@ -533,12 +526,8 @@ export const FrameBillTable: React.FC<Props> = ({
           </div>
           <Form.Item className=" flex justify-end m-0">
             <Space>
-              <Button onClick={() => setIsModalOpenUpdateBill(false)}>
-                ยกเลิก
-              </Button>
-              <Button htmlType="submit" type="primary">
-                ยืนยัน
-              </Button>
+              <Button onClick={() => setIsModalOpenUpdateBill(false)}>{tr("ยกเลิก")}</Button>
+              <Button htmlType="submit" type="primary">{tr("ยืนยัน")}</Button>
             </Space>
           </Form.Item>
         </Form>
@@ -576,12 +565,8 @@ export const FrameBillTable: React.FC<Props> = ({
                   index: 0,
                 })
               }
-            >
-              ยกเลิก
-            </Button>
-            <Button type="primary" onClick={conFrimeRow}>
-              ยืนยัน
-            </Button>
+            >{tr("ยกเลิก")}</Button>
+            <Button type="primary" onClick={conFrimeRow}>{tr("ยืนยัน")}</Button>
           </Space>
         </div>
       </Modal>

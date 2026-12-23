@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/app/lib/pif/i18n";
 import { Button, Card, message, Modal, Spin, Tag, UploadFile } from "antd";
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -123,7 +124,7 @@ export default function CheckTranspot() {
       );
       setActionDriverDetail(detail);
       setLoading(true);
-      message.success("สำเร็จ");
+      message.success(tr("สำเร็จ"));
     }
   }
   async function onSaveDriverDetailBillImages(options: RcCustomRequestOptions) {
@@ -141,7 +142,7 @@ export default function CheckTranspot() {
         if (res) {
           messageApi.open({
             type: "success",
-            content: "สำเร็จ",
+            content: tr("สำเร็จ"),
           });
           const detail = await driverServices.driverDetailFindByDriverDetailId(
             actionDriverDetail.driverDetailId
@@ -151,7 +152,7 @@ export default function CheckTranspot() {
         } else {
           messageApi.error({
             type: "error",
-            content: "ลงรูปไม่ได้",
+            content: tr("ลงรูปไม่ได้"),
           });
         }
       }
@@ -179,7 +180,7 @@ export default function CheckTranspot() {
         if (res) {
           messageApi.open({
             type: "success",
-            content: "สำเร็จ",
+            content: tr("สำเร็จ"),
           });
           const detail = await driverServices.driverDetailFindByDriverDetailId(
             actionDriverDetail.driverDetailId
@@ -189,7 +190,7 @@ export default function CheckTranspot() {
         } else {
           messageApi.error({
             type: "error",
-            content: "ลงรูปไม่ได้",
+            content: tr("ลงรูปไม่ได้"),
           });
         }
       }
@@ -217,7 +218,7 @@ export default function CheckTranspot() {
         if (res) {
           messageApi.open({
             type: "success",
-            content: "สำเร็จ",
+            content: tr("สำเร็จ"),
           });
           const detail = await driverServices.driverDetailFindByDriverDetailId(
             actionDriverDetail.driverDetailId
@@ -227,7 +228,7 @@ export default function CheckTranspot() {
         } else {
           messageApi.error({
             type: "error",
-            content: "ลงรูปไม่ได้",
+            content: tr("ลงรูปไม่ได้"),
           });
         }
       }
@@ -244,11 +245,11 @@ export default function CheckTranspot() {
     type: "return" | "bill" | "payment"
   ): void {
     Modal.confirm({
-      title: "แน่ใจแล้วใช่ไหม ?",
+      title: tr("แน่ใจแล้วใช่ไหม ?"),
       icon: <ExclamationCircleFilled />,
-      content: "ยืนยันการลบ",
-      okText: "ยืนยัน",
-      cancelText: "ยกเลิก",
+      content: tr("ยืนยันการลบ"),
+      okText: tr("ยืนยัน"),
+      cancelText: tr("ยกเลิก"),
       async onOk() {
         if (type === "bill") {
           const res = await driverServices.deleteDriverDetailBillImage(id);
@@ -331,9 +332,7 @@ export default function CheckTranspot() {
         className=" text-xl my-2 p-4 text-gray-600"
         onClick={() => router.push(`/page/driver/transpots/${trId}/`)}
       >
-        <LeftCircleOutlined />
-        ย้อนกลับ
-      </Button>
+        <LeftCircleOutlined />{tr("ย้อนกลับ")}</Button>
       {/* <DriverDetailTable
           trId={trId}
           driverDetails={driverDetails}
@@ -389,8 +388,8 @@ export default function CheckTranspot() {
           title={
             <div>
               {billImageList.type === "check"
-                ? "รูปภาพเช็คของ"
-                : "รูปภาพแพ็คของ"}
+                ? tr("รูปภาพเช็คของ")
+                : tr("รูปภาพแพ็คของ")}
             </div>
           }
           onCancel={() => setBillImageList(undefined)}

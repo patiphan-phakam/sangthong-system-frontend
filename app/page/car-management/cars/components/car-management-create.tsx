@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   DatePicker,
@@ -42,13 +43,13 @@ export const CarManagementCreate: React.FC<props> = ({
           onClick={() => {
             setOpenModalAdd(true);
           }}
-        >{`เพิ่ม`}</Button>
+        >{tr("เพิ่ม")}</Button>
       </div>
       <Modal
         title={
           <div className="flex justify-start gap-2">
             <CarOutlined />
-            {`สร้าง`}
+            {tr("สร้าง")}
           </div>
         }
         open={openModalAdd}
@@ -63,7 +64,7 @@ export const CarManagementCreate: React.FC<props> = ({
           autoComplete="off"
           onFinish={onSubmitSave}
         >
-          <Form.Item label={"รูปภาพ"}>
+          <Form.Item label={tr("รูปภาพ")}>
             <Upload
               accept="image/png, image/jpeg"
               fileList={imageFiles}
@@ -73,29 +74,29 @@ export const CarManagementCreate: React.FC<props> = ({
               maxCount={1}
               listType="picture"
             >
-              <Button type="primary">Upload Image</Button>
+              <Button type="primary">{tr("อัปโหลดรูป")}</Button>
             </Upload>
           </Form.Item>
-          <Form.Item name={`carName`} label={`ชื่อรถยนต์ :`} required>
-            <Input placeholder="กรอก" />
+          <Form.Item name={`carName`} label={tr("ชื่อรถยนต์ :")} required>
+            <Input placeholder={tr("กรอก")} />
           </Form.Item>
           <div className="grid grid-cols-2 gap-2">
-            <Form.Item name={`carBrand`} label={`ยี่ห้อ :`} required>
-              <Input placeholder="กรอก" />
+            <Form.Item name={`carBrand`} label={tr("ยี่ห้อ :")} required>
+              <Input placeholder={tr("กรอก")} />
             </Form.Item>
-            <Form.Item name={`carModel`} label={`รุ่นที่ผลิต :`} required>
-              <Input placeholder="กรอก" />
+            <Form.Item name={`carModel`} label={tr("รุ่นที่ผลิต :")} required>
+              <Input placeholder={tr("กรอก")} />
             </Form.Item>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <Form.Item
               name={`carRegistration`}
-              label={`ป้ายทะเบียน :`}
+              label={tr("ป้ายทะเบียน :")}
               required
             >
-              <Input placeholder="กรอก" />
+              <Input placeholder={tr("กรอก")} />
             </Form.Item>
-            <Form.Item name={`carMileage`} label={`เลขไมล์ :`} required>
+            <Form.Item name={`carMileage`} label={tr("เลขไมล์ :")} required>
               <InputNumber
                 className=" w-full"
                 formatter={(value) => {
@@ -110,13 +111,13 @@ export const CarManagementCreate: React.FC<props> = ({
             </Form.Item>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <Form.Item name={`carStart`} label={`เริ่มใช้งาน :`} required>
+            <Form.Item name={`carStart`} label={tr("เริ่มใช้งาน :")} required>
               <DatePicker className="w-full" />
             </Form.Item>
-            <Form.Item name={`status`} label={`สถานะของรถยนต์ :`}>
+            <Form.Item name={`status`} label={tr("สถานะของรถยนต์ :")}>
               <Switch
-                checkedChildren="พร้อมใช้งาน"
-                unCheckedChildren="ไม่พร้อม"
+                checkedChildren={tr("พร้อมใช้งาน")}
+                unCheckedChildren={tr("ไม่พร้อม")}
                 defaultChecked={true}
               />
             </Form.Item>
@@ -130,10 +131,10 @@ export const CarManagementCreate: React.FC<props> = ({
                 }}
                 type="primary"
                 danger
-              >{`ยกเลิก`}</Button>
+              >{tr("ยกเลิก")}</Button>
             </Form.Item>
             <Form.Item>
-              <Button htmlType="submit" type="primary">{`ยืนยัน`}</Button>
+              <Button htmlType="submit" type="primary">{tr("ยืนยัน")}</Button>
             </Form.Item>
           </div>
         </Form>

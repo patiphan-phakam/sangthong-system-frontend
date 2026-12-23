@@ -1,3 +1,4 @@
+import { tr } from "@/app/lib/pif/i18n";
 import {
   Button,
   Col,
@@ -31,13 +32,13 @@ export const CarActivitytFilters: React.FC<props> = ({
       >
         <Row gutter={[8, 0]}>
           <Col span={6} md={6} sm={24}>
-            <Form.Item name={`name`} label={`ชื่อการจัดการ :`} required>
+            <Form.Item name={`name`} label={tr("ชื่อการจัดการ :")} required>
               <Input />
             </Form.Item>
           </Col>
         </Row>
         <div className="flex justify-end ">
-          <Button type="primary" htmlType="submit">{`ค้นหา`}</Button>
+          <Button type="primary" htmlType="submit">{tr("ค้นหา")}</Button>
         </div>
       </Form>
     </div>
