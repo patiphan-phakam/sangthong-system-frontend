@@ -8,6 +8,47 @@
   --background-end-rgb: 255, 255, 255;
 }
 
+/* ---------- แนวกลาง UI (ดู docs/ui-guidelines.md + config/theme.ts) ---------- */
+body {
+  font-family: var(--font-ui), -apple-system, "Segoe UI", Tahoma, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* พื้นที่เนื้อหาใต้แถบบน — มือถือไม่มีแถบ breadcrumb จึงเว้นบนเอง */
+.app-content {
+  padding: 12px 8px 24px;
+}
+@media (min-width: 768px) {
+  .app-content {
+    padding: 0 16px 24px;
+  }
+}
+
+/* ตัวเลขกว้างเท่ากัน หลักตรงกันในตาราง/ยอดสรุป (เงิน จำนวน วันที่) */
+.ant-table-cell,
+.ant-statistic-content,
+.ant-descriptions-item-content,
+.ant-input-number-input,
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* แถวตารางที่คลิกเปิดรายละเอียดได้ — ใส่ rowClassName="row-clickable" */
+.row-clickable {
+  cursor: pointer;
+}
+.row-clickable:focus-visible {
+  outline: 2px solid #00a191;
+  outline-offset: -2px;
+}
+
+/* โฟกัสคีย์บอร์ดให้เห็นชัด (ปุ่ม/ลิงก์) */
+a:focus-visible,
+.ant-btn:focus-visible {
+  outline: 2px solid #00a191;
+  outline-offset: 2px;
+}
+
 .login-logo {
   background-image: url("/images/sangthong-logo.png");
   background-repeat: no-repeat;

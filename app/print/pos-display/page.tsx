@@ -18,7 +18,7 @@ export default function PosDisplay() {
     ch.postMessage({ hello: true });
     return () => ch.close();
   }, [t]);
-  const big = { fontSize: 64, fontWeight: 700, color: "#1677ff" } as const;
+  const big = { fontSize: 64, fontWeight: 600, color: "#007f73", fontVariantNumeric: "tabular-nums" } as const; // = UI.primaryDark (config/theme.ts)
   return (
     <div style={{ fontFamily: "sans-serif", height: "100vh", display: "flex", flexDirection: "column", background: "#f7f9fc" }}>
       <div style={{ padding: "16px 24px", background: "#3a9b8b", color: "#fff", fontSize: 24, fontWeight: 600 }}>{s?.shop || tr("ยินดีต้อนรับ")}</div>

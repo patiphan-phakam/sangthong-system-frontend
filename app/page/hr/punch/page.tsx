@@ -9,6 +9,7 @@ import dayjs from "dayjs";
 import { useEffect, useRef, useState } from "react";
 import { run, useLoad, usePif } from "@/app/lib/pif/api";
 import { PageCard } from "@/app/lib/pif/page-card";
+import { LoadState } from "@/app/lib/pif/load-state";
 import { deviceKey, deviceLabel, distanceM, FaceCamera, FaceCameraRef, getPosition, hhmm, KIND_LABEL, Pos, SOURCE_LABEL, STATUS_COLOR, STATUS_LABEL } from "@/app/lib/pif/hr-ui";
 
 const KIND_COLOR: Record<string, string> = { in: "green", out: "red", break_start: "orange", break_end: "blue" };
@@ -66,8 +67,8 @@ export default function HrPunch() {
     (await run(api.hr.post("/devices/request", { deviceKey: key, label: deviceLabel() }), tr("ส่งคำขอแล้ว — รอ HR อนุมัติ"))) && today.reload();
   };
 
-  if (today.loading && !t) return <PageCard title={tr("ลงเวลา")}>{tr("กำลังโหลด…")}</PageCard>;
-  if (!t) return <PageCard title={tr("ลงเวลา")}><Alert type="warning" showIcon message={tr("ยังไม่มีทะเบียนพนักงานของผู้ใช้นี้ — แจ้ง HR")} /></PageCard>;
+  // โหลดไม่สำเร็จ (เช่น เน็ตหลุด) ≠ ไม่มีทะเบียนพนักงาน — แยกด้วย LoadState
+  if (!t) return <PageCard title={tr("ลงเวลา")}><LoadState load={today} empty={<Alert type="warning" showIcon message={tr("ยังไม่มีทะเบียนพนักงานของผู้ใช้นี้ — แจ้ง HR")} />}>{() => null}</LoadState></PageCard>;
 
   const dev = t.device?.status;
   return (

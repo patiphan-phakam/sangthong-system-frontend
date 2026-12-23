@@ -2,23 +2,17 @@
 import "./globals.css";
 import AuthProvider from "@/provider/AuthProvider";
 import { ConfigProvider } from "antd";
-import {
-  Prompt,
-  Noto_Sans_Thai,
-  Sarabun,
-  Kanit,
-  Roboto,
-} from "next/font/google";
+import { IBM_Plex_Sans_Thai } from "next/font/google";
+import { appTheme } from "@/config/theme";
 
-const prompt = Prompt({
+// ฟอนต์หลักของระบบ (ไทย + อังกฤษ) — 400 เนื้อหา / 600 หัวข้อ-ตัวเลขสำคัญ
+const plexThai = IBM_Plex_Sans_Thai({
   subsets: ["latin", "thai"],
-  weight: "300",
+  weight: ["400", "600"],
+  display: "swap",
+  variable: "--font-ui",
 });
-
-// const kanit = Kanit({
-//   subsets: ["latin", "thai"],
-//   weight: "300",
-// });
+const UI_FONT = `${plexThai.style.fontFamily}, -apple-system, "Segoe UI", Tahoma, sans-serif`;
 
 export default function RootLayout({
   children,
@@ -26,16 +20,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html>
-      <ConfigProvider
-        theme={
-          {
-            // token: {
-            //   fontFamily: kanit.style.fontFamily,
-            // },
-          }
-        }
-      >
+    <html lang="th" className={plexThai.variable}>
+      <ConfigProvider theme={appTheme(UI_FONT)}>
         <body style={{ margin: 0 }}>
           <AuthProvider>{children}</AuthProvider>
         </body>

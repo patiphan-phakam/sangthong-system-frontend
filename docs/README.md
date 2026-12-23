@@ -6,6 +6,10 @@
 
 **เอกสารฝั่ง backend (คนละ git repo — `sangthong-system-backend`) แยกเก็บไว้ในเอกสารของ repo นั้นเอง ไม่รวมไว้ที่นี่** — อ้างอิงกันได้แค่ผ่านชื่อ endpoint ที่เรียก
 
+## แนวกลาง UI
+
+- [ui-guidelines.md](ui-guidelines.md) — สี ฟอนต์ (IBM Plex Sans Thai) ระยะ กรอบหน้า/เมนู `PageCard` สถานะโหลด (`useLoad` + `LoadState`) ตาราง ปุ่ม ข้อความ — อ่านก่อนทำหน้าใหม่หรือแก้หน้าเดิม
+
 ## หน้าที่มีเอกสารแล้ว
 
 กลุ่ม Frame:

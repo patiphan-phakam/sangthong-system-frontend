@@ -8,6 +8,7 @@ import dayjs, { Dayjs } from "dayjs";
 import { useEffect, useState } from "react";
 import { run, useLoad, usePif } from "@/app/lib/pif/api";
 import { PageCard } from "@/app/lib/pif/page-card";
+import { LoadState } from "@/app/lib/pif/load-state";
 import { deviceKey, getPosition } from "@/app/lib/pif/hr-ui";
 import { TIER_COLOR, TIER_LABEL, thDate } from "@/app/lib/pif/transport-ui";
 
@@ -35,8 +36,8 @@ export default function MyTransport() {
     setBusy(false);
   };
 
-  if (me.loading && !m) return <PageCard title={tr("ตารางขนส่งของฉัน")}>{tr("กำลังโหลด…")}</PageCard>;
-  if (!m) return <PageCard title={tr("ตารางขนส่งของฉัน")}><Alert type="warning" showIcon message={tr("ยังไม่มีทะเบียนพนักงานของผู้ใช้นี้ — แจ้ง HR")} /></PageCard>;
+  // โหลดไม่สำเร็จ (เช่น เน็ตหลุด) ≠ ไม่มีทะเบียนพนักงาน — แยกด้วย LoadState
+  if (!m) return <PageCard title={tr("ตารางขนส่งของฉัน")}><LoadState load={me} empty={<Alert type="warning" showIcon message={tr("ยังไม่มีทะเบียนพนักงานของผู้ใช้นี้ — แจ้ง HR")} />}>{() => null}</LoadState></PageCard>;
   const todayItems = (m.items || []).filter((x: any) => x.date === today);
 
   return (
