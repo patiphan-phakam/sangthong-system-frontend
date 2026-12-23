@@ -3,9 +3,10 @@
 import React, { useEffect, useState } from "react";
 import { redirect, usePathname } from "next/navigation";
 import Navigation from "@/components/Navigation";
-import { Layout, Menu, Breadcrumb, Button } from "antd";
+import { Layout, Breadcrumb, Button } from "antd";
 import { PrinterOutlined } from "@ant-design/icons";
-import { itemBreadcrumbMenu, menuKeysFor, menuSider } from "@/config/menu";
+import { itemBreadcrumbMenu } from "@/config/menu";
+import { SideMenu } from "@/components/Navigation/side-menu";
 import { tr } from "@/app/lib/pif/i18n";
 import { signIn, useSession } from "next-auth/react";
 import { UserProfileType } from "@/types";
@@ -44,13 +45,6 @@ export default function MainLayout({
   const [collapsed, setCollapsed] = useState(false);
   const { Content, Sider } = Layout;
   const pathname = usePathname();
-  // ไฮไลต์เมนูของหน้าปัจจุบัน + กางกลุ่มของมัน (เปลี่ยนหน้าแล้วตามด้วย) — ผู้ใช้กาง/หุบกลุ่มอื่นเองได้
-  const keys = menuKeysFor(pathname);
-  const [openKeys, setOpenKeys] = useState<string[]>(keys.open);
-  useEffect(() => {
-    if (keys.open[0]) setOpenKeys((o) => (o.includes(keys.open[0]) ? o : [...o, keys.open[0]]));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [keys.open[0]]);
 
   if (!session) {
     return <div className="flex justify-center items-center h-screen"></div>;
@@ -73,20 +67,14 @@ export default function MainLayout({
             width={0}
             height={0}
             sizes="100vw"
-            style={{ width: collapsed ? 50 : 100, height: "auto" }}
+            // สูงตายตัว (สัดส่วนรูป 740×495) — ไม่ให้เมนูเด้งลงตอนรูปโหลดเสร็จ
+            style={{ width: collapsed ? 50 : 100, height: collapsed ? 34 : 67 }}
             src="/sangthong.png"
             alt="Sangthong"
           />
         </div>
         {session.user && (
-          <Menu
-            mode="inline"
-            selectedKeys={keys.selected}
-            openKeys={collapsed ? undefined : openKeys}
-            onOpenChange={setOpenKeys}
-            style={{ borderRight: 0 }}
-            items={menuSider(session?.user)}
-          />
+          <SideMenu user={session.user} pathname={pathname} collapsed={collapsed} />
         )}
       </Sider>
       <Layout>
@@ -94,8 +82,7 @@ export default function MainLayout({
           <Navigation
             collapsed={collapsed}
             setCollapsed={setCollapsed}
-            selectedKeys={keys.selected}
-            openKeys={keys.open}
+            pathname={pathname}
             user={session.user as UserProfileType}
           />
         </div>
