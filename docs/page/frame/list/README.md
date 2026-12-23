@@ -26,3 +26,7 @@ Path: `app/page/frame/list`
 ## Filter default วันนี้ (เพิ่ม 2026-09-05)
 
 `frame-desciption-filters.tsx`: ช่อง "วันที่เริ่ม"/"วันที่สิ้นสุด" (`startDate`/`endDate`) มี `initialValue={dayjs()}` — เปิดหน้ามาจะเห็นวันนี้ default ให้อัตโนมัติ ไม่ต้องเลือกเอง
+
+## URL เดิม `/page/report/frame` (2026-12-23)
+
+หน้า `app/page/report/frame` เดิมเป็นหน้าสินค้าที่คัดลอกมาแล้วทำค้าง (ไม่อยู่ในเมนู, ไม่โหลดข้อมูล, ปุ่ม Add ยิง `POST api/product` สร้างสินค้าจริงได้) — ปิดแล้ว เหลือแค่ redirect มาหน้านี้
