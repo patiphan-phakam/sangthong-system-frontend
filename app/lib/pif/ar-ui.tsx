@@ -3,15 +3,43 @@
 // ช่วงที่ 2: หักเครดิต / ขอคืนเงิน (พี่แจ็คอนุมัติ) / ปัดเศษ-หนี้สูญ / ดูเอกสารตัดหนี้ (AJ)
 // API: service finance `/ar/*` — คนบันทึกกับคนยืนยันต้องเป็นคนละคน (API ตรวจเอง)
 import { tr } from "@/app/lib/pif/i18n";
-import { CheckOutlined, CloseOutlined, PrinterOutlined, StopOutlined } from "@ant-design/icons";
+import { CheckOutlined, CloseOutlined, PrinterOutlined, ReloadOutlined, StopOutlined } from "@ant-design/icons";
 import { Alert, Button, DatePicker, Descriptions, Form, Input, InputNumber, Modal, Popconfirm, Radio, Space, Table, Tag, Typography, message } from "antd";
 import dayjs from "dayjs";
-import { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, day, money } from "@/app/lib/pif/labels";
 import { Attachments, ProofPicker, uploadAttachments } from "@/app/lib/pif/finance-ui";
+import { LoadState } from "@/app/lib/pif/load-state";
+import { UI } from "@/config/theme";
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
+const same = (a: number, b: number) => Math.abs(a - b) < 0.005;
+
+// บรรทัด "ใช้แล้ว x / ต้องได้ y" — เขียวเมื่อเท่ากัน แดงเมื่อเกิน ส้มเมื่อยังขาด (บอกเป็นคำ ไม่พึ่งสีอย่างเดียว)
+function Tally({ label, got, need, allowUnder }: { label: string; got: number; need: number; allowUnder?: boolean }) {
+  const over = got > need + 0.005, under = !allowUnder && got < need - 0.005;
+  const color = over ? UI.danger : under ? UI.warning : UI.success;
+  const note = over ? tr("เกิน {0}", money(r2(got - need))) : under ? tr("ขาดอีก {0}", money(r2(need - got))) : tr("ครบ");
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "baseline", margin: "12px 0 6px" }}>
+      <Typography.Text strong>{label}</Typography.Text>
+      <span style={{ fontVariantNumeric: "tabular-nums" }}><b style={{ color }}>{money(got)}</b> / {money(need)}</span>
+      <Typography.Text style={{ color, fontSize: 12 }}>{note}</Typography.Text>
+    </div>
+  );
+}
+
+// ช่องเหตุผล + ปุ่มที่ต้องใช้เหตุผล — รวมไว้กล่องเดียว ให้เห็นว่าปุ่มไหนต้องกรอกก่อน
+function ReasonBox({ value, onChange, hint, children }: { value: string; onChange: (v: string) => void; hint: string; children: React.ReactNode }) {
+  return (
+    <div style={{ marginTop: 16, padding: 12, border: `1px solid ${UI.border}`, borderRadius: 8 }}>
+      <Typography.Text type="secondary" style={{ display: "block", marginBottom: 6, fontSize: 12 }}>{hint}</Typography.Text>
+      <Input.TextArea rows={2} maxLength={500} placeholder={tr("เหตุผล")} value={value} onChange={(e) => onChange(e.target.value)} />
+      <Space wrap style={{ marginTop: 8 }}>{children}</Space>
+    </div>
+  );
+}
 
 // ผู้ยืนยันของเงินสดหน้าร้าน (ตัดทันที) ส่งมาเป็นค่าระบบ
 export const confirmerLabel = (v?: string | null) => (v === "auto:cash_counter" ? tr("ออกทันที (เงินสดหน้าร้าน)") : v || "");
@@ -102,8 +130,12 @@ export function ReceiveModal({ open, customerCode, customerName, invoices, onClo
     }
   };
   return (
-    <Modal title={tr("รับเงิน — {0}", customerName || customerCode || "")} open={open} onCancel={onClose} onOk={submit} okText={tr("บันทึกรับเงิน")} confirmLoading={busy} width={860} zIndex={1100} destroyOnClose>
-      <Alert type="info" showIcon style={{ marginBottom: 12 }} message={tr("เงินสดหน้าร้าน (ไม่มีหัก ณ ที่จ่าย) = ออกใบเสร็จและตัดหนี้ทันที · ช่องทางอื่นหนี้ยังไม่ถูกตัด จนกว่าผู้ยืนยันเงินเข้า (คนละคนกับผู้บันทึก) กดยืนยัน · รับเกินยอดบิล = เงินรับล่วงหน้า")} />
+    <Modal title={tr("รับเงิน — {0}", customerName || customerCode || "")} open={open} onCancel={onClose} onOk={submit} okText={tr("บันทึกรับเงิน")} okButtonProps={{ disabled: planSum > cut + 0.005 }} confirmLoading={busy} width={860} zIndex={1100} destroyOnClose>
+      <Alert
+        type="info" showIcon style={{ marginBottom: 12 }}
+        message={method === "cash_counter" && !wht ? tr("เงินสดหน้าร้าน — ออกใบเสร็จและตัดหนี้ทันทีเมื่อบันทึก") : tr("บันทึกแล้วหนี้ยังไม่ถูกตัด — รอผู้ยืนยันเงินเข้า (คนละคนกับผู้บันทึก)")}
+        description={tr("รับเกินยอดบิล = เงินรับล่วงหน้าของร้าน")}
+      />
       <Form form={form} layout="vertical">
         <Space wrap align="start">
           <Form.Item name="method" label={tr("ช่องทาง")} rules={[{ required: true }]}>
@@ -141,14 +173,21 @@ export function ReceiveModal({ open, customerCode, customerName, invoices, onClo
         )}
         <Form.Item name="note" label={tr("หมายเหตุ")}><Input.TextArea rows={1} maxLength={500} /></Form.Item>
       </Form>
-      <Typography.Text>{tr("ตัดบิล (เก่าสุดก่อน — แก้ยอดรายบิลได้)")} · {tr("ตัดรวม")} <b style={{ color: planSum > cut + 0.005 ? "#cf1322" : undefined }}>{money(planSum)}</b> / {money(cut)}</Typography.Text>
-      {advance > 0.005 && <Tag color="blue" style={{ marginLeft: 8 }}>{tr("เงินรับล่วงหน้า {0}", money(advance))}</Tag>}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", justifyContent: "space-between" }}>
+        <Tally label={tr("ตัดบิล")} got={planSum} need={cut} allowUnder />
+        <Space wrap size={8}>
+          {advance > 0.005 && <Tag color="blue">{tr("เงินรับล่วงหน้า {0}", money(advance))}</Tag>}
+          <Button size="small" icon={<ReloadOutlined />} onClick={() => setPlan(oldestFirst(cut, bills))} disabled={!bills.length}>{tr("ตัดเก่าสุดก่อนใหม่")}</Button>
+        </Space>
+      </div>
+      <Typography.Text type="secondary" style={{ fontSize: 12 }}>{tr("ระบบเสนอตัดบิลเก่าสุดก่อน — แก้ยอดรายบิลในช่อง \"ตัด\" ได้")}</Typography.Text>
       <Table
-        size="small" rowKey="id" pagination={false} scroll={{ y: 260 }} dataSource={bills} style={{ marginTop: 6 }}
+        size="small" rowKey="id" pagination={false} scroll={{ x: "max-content", y: 260 }} dataSource={bills} style={{ marginTop: 6 }}
+        locale={{ emptyText: tr("ร้านนี้ไม่มีบิลค้าง — ยอดที่รับทั้งหมดจะเป็นเงินรับล่วงหน้า") }}
         columns={[
           { title: tr("เลขที่"), dataIndex: "docNo" },
           { title: tr("วันที่บิล"), dataIndex: "billDate", render: day },
-          { title: tr("ค้าง"), dataIndex: "remaining", align: "right", render: (v, r) => <>{money(v)}<div style={{ fontSize: 11, color: r.daysOver > 0 ? "#cf1322" : "#8c8c8c" }}>{tr("ครบกำหนด {0}", day(r.dueDate))}{r.daysOver > 0 ? ` (+${r.daysOver})` : ""}</div></> },
+          { title: tr("ค้าง"), dataIndex: "remaining", align: "right", render: (v, r) => <>{money(v)}<div style={{ fontSize: 12, color: r.daysOver > 0 ? UI.danger : UI.textSecondary }}>{tr("ครบกำหนด {0}", day(r.dueDate))}{r.daysOver > 0 ? ` · ${tr("เกิน {0} วัน", r.daysOver)}` : ""}</div></> },
           { title: tr("ตัด"), align: "right", render: (_, r) => <InputNumber size="small" min={0} max={r.remaining} value={plan[r.id] || 0} onChange={(x) => setPlan({ ...plan, [r.id]: r2(Number(x || 0)) })} style={{ width: 130 }} /> },
         ]}
       />
@@ -176,9 +215,9 @@ export function ReceiptModal({ id, onClose, onChange }: { id?: string; onClose: 
   };
   return (
     <Modal title={x ? `${x.no || x.draftNo} · ${x.customerName}` : tr("การรับเงิน")} open={!!id} onCancel={onClose} footer={null} width={820} zIndex={1100} destroyOnClose>
-      {x && (
+      <LoadState load={r} rows={6}>{(x: any) => (
         <>
-          <Descriptions size="small" column={2} bordered>
+          <Descriptions size="small" column={{ xs: 1, sm: 2 }} bordered>
             <Descriptions.Item label={tr("สถานะ")}><Tag color={RECEIPT_STATUS[x.status]?.color}>{RECEIPT_STATUS[x.status]?.label}</Tag></Descriptions.Item>
             <Descriptions.Item label={tr("ยอด")}><b>{money(x.amount)}</b> · {AR_METHOD[x.method]}{Number(x.whtAmount) > 0 ? ` · ${tr("หัก ณ ที่จ่าย {0}", money(x.whtAmount))}` : ""}{Number(x.advanceAmount) > 0 ? ` · ${tr("ล่วงหน้า {0}", money(x.advanceAmount))}` : ""}</Descriptions.Item>
             <Descriptions.Item label={tr("รับเมื่อ")}>{dateTime(x.receivedAt)}</Descriptions.Item>
@@ -192,7 +231,8 @@ export function ReceiptModal({ id, onClose, onChange }: { id?: string; onClose: 
             {x.note && <Descriptions.Item label={tr("หมายเหตุ")} span={2}>{x.note}</Descriptions.Item>}
           </Descriptions>
           <Table
-            size="small" rowKey="invoiceId" pagination={false} style={{ marginTop: 12 }} dataSource={x.planDetail}
+            size="small" rowKey="invoiceId" pagination={false} style={{ marginTop: 12 }} dataSource={x.planDetail} scroll={{ x: "max-content" }}
+            locale={{ emptyText: tr("ไม่ได้ตัดบิล — ทั้งยอดเป็นเงินรับล่วงหน้า") }}
             columns={[
               { title: tr("บิล"), dataIndex: "docNo" },
               { title: tr("วันที่บิล"), dataIndex: "billDate", render: day },
@@ -211,29 +251,32 @@ export function ReceiptModal({ id, onClose, onChange }: { id?: string; onClose: 
               </Popconfirm>
             )}
             {x.status === "recorded" && mine && can("ar.receipt.confirm") && <Typography.Text type="secondary">{tr("รายการที่คุณบันทึกเอง ต้องให้อีกคนยืนยัน")}</Typography.Text>}
-            {(x.status === "recorded" || x.status === "confirmed") && (
-              <Input placeholder={tr("เหตุผล (ไม่ผ่าน / ยกเลิก / เช็คคืน)")} value={reason} onChange={(e) => setReason(e.target.value)} style={{ width: 260 }} maxLength={500} />
-            )}
-            {x.status === "recorded" && can("ar.receipt.confirm") && !mine && (
-              <Button danger icon={<CloseOutlined />} disabled={!reason.trim()} onClick={() => act("reject", { reason }, tr("บันทึกว่าไม่ผ่านแล้ว"))}>{tr("ไม่ผ่าน")}</Button>
-            )}
             {x.status === "recorded" && (mine || can("ar.receipt.confirm")) && (
-              <Button icon={<StopOutlined />} onClick={() => act("cancel", { reason }, tr("ยกเลิกแล้ว"))}>{tr("ยกเลิกรายการ")}</Button>
-            )}
-            {x.status === "confirmed" && can("ar.receipt.void") && (
-              <Popconfirm title={tr("ยกเลิกใบเสร็จนี้? หนี้จะกลับเป็นค้าง")} onConfirm={() => act("void", { reason }, tr("ยกเลิกใบเสร็จแล้ว"))} disabled={!reason.trim()}>
-                <Button danger disabled={!reason.trim()}>{tr("ยกเลิกใบเสร็จ")}</Button>
-              </Popconfirm>
-            )}
-            {x.status === "confirmed" && x.method === "cheque" && can("ar.receipt.void") && (
-              <Popconfirm title={tr("บันทึกเช็คคืน? บิลเดิมคงจ่ายแล้ว ระบบตั้งหนี้เช็คคืนแยก และพักร้าน (งดรับออเดอร์)")} onConfirm={() => bounce()} disabled={!reason.trim()}>
-                <Button danger disabled={!reason.trim()}>{tr("เช็คคืน")}</Button>
+              <Popconfirm title={tr("ยกเลิกรายการรับเงินนี้? (ยังไม่ได้ตัดหนี้)")} onConfirm={() => act("cancel", { reason }, tr("ยกเลิกแล้ว"))}>
+                <Button icon={<StopOutlined />}>{tr("ยกเลิกรายการ")}</Button>
               </Popconfirm>
             )}
             {x.no && <Button icon={<PrinterOutlined />} href={`/print/ar-receipt/${x.id}`} target="_blank">{tr("พิมพ์ใบเสร็จ")}</Button>}
           </Space>
+          {((x.status === "recorded" && can("ar.receipt.confirm") && !mine) || (x.status === "confirmed" && can("ar.receipt.void"))) && (
+            <ReasonBox value={reason} onChange={setReason} hint={x.status === "recorded" ? tr("ใส่เหตุผลก่อนกด \"ไม่ผ่าน\"") : (x.method === "cheque" ? tr("ใส่เหตุผลก่อนยกเลิกใบเสร็จหรือบันทึกเช็คคืน") : tr("ใส่เหตุผลก่อนยกเลิกใบเสร็จ"))}>
+              {x.status === "recorded" && (
+                <Button danger icon={<CloseOutlined />} disabled={!reason.trim()} onClick={() => act("reject", { reason }, tr("บันทึกว่าไม่ผ่านแล้ว"))}>{tr("ไม่ผ่าน")}</Button>
+              )}
+              {x.status === "confirmed" && (
+                <Popconfirm title={tr("ยกเลิกใบเสร็จนี้? หนี้จะกลับเป็นค้าง")} onConfirm={() => act("void", { reason }, tr("ยกเลิกใบเสร็จแล้ว"))} disabled={!reason.trim()}>
+                  <Button danger disabled={!reason.trim()}>{tr("ยกเลิกใบเสร็จ")}</Button>
+                </Popconfirm>
+              )}
+              {x.status === "confirmed" && x.method === "cheque" && (
+                <Popconfirm title={tr("บันทึกเช็คคืน? บิลเดิมคงจ่ายแล้ว ระบบตั้งหนี้เช็คคืนแยก และพักร้าน (งดรับออเดอร์)")} onConfirm={() => bounce()} disabled={!reason.trim()}>
+                  <Button danger disabled={!reason.trim()}>{tr("เช็คคืน")}</Button>
+                </Popconfirm>
+              )}
+            </ReasonBox>
+          )}
         </>
-      )}
+      )}</LoadState>
     </Modal>
   );
 }
@@ -247,7 +290,8 @@ function lines(plan: Record<string, number>) {
 function PickTable({ rows, plan, setPlan, credit }: { rows: Inv[]; plan: Record<string, number>; setPlan: (p: Record<string, number>) => void; credit?: boolean }) {
   return (
     <Table
-      size="small" rowKey="id" pagination={false} scroll={{ y: 220 }} dataSource={rows}
+      size="small" rowKey="id" pagination={false} scroll={{ x: "max-content", y: 220 }} dataSource={rows}
+      locale={{ emptyText: credit ? tr("ร้านนี้ไม่มีเครดิตคงเหลือ") : tr("ร้านนี้ไม่มีบิลค้าง") }}
       columns={[
         { title: credit ? tr("เครดิต") : tr("บิล"), dataIndex: "docNo", render: (v, r) => <>{v}{r.source && AR_SOURCE[r.source] ? <Typography.Text type="secondary"> · {AR_SOURCE[r.source]}</Typography.Text> : null}</> },
         { title: tr("วันที่"), dataIndex: "billDate", render: day },
@@ -272,7 +316,7 @@ export function CreditApplyModal({ open, customerCode, invoices, onClose, onDone
   const fill = (a: number) => { setAmount(a); setBp(oldestFirst(a, bills)); setCp(oldestFirst(a, credits.map((c) => ({ ...c, dueDate: c.billDate })))); };
   useEffect(() => { if (open) { fill(Math.min(sumLeft(bills), sumLeft(credits))); setNote(""); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const bs = r2(Object.values(bp).reduce((s, v) => s + v, 0)), cs = r2(Object.values(cp).reduce((s, v) => s + v, 0));
-  const ok = amount > 0 && Math.abs(bs - amount) < 0.005 && Math.abs(cs - amount) < 0.005;
+  const ok = amount > 0 && same(bs, amount) && same(cs, amount);
   const submit = async () => {
     setBusy(true);
     const r = await run<any>(api.finance.post("/ar/credit-apply", { customerCode, amount, bills: lines(bp), credits: lines(cp), note }), tr("หักเครดิตแล้ว"));
@@ -280,14 +324,17 @@ export function CreditApplyModal({ open, customerCode, invoices, onClose, onDone
     if (r) onDone();
   };
   return (
-    <Modal title={tr("หักเครดิตของร้านกับบิล")} open={open} onCancel={onClose} onOk={submit} okButtonProps={{ disabled: !ok }} confirmLoading={busy} width={860} zIndex={1100} destroyOnClose>
-      <Space wrap style={{ marginBottom: 8 }}>
-        {tr("ยอดที่หัก")} <InputNumber min={0.01} max={Math.min(sumLeft(bills), sumLeft(credits))} value={amount} onChange={(x) => fill(r2(Number(x || 0)))} style={{ width: 160 }} />
+    <Modal title={tr("หักเครดิตของร้านกับบิล")} open={open} onCancel={onClose} onOk={submit} okText={tr("หักเครดิต")} okButtonProps={{ disabled: !ok }} confirmLoading={busy} width={860} zIndex={1100} destroyOnClose>
+      {(!credits.length || !bills.length) && <Alert type="warning" showIcon style={{ marginBottom: 12 }} message={!credits.length ? tr("ร้านนี้ไม่มีเครดิตคงเหลือให้หัก") : tr("ร้านนี้ไม่มีบิลค้างให้ตัด")} />}
+      <Space wrap style={{ marginBottom: 4 }}>
+        <Typography.Text>{tr("ยอดที่หัก (บาท)")}</Typography.Text>
+        <InputNumber min={0.01} max={Math.min(sumLeft(bills), sumLeft(credits))} value={amount} onChange={(x) => fill(r2(Number(x || 0)))} style={{ width: 160 }} />
         <Typography.Text type="secondary">{tr("เครดิตคงเหลือ {0} · บิลค้าง {1}", money(sumLeft(credits)), money(sumLeft(bills)))}</Typography.Text>
       </Space>
-      <Typography.Text strong>{tr("ใช้เครดิต")} {money(cs)} / {money(amount)}</Typography.Text>
+      <Typography.Text type="secondary" style={{ display: "block", fontSize: 12 }}>{tr("ยอดใช้เครดิตและยอดตัดบิลต้องเท่ากับยอดที่หักทั้งคู่ จึงจะกดหักเครดิตได้")}</Typography.Text>
+      <Tally label={tr("ใช้เครดิต")} got={cs} need={amount} />
       <PickTable rows={credits} plan={cp} setPlan={setCp} credit />
-      <Typography.Text strong style={{ display: "block", marginTop: 12 }}>{tr("ตัดบิล")} {money(bs)} / {money(amount)}</Typography.Text>
+      <Tally label={tr("ตัดบิล")} got={bs} need={amount} />
       <PickTable rows={bills} plan={bp} setPlan={setBp} />
       <Input.TextArea rows={1} maxLength={500} placeholder={tr("หมายเหตุ")} value={note} onChange={(e) => setNote(e.target.value)} style={{ marginTop: 12 }} />
     </Modal>
@@ -313,8 +360,10 @@ export function RefundModal({ open, customerCode, invoices, onClose, onDone }: {
     if (r) onDone();
   };
   return (
-    <Modal title={tr("ขอคืนเงินให้ลูกค้า")} open={open} onCancel={onClose} onOk={submit} confirmLoading={busy} width={760} zIndex={1100} destroyOnClose>
-      <Alert type="info" showIcon style={{ marginBottom: 12 }} message={tr("คืนเงินต้องให้ผู้อนุมัติ (พี่แจ็ค) อนุมัติ — แนบสลิปโอนคืน/ใบรับเงินของร้านในหน้าเอกสารก่อนอนุมัติ")} />
+    <Modal title={tr("ขอคืนเงินให้ลูกค้า")} open={open} onCancel={onClose} onOk={submit} okText={tr("ส่งคำขอคืนเงิน")} okButtonProps={{ disabled: !credits.length }} confirmLoading={busy} width={760} zIndex={1100} destroyOnClose>
+      {credits.length
+        ? <Alert type="info" showIcon style={{ marginBottom: 12 }} message={tr("คำขอนี้ต้องให้ผู้อนุมัติ (พี่แจ็ค) อนุมัติก่อนเครดิตจะถูกตัด")} description={tr("แนบสลิปโอนคืน / ใบรับเงินของร้าน ในหน้าเอกสารตัดหนี้ก่อนอนุมัติ")} />
+        : <Alert type="warning" showIcon style={{ marginBottom: 12 }} message={tr("ร้านนี้ไม่มีเครดิตคงเหลือให้คืน")} />}
       <Form form={form} layout="vertical">
         <Space wrap align="start">
           <Form.Item name="amount" label={tr("ยอดคืน (บาท)")} rules={[{ required: true }]}><InputNumber min={0.01} max={sumLeft(credits)} style={{ width: 160 }} onChange={(x) => setCp(oldestFirst(r2(Number(x || 0)), credits.map((c) => ({ ...c, dueDate: c.billDate }))))} /></Form.Item>
@@ -323,7 +372,7 @@ export function RefundModal({ open, customerCode, invoices, onClose, onDone }: {
         </Space>
         <Form.Item name="reason" label={tr("เหตุผล")} rules={[{ required: true, whitespace: true }]}><Input.TextArea rows={2} maxLength={500} /></Form.Item>
       </Form>
-      <Typography.Text strong>{tr("ใช้เครดิต")} {money(cs)} / {money(amount)}</Typography.Text>
+      <Tally label={tr("ใช้เครดิต")} got={cs} need={amount} />
       <PickTable rows={credits} plan={cp} setPlan={setCp} credit />
     </Modal>
   );
@@ -351,15 +400,17 @@ export function WriteoffModal({ open, customerCode, invoices, onClose, onDone }:
     if (r) onDone();
   };
   return (
-    <Modal title={tr("ปัดเศษ / หนี้สูญ")} open={open} onCancel={onClose} onOk={submit} confirmLoading={busy} width={760} zIndex={1100} destroyOnClose>
+    <Modal title={tr("ปัดเศษ / หนี้สูญ")} open={open} onCancel={onClose} onOk={submit} okText={kind === "writeoff" ? tr("ตัดหนี้สูญ") : tr("ปัดเศษ")} okButtonProps={{ danger: kind === "writeoff", disabled: !bills.length }} confirmLoading={busy} width={760} zIndex={1100} destroyOnClose>
       <Form form={form} layout="vertical">
         <Space wrap align="start">
           <Form.Item name="kind" label={tr("ชนิด")}><Radio.Group optionType="button" options={[{ value: "rounding", label: tr("ปัดเศษส่วนขาด") }, { value: "writeoff", label: tr("หนี้สูญ") }]} /></Form.Item>
           <Form.Item name="amount" label={kind === "rounding" ? tr("ยอด (ไม่เกิน {0})", money(max)) : tr("ยอด")} rules={[{ required: true }]}><InputNumber min={0.01} max={max} style={{ width: 160 }} onChange={(x) => setBp(oldestFirst(r2(Number(x || 0)), bills))} /></Form.Item>
         </Space>
+        {kind === "writeoff" && <Alert type="warning" showIcon style={{ marginBottom: 12 }} message={tr("หนี้สูญ = ตัดยอดค้างทิ้งโดยไม่ได้รับเงิน — ใช้เมื่อเก็บไม่ได้แล้วจริง")} />}
         <Form.Item name="reason" label={tr("เหตุผล")} rules={[{ required: true, whitespace: true }]}><Input.TextArea rows={2} maxLength={500} /></Form.Item>
       </Form>
-      <Typography.Text strong>{tr("ตัดบิล")} {money(bs)} / {money(amount)}</Typography.Text>
+      <Tally label={tr("ตัดบิล")} got={bs} need={amount} />
+      {!Object.keys(bp).length && bills.length > 0 && <Typography.Text type="secondary" style={{ fontSize: 12 }}>{tr("ใส่ยอดด้านบนแล้วระบบจะเสนอตัดบิลเก่าสุดก่อน")}</Typography.Text>}
       <PickTable rows={bills} plan={bp} setPlan={setBp} />
     </Modal>
   );
@@ -383,9 +434,9 @@ export function SettlementModal({ id, onClose, onChange }: { id?: string; onClos
   ];
   return (
     <Modal title={x ? `${x.no} · ${SETTLE_KIND[x.kind] || x.kind} · ${x.customerName}` : tr("เอกสารตัดหนี้")} open={!!id} onCancel={onClose} footer={null} width={760} zIndex={1100} destroyOnClose>
-      {x && (
+      <LoadState load={r} rows={5}>{(x: any) => (
         <>
-          <Descriptions size="small" column={2} bordered>
+          <Descriptions size="small" column={{ xs: 1, sm: 2 }} bordered>
             <Descriptions.Item label={tr("สถานะ")}><Tag color={SETTLE_STATUS[x.status]?.color}>{SETTLE_STATUS[x.status]?.label}</Tag></Descriptions.Item>
             <Descriptions.Item label={tr("ยอด")}><b>{money(x.amount)}</b>{x.refundMethod ? ` · ${REFUND_METHOD[x.refundMethod]}` : ""}{x.refundRef ? ` · ${x.refundRef}` : ""}</Descriptions.Item>
             <Descriptions.Item label={tr("ทำ/ขอโดย")}>{x.requestedBy} · {dateTime(x.requestedAt)}</Descriptions.Item>
@@ -394,8 +445,8 @@ export function SettlementModal({ id, onClose, onChange }: { id?: string; onClos
             {x.rejectReason && <Descriptions.Item label={tr("เหตุที่ไม่อนุมัติ")} span={2}>{x.rejectReason}</Descriptions.Item>}
             {x.voidReason && <Descriptions.Item label={tr("เหตุที่ยกเลิก")} span={2}>{x.voidReason} ({x.voidedBy} · {dateTime(x.voidedAt)})</Descriptions.Item>}
           </Descriptions>
-          {x.creditsDetail?.length > 0 && <><Typography.Title level={5} style={{ marginTop: 12 }}>{tr("เครดิตที่ใช้")}</Typography.Title><Table size="small" rowKey="invoiceId" pagination={false} dataSource={x.creditsDetail} columns={cols} /></>}
-          {x.billsDetail?.length > 0 && <><Typography.Title level={5} style={{ marginTop: 12 }}>{tr("บิลที่ตัด")}</Typography.Title><Table size="small" rowKey="invoiceId" pagination={false} dataSource={x.billsDetail} columns={cols} /></>}
+          {x.creditsDetail?.length > 0 && <><Typography.Title level={5} style={{ marginTop: 12 }}>{tr("เครดิตที่ใช้")}</Typography.Title><Table size="small" rowKey="invoiceId" pagination={false} dataSource={x.creditsDetail} columns={cols} scroll={{ x: "max-content" }} /></>}
+          {x.billsDetail?.length > 0 && <><Typography.Title level={5} style={{ marginTop: 12 }}>{tr("บิลที่ตัด")}</Typography.Title><Table size="small" rowKey="invoiceId" pagination={false} dataSource={x.billsDetail} columns={cols} scroll={{ x: "max-content" }} /></>}
           {x.kind === "refund" && (
             <>
               <Typography.Title level={5} style={{ marginTop: 12 }}>{tr("หลักฐานการคืนเงิน")}</Typography.Title>
@@ -409,20 +460,21 @@ export function SettlementModal({ id, onClose, onChange }: { id?: string; onClos
               </Popconfirm>
             )}
             {x.kind === "refund" && x.status === "requested" && mine && <Typography.Text type="secondary">{tr("คำขอของคุณเอง ต้องให้ผู้อนุมัติอีกคนอนุมัติ")}</Typography.Text>}
-            {((x.kind === "refund" && x.status === "requested" && (mine || can("ar.refund.approve"))) || (x.status === "done" && ["credit_apply", "writeoff", "rounding"].includes(x.kind) && voidPerm)) && (
-              <Input placeholder={tr("เหตุผล")} value={reason} onChange={(e) => setReason(e.target.value)} style={{ width: 260 }} maxLength={500} />
-            )}
-            {x.kind === "refund" && x.status === "requested" && (mine || can("ar.refund.approve")) && (
-              <Button danger icon={<CloseOutlined />} disabled={!reason.trim()} onClick={() => act("reject", { reason }, mine ? tr("ยกเลิกคำขอแล้ว") : tr("ไม่อนุมัติแล้ว"))}>{mine ? tr("ยกเลิกคำขอ") : tr("ไม่อนุมัติ")}</Button>
-            )}
-            {x.status === "done" && ["credit_apply", "writeoff", "rounding"].includes(x.kind) && voidPerm && (
-              <Popconfirm title={tr("ยกเลิกเอกสารนี้? หนี้และเครดิตจะกลับเหมือนเดิม")} onConfirm={() => act("void", { reason }, tr("ยกเลิกแล้ว"))} disabled={!reason.trim()}>
-                <Button danger icon={<StopOutlined />} disabled={!reason.trim()}>{tr("ยกเลิกเอกสาร")}</Button>
-              </Popconfirm>
-            )}
           </Space>
+          {((x.kind === "refund" && x.status === "requested" && (mine || can("ar.refund.approve"))) || (x.status === "done" && ["credit_apply", "writeoff", "rounding"].includes(x.kind) && voidPerm)) && (
+            <ReasonBox value={reason} onChange={setReason} hint={x.status === "requested" ? (mine ? tr("ใส่เหตุผลก่อนยกเลิกคำขอ") : tr("ใส่เหตุผลก่อนกด \"ไม่อนุมัติ\"")) : tr("ใส่เหตุผลก่อนยกเลิกเอกสาร")}>
+              {x.kind === "refund" && x.status === "requested" && (
+                <Button danger icon={<CloseOutlined />} disabled={!reason.trim()} onClick={() => act("reject", { reason }, mine ? tr("ยกเลิกคำขอแล้ว") : tr("ไม่อนุมัติแล้ว"))}>{mine ? tr("ยกเลิกคำขอ") : tr("ไม่อนุมัติ")}</Button>
+              )}
+              {x.status === "done" && (
+                <Popconfirm title={tr("ยกเลิกเอกสารนี้? หนี้และเครดิตจะกลับเหมือนเดิม")} onConfirm={() => act("void", { reason }, tr("ยกเลิกแล้ว"))} disabled={!reason.trim()}>
+                  <Button danger icon={<StopOutlined />} disabled={!reason.trim()}>{tr("ยกเลิกเอกสาร")}</Button>
+                </Popconfirm>
+              )}
+            </ReasonBox>
+          )}
         </>
-      )}
+      )}</LoadState>
     </Modal>
   );
 }
