@@ -9,6 +9,8 @@ import { useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { LEGAL_CLASS_TAG } from "@/app/lib/pif/pos-pharmacy";
+import { tableEmpty } from "@/app/lib/pif/table-ui";
+import { NoAccess } from "@/app/lib/pif/load-state";
 
 export default function ControlledSales() {
   const api = usePif();
@@ -23,7 +25,7 @@ export default function ControlledSales() {
   );
   const clsList = Array.isArray(classes.data) ? classes.data : classes.data?.rows || [];
   const clsName = (c: string) => clsList.find((x: any) => x.code === c)?.nameTh || c;
-  if (loaded && !can("control.report")) return <PageCard title={tr("บัญชียาควบคุม")}><Typography.Text type="secondary">{tr("ไม่มีสิทธิ์ดูรายการขายยาควบคุม")}</Typography.Text></PageCard>;
+  if (loaded && !can("control.report")) return <PageCard title={tr("บัญชีการขายยาควบคุม (ขย.)")}><NoAccess what={tr("บัญชีการขายยาควบคุม")} perm="control.report" /></PageCard>;
   return (
     <PageCard title={tr("บัญชีการขายยาควบคุม (ขย.)")} extra={<Link href="/page/pos"><Button>{tr("กลับหน้าขาย")}</Button></Link>}>
       <Space wrap style={{ marginBottom: 12 }}>
@@ -32,7 +34,8 @@ export default function ControlledSales() {
         <Input.Search allowClear placeholder={tr("ชื่อยา / รหัส / ผู้ซื้อ / เลขที่บิล")} style={{ width: 280 }} onSearch={setQ} />
         <Typography.Text type="secondary">{tr("{0} รายการ", rows.data?.length || 0)}</Typography.Text>
       </Space>
-      <Table scroll={{ x: "max-content" }} size="small" rowKey="id" loading={rows.loading} dataSource={rows.data || []} pagination={{ pageSize: 50 }}
+      <Table scroll={{ x: "max-content" }} size="small" rowKey="id" loading={rows.loading} dataSource={rows.data || []} pagination={{ pageSize: 50, hideOnSinglePage: true }}
+        locale={tableEmpty(rows, q || cls ? tr("ไม่พบรายการตามเงื่อนไขนี้ — ลองล้างคำค้นหรือประเภทยา") : tr("ไม่มีการขายยาควบคุมในช่วงวันที่นี้"))}
         columns={[
           { title: tr("วันที่"), dataIndex: "at", render: dateTime, width: 130 },
           { title: tr("เลขที่บิล"), dataIndex: "docNo", render: (v, r: any) => <span>{v} {r.sale?.status === "voided" && <Tag color="red">{tr("ยกเลิก {0}", r.sale.voidDocNo)}</Tag>}</span> },
