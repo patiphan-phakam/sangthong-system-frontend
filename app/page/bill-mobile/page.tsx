@@ -1,14 +1,5 @@
 "use client";
-import {
-  Button,
-  Card,
-  Collapse,
-  Divider,
-  Modal,
-  Spin,
-  TablePaginationConfig,
-  message,
-} from "antd";
+import { Button, Modal, TablePaginationConfig, message } from "antd";
 import React, { useEffect, useState } from "react";
 import {
   TbillFilter,
@@ -24,7 +15,8 @@ import { BillTable } from "./components/bill-table";
 import { BillFilter } from "./components/bill-filter";
 import { BillDetail } from "./components/bill-detail";
 import Link from "next/link";
-import { ExclamationCircleFilled } from "@ant-design/icons";
+import { ExclamationCircleFilled, PlusOutlined } from "@ant-design/icons";
+import { PageCard } from "@/app/lib/pif/page-card";
 import dayjs from "dayjs";
 import { getRangeDate } from "@/utils";
 
@@ -71,6 +63,7 @@ export default function Page() {
       });
     } else {
       const searchJson = JSON.parse(saved);
+      if (searchJson.billStatus === "COMPLATE") searchJson.billStatus = "COMPLETE"; // ค่าที่สะกดผิดซึ่งเคยบันทึกไว้ในเครื่อง
       if (searchJson.rangeDate) {
         const newDate = getRangeDate(searchJson.rangeDate);
         if (newDate) {
@@ -108,19 +101,25 @@ export default function Page() {
       (Number(managementData.pagination.current) - 1) *
       Number(managementData.pagination.pageSize);
     const take = Number(managementData.pagination.pageSize);
-    const resBillAll = await billServices.findBills(
-      {
-        ...managementData.params,
-      },
-      skip,
-      take
-    );
-    setManagementData({
-      ...managementData,
-      loading: false,
-      dataBill: resBillAll.data,
-      dataBillCount: resBillAll.total,
-    });
+    try {
+      const resBillAll = await billServices.findBills(
+        {
+          ...managementData.params,
+        },
+        skip,
+        take
+      );
+      setManagementData({
+        ...managementData,
+        loading: false,
+        dataBill: resBillAll.data,
+        dataBillCount: resBillAll.total,
+      });
+    } catch (e: any) {
+      // เดิมไม่ดัก error → ตัวโหลดหมุนค้างทั้งหน้า
+      message.error(e?.response?.data?.message || "โหลดรายการบิลไม่สำเร็จ — กดค้นหาอีกครั้ง");
+      setManagementData({ ...managementData, loading: false, dataBill: [], dataBillCount: 0 });
+    }
   };
 
   const onFilter = async (event: TbillFilter) => {
@@ -138,24 +137,27 @@ export default function Page() {
     localStorage.setItem("search-form", JSON.stringify(event));
   };
 
-  const showConfirm = async (id: number) => {
+  const showConfirm = async (billId: string) => {
     Modal.confirm({
-      title: "แน่ใจแล้วใช่ไหม ?",
+      title: `จบบิล ${billId}?`,
       icon: <ExclamationCircleFilled />,
-      content: "ยืนยันการจบบิน",
-      okText: "ยืนยัน",
+      content: "สถานะบิลจะเปลี่ยนเป็น เสร็จ",
+      okText: "จบบิล",
       cancelText: "ยกเลิก",
       async onOk() {
-        const resDel = await billServices.CompleteBill(id);
-        if (resDel) {
-          message.success("Bill Status Success");
-          setManagementData({
-            ...managementData,
-            loading: true,
-          });
+        try {
+          const res = await billServices.CompleteBill(billId as any);
+          if (res) {
+            message.success(`จบบิล ${billId} แล้ว`);
+            setManagementData({
+              ...managementData,
+              loading: true,
+            });
+          }
+        } catch (e: any) {
+          message.error(e?.response?.data?.message || "จบบิลไม่สำเร็จ — ลองใหม่อีกครั้ง");
         }
       },
-      onCancel() {},
     });
   };
 
@@ -188,36 +190,31 @@ export default function Page() {
   };
 
   return (
-    <Spin spinning={managementData.loading} size="large">
-      <Card
-        title={
-          <div className="flex justify-between pb-2">
-            <div className="font-bold text-2xl">{`Bill`}</div>
-            <Link href={"/page/bill/create-bill"}>
-              <Button type="primary">เพิ่ม</Button>
-            </Link>
-          </div>
+    <div>
+      <PageCard
+        title="บิล — เบิก / เช็ค / แพ็ก"
+        extra={
+          <Link href={"/page/bill/create-bill"}>
+            <Button type="primary" icon={<PlusOutlined />}>สร้างบิล</Button>
+          </Link>
         }
-        styles={{ body: { padding: 15 } }}
       >
         <BillFilter formFilter={formFilter} onFilter={onFilter} />
-      </Card>
-      <Card styles={{ body: { padding: 5 } }}>
-        <BillTable
-          onClickModal={onClickModal}
-          managementData={managementData}
-          onChangePagination={onChangePagination}
-          showConfirm={showConfirm}
-        />
-        <BillDetail
-          form={dataDetail}
-          managementData={managementData}
-          onCancelModal={onCancelModal}
-          dataBillDetail={dataBillDetail}
-          setPaginationDetail={setPaginationDetail}
-          paginationDetail={paginationDetail}
-        />
-      </Card>
-    </Spin>
+      </PageCard>
+      <BillTable
+        onClickModal={onClickModal}
+        managementData={managementData}
+        onChangePagination={onChangePagination}
+        showConfirm={showConfirm}
+      />
+      <BillDetail
+        form={dataDetail}
+        managementData={managementData}
+        onCancelModal={onCancelModal}
+        dataBillDetail={dataBillDetail}
+        setPaginationDetail={setPaginationDetail}
+        paginationDetail={paginationDetail}
+      />
+    </div>
   );
 }

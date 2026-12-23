@@ -46,11 +46,11 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
             name={"rangeDate"}
             className="m-0"
             label="ช่วงเวลา"
-            rules={[{ required: true, message: "Please Select" }]}
+            rules={[{ required: true, message: "เลือกช่วงเวลา" }]}
           >
             <Select
               onChange={onChangTypeDateFilter}
-              placeholder="Choose Date"
+              placeholder="เลือกช่วงเวลา"
               options={optionsDateFilter}
             />
           </Form.Item>
@@ -60,7 +60,7 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
             label="วันที่เริ่ม"
             name={"startDate"}
             className=" m-0"
-            rules={[{ required: true, message: "Please Select" }]}
+            rules={[{ required: true, message: "เลือกวันที่" }]}
           >
             <DatePicker className="w-full" allowClear={false} />
           </Form.Item>
@@ -68,7 +68,7 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
             label="วันที่สิ้นสุด"
             name={"endDate"}
             className=" m-0"
-            rules={[{ required: true, message: "Please Select" }]}
+            rules={[{ required: true, message: "เลือกวันที่" }]}
           >
             <DatePicker className="w-full" allowClear={false} />
           </Form.Item>
@@ -80,12 +80,14 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
             label="เลขที่บิล"
           >
             <Input
-              placeholder="เลขที่บิล"
+              placeholder="พิมพ์หรือสแกนเลขที่บิล"
               allowClear
               autoFocus
               addonAfter={
                 <CameraOutlined
                   className="cursor-pointer"
+                  role="button"
+                  aria-label="สแกนบาร์โค้ดเลขที่บิล"
                   onClick={() => setScannerOpen(true)}
                 />
               }
@@ -155,21 +157,19 @@ export const BillFilter: React.FC<Props> = ({ formFilter, onFilter }) => {
               placeholder="สถานะบิล"
               allowClear
               options={[
-                { value: "NEW", label: <Tag color="yellow">NEW</Tag> },
-                {
-                  value: "INPROGRESS",
-                  label: <Tag color="blue">INPROGRESS</Tag>,
-                },
-                { value: "COMPLATE", label: <Tag color="green">COMPLATE</Tag> },
-                { value: "CANCEL", label: <Tag color="volcano">CANCEL</Tag> },
+                // ค่าที่ส่งไปค้นต้องตรงกับ billStatus ใน DB (เดิมสะกด "COMPLATE" → ค้นบิลที่เสร็จแล้วไม่เจอ)
+                { value: "NEW", label: <Tag color="gold">ใหม่</Tag> },
+                { value: "INPROGRESS", label: <Tag color="blue">กำลังทำ</Tag> },
+                { value: "COMPLETE", label: <Tag color="green">เสร็จ</Tag> },
+                { value: "CANCEL", label: <Tag color="red">ยกเลิก</Tag> },
               ]}
             />
           </Form.Item>
         </div>
       </div>
       <div className="w-full flex justify-end md:hidden lg:flex xl:flex">
-        <Form.Item className="m-0 pt-1">
-          <Button type="primary" htmlType="submit">
+        <Form.Item className="m-0 pt-3 w-full md:w-auto">
+          <Button type="primary" htmlType="submit" block>
             ค้นหา
           </Button>
         </Form.Item>

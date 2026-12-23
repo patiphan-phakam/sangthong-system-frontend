@@ -4,7 +4,7 @@
 // ลืมลง/ลงผิด → ขอแก้เวลา (หัวหน้า/HR อนุมัติ)
 import { tr } from "@/app/lib/pif/i18n";
 import { Alert, Button, Card, DatePicker, Form, Input, Modal, Select, Space, Table, Tag, TimePicker, Typography } from "antd";
-import { EnvironmentOutlined, MobileOutlined } from "@ant-design/icons";
+import { AimOutlined, EnvironmentOutlined, MobileOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { useEffect, useRef, useState } from "react";
 import { run, useLoad, usePif } from "@/app/lib/pif/api";
@@ -26,14 +26,17 @@ export default function HrPunch() {
   const cam = useRef<FaceCameraRef>(null);
   const [corr, setCorr] = useState(false);
 
+  const [locating, setLocating] = useState(false);
   const locate = async () => {
     setPosErr("");
+    setLocating(true);
     try {
       setPos(await getPosition());
     } catch (e: any) {
       setPosErr(e.message);
       setPos(null);
     }
+    setLocating(false);
   };
   useEffect(() => {
     if (t?.device?.status === "active") locate();
@@ -42,6 +45,16 @@ export default function HrPunch() {
   const site = t?.site;
   const dist = pos && site ? distanceM(pos, site) : null;
   const inside = dist !== null && dist <= site.radiusM && pos!.accuracy <= (t?.maxAccuracyM ?? 100);
+  // ป้ายสถานะตำแหน่ง (เงื่อนไขเดียวกับฝั่ง API: GPS แม่นพอก่อน แล้วค่อยดูระยะ)
+  const geo = locating
+    ? { key: "locating", label: "กำลังหาตำแหน่ง…", color: "processing" }
+    : !pos || dist === null
+      ? posErr ? { key: "none", label: "ไม่ได้ตำแหน่ง", color: "error" } : null
+      : pos.accuracy > (t?.maxAccuracyM ?? 100)
+        ? { key: "weak", label: "GPS ยังไม่แม่น", color: "warning" }
+        : inside
+          ? { key: "inside", label: "อยู่ในจุดลงเวลา", color: "success" }
+          : { key: "outside", label: "นอกจุดลงเวลา", color: "error" };
 
   const punch = async (kind: string) => {
     const photo = cam.current?.capture();
@@ -101,29 +114,40 @@ export default function HrPunch() {
         ) : (
           <>
             <FaceCamera ref={cam} />
+            {/* สถานะตำแหน่งก่อนกด — ระบบตรวจซ้ำตอนบันทึกเสมอ (ลงนอกจุดจะถูกปฏิเสธและบันทึกประวัติ จึงไม่ปิดปุ่ม แค่บอกให้ชัด) */}
             <Card size="small">
-              <Space direction="vertical" style={{ width: "100%" }}>
-                <Space wrap>
-                  <EnvironmentOutlined />
-                  {site ? <Typography.Text>{site.name} ({tr("รัศมี")} {site.radiusM} {tr("ม.")})</Typography.Text> : <Typography.Text type="danger">{tr("ยังไม่ได้ตั้งจุดลงเวลา — แจ้ง HR")}</Typography.Text>}
-                  <Button size="small" onClick={locate}>{tr("หาตำแหน่งใหม่")}</Button>
-                </Space>
-                {posErr && <Typography.Text type="danger">{posErr}</Typography.Text>}
-                {pos && dist !== null && (
-                  <Typography.Text type={inside ? "success" : "danger"}>
-                    {tr("ห่างจากจุด")} {dist} {tr("ม.")} (GPS ±{pos.accuracy} {tr("ม.")}) — {tr(inside ? "อยู่ในจุดลงเวลา" : "ยังไม่อยู่ในจุดลงเวลา")}
-                    {!t.employee.geoCheck && ` · ${tr("คุณได้รับยกเว้นการเช็กตำแหน่ง")}`}
-                  </Typography.Text>
-                )}
-              </Space>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <EnvironmentOutlined />
+                    {site ? <Typography.Text strong>{site.name}</Typography.Text> : <Typography.Text type="danger">{tr("ยังไม่ได้ตั้งจุดลงเวลา — แจ้ง HR")}</Typography.Text>}
+                    {site && geo && <Tag color={geo.color} style={{ marginInlineEnd: 0 }}>{tr(geo.label)}</Tag>}
+                  </div>
+                  {site && (
+                    <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+                      {pos && dist !== null ? `${tr("ห่างจากจุด")} ${dist} ${tr("ม.")} · ${tr("รัศมี")} ${site.radiusM} ${tr("ม.")} · GPS ±${pos.accuracy} ${tr("ม.")}` : `${tr("รัศมี")} ${site.radiusM} ${tr("ม.")}`}
+                    </Typography.Text>
+                  )}
+                  {posErr && <div><Typography.Text type="danger" style={{ fontSize: 13 }}>{posErr}</Typography.Text></div>}
+                  {!t.employee.geoCheck && <div><Typography.Text type="secondary" style={{ fontSize: 13 }}>{tr("คุณได้รับยกเว้นการเช็กตำแหน่ง")}</Typography.Text></div>}
+                </div>
+                <Button size="small" icon={<AimOutlined />} loading={locating} onClick={locate}>{tr("หาตำแหน่งใหม่")}</Button>
+              </div>
             </Card>
-            <Space wrap size="large" style={{ justifyContent: "center", width: "100%" }}>
+            {/* ปุ่มลงเวลาเต็มความกว้าง — "ออกงาน" เป็นปุ่มหลักปกติ ไม่ใช่สีแดง (ไม่ใช่การลบ) */}
+            <div className={`grid gap-3 ${t.next.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
               {t.next.map((k: string) => (
-                <Button key={k} type={k === "in" || k === "out" ? "primary" : "default"} danger={k === "out"} size="large" style={{ minWidth: 140, height: 56, fontSize: 18 }} loading={busy === k} disabled={!!busy} onClick={() => punch(k)}>
+                <Button key={k} type={k === "in" || k === "out" ? "primary" : "default"} size="large" block style={{ height: 56, fontSize: 18 }} loading={busy === k} disabled={!!busy || t.employee.status !== "active"} onClick={() => punch(k)}>
                   {tr(KIND_LABEL[k])}
                 </Button>
               ))}
-            </Space>
+            </div>
+            {site && t.employee.geoCheck && geo?.key === "outside" && (
+              <Typography.Text type="danger" style={{ fontSize: 13 }}>{tr("ยังไม่อยู่ในจุดลงเวลา — เข้าใกล้จุดแล้วกด \"หาตำแหน่งใหม่\" ก่อนลงเวลา")}</Typography.Text>
+            )}
+            {site && t.employee.geoCheck && geo?.key === "weak" && (
+              <Typography.Text type="warning" style={{ fontSize: 13 }}>{tr("GPS ยังไม่แม่น — ออกไปที่โล่งแล้วกด \"หาตำแหน่งใหม่\"")}</Typography.Text>
+            )}
           </>
         )}
 
