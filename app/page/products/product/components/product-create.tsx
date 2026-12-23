@@ -52,16 +52,16 @@ export const ProductCreate: React.FC<Props> = ({
             onFinish={onFinish}
           >
             <Form.Item<TproductCreateDto>
-              label={`Name Thai`}
+              label={`ชื่อไทย`}
               name={`nameThai`}
               rules={[
-                { required: true, message: "Please input your Name Thai!" },
+                { required: true, message: "กรอกชื่อไทย" },
               ]}
             >
               <Input />
             </Form.Item>
             <Form.Item<TproductCreateDto>
-              label={`Name English`}
+              label={`ชื่ออังกฤษ`}
               name={`nameEnglish`}
             >
               <Input />
@@ -79,7 +79,7 @@ export const ProductCreate: React.FC<Props> = ({
               label={`TypeNo`}
               name={`typeNo`}
               rules={[
-                { required: true, message: "Please input your Name Thai!" },
+                { required: true, message: "กรอกชื่อไทย" },
               ]}
             >
               <Input />
@@ -103,7 +103,7 @@ export const ProductCreate: React.FC<Props> = ({
               label={`image`}
               name={`image`}
               rules={[
-                { required: true, message: "Please input your Name Thai!" },
+                { required: true, message: "กรอกชื่อไทย" },
               ]}
             >
               <Input />
@@ -124,7 +124,7 @@ export const ProductCreate: React.FC<Props> = ({
               label={`ProSold`}
               name={`proSold`}
               rules={[
-                { required: true, message: "Please input your Name Thai!" },
+                { required: true, message: "กรอกชื่อไทย" },
               ]}
             >
               <InputNumber />
@@ -142,10 +142,10 @@ export const ProductCreate: React.FC<Props> = ({
               <Form.Item>
                 <Space>
                   <Button type="primary" htmlType="submit">
-                    Submit
+                    บันทึก
                   </Button>
                   <Button onClick={() => onClickModal(false, "close", null)}>
-                    Cancel
+                    ยกเลิก
                   </Button>
                 </Space>
               </Form.Item>
@@ -168,11 +168,11 @@ export const ProductCreate: React.FC<Props> = ({
             <Form.Item<TproductCreateDto> label={`ID`} name={`proId`} hidden>
               <Input disabled />
             </Form.Item>
-            <Form.Item<TproductCreateDto> label={`Name Thai`} name={`nameThai`}>
+            <Form.Item<TproductCreateDto> label={`ชื่อไทย`} name={`nameThai`}>
               <Input disabled />
             </Form.Item>
             <Form.Item<TproductCreateDto>
-              label={`Name English`}
+              label={`ชื่ออังกฤษ`}
               name={`nameEnglish`}
             >
               <Input disabled />
@@ -203,7 +203,7 @@ export const ProductCreate: React.FC<Props> = ({
                     Delete
                   </Button>
                   <Button onClick={() => onClickModal(false, "close", null)}>
-                    Cancel
+                    ยกเลิก
                   </Button>
                 </Space>
               </Form.Item>

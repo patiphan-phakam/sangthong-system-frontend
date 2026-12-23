@@ -34,7 +34,7 @@ export const TranspotsFilters: React.FC<props> = ({
             className="m-0"
           >
             <Select
-              placeholder={`Please Select`}
+              placeholder={`เลือก`}
               optionFilterProp="label"
               showSearch
               allowClear
@@ -53,7 +53,7 @@ export const TranspotsFilters: React.FC<props> = ({
             className="m-0"
           >
             <Select
-              placeholder={`Please Select`}
+              placeholder={`เลือก`}
               optionFilterProp="label"
               showSearch
               allowClear

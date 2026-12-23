@@ -110,7 +110,7 @@ function HeldApprovals() {
                 )
               }
             >
-              <Table
+              <Table scroll={{ x: "max-content" }}
                 rowKey="poLineId"
                 size="small"
                 pagination={false}

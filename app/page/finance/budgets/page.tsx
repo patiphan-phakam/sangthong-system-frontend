@@ -42,7 +42,7 @@ export default function BudgetsPage() {
         </Space>
       </PageCard>
       <PageCard title={tr("การใช้งบ")}>
-        <Table
+        <Table scroll={{ x: "max-content" }}
           rowKey="id"
           loading={usage.loading}
           dataSource={usage.data || []}
@@ -66,7 +66,7 @@ export default function BudgetsPage() {
         />
       </PageCard>
       <PageCard title={tr("ประวัติการตั้งงบ")}>
-        <Table
+        <Table scroll={{ x: "max-content" }}
           rowKey="id"
           size="small"
           loading={history.loading}

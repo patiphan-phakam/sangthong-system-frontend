@@ -72,7 +72,7 @@ function SrDrawer({ id, onClose, onChanged }: { id: string; onClose: () => void;
             <Descriptions.Item label={tr("เลขรับเรื่อง")}>{d.ackNo || "-"}</Descriptions.Item>
             <Descriptions.Item label={tr("Policy ที่ใช้")}>{d.policy ? tr("v{0} · SLA {1} วัน · {2} · ชดเชย {3}%", d.policy.version, d.policy.slaDays, d.policy.mode === "all" ? tr("รับทุกกรณี") : tr("ตรวจละเอียด"), d.policy.ratePct) : tr("ยังไม่ได้ตั้ง policy")}</Descriptions.Item>
           </Descriptions>
-          <Table rowKey="id" size="small" pagination={false} dataSource={d.lines} style={{ margin: "12px 0" }} columns={[
+          <Table scroll={{ x: "max-content" }} rowKey="id" size="small" pagination={false} dataSource={d.lines} style={{ margin: "12px 0" }} columns={[
             { title: tr("สินค้า"), render: (_, l: any) => <>{names[l.proId] || l.proId}<div style={{ fontSize: 12, color: "#888" }}><Link href={`/page/returns/rt/${l.rtId}`}>{l.rtNo}</Link> · {l.cusName}</div></> },
             { title: tr("ล็อต · หมดอายุ"), render: (_, l: any) => `${l.lotNo || "-"} · ${day(l.expDate)}` },
             { title: tr("ส่ง"), align: "right", render: (_, l: any) => `${qty(Number(l.qtyBase) / (l.unitNum || 1))} ${l.unitName || ""}` },
@@ -89,7 +89,7 @@ function SrDrawer({ id, onClose, onChanged }: { id: string; onClose: () => void;
           {modal === "ack" && <Form.Item name="ackNo" label={tr("เลขที่รับเรื่องของบริษัท")} rules={[{ required: true }]}><Input /></Form.Item>}
           {modal === "contact" && (<><Form.Item name="channel" label={tr("ช่องทาง")} initialValue="โทร"><Select options={["โทร", "LINE", "อีเมล", "พบผู้แทน"].map((x) => ({ value: x, label: tr(x) }))} /></Form.Item><Form.Item name="text" label={tr("ข้อความ")} rules={[{ required: true }]}><Input.TextArea rows={3} /></Form.Item><Form.Item name="photoIds" label={tr("รูป")}><PhotoUpload /></Form.Item></>)}
           {modal === "result" && d && (
-            <Table rowKey="id" size="small" pagination={false} dataSource={d.lines.filter((l: any) => !l.decided)} columns={[
+            <Table scroll={{ x: "max-content" }} rowKey="id" size="small" pagination={false} dataSource={d.lines.filter((l: any) => !l.decided)} columns={[
               { title: tr("สินค้า (ส่ง)"), render: (_, l: any) => `${names[l.proId] || l.proId} (${qty(Number(l.qtyBase) / (l.unitNum || 1))} ${l.unitName || ""})` },
               { title: tr("อนุมัติ"), render: (_, l: any) => <Form.Item name={["r", l.id, "approvedQty"]} style={{ margin: 0 }}><InputNumber min={0} style={{ width: 80 }} /></Form.Item> },
               { title: tr("ไม่อนุมัติ"), render: (_, l: any) => <Form.Item name={["r", l.id, "rejectedQty"]} style={{ margin: 0 }}><InputNumber min={0} style={{ width: 80 }} /></Form.Item> },
@@ -99,7 +99,7 @@ function SrDrawer({ id, onClose, onChanged }: { id: string; onClose: () => void;
             ]} />
           )}
           {modal === "goods" && d && (
-            <Table rowKey="id" size="small" pagination={false} dataSource={d.lines.filter((l: any) => l.decided && ["same", "other"].includes(l.compType) && Number(l.compReceivedBase) < Number(l.approvedBase))} columns={[
+            <Table scroll={{ x: "max-content" }} rowKey="id" size="small" pagination={false} dataSource={d.lines.filter((l: any) => l.decided && ["same", "other"].includes(l.compType) && Number(l.compReceivedBase) < Number(l.approvedBase))} columns={[
               { title: tr("สินค้า (ค้างรับ)"), render: (_, l: any) => `${names[l.proId] || l.proId} (${uq(l, Number(l.approvedBase) - Number(l.compReceivedBase))})` },
               { title: tr("รับครั้งนี้"), render: (_, l: any) => <Form.Item name={["g", l.id, "qty"]} style={{ margin: 0 }}><InputNumber min={0} style={{ width: 80 }} /></Form.Item> },
               { title: tr("ล็อต"), render: (_, l: any) => <Form.Item name={["g", l.id, "lotNo"]} style={{ margin: 0 }}><Input style={{ width: 110 }} /></Form.Item> },
@@ -148,7 +148,7 @@ function Policies() {
   return (
     <>
       {can("policy.manage") && <Button type="primary" style={{ marginBottom: 12 }} onClick={() => edit()}>{tr("ตั้ง policy ผู้ขาย")}</Button>}
-      <Table rowKey="id" size="small" dataSource={list.data || []} pagination={false} columns={[
+      <Table scroll={{ x: "max-content" }} rowKey="id" size="small" dataSource={list.data || []} pagination={false} columns={[
         { title: tr("ผู้ขาย"), render: (_, p: any) => byId[p.supplierId]?.name || p.supplierId },
         { title: "version", dataIndex: "version" },
         { title: tr("รับคืน"), render: (_, p: any) => tr("ก่อนหมดอายุ {0} ด. / หลัง {1} ด.{2}{3}", p.beforeExpiryMonths, p.afterExpiryMonths, p.openedOk ? tr(" · รับของเปิดแล้ว") : "", p.lotMatch ? tr(" · ล็อตตรง") : "") },
@@ -182,7 +182,7 @@ function Policies() {
         </Form>
       </Modal>
       <Modal title={tr("ประวัติ policy")} open={!!hist} footer={null} onCancel={() => setHist(null)} width={720}>
-        <Table rowKey="id" size="small" pagination={false} dataSource={hist || []} columns={[
+        <Table scroll={{ x: "max-content" }} rowKey="id" size="small" pagination={false} dataSource={hist || []} columns={[
           { title: "v", dataIndex: "version" },
           { title: tr("ใช้ตั้งแต่"), dataIndex: "validFrom", render: dateTime },
           { title: tr("ถึง"), dataIndex: "validTo", render: (x) => (x ? dateTime(x) : <Tag color="green">{tr("ใช้อยู่")}</Tag>) },
@@ -222,7 +222,7 @@ export default function SupplierReturnsPage() {
             children: !queue.data?.length ? <Empty description={tr("ไม่มีของรอส่งบริษัท")} /> : (queue.data || []).map((g) => (
               <Card key={g.supplierId} size="small" style={{ marginBottom: 12 }} title={<Space>{byId[g.supplierId]?.name || g.supplierId}{g.policy ? <Tag>policy v{g.policy.version} · SLA {g.policy.slaDays}{" "}{tr("วัน")}</Tag> : <Tag color="orange">{tr("ยังไม่ตั้ง policy")}</Tag>}</Space>}
                 extra={can("sr.create") && <Button type="primary" size="small" disabled={!sel[g.supplierId]?.length} onClick={() => create(g.supplierId)}>{tr("สร้างใบส่งคืน (")}{sel[g.supplierId]?.length || 0})</Button>}>
-                <Table rowKey="id" size="small" pagination={false} dataSource={g.lines}
+                <Table scroll={{ x: "max-content" }} rowKey="id" size="small" pagination={false} dataSource={g.lines}
                   rowSelection={{ selectedRowKeys: sel[g.supplierId] || [], onChange: (k) => setSel((s) => ({ ...s, [g.supplierId]: k as string[] })) }}
                   columns={[
                     { title: tr("สินค้า"), render: (_, l: any) => names[l.proId] || l.proId },
@@ -239,7 +239,7 @@ export default function SupplierReturnsPage() {
             key: "srs",
             label: <Badge count={overdue} offset={[10, -2]}>{tr("ใบส่งคืน (")}{srs.data?.length ?? 0})</Badge>,
             children: (
-              <Table rowKey="id" loading={srs.loading} dataSource={srs.data || []} pagination={{ pageSize: 30 }} columns={[
+              <Table scroll={{ x: "max-content" }} rowKey="id" loading={srs.loading} dataSource={srs.data || []} pagination={{ pageSize: 30 }} columns={[
                 { title: tr("เลขที่"), dataIndex: "no", render: (no, s: any) => <a onClick={() => router.push(`/page/returns/supplier?sr=${s.id}`)}>{no}</a> },
                 { title: tr("ผู้ขาย"), dataIndex: "supplierName" },
                 { title: tr("บรรทัด"), render: (_, s: any) => s.lines.length },

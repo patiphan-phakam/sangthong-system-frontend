@@ -105,7 +105,7 @@ function CustomerPrices({ id }: { id: string }) {
         <Checkbox checked={special} onChange={(e) => { setSpecial(e.target.checked); setPage(1); }}>{tr("เฉพาะที่มีราคาพิเศษ ({0})", d?.specialCount ?? 0)}</Checkbox>
         {d && <span>{tr("ระดับราคาของลูกค้า: {0} · {1}", d.customer.priceLevel.code, d.customer.priceLevel.name)}</span>}
       </Space>
-      <Table
+      <Table scroll={{ x: "max-content" }}
         size="small"
         rowKey="productId"
         loading={r.loading}
@@ -181,7 +181,7 @@ function ProductPrices({ p }: { p: any }) {
   const levels = Array.from(new Set((p.prices || []).map((x: any) => x.priceLevel?.code))) as string[];
   const unitName = (u: any) => u.label || u.uom?.nameTh;
   return (
-    <Table
+    <Table scroll={{ x: "max-content" }}
       size="small"
       rowKey="id"
       pagination={false}
@@ -208,7 +208,7 @@ function ProductSpecials({ id }: { id: string }) {
   const api = usePif();
   const r = useLoad<any[]>(() => (api.ready ? api.master.get(`/products/${id}/special-prices`) : null), [api, id]);
   return (
-    <Table
+    <Table scroll={{ x: "max-content" }}
       size="small"
       rowKey="id"
       loading={r.loading}
@@ -232,7 +232,7 @@ function ProductStock({ proId }: { proId: string }) {
   return (
     <>
       {d && <Space style={{ marginBottom: 8 }}><span>{tr("ขายได้ {0} · ทั้งหมด {1} (หน่วยฐาน)", fmtQty(d.sellable), fmtQty(d.total))}</span><span>{tr("ทุนเฉลี่ย/หน่วยฐาน {0}", fmtMoney(d.avgCost))}</span></Space>}
-      <Table size="small" rowKey={(x: any, i) => `${x.lotNo}-${x.location}-${i}`} loading={r.loading} dataSource={d?.lots || d?.rows || []} pagination={false}
+      <Table scroll={{ x: "max-content" }} size="small" rowKey={(x: any, i) => `${x.lotNo}-${x.location}-${i}`} loading={r.loading} dataSource={d?.lots || d?.rows || []} pagination={false}
         columns={[
           { title: tr("ล็อต"), dataIndex: "lotNo" },
           { title: tr("หมดอายุ"), dataIndex: "expDate", render: (v: string) => (v ? dayjs(v).format("DD/MM/YYYY") : "-") },
@@ -251,7 +251,7 @@ function ProductBuys({ proId }: { proId: string }) {
   return (
     <>
       <Typography.Text strong>{tr("ผู้ขายที่เคยซื้อ")}</Typography.Text>
-      <Table size="small" rowKey="id" loading={r.loading} dataSource={d?.suppliers || []} pagination={false} style={{ marginBottom: 12 }}
+      <Table scroll={{ x: "max-content" }} size="small" rowKey="id" loading={r.loading} dataSource={d?.suppliers || []} pagination={false} style={{ marginBottom: 12 }}
         columns={[
           { title: tr("บริษัท"), render: (_: any, s: any) => <Link href={cardHref("supplier", s.id)}>{s.code} · {s.name}</Link> },
           { title: tr("ผู้ขายหลัก"), dataIndex: "main", render: (v: boolean) => (v ? <Tag color="blue">{tr("หลัก")}</Tag> : "") },
@@ -260,7 +260,7 @@ function ProductBuys({ proId }: { proId: string }) {
           { title: tr("ล่าสุด"), dataIndex: "lastAt", render: (v: string) => (v ? dayjs(v).format("DD/MM/YY") : "-") },
         ]} />
       <Typography.Text strong>{tr("ประวัติซื้อ")}</Typography.Text>
-      <Table size="small" rowKey={(x: any, i) => `${x.poNo}-${i}`} dataSource={d?.rows || d?.purchases || []} pagination={{ pageSize: 10 }}
+      <Table scroll={{ x: "max-content" }} size="small" rowKey={(x: any, i) => `${x.poNo}-${i}`} dataSource={d?.rows || d?.purchases || []} pagination={{ pageSize: 10 }}
         columns={[
           { title: tr("วันที่"), dataIndex: "at", render: (v: string) => (v ? dayjs(v).format("DD/MM/YY") : "-") },
           { title: "PO", dataIndex: "poNo" },
@@ -327,7 +327,7 @@ function StaffCustomers({ username, filter }: { username: string; filter: CardFi
   const ids = (r.data || []).slice(0, 200).map((c) => c.id).join(",");
   return (
     <>
-      <Table size="small" rowKey="id" loading={r.loading} dataSource={r.data || []} pagination={{ pageSize: 20 }} style={{ marginBottom: 12 }}
+      <Table scroll={{ x: "max-content" }} size="small" rowKey="id" loading={r.loading} dataSource={r.data || []} pagination={{ pageSize: 20 }} style={{ marginBottom: 12 }}
         columns={[
           { title: tr("ลูกค้า"), render: (_: any, c: any) => <Link href={cardHref("customer", c.id)}>{c.code} · {c.displayName}</Link> },
           { title: tr("ประเภท"), render: (_: any, c: any) => c.customerType?.name },
@@ -393,7 +393,7 @@ function SupplierCard({ id, filter, onPick }: { id?: string; filter: CardFilter;
                 key: "pos",
                 label: tr("PO"),
                 children: (
-                  <Table size="small" rowKey="id" loading={pos.loading} dataSource={pos.data || []} pagination={{ pageSize: 20 }}
+                  <Table scroll={{ x: "max-content" }} size="small" rowKey="id" loading={pos.loading} dataSource={pos.data || []} pagination={{ pageSize: 20 }}
                     columns={[
                       { title: tr("เลขที่"), dataIndex: "no", render: (v: string, x: any) => <Link href={`/page/purchasing/pos/${x.id}`}>{v}</Link> },
                       { title: tr("สถานะ"), dataIndex: "status", render: (v: string) => <Tag>{v}</Tag> },
@@ -408,7 +408,7 @@ function SupplierCard({ id, filter, onPick }: { id?: string; filter: CardFilter;
                 key: "pay",
                 label: tr("เจ้าหนี้ค้าง"),
                 children: (
-                  <Table size="small" rowKey="id" loading={pays.loading} dataSource={pays.data || []} pagination={{ pageSize: 20 }}
+                  <Table scroll={{ x: "max-content" }} size="small" rowKey="id" loading={pays.loading} dataSource={pays.data || []} pagination={{ pageSize: 20 }}
                     columns={[
                       { title: tr("เลขบิล"), dataIndex: "invoiceNo" },
                       { title: tr("วันที่บิล"), dataIndex: "invoiceDate", render: (v: string) => (v ? dayjs(v).format("DD/MM/YY") : "-") },

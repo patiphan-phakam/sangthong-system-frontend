@@ -160,7 +160,7 @@
 //               </Space>
 //             </Form.Item>
 //           </div>
-//           <Table columns={columns} key="billId" dataSource={billsList} />
+//           <Table scroll={{ x: "max-content" }} columns={columns} key="billId" dataSource={billsList} />
 //         </>
 //       </Card>
 //     </Modal>

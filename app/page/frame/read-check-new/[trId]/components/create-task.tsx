@@ -98,7 +98,7 @@ const CreateTask: React.FC<props> = ({
               <Select
                 optionFilterProp="label"
                 allowClear
-                placeholder={`Please Select`}
+                placeholder={`เลือก`}
                 onChange={onSelectCar}
                 options={optionsCars.map((events: any) => {
                   // รถซ่อม/พักใช้ (ตั้งจากระบบรถ → status=false) เลือกขึ้นรถไม่ได้

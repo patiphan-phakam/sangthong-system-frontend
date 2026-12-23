@@ -148,7 +148,7 @@ export default function PartnerAccountsPage() {
               </Space>
             )}
             <Typography.Title level={5}>{tr("ลิงก์ตั้งรหัสผ่าน")}</Typography.Title>
-            <Table size="small" rowKey="id" pagination={false} dataSource={detail.invites} style={{ marginBottom: 16 }} columns={[
+            <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={false} dataSource={detail.invites} style={{ marginBottom: 16 }} columns={[
               { title: tr("ออกเมื่อ"), dataIndex: "createdAt", render: dateTime },
               { title: tr("โดย"), dataIndex: "createdBy" },
               { title: tr("สถานะ"), render: (_, i: any) => (i.usedAt ? <Tag color="green">{tr("ใช้แล้ว {0}", dateTime(i.usedAt))}</Tag> : i.revokedAt ? <Tag>{tr("ยกเลิก")}</Tag> : new Date(i.expiresAt) < new Date() ? <Tag>{tr("หมดอายุ")}</Tag> : <Tag color="orange">{tr("ใช้ได้ถึง {0}", dateTime(i.expiresAt))}</Tag>) },

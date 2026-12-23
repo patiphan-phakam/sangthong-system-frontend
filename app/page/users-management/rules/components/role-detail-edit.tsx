@@ -101,11 +101,11 @@ export const RoleDetail: React.FC<Props> = ({
     await roleServices
       .createRoleSub(event)
       .then((response) => {
-        message.success("success");
+        message.success("เพิ่มแล้ว");
       })
       .catch((err) => {
         console.log(err);
-        message.error("error");
+        message.error(err?.response?.data?.message || "เพิ่มไม่สำเร็จ — ลองใหม่อีกครั้ง");
       });
     formCreateSub.resetFields();
     setDetailData({ ...detailData, statusModal: false });
@@ -115,7 +115,7 @@ export const RoleDetail: React.FC<Props> = ({
   const editRole = async (event: TdataRole) => {
     const resRoleOne = await roleServices.updateRole(event.roleId, event);
     if (resRoleOne) {
-      message.success("update success");
+      message.success("บันทึกแล้ว");
       setManagementData({
         ...managementData,
         loading: true,
@@ -144,17 +144,17 @@ export const RoleDetail: React.FC<Props> = ({
             </Form.Item>
             <Form.Item<TdataRole>
               name="roleName"
-              label="Role Name"
+              label="ชื่อบทบาท"
               rules={[
-                { required: true, message: "Please input your Role Name!" },
+                { required: true, message: "กรอกชื่อบทบาท" },
               ]}
             >
               <Input />
             </Form.Item>
-            <Form.Item<TdataRole> name="description" label="Description">
+            <Form.Item<TdataRole> name="description" label="รายละเอียด">
               <Input />
             </Form.Item>
-            <Form.Item<TdataRoleEditSubDto> name="moduleId" label="Modules">
+            <Form.Item<TdataRoleEditSubDto> name="moduleId" label="โมดูล">
               <Select
                 mode="multiple"
                 allowClear
@@ -175,7 +175,7 @@ export const RoleDetail: React.FC<Props> = ({
             <Form.Item>
               <div className="flex justify-end">
                 <Button type="primary" htmlType="submit">
-                  Save
+                  บันทึก
                 </Button>
               </div>
             </Form.Item>
@@ -183,7 +183,7 @@ export const RoleDetail: React.FC<Props> = ({
         </div>
       </div>
       <Modal
-        title={"Create sub role"}
+        title={"เพิ่มบทบาทย่อย"}
         open={detailData.statusModal}
         onCancel={onCancelModal}
         footer={[]}
@@ -194,23 +194,23 @@ export const RoleDetail: React.FC<Props> = ({
           </Form.Item>
           <Form.Item<TdataRoleCreateSubDto>
             name="roleName"
-            label="Role Name"
+            label="ชื่อบทบาท"
             rules={[
-              { required: true, message: "Please input your Role Name!" },
+              { required: true, message: "กรอกชื่อบทบาท" },
             ]}
           >
             <Input />
           </Form.Item>
           <Form.Item<TdataRoleCreateSubDto>
             name="description"
-            label="Description"
+            label="รายละเอียด"
           >
             <Input />
           </Form.Item>
           <div className=" flex justify-end">
             <Form.Item className="m-0">
               <Button type="primary" htmlType="submit">
-                Submit
+                บันทึก
               </Button>
             </Form.Item>
           </div>

@@ -322,7 +322,7 @@ const TableReadcheck: React.FC<props> = ({
               <Select
                 optionFilterProp="label"
                 allowClear
-                placeholder={`Please Select`}
+                placeholder={`เลือก`}
                 options={filteredOptions}
               />
             </Form.Item>

@@ -45,14 +45,14 @@ export const CarActivityLogEdit: React.FC<props> = ({
         >
           <div className="grid grid-cols-2 gap-2">
             <Form.Item name={`carId`} label={`รถยนต์`} required>
-              <Select placeholder={`Please Select`} options={optionsCars} />
+              <Select placeholder={`เลือก`} options={optionsCars} />
             </Form.Item>
             <Form.Item name={`acId`} label={`ประเภทการจัดการ`} required>
-              <Select placeholder={`Please Select`} options={optionsActivity} />
+              <Select placeholder={`เลือก`} options={optionsActivity} />
             </Form.Item>
           </div>
           <Form.Item name={`userId`} label={`ผู้ใช้`} required>
-            <Select placeholder={`Please Select`} options={optionsUser} />
+            <Select placeholder={`เลือก`} options={optionsUser} />
           </Form.Item>
           <Form.Item name={`detail`} label={`รายละเอียด :`} required>
             <Input.TextArea maxLength={100} showCount />

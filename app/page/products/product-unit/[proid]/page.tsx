@@ -44,16 +44,16 @@ export default function Page() {
       };
       if (action === "edit") {
         await productUnitServices.update(dataProduct.unitId, data);
-        message.success("Product unit updated successfully!");
+        message.success("บันทึกหน่วยสินค้าแล้ว");
       } else {
         await productUnitServices.create(data);
       }
-      message.success("Product unit created successfully!");
+      message.success("เพิ่มหน่วยสินค้าแล้ว");
       setModalOpen(false);
       setLoading(true);
     } catch (err) {
       console.error(err);
-      message.error("Failed to create product unit.");
+      message.error("บันทึกหน่วยสินค้าไม่สำเร็จ — ลองใหม่อีกครั้ง");
     }
   };
 
@@ -77,11 +77,11 @@ export default function Page() {
   const handleDelete = async (unitId: string) => {
     try {
       await productUnitServices.delete(unitId);
-      message.success("Product unit deleted successfully!");
+      message.success("ลบหน่วยสินค้าแล้ว");
       setLoading(true);
     } catch (err) {
       console.error(err);
-      message.error("Failed to delete product unit.");
+      message.error("ลบหน่วยสินค้าไม่สำเร็จ — ลองใหม่อีกครั้ง");
     }
   };
 

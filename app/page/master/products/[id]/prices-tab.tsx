@@ -132,7 +132,7 @@ export function PricesTab({ product, refs, canEdit }: { product: any; refs: Reco
         <Typography.Title level={5} style={{ margin: 0 }}>{tr("ประวัติราคา")}</Typography.Title>
         <Switch size="small" checked={showAll} onChange={setShowAll} /> <Typography.Text type="secondary">{tr("แสดงที่ปิดแล้วด้วย")}</Typography.Text>
       </Space>
-      <Table
+      <Table scroll={{ x: "max-content" }}
         rowKey="id"
         size="small"
         loading={hist.loading}

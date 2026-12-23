@@ -153,17 +153,17 @@ const CustomerCreateForm: React.FC<prop> = ({
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item<ITCustomerForm> name={"lineId"} label={"Line ID"}>
+          <Form.Item<ITCustomerForm> name={"lineId"} label={"LINE ID"}>
             <Input />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item<ITCustomerForm> name={"facebook"} label={"Fackbook"}>
+          <Form.Item<ITCustomerForm> name={"facebook"} label={"Facebook"}>
             <Input />
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item<ITCustomerForm> name={"email"} label={"Email"}>
+          <Form.Item<ITCustomerForm> name={"email"} label={"อีเมล"}>
             <Input />
           </Form.Item>
         </Col>
@@ -215,9 +215,9 @@ const CustomerCreateForm: React.FC<prop> = ({
         </Col>
       </Row>
       <div className="flex justify-end gap-4">
-        <Button href="/page/customers-management/customers">Cancel</Button>
+        <Button href="/page/customers-management/customers">ยกเลิก</Button>
         <Button type="primary" htmlType="submit">
-          Save
+          บันทึก
         </Button>
       </div>
     </Form>

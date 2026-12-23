@@ -67,7 +67,7 @@ function Employees() {
         <Select value={status} onChange={setStatus} options={[{ value: "active", label: tr("ทำงานอยู่") }, { value: "resigned", label: tr("ลาออกแล้ว") }]} />
         <Button onClick={importCore}>{tr("ดึงจากผู้ใช้ระบบเดิม")}</Button>
       </Space>
-      <Table size="small" rowKey="id" loading={l.loading} dataSource={l.data || []} pagination={{ pageSize: 50 }} onRow={(r) => ({ onClick: () => setEdit(r), style: { cursor: "pointer" } })} columns={[
+      <Table scroll={{ x: "max-content" }} size="small" rowKey="id" loading={l.loading} dataSource={l.data || []} pagination={{ pageSize: 50 }} onRow={(r) => ({ onClick: () => setEdit(r), style: { cursor: "pointer" } })} columns={[
         { title: "username", dataIndex: "username" },
         { title: tr("ชื่อ"), render: (_, e: any) => `${e.displayName}${e.nickname ? ` (${e.nickname})` : ""}` },
         { title: tr("แผนก"), render: (_, e: any) => e.department?.name || "" },
@@ -157,14 +157,14 @@ function Org() {
     <Space direction="vertical" style={{ width: "100%" }} size="large">
       <div>
         <Space style={{ marginBottom: 8 }}><Typography.Text strong>{tr("แผนก")}</Typography.Text><Button size="small" onClick={() => add("departments")}>{tr("เพิ่ม")}</Button></Space>
-        <Table size="small" rowKey="id" pagination={false} dataSource={refs.depts.data || []} columns={[
+        <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={false} dataSource={refs.depts.data || []} columns={[
           { title: tr("ชื่อ"), dataIndex: "name" },
           { title: tr("หัวหน้าแผนก (อนุมัติลา)"), render: (_, d: any) => <Select allowClear showSearch optionFilterProp="label" style={{ width: 220 }} value={d.headEmployeeId || undefined} onChange={(v) => patch("departments", d.id, { headEmployeeId: v || null }, refs.depts.reload)} options={(emps.data || []).map((e) => ({ value: e.id, label: e.displayName }))} /> },
         ]} />
       </div>
       <div>
         <Space style={{ marginBottom: 8 }}><Typography.Text strong>{tr("ตำแหน่ง")}</Typography.Text><Button size="small" onClick={() => add("positions")}>{tr("เพิ่ม")}</Button></Space>
-        <Table size="small" rowKey="id" pagination={false} dataSource={refs.poss.data || []} columns={[
+        <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={false} dataSource={refs.poss.data || []} columns={[
           { title: tr("ชื่อ"), dataIndex: "name" },
           { title: tr("แผนก"), render: (_, p: any) => <Select allowClear style={{ width: 180 }} value={p.departmentId || undefined} onChange={(v) => patch("positions", p.id, { departmentId: v || null }, refs.poss.reload)} options={opts(refs.depts.data)} /> },
           { title: tr("เวลางาน"), render: (_, p: any) => <Select allowClear style={{ width: 180 }} value={p.scheduleId || undefined} onChange={(v) => patch("positions", p.id, { scheduleId: v || null }, refs.poss.reload)} options={opts(refs.sch.data)} /> },
@@ -188,7 +188,7 @@ function Schedules() {
   return (
     <>
       <Button style={{ marginBottom: 12 }} onClick={() => setEdit({})}>{tr("เพิ่มเวลางาน")}</Button>
-      <Table size="small" rowKey="id" pagination={false} dataSource={l.data || []} onRow={(r) => ({ onClick: () => setEdit(r), style: { cursor: "pointer" } })} columns={[
+      <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={false} dataSource={l.data || []} onRow={(r) => ({ onClick: () => setEdit(r), style: { cursor: "pointer" } })} columns={[
         { title: tr("ชื่อ"), dataIndex: "name" },
         { title: tr("เวลา"), render: (_, s: any) => `${s.startTime}–${s.endTime}` },
         { title: tr("วันทำงาน"), dataIndex: "workDays", render: (w: number[]) => DAYS.filter(([k]) => w.includes(Number(k))).map(([, l]) => tr(l)).join(" ") },
@@ -235,7 +235,7 @@ function Sites() {
   return (
     <>
       <Button style={{ marginBottom: 12 }} onClick={() => setEdit({ radiusM: 50 })}>{tr("เพิ่มจุดลงเวลา")}</Button>
-      <Table size="small" rowKey="id" pagination={false} dataSource={l.data || []} columns={[
+      <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={false} dataSource={l.data || []} columns={[
         { title: tr("ชื่อ"), dataIndex: "name", render: (n, s: any) => <Space>{n}{st.data?.defaultSiteId === s.id && <Tag color="blue">{tr("ค่าเริ่มของทุกคน")}</Tag>}</Space> },
         { title: tr("พิกัด"), render: (_, s: any) => <a href={`https://maps.google.com/?q=${s.lat},${s.lng}`} target="_blank" rel="noreferrer">{Number(s.lat).toFixed(5)}, {Number(s.lng).toFixed(5)}</a> },
         { title: tr("รัศมี (ม.)"), dataIndex: "radiusM" },
@@ -296,7 +296,7 @@ function LeaveTypes() {
   return (
     <>
       <Button style={{ marginBottom: 12 }} onClick={() => setEdit({ units: ["full", "half", "hour"], paid: true, yearBasis: "calendar", requireYears: 0, advanceDays: 0, backdateDays: 30, deductBonus: true, inPool: true, active: true, sort: 10 })}>{tr("เพิ่มประเภทการลา")}</Button>
-      <Table size="small" rowKey="id" loading={l.loading} dataSource={l.data || []} pagination={false} onRow={(r) => ({ onClick: () => setEdit({ ...r, daysPerYear: r.daysPerYear === null ? null : Number(r.daysPerYear), paidDaysPerYear: r.paidDaysPerYear === null ? null : Number(r.paidDaysPerYear) }), style: { cursor: "pointer" } })} columns={[
+      <Table scroll={{ x: "max-content" }} size="small" rowKey="id" loading={l.loading} dataSource={l.data || []} pagination={false} onRow={(r) => ({ onClick: () => setEdit({ ...r, daysPerYear: r.daysPerYear === null ? null : Number(r.daysPerYear), paidDaysPerYear: r.paidDaysPerYear === null ? null : Number(r.paidDaysPerYear) }), style: { cursor: "pointer" } })} columns={[
         { title: tr("ชื่อ"), dataIndex: "name", render: (v, t: any) => <Space>{v}{!t.active && <Tag>{tr("ปิดใช้")}</Tag>}</Space> },
         { title: tr("ลาแบบ"), dataIndex: "units", render: (u: string[]) => u.map((x) => tr(UNIT[x])).join(" / ") },
         { title: tr("วัน/ปี"), dataIndex: "daysPerYear", render: (v) => (v === null ? <Typography.Text type="secondary">{tr("ไม่จำกัด")}</Typography.Text> : fmtDays(Number(v))) },

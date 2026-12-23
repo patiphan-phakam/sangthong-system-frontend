@@ -118,7 +118,7 @@ function PoListPage() {
         </Space>
       </PageCard>
       <PageCard title={tr("รายการ {0} ใบ", data?.length ?? 0)}>
-        <Table
+        <Table scroll={{ x: "max-content" }}
           rowKey="id"
           loading={loading}
           dataSource={data || []}

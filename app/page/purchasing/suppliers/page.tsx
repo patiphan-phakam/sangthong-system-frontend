@@ -92,7 +92,7 @@ export default function SuppliersPage() {
         <Input.Search allowClear placeholder={tr("ค้นรหัส / ชื่อ")} style={{ width: 320 }} onChange={(e) => setQ(e.target.value)} />
       </PageCard>
       <PageCard title={tr("ทั้งหมด {0} ราย", rows.length)}>
-        <Table
+        <Table scroll={{ x: "max-content" }}
           rowKey="id"
           dataSource={rows}
           pagination={{ pageSize: 20 }}

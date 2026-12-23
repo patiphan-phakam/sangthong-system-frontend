@@ -97,11 +97,11 @@ export default function ProductBarcodePage() {
         ...event,
         unitName: "",
       });
-      message.success("create success");
+      message.success("เพิ่มแล้ว");
     } else {
       const barcodeId = form.getFieldValue("barcodeId");
       await productServices.update(barcodeId, { ...event });
-      message.success("edit success");
+      message.success("บันทึกแล้ว");
     }
     form.resetFields();
     setManagementData({ ...managementData, loading: true, statusModal: false });
@@ -120,7 +120,7 @@ export default function ProductBarcodePage() {
         if (del) {
           form.resetFields();
           setManagementData({ ...managementData, loading: true });
-          message.success("delete success");
+          message.success("ลบแล้ว");
         }
       },
       onCancel() {
@@ -155,7 +155,7 @@ export default function ProductBarcodePage() {
       styles={{ body: { padding: 5 } }}
       title={
         <div className=" flex justify-between pb-2">
-          <div className=" font-bold text-2xl ">Product Barcode</div>
+          <div className=" font-bold text-2xl ">บาร์โค้ดสินค้า</div>
         </div>
       }
     >
@@ -173,10 +173,10 @@ export default function ProductBarcodePage() {
         >
           <div className=" grid grid-cols-2 gap-2">
             <Form.Item label="รหัสสินค้า :" name={"proId"} className=" m-1">
-              <Input placeholder="Please Input" />
+              <Input placeholder="กรอก" />
             </Form.Item>
             <Form.Item label="บาร์โค้ด :" name={"barcode"} className=" m-1">
-              <Input placeholder="Please Input" />
+              <Input placeholder="กรอก" />
             </Form.Item>
           </div>
           <div className=" flex justify-end">

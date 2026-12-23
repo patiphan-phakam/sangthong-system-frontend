@@ -98,7 +98,7 @@ function RefTable({ kind, fields, readOnly, canEdit, priceLevels }: { kind: stri
     <div>
       {HINT[kind] && <Typography.Paragraph type="secondary">{HINT[kind]}</Typography.Paragraph>}
       {editable && <Button type="primary" icon={<PlusOutlined />} style={{ marginBottom: 12 }} onClick={() => open("new")}>{tr("เพิ่ม{0}", KIND_LABEL[kind] || kind)}</Button>}
-      <Table
+      <Table scroll={{ x: "max-content" }}
         rowKey="id"
         size="small"
         loading={list.loading}
@@ -182,7 +182,7 @@ function CategoriesTab({ canEdit }: { canEdit: boolean }) {
         {canEdit && cur && <Button type="primary" icon={<PlusOutlined />} onClick={() => open()}>{tr("เพิ่มหมวดระดับบนสุด")}</Button>}
         <Typography.Text type="secondary">{tr("ย้ายหมวดไปอยู่ใต้หมวดอื่นยังไม่รองรับ")}</Typography.Text>
       </Space>
-      <Table
+      <Table scroll={{ x: "max-content" }}
         rowKey="id"
         size="small"
         loading={list.loading}

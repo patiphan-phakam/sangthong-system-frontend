@@ -74,7 +74,7 @@ export const ModuleTable: React.FC<Props> = ({
   ];
   return (
     <div>
-      <Table
+      <Table scroll={{ x: "max-content" }}
         size="small"
         dataSource={managementData.dataModule}
         columns={columns}

@@ -72,21 +72,21 @@ export default function ProductPage() {
       // await moduleServices
       //   .updateModule(String(event.id), event)
       //   .then((response) => {
-      //     message.success("success");
+      //     message.success("บันทึกแล้ว");
       //   })
       //   .catch((err) => {
       //     console.log(err);
-      //     message.error("error");
+      //     message.error(err?.response?.data?.message || "บันทึกไม่สำเร็จ — ลองใหม่อีกครั้ง");
       //   });
     } else {
       await productServices
         .createProduct(event)
         .then(({ data }) => {
-          message.success("success");
+          message.success("เพิ่มแล้ว");
         })
         .catch((err) => {
           console.log(err);
-          message.error("error");
+          message.error(err?.response?.data?.message || "เพิ่มไม่สำเร็จ — ลองใหม่อีกครั้ง");
         });
     }
     form.resetFields();

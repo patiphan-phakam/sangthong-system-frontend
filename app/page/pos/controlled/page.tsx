@@ -32,7 +32,7 @@ export default function ControlledSales() {
         <Input.Search allowClear placeholder={tr("ชื่อยา / รหัส / ผู้ซื้อ / เลขที่บิล")} style={{ width: 280 }} onSearch={setQ} />
         <Typography.Text type="secondary">{tr("{0} รายการ", rows.data?.length || 0)}</Typography.Text>
       </Space>
-      <Table size="small" rowKey="id" loading={rows.loading} dataSource={rows.data || []} pagination={{ pageSize: 50 }}
+      <Table scroll={{ x: "max-content" }} size="small" rowKey="id" loading={rows.loading} dataSource={rows.data || []} pagination={{ pageSize: 50 }}
         columns={[
           { title: tr("วันที่"), dataIndex: "at", render: dateTime, width: 130 },
           { title: tr("เลขที่บิล"), dataIndex: "docNo", render: (v, r: any) => <span>{v} {r.sale?.status === "voided" && <Tag color="red">{tr("ยกเลิก {0}", r.sale.voidDocNo)}</Tag>}</span> },

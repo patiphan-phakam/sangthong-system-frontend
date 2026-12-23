@@ -37,7 +37,7 @@ export default function DriversPage() {
         <div style={{ color: "#888", marginTop: 8 }}>{tr("ตารางเวรคนขับ ↔ สายส่ง ใช้หน้าปฏิทินคนขับเดิม (เมนูคนขับ)")}</div>
       </PageCard>
       <PageCard title={tr("{0} คน", rows.length)}>
-        <Table rowKey="userId" size="small" loading={list.loading} dataSource={rows} pagination={{ pageSize: 50 }}
+        <Table scroll={{ x: "max-content" }} rowKey="userId" size="small" loading={list.loading} dataSource={rows} pagination={{ pageSize: 50 }}
           columns={[
             { title: tr("ชื่อ"), render: (_, d: any) => <Space>{d.name}{d.nickname && <Tag>{d.nickname}</Tag>}</Space> },
             { title: tr("เลขที่ / ประเภท"), render: (_, d: any) => (d.license ? [d.license.licenseNo, d.license.licenseType].filter(Boolean).join(" · ") || "-" : "-") },

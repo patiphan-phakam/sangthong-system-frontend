@@ -127,7 +127,7 @@ function Statement({ supplierId, setSupplierId }: { supplierId?: string; setSupp
               <Descriptions.Item label={tr("ยอดยกมา")}>{money(d.opening)}</Descriptions.Item>
               <Descriptions.Item label={tr("คงเหลือ")}><b>{money(d.closing)}</b></Descriptions.Item>
             </Descriptions>
-            <Table
+            <Table scroll={{ x: "max-content" }}
               size="small"
               rowKey={(e: any) => `${e.type}-${e.id}`}
               loading={r.loading}
@@ -183,7 +183,7 @@ function CashPlan() {
       </Space>
       {d?.forecastError && <Alert type="warning" showIcon style={{ marginBottom: 8 }} message={tr("ดึงยอดคาดการณ์จาก PO ไม่ได้: {0}", d.forecastError)} />}
       {d && <Typography.Paragraph>{tr("ครบกำหนด (หนี้จริง)")} <b>{money(d.totals.due)}</b> · {tr("คาดการณ์จาก PO ค้างรับ")} <b style={{ color: "#8c8c8c" }}>{money(d.totals.forecast)}</b> · {tr("รวม")} <b>{money(d.totals.due + d.totals.forecast)}</b></Typography.Paragraph>}
-      <Table
+      <Table scroll={{ x: "max-content" }}
         size="small"
         rowKey="period"
         loading={r.loading}
@@ -191,7 +191,7 @@ function CashPlan() {
         pagination={false}
         expandable={{
           expandedRowRender: (x: any) => (
-            <Table size="small" rowKey="supplierId" pagination={false} dataSource={x.bySupplier}
+            <Table scroll={{ x: "max-content" }} size="small" rowKey="supplierId" pagination={false} dataSource={x.bySupplier}
               columns={[
                 { title: tr("ผู้ขาย"), dataIndex: "supplierId", render: name },
                 { title: tr("ครบกำหนด"), dataIndex: "due", align: "right", render: (v: number) => (v ? money(v) : "") },
@@ -211,7 +211,7 @@ function CashPlan() {
       {(budgets.data || []).length > 0 && (
         <>
           <Typography.Title level={5} style={{ marginTop: 16 }}>{tr("งบเงินสดรอบปัจจุบัน")}</Typography.Title>
-          <Table size="small" rowKey="id" pagination={false} dataSource={budgets.data || []}
+          <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={false} dataSource={budgets.data || []}
             columns={[
               { title: tr("งบ"), render: (_, b: any) => (b.scope === "all" ? tr("รวมทุกบริษัท") : name(b.supplierId)) },
               { title: tr("รอบ"), render: (_, b: any) => `${day(b.from)} – ${day(b.to)}` },
@@ -239,7 +239,7 @@ function Forecast() {
         {d && <span>{tr("{0} ใบ · รวม {1}", d.rows.length, money(d.total))}</span>}
       </Space>
       {d?.error && <Alert type="warning" showIcon style={{ marginBottom: 8 }} message={d.error} />}
-      <Table
+      <Table scroll={{ x: "max-content" }}
         size="small"
         rowKey="poId"
         loading={r.loading}

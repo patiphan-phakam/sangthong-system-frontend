@@ -62,7 +62,7 @@ export default function MasterSuppliersPage() {
         <Input.Search allowClear placeholder={tr("รหัส / รหัส Membersoft / ชื่อ / เลขภาษี")} style={{ width: 420 }} onSearch={(v) => { setPage(1); setQ(v.trim()); }} />
       </PageCard>
       <PageCard title={tr("ผู้ขาย {0} ราย", list.data?.total ?? 0)}>
-        <Table
+        <Table scroll={{ x: "max-content" }}
           rowKey="id"
           size="middle"
           loading={list.loading}

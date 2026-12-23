@@ -66,7 +66,7 @@ export default function HrAttendance() {
           <Statistic title={tr("ลา")} value={tot.leave ?? 0} />
         </Space>
       )}
-      {range && view === "summary" ? <Summary data={summary.data} loading={summary.loading} /> : <Table
+      {range && view === "summary" ? <Summary data={summary.data} loading={summary.loading} /> : <Table scroll={{ x: "max-content" }}
         size="small"
         rowKey={(r: any) => `${r.employee.id}:${r.date}`}
         loading={range ? list.loading : day.loading}
@@ -103,7 +103,7 @@ export default function HrAttendance() {
 function Summary({ data, loading }: { data?: any; loading: boolean }) {
   const b = data?.lateBucketMinutes ?? 5;
   return (
-    <Table size="small" rowKey={(r: any) => r.employee.id} loading={loading} dataSource={data?.rows || []} pagination={{ pageSize: 50 }} columns={[
+    <Table scroll={{ x: "max-content" }} size="small" rowKey={(r: any) => r.employee.id} loading={loading} dataSource={data?.rows || []} pagination={{ pageSize: 50 }} columns={[
       { title: tr("พนักงาน"), render: (_: any, r: any) => <Space direction="vertical" size={0}><span>{r.employee.nickname || r.employee.displayName}</span><Typography.Text type="secondary" style={{ fontSize: 12 }}>{r.employee.department || ""}</Typography.Text></Space> },
       { title: tr("วันทำงาน"), dataIndex: "workdays" },
       { title: tr("วันหยุดบริษัท"), dataIndex: "holidays", render: (v: number, r: any) => (v ? `${v}${r.holidayWorked ? ` (${tr("มาทำ")} ${r.holidayWorked})` : ""}` : "") },

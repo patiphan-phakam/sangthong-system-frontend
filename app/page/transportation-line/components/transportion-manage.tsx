@@ -205,7 +205,7 @@ const TransportionManage: React.FC<prop> = ({
         <Button size="small" onClick={onAddRoadMap} type="primary">
           เพิ่มร้านค้า
         </Button>
-        {/* <Button type="primary">Save</Button> */}
+        {/* <Button type="primary">บันทึก</Button> */}
       </div>
       <div className="  p-10 ">
         <div

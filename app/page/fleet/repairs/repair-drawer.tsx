@@ -93,7 +93,7 @@ export function RepairDrawer({ id, onClose }: { id?: string; onClose: (changed?:
           <FleetFiles ids={x.photoIds} size={72} />
           <h4 style={{ margin: 0 }}>{tr("ใบซ่อม")}</h4>
           <Input placeholder={tr("อู่ / ร้าน")} value={shop} onChange={(e) => setShop(e.target.value)} disabled={!editable} maxLength={120} />
-          <Table size="small" rowKey={(_, i) => String(i)} pagination={false} dataSource={lines}
+          <Table scroll={{ x: "max-content" }} size="small" rowKey={(_, i) => String(i)} pagination={false} dataSource={lines}
             columns={[
               { title: tr("รายการ"), render: (_, l: any, i) => <Input size="small" value={l.desc} disabled={!editable} onChange={(e) => setLines(lines.map((y, j) => (j === i ? { ...y, desc: e.target.value } : y)))} /> },
               { title: tr("ชนิด"), width: 110, render: (_, l: any, i) => <Select size="small" value={l.kind || "part"} disabled={!editable} style={{ width: 100 }} options={Object.entries(KIND).map(([value, label]) => ({ value, label }))} onChange={(v) => setLines(lines.map((y, j) => (j === i ? { ...y, kind: v } : y)))} /> },

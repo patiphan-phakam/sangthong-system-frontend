@@ -36,7 +36,7 @@ export const ModuleCreat: React.FC<Props> = ({
           <Form.Item<TdataModuleCreateDto>
             label={`name`}
             name={`name`}
-            rules={[{ required: true, message: "Please input your name!" }]}
+            rules={[{ required: true, message: "กรอกชื่อ" }]}
           >
             <Input />
           </Form.Item>
@@ -81,9 +81,9 @@ export const ModuleCreat: React.FC<Props> = ({
           <Form.Item>
             <Space>
               <Button type="primary" htmlType="submit">
-                Submit
+                บันทึก
               </Button>
-              <Button onClick={onCancelModal}>Cancel</Button>
+              <Button onClick={onCancelModal}>ยกเลิก</Button>
             </Space>
           </Form.Item>
         </div>

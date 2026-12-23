@@ -88,7 +88,7 @@ function SpecialTab({ product, canEdit }: { product: any; canEdit: boolean }) {
         {canEdit && <Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>{tr("ตั้งราคาพิเศษ")}</Button>}
         {canEdit && !!list.data?.length && <Button danger onClick={() => confirmReset(api, { productId: product.id }, tr("Reset ราคาพิเศษสินค้านี้ของลูกค้าทุกคน"), list.reload)}>{tr("Reset ทุกลูกค้า")}</Button>}
       </Space>
-      <Table
+      <Table scroll={{ x: "max-content" }}
         rowKey="id"
         size="small"
         loading={list.loading}

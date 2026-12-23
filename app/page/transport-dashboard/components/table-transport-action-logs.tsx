@@ -45,7 +45,7 @@ const TableTransportActionLogsPage: React.FC<props> = ({
   ];
   return (
     <div>
-      <Table
+      <Table scroll={{ x: "max-content" }}
         columns={actionColumns}
         dataSource={actionData.data}
         rowKey="id"

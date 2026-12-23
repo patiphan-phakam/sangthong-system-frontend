@@ -138,7 +138,7 @@ export const CreateFrameForm: React.FC<Props> = ({
           </Button>
         </Form.Item>
       </div>
-      <Table
+      <Table scroll={{ x: "max-content" }}
         columns={billColumns}
         dataSource={dataBills}
         loading={loadingTranfer}

@@ -56,7 +56,7 @@ export const FrameDescriptionFilter: React.FC<Props> = ({
             className="m-0"
           >
             <Select
-              placeholder={`Please Select`}
+              placeholder={`เลือก`}
               optionFilterProp="label"
               showSearch
               allowClear

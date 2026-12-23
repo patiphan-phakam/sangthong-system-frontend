@@ -235,14 +235,14 @@ export default function PoDetailPage() {
               key: "receipts",
               label: tr("ใบรับ ({0})", po.receipts?.length || 0),
               children: (
-                <Table
+                <Table scroll={{ x: "max-content" }}
                   rowKey="id"
                   size="small"
                   pagination={false}
                   dataSource={po.receipts || []}
                   expandable={{
                     expandedRowRender: (g: any) => (
-                      <Table
+                      <Table scroll={{ x: "max-content" }}
                         rowKey="id"
                         size="small"
                         pagination={false}
@@ -274,7 +274,7 @@ export default function PoDetailPage() {
               key: "rejections",
               label: tr("ไม่รับ/ตีกลับ ({0})", po.rejections?.length || 0),
               children: (
-                <Table
+                <Table scroll={{ x: "max-content" }}
                   rowKey="id"
                   size="small"
                   pagination={false}
@@ -296,7 +296,7 @@ export default function PoDetailPage() {
               key: "shipments",
               label: tr("ผู้แทนแจ้งจัดส่ง ({0})", po.shipments?.length || 0),
               children: po.shipments?.length ? (
-                <Table
+                <Table scroll={{ x: "max-content" }}
                   rowKey="id"
                   size="small"
                   pagination={false}

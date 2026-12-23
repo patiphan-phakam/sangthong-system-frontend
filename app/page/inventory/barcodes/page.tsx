@@ -111,7 +111,7 @@ export default function BarcodesPage() {
         )}
       </PageCard>
       <PageCard title={tr("บาร์โค้ด {0} รายการ", list.data?.length ?? 0)}>
-        <Table
+        <Table scroll={{ x: "max-content" }}
           rowKey="code"
           loading={list.loading}
           dataSource={list.data || []}

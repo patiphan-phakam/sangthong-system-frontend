@@ -67,7 +67,7 @@ const CarDetail: React.FC<props> = ({
               <Select
                 optionFilterProp="label"
                 allowClear
-                placeholder={`Please Select`}
+                placeholder={`เลือก`}
                 onChange={onSelectCar}
                 options={optionsCars.map((events: any) => {
                   return { value: events.carId, label: events.carName };

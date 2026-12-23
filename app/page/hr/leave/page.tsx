@@ -46,7 +46,7 @@ export default function MyLeave() {
       </Card>
       {!!warns.data?.length && (
         <Card size="small" title={tr("ใบเตือนของฉัน")}>
-          <Table size="small" rowKey="id" pagination={false} dataSource={warns.data} columns={[
+          <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={false} dataSource={warns.data} columns={[
             { title: tr("วันที่"), dataIndex: "date", render: (d: string) => dayjs(d).format("DD/MM/YYYY") },
             { title: tr("ระดับ"), dataIndex: "level", render: (v: string) => tr(WARN[v] || v) },
             { title: tr("เรื่อง"), dataIndex: "subject" },

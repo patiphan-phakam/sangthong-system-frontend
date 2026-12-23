@@ -182,7 +182,7 @@ function History() {
   return (
     <>
       <Card size="small" title={tr("ย้อนหลัง 14 วัน")}>
-        <Table size="small" rowKey="date" pagination={false} loading={h.loading} dataSource={h.data || []} columns={[
+        <Table scroll={{ x: "max-content" }} size="small" rowKey="date" pagination={false} loading={h.loading} dataSource={h.data || []} columns={[
           { title: tr("วันที่"), dataIndex: "date", render: (d) => dayjs(d).format("DD/MM") },
           { title: tr("เข้า"), dataIndex: "firstIn", render: hhmm },
           { title: tr("ออก"), dataIndex: "lastOut", render: hhmm },
@@ -191,7 +191,7 @@ function History() {
       </Card>
       {!!mine.data?.length && (
         <Card size="small" title={tr("คำขอแก้เวลาของฉัน")}>
-          <Table size="small" rowKey="id" pagination={{ pageSize: 5 }} dataSource={mine.data} columns={[
+          <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={{ pageSize: 5 }} dataSource={mine.data} columns={[
             { title: tr("วันที่"), render: (_, c: any) => `${dayjs(c.workDate).format("DD/MM")} ${tr(KIND_LABEL[c.kind])} ${hhmm(c.requestedAt)}` },
             { title: tr("สถานะ"), dataIndex: "status", render: (s, c: any) => <Space><Tag color={{ pending: "gold", approved: "green", rejected: "red" }[s as string]}>{tr({ pending: "รอ", approved: "อนุมัติ", rejected: "ไม่อนุมัติ", cancelled: "ยกเลิก" }[s as string] || s)}</Tag>{c.decisionNote && <Typography.Text type="secondary">{c.decisionNote}</Typography.Text>}</Space> },
             { render: (_, c: any) => c.status === "pending" && <Button size="small" onClick={() => cancel(c.id)}>{tr("ยกเลิก")}</Button> },

@@ -110,21 +110,21 @@ export default function Page() {
       // await moduleServices
       //   .updateModule(String(event.id), event)
       //   .then((response) => {
-      //     message.success("success");
+      //     message.success("บันทึกแล้ว");
       //   })
       //   .catch((err) => {
       //     console.log(err);
-      //     message.error("error");
+      //     message.error(err?.response?.data?.message || "บันทึกไม่สำเร็จ — ลองใหม่อีกครั้ง");
       //   });
     } else {
       await roleServices
         .createRole(event)
         .then((response) => {
-          message.success("success");
+          message.success("เพิ่มแล้ว");
         })
         .catch((err) => {
           console.log(err);
-          message.error("error");
+          message.error(err?.response?.data?.message || "เพิ่มไม่สำเร็จ — ลองใหม่อีกครั้ง");
         });
     }
     form.resetFields();
@@ -134,13 +134,13 @@ export default function Page() {
   return (
     <Spin spinning={managementData.loading} size="large">
       {/* <Divider orientation="left" orientationMargin="0">
-        <div className=" font-bold text-2xl ">Role</div>
+        <div className=" font-bold text-2xl ">บทบาท (Role)</div>
       </Divider> */}
       <div className=" grid grid-cols-2  gap-2">
         <Card
           style={{ minHeight: "450px" }}
           styles={{ body: { padding: 15 } }}
-          title={<div className=" font-bold text-2xl">Role</div>}
+          title={<div className=" font-bold text-2xl">บทบาท (Role)</div>}
         >
           <div className=" flex justify-end">
             <Button type="primary" onClick={() => onClickModal("create", null)}>
@@ -158,7 +158,7 @@ export default function Page() {
           <Card
             style={{ minHeight: "450px" }}
             styles={{ body: { padding: 15 } }}
-            title={<div className=" font-bold text-2xl">Role Detail</div>}
+            title={<div className=" font-bold text-2xl">รายละเอียดบทบาท</div>}
           >
             <div>
               <RoleDetail

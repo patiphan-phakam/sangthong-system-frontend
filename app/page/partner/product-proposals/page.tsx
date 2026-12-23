@@ -57,7 +57,7 @@ function CreateProduct({ p, onClose, onDone }: { p: any; onClose: () => void; on
         <Typography.Text strong>{tr("หน่วย (เล็ก → ใหญ่)")}</Typography.Text>
         <Form.List name="units">
           {(fields) => (
-            <Table
+            <Table scroll={{ x: "max-content" }}
               size="small" pagination={false} rowKey="key" dataSource={fields} style={{ margin: "8px 0 12px" }}
               columns={[
                 { title: tr("ผู้แทนเขียน"), render: (_: any, f: any) => d.units[f.name]?.name },
@@ -121,7 +121,7 @@ function Detail({ id, onClose, onChanged, can }: { id: string; onClose: () => vo
             <Descriptions.Item label={tr("หน่วย")}>{unitChain(d.units)}</Descriptions.Item>
             {d.description && <Descriptions.Item label={tr("รายละเอียด")} span={2}><span style={{ whiteSpace: "pre-wrap" }}>{d.description}</span></Descriptions.Item>}
           </Descriptions>
-          <Table size="small" pagination={false} rowKey="name" style={{ marginTop: 12 }} dataSource={d.units}
+          <Table scroll={{ x: "max-content" }} size="small" pagination={false} rowKey="name" style={{ marginTop: 12 }} dataSource={d.units}
             columns={[{ title: tr("หน่วย"), dataIndex: "name" }, { title: tr("ตัวคูณ"), render: (_: any, u: any, i: number) => (i ? `= ${u.qty} ${d.units[i - 1].name}` : tr("หน่วยเล็กสุด")) }, { title: tr("บาร์โค้ด"), dataIndex: "barcode" }, { title: tr("ราคาทุน"), render: (_: any, u: any) => money(u.cost) }, { title: tr("ขายแนะนำ"), render: (_: any, u: any) => money(u.price) }]} />
           {d.drug && (
             <Descriptions size="small" title={tr("ข้อมูลยา")} column={{ xs: 1, md: 2 }} bordered style={{ marginTop: 16 }}>
@@ -173,7 +173,7 @@ export default function Page() {
         style={{ marginBottom: 12 }} value={status} onChange={(v) => setStatus(String(v))}
         options={[["submitted", "รอตรวจ"], ["needs_change", "รอผู้แทนแก้"], ["approved", "รับแล้ว"], ["rejected", "ไม่รับ"], ["withdrawn", "ผู้แทนถอน"], ["all", "ทั้งหมด"]].map(([k, l]) => ({ value: k, label: `${tr(l)}${k !== "all" && c[k] ? ` (${c[k]})` : ""}` }))}
       />
-      <Table
+      <Table scroll={{ x: "max-content" }}
         size="small" rowKey="id" loading={list.loading} dataSource={list.data?.rows || []} locale={{ emptyText: <Empty description={tr("ไม่มีรายการ")} /> }}
         onRow={(r) => ({ onClick: () => setOpen(r.id), style: { cursor: "pointer" } })}
         columns={[

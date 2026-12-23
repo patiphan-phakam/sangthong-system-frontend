@@ -136,7 +136,7 @@ export default function DealsPage() {
               children: !grouped.length ? (
                 <Empty description={tr("ยังไม่มีดีล — ค้นสินค้าด้านบนเพื่อเพิ่มดีล")} />
               ) : (
-                <Table
+                <Table scroll={{ x: "max-content" }}
                   rowKey="proId"
                   loading={deals.loading}
                   dataSource={grouped}
@@ -175,7 +175,7 @@ export default function DealsPage() {
               children: !subs.data?.length ? (
                 <Empty description={tr("ยังไม่มีดีลที่ผู้แทนส่งมา")} />
               ) : (
-                <Table
+                <Table scroll={{ x: "max-content" }}
                   rowKey="id"
                   loading={subs.loading}
                   dataSource={subs.data}
@@ -220,7 +220,7 @@ export default function DealsPage() {
               key: "proposals",
               label: <Badge count={pendingProposals.length} offset={[12, -2]}>{tr("โปร/กิมมิกจากผู้แทน")}</Badge>,
               children: (
-                <Table
+                <Table scroll={{ x: "max-content" }}
                   rowKey="id"
                   loading={proposals.loading}
                   dataSource={proposals.data || []}
@@ -267,7 +267,7 @@ export default function DealsPage() {
               children: (
                 <>
                   {can("rebate.record") && <Button icon={<PlusOutlined />} style={{ marginBottom: 12 }} onClick={() => { rbForm.resetFields(); setRbFiles([]); setRbOpen(true); }}>{tr("ตั้งเป้า rebate")}</Button>}
-                  <Table
+                  <Table scroll={{ x: "max-content" }}
                     rowKey="id"
                     loading={rebates.loading}
                     dataSource={rebates.data || []}

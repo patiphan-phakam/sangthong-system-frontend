@@ -165,7 +165,7 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
           </Form.Item>
         </Col>
         <Col span={24} md={8}>
-          <Form.Item name={"lineId"} label={"Line Id"}>
+          <Form.Item name={"lineId"} label={"LINE ID"}>
             <Input />
           </Form.Item>
         </Col>
@@ -413,10 +413,10 @@ const UserCreateForm: React.FC<prop> = ({ addUserForm, onCreateUser }) => {
         </Col>
       </Row>
       <div className="flex justify-end gap-4">
-        <Button href="/page/users-management/users">Cancel</Button>
+        <Button href="/page/users-management/users">ยกเลิก</Button>
 
         <Button type="primary" htmlType="submit">
-          Save
+          บันทึก
         </Button>
       </div>
     </Form>

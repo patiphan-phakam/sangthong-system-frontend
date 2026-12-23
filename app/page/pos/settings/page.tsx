@@ -118,7 +118,7 @@ export default function PosSettingsPage() {
             children: <>
               <Typography.Paragraph type="secondary">{tr("ตั้งรูปแบบเลขที่ได้เอง: ข้อความคงที่ (A-Z 0-9 - _ / . #) ผสม token — ระบบไม่ยอมรูปแบบที่ทำให้เลขชนกัน (เช่น รีเซ็ตรายเดือนแต่ไม่มีเดือน, แยกรันต่อเครื่องแต่ไม่มีรหัสเครื่อง) · เลขออกตอนชำระสำเร็จเท่านั้น ไม่ข้าม ไม่ซ้ำ")}</Typography.Paragraph>
               {Object.keys(S.docTypes).map((t) => <SeriesEditor key={t + (S.docSeries.find((s: any) => s.docType === t && s.active)?.id || "")} api={api} setup={S} docType={t} onSaved={reload} />)}
-              <Table size="small" rowKey="id" pagination={{ pageSize: 10 }} dataSource={S.docSeries} title={() => tr("ประวัติรูปแบบ")}
+              <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={{ pageSize: 10 }} dataSource={S.docSeries} title={() => tr("ประวัติรูปแบบ")}
                 columns={[
                   { title: tr("เอกสาร"), dataIndex: "docType", render: (v) => S.docTypes[v] },
                   { title: tr("รูปแบบ"), dataIndex: "pattern", render: (v) => <code>{v}</code> },
@@ -136,7 +136,7 @@ export default function PosSettingsPage() {
                 <Typography.Text>{tr("ตั้งให้:")}</Typography.Text>
                 <Select style={{ width: 260 }} value={termScope || ""} onChange={(v) => setTermScope(v || null)} options={[{ value: "", label: tr("ทั้งสาขา {0} (ค่าเริ่ม)", branch.name) }, ...S.terminals.map((t: any) => ({ value: t.id, label: tr("เฉพาะเครื่อง {0} {1}", t.code, t.name) }))]} />
               </Space>
-              <Table size="small" rowKey="key" pagination={false} dataSource={Object.entries(S.settingDefs).map(([key, def]: any) => ({ key, def }))}
+              <Table scroll={{ x: "max-content" }} size="small" rowKey="key" pagination={false} dataSource={Object.entries(S.settingDefs).map(([key, def]: any) => ({ key, def }))}
                 columns={[
                   { title: tr("ค่าตั้ง"), render: (_, r: any) => tr(r.def.label) },
                   {
@@ -159,7 +159,7 @@ export default function PosSettingsPage() {
           },
           {
             key: "terminals", label: tr("เครื่องขาย"),
-            children: <Table size="small" rowKey="id" pagination={false} dataSource={S.terminals} title={() => <Button onClick={() => openEdit("terminal")}>{tr("+ เพิ่มเครื่อง")}</Button>}
+            children: <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={false} dataSource={S.terminals} title={() => <Button onClick={() => openEdit("terminal")}>{tr("+ เพิ่มเครื่อง")}</Button>}
               columns={[
                 { title: tr("รหัส"), dataIndex: "code" }, { title: tr("ชื่อ"), dataIndex: "name" },
                 { title: tr("ใช้งาน"), render: (_, t: any) => <Switch checked={t.active} onChange={() => toggle("/terminals", t)} /> },
@@ -168,7 +168,7 @@ export default function PosSettingsPage() {
           },
           {
             key: "methods", label: tr("ช่องทางชำระ"),
-            children: <Table size="small" rowKey="id" pagination={false} dataSource={S.paymentMethods} title={() => <Button onClick={() => openEdit("method")}>{tr("+ เพิ่มช่องทาง")}</Button>}
+            children: <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={false} dataSource={S.paymentMethods} title={() => <Button onClick={() => openEdit("method")}>{tr("+ เพิ่มช่องทาง")}</Button>}
               columns={[
                 { title: tr("รหัส"), dataIndex: "code" }, { title: tr("ชื่อ"), dataIndex: "name" }, { title: tr("ประเภท"), dataIndex: "kind", render: (v) => PAY_KIND[v] },
                 { title: tr("ต้องมีเลขอ้างอิง"), dataIndex: "needsRef", render: (v) => (v ? tr("ต้องกรอก") : "-") }, { title: tr("ลำดับ"), dataIndex: "sortOrder" },
@@ -178,7 +178,7 @@ export default function PosSettingsPage() {
           },
           {
             key: "shifts", label: tr("ช่วงกะ"),
-            children: <Table size="small" rowKey="id" pagination={false} dataSource={S.shiftTemplates} title={() => <Space><Button onClick={() => openEdit("template")}>{tr("+ เพิ่มช่วงกะ")}</Button><Typography.Text type="secondary">{tr("ใช้เมื่อค่าตั้ง \"รูปแบบกะ\" = ตามช่วงเวลา")}</Typography.Text></Space>}
+            children: <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={false} dataSource={S.shiftTemplates} title={() => <Space><Button onClick={() => openEdit("template")}>{tr("+ เพิ่มช่วงกะ")}</Button><Typography.Text type="secondary">{tr("ใช้เมื่อค่าตั้ง \"รูปแบบกะ\" = ตามช่วงเวลา")}</Typography.Text></Space>}
               columns={[
                 { title: tr("ชื่อ"), dataIndex: "name" }, { title: tr("เริ่ม"), dataIndex: "startTime" }, { title: tr("ถึง"), dataIndex: "endTime" }, { title: tr("ลำดับ"), dataIndex: "sortOrder" },
                 { title: tr("ใช้งาน"), render: (_, t: any) => <Switch checked={t.active} onChange={() => toggle("/shift-templates", t)} /> },
@@ -232,7 +232,7 @@ export default function PosSettingsPage() {
           },
           {
             key: "audit", label: tr("ประวัติ"),
-            children: <Table size="small" rowKey="id" loading={audit.loading} dataSource={audit.data?.rows || []} pagination={{ pageSize: 30 }}
+            children: <Table scroll={{ x: "max-content" }} size="small" rowKey="id" loading={audit.loading} dataSource={audit.data?.rows || []} pagination={{ pageSize: 30 }}
               columns={[
                 { title: tr("เวลา"), dataIndex: "at", render: dateTime, width: 140 },
                 { title: tr("ใคร"), dataIndex: "actor", width: 100 },

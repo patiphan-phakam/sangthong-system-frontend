@@ -72,7 +72,7 @@ export default function PosSalesPage() {
             <Typography.Paragraph type="secondary" style={{ margin: "0 0 8px" }}>
               {tr("{0} บิล · ยอดชำระแล้ว {1} บาท", list.data?.total ?? 0, baht((list.data?.rows || []).filter((s) => s.status === "paid").reduce((a, s) => a + Number(s.total), 0)))}
             </Typography.Paragraph>
-            <Table
+            <Table scroll={{ x: "max-content" }}
               size="small" rowKey="id" loading={list.loading} dataSource={list.data?.rows || []}
               pagination={{ current: page, pageSize: 50, total: list.data?.total || 0, onChange: setPage, showSizeChanger: false }}
               onRow={(s) => ({ onClick: () => show(s.id), style: { cursor: "pointer" } })}
@@ -90,7 +90,7 @@ export default function PosSalesPage() {
           </>
         )}
         {tab === "shifts" && (
-          <Table
+          <Table scroll={{ x: "max-content" }}
             size="small" rowKey="id" loading={shifts.loading} dataSource={shifts.data || []}
             onRow={(s) => ({ onClick: async () => setShiftOpen(await run(api.sales.get(`/shifts/${s.id}`))), style: { cursor: "pointer" } })}
             columns={[
@@ -127,7 +127,7 @@ export default function PosSalesPage() {
               <Descriptions.Item label={tr("ระดับราคา / VAT")}>{open.priceLevel} · {VAT_MODE[open.vatMode]}</Descriptions.Item>
               {open.status === "voided" && <Descriptions.Item label={tr("ยกเลิก")} span={2}><Typography.Text type="danger">{open.voidDocNo} · {dateTime(open.voidedAt)} · {open.voidedBy} — {open.voidReason}</Typography.Text></Descriptions.Item>}
             </Descriptions>
-            <Table size="small" rowKey="id" pagination={false} style={{ marginTop: 12 }} dataSource={open.lines}
+            <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={false} style={{ marginTop: 12 }} dataSource={open.lines}
               columns={[
                 { title: tr("สินค้า"), render: (_, l: any) => <>{l.name} <Typography.Text type="secondary" style={{ fontSize: 12 }}>{l.productCode}</Typography.Text>{l.belowCost && <Tag color="orange" style={{ marginLeft: 4 }}>{tr("ต่ำกว่าทุน")}</Tag>}{l.priceSource === "MANUAL" && <Tag color="gold">{tr("แก้ราคา")}</Tag>}{l.lineType === "free_gift" && <Tag color="magenta">{tr("แถม")}{l.freeReason ? `: ${l.freeReason}` : ""}</Tag>}</> },
                 { title: tr("จำนวน"), render: (_, l: any) => `${Number(l.qty)} ${l.unitName}` },

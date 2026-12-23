@@ -142,7 +142,7 @@ export default function Appointments() {
 
       <Drawer open={!!day} onClose={() => setDay(null)} width={560} title={day ? `${tr("วันที่")} ${dayjs(day).format("DD/MM/YYYY")}` : ""} extra={!!myHosts.length && day && day >= today && <Button size="small" icon={<PlusOutlined />} onClick={() => setWinForm({ hostId: myHosts.length === 1 ? myHosts[0].id : hostId, date: day })}>{tr("ลงช่วงว่าง")}</Button>}>
         <Typography.Title level={5}>{tr("ช่วงว่าง")}</Typography.Title>
-        <Table size="small" rowKey="id" pagination={false} dataSource={dayData.w} locale={{ emptyText: tr("ไม่มีช่วงว่าง") }} columns={[
+        <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={false} dataSource={dayData.w} locale={{ emptyText: tr("ไม่มีช่วงว่าง") }} columns={[
           { title: tr("ผู้รับนัด"), render: (_: any, w: any) => <Tag color={color(w.hostId)}>{hostName(w.hostId)}</Tag> },
           { title: tr("เวลา"), render: (_: any, w: any) => `${hm(w.startAt)}–${hm(w.endAt)} (${w.slotMinutes} ${tr("นาที")}/${tr("นัด")})` },
           { title: tr("สถานที่"), dataIndex: "location" },
@@ -150,7 +150,7 @@ export default function Appointments() {
           { render: (_: any, w: any) => mine(w.hostId) && <WindowCancel w={w} api={api} done={reload} /> },
         ]} />
         <Typography.Title level={5} style={{ marginTop: 16 }}>{tr("นัด")}</Typography.Title>
-        <Table size="small" rowKey="id" pagination={false} dataSource={dayData.a} locale={{ emptyText: tr("ไม่มีนัด") }} onRow={(x) => ({ onClick: () => openAppt(x), style: { cursor: "pointer" } })} columns={[
+        <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={false} dataSource={dayData.a} locale={{ emptyText: tr("ไม่มีนัด") }} onRow={(x) => ({ onClick: () => openAppt(x), style: { cursor: "pointer" } })} columns={[
           { title: tr("เวลา"), render: (_: any, x: any) => `${hm(x.startAt)}–${hm(x.endAt)}` },
           { title: tr("บริษัท / ผู้แทน"), render: (_: any, x: any) => <Space direction="vertical" size={0}><span>{x.supplierName}</span><Typography.Text type="secondary" style={{ fontSize: 12 }}>{x.accountName} · {x.topic}</Typography.Text></Space> },
           { title: tr("ผู้รับนัด"), render: (_: any, x: any) => hostName(x.hostId) },
@@ -309,7 +309,7 @@ function HostsModal({ hosts, api, onClose, done }: { hosts: any[]; api: any; onC
     <Modal open width={720} title={tr("ผู้รับนัด")} onCancel={onClose} footer={null}>
       <Alert type="info" showIcon style={{ marginBottom: 12 }} message={tr("ใส่ชื่อผู้ใช้ (ที่ใช้ล็อกอินระบบนี้) = คนนั้นลงช่วงว่าง/เลื่อน/ยกเลิกนัดของตัวเองได้ (ต้องมีสิทธิ์ดูตารางนัด)")} />
       <Button icon={<PlusOutlined />} style={{ marginBottom: 8 }} onClick={() => { form.resetFields(); setEdit("new"); }}>{tr("เพิ่มผู้รับนัด")}</Button>
-      <Table size="small" rowKey="id" pagination={false} dataSource={hosts} columns={[
+      <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={false} dataSource={hosts} columns={[
         { title: tr("ชื่อ"), dataIndex: "displayName" },
         { title: tr("ชื่อผู้ใช้"), dataIndex: "username", render: (v: string) => v || "-" },
         { title: tr("สถานที่ตั้งต้น"), dataIndex: "defaultLocation", render: (v: string) => v || "-" },

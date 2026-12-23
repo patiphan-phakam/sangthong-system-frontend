@@ -116,7 +116,7 @@ const DetailCarRefuel: React.FC<props> = ({
         </div>
       </Form>
       <div className="p-4">
-        <Table
+        <Table scroll={{ x: "max-content" }}
           columns={[
             {
               title: "รูปภาพ",

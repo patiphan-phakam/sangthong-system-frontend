@@ -461,7 +461,7 @@ export const FrameBillTable: React.FC<Props> = ({
   return (
     <div className="p-1 ">
       <div ref={printRef} hidden>
-        <Table
+        <Table scroll={{ x: "max-content" }}
           dataSource={managementData.data}
           columns={columnsPrint as any}
           rowKey={"id"}

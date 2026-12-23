@@ -66,19 +66,19 @@ export default function CreditsPage() {
       <PageCard title={tr("CN ลูกค้า")} extra={can("credit.create") && <Button icon={<PlusOutlined />} onClick={() => { form.resetFields(); form.setFieldsValue({ topic: "price_fix", settle: "next_bill", lines: [{}] }); setNewOpen(true); }}>{tr("CN ไม่มีของคืน")}</Button>} />
       <Card>
         <Tabs items={[
-          { key: "check", label: <Badge count={by("pending_check").length} offset={[10, -2]}>{tr("รอผู้ตรวจ CN")}</Badge>, children: <Table rowKey="id" loading={list.loading} dataSource={by("pending_check")} columns={cols((c) => can("credit.check") && <Space><Button size="small" type="primary" onClick={() => { setEdits({}); setChecking(c); }}>{tr("ตรวจ")}</Button><Button size="small" danger onClick={() => ask(tr("ไม่ผ่าน"), `/credits/${c.id}/reject`, tr("บันทึกแล้ว"))}>{tr("ไม่ผ่าน")}</Button></Space>)} /> },
-          { key: "approve", label: <Badge count={by("pending_approval").length} offset={[10, -2]}>{tr("รอพี่แจ็คอนุมัติ")}</Badge>, children: <Table rowKey="id" dataSource={by("pending_approval")} columns={cols((c) => can("credit.approve") && <Space><Button size="small" type="primary" onClick={() => run<any>(api.returns.post(`/credits/${c.id}/approve`), tr("อนุมัติและออก CN แล้ว")).then((r) => r && reload())}>{tr("อนุมัติ")}</Button><Button size="small" danger onClick={() => ask(tr("ไม่อนุมัติ"), `/credits/${c.id}/reject`, tr("บันทึกแล้ว"))}>{tr("ไม่อนุมัติ")}</Button></Space>)} /> },
+          { key: "check", label: <Badge count={by("pending_check").length} offset={[10, -2]}>{tr("รอผู้ตรวจ CN")}</Badge>, children: <Table scroll={{ x: "max-content" }} rowKey="id" loading={list.loading} dataSource={by("pending_check")} columns={cols((c) => can("credit.check") && <Space><Button size="small" type="primary" onClick={() => { setEdits({}); setChecking(c); }}>{tr("ตรวจ")}</Button><Button size="small" danger onClick={() => ask(tr("ไม่ผ่าน"), `/credits/${c.id}/reject`, tr("บันทึกแล้ว"))}>{tr("ไม่ผ่าน")}</Button></Space>)} /> },
+          { key: "approve", label: <Badge count={by("pending_approval").length} offset={[10, -2]}>{tr("รอพี่แจ็คอนุมัติ")}</Badge>, children: <Table scroll={{ x: "max-content" }} rowKey="id" dataSource={by("pending_approval")} columns={cols((c) => can("credit.approve") && <Space><Button size="small" type="primary" onClick={() => run<any>(api.returns.post(`/credits/${c.id}/approve`), tr("อนุมัติและออก CN แล้ว")).then((r) => r && reload())}>{tr("อนุมัติ")}</Button><Button size="small" danger onClick={() => ask(tr("ไม่อนุมัติ"), `/credits/${c.id}/reject`, tr("บันทึกแล้ว"))}>{tr("ไม่อนุมัติ")}</Button></Space>)} /> },
           {
             key: "issued",
             label: tr("ออกแล้ว ({0})", by("issued").length),
-            children: <Table rowKey="id" dataSource={by("issued")} expandable={{ rowExpandable: (c: any) => c.allocations.length > 0, expandedRowRender: (c: any) => c.allocations.map((a: any) => <div key={a.id}>{tr("หักกับ")}{" "}{a.billRef} · {money(a.amount)} · {a.by} · {dateTime(a.at)}</div>) }}
+            children: <Table scroll={{ x: "max-content" }} rowKey="id" dataSource={by("issued")} expandable={{ rowExpandable: (c: any) => c.allocations.length > 0, expandedRowRender: (c: any) => c.allocations.map((a: any) => <div key={a.id}>{tr("หักกับ")}{" "}{a.billRef} · {money(a.amount)} · {a.by} · {dateTime(a.at)}</div>) }}
               columns={[...cols((c) => <Space>{left(c) > 0 && can("credit.allocate") && <Button size="small" onClick={() => { allocForm.resetFields(); allocForm.setFieldsValue({ amount: left(c) }); setAlloc(c); }}>{tr("หักบิล")}</Button>}{!c.allocations.length && can("credit.cancel") && <Button size="small" danger onClick={() => ask(tr("ยกเลิก {0}", c.no), `/credits/${c.id}/cancel`, tr("ยกเลิกแล้ว"))}>{tr("ยกเลิก")}</Button>}</Space>).slice(0, 4), { title: tr("คงเหลือ"), align: "right" as const, render: (_: any, c: any) => <b>{money(left(c))}</b> }, ...cols((c) => <Space>{left(c) > 0 && can("credit.allocate") && <Button size="small" onClick={() => { allocForm.resetFields(); allocForm.setFieldsValue({ amount: left(c) }); setAlloc(c); }}>{tr("หักบิล")}</Button>}{!c.allocations.length && can("credit.cancel") && <Button size="small" danger onClick={() => ask(tr("ยกเลิก {0}", c.no), `/credits/${c.id}/cancel`, tr("ยกเลิกแล้ว"))}>{tr("ยกเลิก")}</Button>}</Space>).slice(5)]} />,
           },
-          { key: "other", label: tr("ไม่ผ่าน / ยกเลิก"), children: <Table rowKey="id" dataSource={rows.filter((c) => ["rejected", "cancelled"].includes(c.status))} columns={cols(() => null)} /> },
+          { key: "other", label: tr("ไม่ผ่าน / ยกเลิก"), children: <Table scroll={{ x: "max-content" }} rowKey="id" dataSource={rows.filter((c) => ["rejected", "cancelled"].includes(c.status))} columns={cols(() => null)} /> },
           {
             key: "bal",
             label: tr("ยอดคงเหลือต่อร้าน ({0})", bal.data?.length ?? 0),
-            children: <Table rowKey="cusId" dataSource={bal.data || []} pagination={false} columns={[
+            children: <Table scroll={{ x: "max-content" }} rowKey="cusId" dataSource={bal.data || []} pagination={false} columns={[
               { title: tr("ลูกค้า"), render: (_, b: any) => `${b.cusName} (${b.cusId})` },
               { title: tr("CN คงเหลือ"), dataIndex: "left", align: "right", render: (v) => <b>{money(v)}</b> },
               { title: tr("จำนวนใบ"), dataIndex: "credits", align: "right" },
@@ -91,7 +91,7 @@ export default function CreditsPage() {
       <Modal title={tr("ตรวจ CN {0} · {1}", checking?.draftNo || "", checking?.cusName || "")} open={!!checking} width={820} okText={tr("ตรวจแล้ว")} cancelText={tr("ยกเลิก")} onOk={check} onCancel={() => setChecking(null)} destroyOnClose>
         {checking && (
           <>
-            <Table rowKey={(_, i) => String(i)} size="small" pagination={false} dataSource={checking.lines} columns={[
+            <Table scroll={{ x: "max-content" }} rowKey={(_, i) => String(i)} size="small" pagination={false} dataSource={checking.lines} columns={[
               { title: tr("สินค้า"), render: (_, l: any) => names[l.proId] || l.proId },
               { title: tr("จำนวน (หน่วยย่อย)"), dataIndex: "qtyBase", align: "right", render: qty },
               ...(checking.topic === "price_fix" ? [{ title: tr("ราคาเดิม → ใหม่"), render: (_: any, l: any) => `${money(l.oldPriceBase)} → ${money(l.newPriceBase)}` }] : []),

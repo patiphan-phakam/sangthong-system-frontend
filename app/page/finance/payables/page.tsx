@@ -102,7 +102,7 @@ export default function PayablesPage() {
               key: "payables",
               label: tr("ใบแจ้งหนี้ ({0})", rows.length),
               children: (
-                <Table
+                <Table scroll={{ x: "max-content" }}
                   rowKey="id"
                   loading={list.loading}
                   dataSource={rows}
@@ -139,7 +139,7 @@ export default function PayablesPage() {
               key: "payments",
               label: tr("ประวัติการจ่าย ({0})", payments.data?.length ?? 0),
               children: (
-                <Table
+                <Table scroll={{ x: "max-content" }}
                   rowKey="id"
                   loading={payments.loading}
                   dataSource={payments.data || []}

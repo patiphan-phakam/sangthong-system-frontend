@@ -41,7 +41,7 @@ export default function CreateCustomerPage() {
     <Spin spinning={loading} size="large">
       <Card
         styles={{ body: { padding: 15 } }}
-        title={<div className=" font-bold text-2xl ">Create Customer</div>}
+        title={<div className=" font-bold text-2xl ">เพิ่มลูกค้า</div>}
       >
         <CustomerCreateForm
           addCustomerForm={addCustomerForm}

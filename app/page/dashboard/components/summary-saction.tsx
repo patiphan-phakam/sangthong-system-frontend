@@ -16,7 +16,7 @@ const SummarySaction: React.FC<Props> = ({
   return (
     <Row gutter={[16, 16]} style={{ marginTop: "24px" }}>
       <Col span={24}>
-        <Card title="Period Summary">
+        <Card title="สรุปช่วงเวลา">
           <Row gutter={[16, 16]}>
             <Col xs={24} sm={8}>
               <div

@@ -92,7 +92,7 @@ export default function ArOpeningPage() {
             <Descriptions.Item label={tr("ใบลดหนี้")}>{result.credits} · {money(result.creditAmount)}</Descriptions.Item>
             <Descriptions.Item label={tr("สุทธิ")}>{money(result.billAmount - result.creditAmount)}</Descriptions.Item>
           </Descriptions>
-          <Table size="small" style={{ marginTop: 12 }} rowKey={(r: any) => `${r.row}-${r.ref}`} dataSource={result.issues} pagination={{ pageSize: 50 }}
+          <Table scroll={{ x: "max-content" }} size="small" style={{ marginTop: 12 }} rowKey={(r: any) => `${r.row}-${r.ref}`} dataSource={result.issues} pagination={{ pageSize: 50 }}
             columns={[{ title: tr("แถว"), dataIndex: "row", width: 80 }, { title: tr("ชนิด:เลขที่"), dataIndex: "ref" }, { title: tr("ปัญหา"), dataIndex: "issue" }]} />
         </PageCard>
       )}

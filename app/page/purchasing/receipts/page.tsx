@@ -34,7 +34,7 @@ export default function ReceiptsPage() {
                 <Space style={{ marginBottom: 12 }}>
                   <DatePicker.RangePicker format="DD/MM/YYYY" value={range} onChange={setRange} />
                 </Space>
-                <Table
+                <Table scroll={{ x: "max-content" }}
                   rowKey="id"
                   loading={rejections.loading}
                   dataSource={(rejections.data || []).flatMap((r) => r.lines.map((x: any) => ({ ...x, rj: r })))}

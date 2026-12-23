@@ -109,7 +109,7 @@ export default function Page() {
           });
           await carmanagementservice.uploadImageFiles(res.carId, formData);
         }
-        message.success(`Create Data Success`);
+        message.success("เพิ่มแล้ว");
         formAdd.resetFields();
         setImageFiles([]);
         setOpenModalAdd(false);
@@ -142,7 +142,7 @@ export default function Page() {
       form
     );
     if (result) {
-      message.success(`Update Data Success`);
+      message.success("บันทึกแล้ว");
       formEdit.resetFields();
       setImageFiles([]);
       setOpenModalEdit(false);
@@ -161,7 +161,7 @@ export default function Page() {
       onOk: async () => {
         const result = await carmanagementservice.delete(id);
         if (result) {
-          message.success(`Delete Data Success`);
+          message.success("ลบแล้ว");
           setLoading(true);
         }
       },
@@ -200,7 +200,7 @@ export default function Page() {
               className="flex justify-between text-center p-2 "
               style={{ padding: "10px" }}
             >
-              <div className="font-bold text-2xl flex items-center">{`Car Management`}</div>
+              <div className="font-bold text-2xl flex items-center">จัดการรถ</div>
               <div className="flex items-center">
                 <CarManagementCreate
                   formAdd={formAdd}
