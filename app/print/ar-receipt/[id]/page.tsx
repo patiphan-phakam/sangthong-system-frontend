@@ -76,7 +76,8 @@ body { margin: 0; }
 .ar { font-family: sans-serif; font-size: 12px; color: #000; }
 .bar { padding: 8px; }
 @media print { .bar { display: none; } }
-.page { position: relative; width: 186mm; min-height: 130mm; margin: 0 auto 12px; padding: 4mm; box-sizing: border-box; page-break-after: always; }
+.page { position: relative; width: 186mm; min-height: 130mm; margin: 0 auto 12px; padding: 4mm; box-sizing: border-box; page-break-after: always; break-after: page; }
+.page:last-of-type { page-break-after: auto; break-after: auto; }
 @media screen { .page { border: 1px solid #ccc; background: #fff; } }
 .head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .shop img { height: 40px; }

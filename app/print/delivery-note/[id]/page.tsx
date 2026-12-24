@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useEffect } from "react";
 import { useLoad, usePif } from "@/app/lib/pif/api";
+import { PrintOrderPicker, sortLines, usePrintOrder } from "@/app/lib/pif/print-order";
 import { baht } from "@/app/lib/pif/pos";
 
 const d = (v: any) => (v ? new Date(v).toLocaleDateString("th-TH", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Bangkok" }) : "");
@@ -17,13 +18,14 @@ export default function DeliveryNote() {
   const { status } = useSession();
   const api = usePif();
   const { data: s, loading } = useLoad<any>(() => (api.ready ? api.sales.get(`/sales/${id}`) : null), [api, id]);
+  const po = usePrintOrder(api);
   useEffect(() => { if (status === "unauthenticated") location.href = `/signin?callbackUrl=${encodeURIComponent(location.href)}`; }, [status]);
   useEffect(() => {
-    if (!s) return;
+    if (!s || !po.ready) return;
     document.title = s.docNo || "";
     const x = setTimeout(() => window.print(), 400);
     return () => clearTimeout(x);
-  }, [s]);
+  }, [s, po.ready]);
   if (!s) return <div style={{ padding: 20, fontFamily: "sans-serif" }}>{api.ready && !loading ? tr("ไม่พบใบส่งสินค้า") : tr("กำลังโหลด…")}</div>;
   if (s.docKind !== "delivery") return <div style={{ padding: 20, fontFamily: "sans-serif" }}>{tr("เอกสารนี้ไม่ใช่ใบส่งสินค้า")}</div>;
   const b = s.terminal?.branch || {};
@@ -61,6 +63,7 @@ export default function DeliveryNote() {
             <div><b>{tr("เลขที่")}</b> {s.docNo}</div>
             <div><b>{tr("วันที่")}</b> {d(s.paidAt)}</div>
             <div><b>{tr("ครบกำหนดชำระ")}</b> {d(s.dueDate) || "-"}</div>
+            {s.deliveryMethod && <div><b>{tr("การจัดส่ง")}</b> {s.deliveryMethod}</div>}
             <div><b>{tr("ผู้ขาย")}</b> {s.seller}</div>
             {s.revision > 0 && <div><b>{tr("แก้ไขครั้งที่ {0}", s.revision)}</b> {d(s.editedAt)}</div>}
           </td>
@@ -69,7 +72,7 @@ export default function DeliveryNote() {
       <table className="lines">
         <thead><tr><th>#</th><th>{tr("รหัส")}</th><th>{tr("รายการ")}</th><th>{tr("จำนวน")}</th><th>{tr("ราคา/หน่วย")}</th><th>{tr("ส่วนลด/หน่วย")}</th><th>{tr("จำนวนเงิน")}</th></tr></thead>
         <tbody>
-          {s.lines.map((l: any, i: number) => (
+          {sortLines(s.lines, po.order).map((l: any, i: number) => (
             <tr key={l.id}><td>{i + 1}</td><td>{l.productCode}</td><td>{l.name}{l.lineType === "free_gift" ? ` (${tr("ของแถม")})` : ""}{vat && Number(l.vatRate) === 0 ? ` (${tr("ยกเว้น VAT")})` : ""}{l.lotNo ? ` · ${tr("ล็อต")} ${l.lotNo}` : ""}</td><td className="r">{Number(l.qty)} {l.unitName}</td><td className="r">{baht(l.unitPrice)}</td><td className="r">{Number(l.discountPerUnit) ? baht(l.discountPerUnit) : ""}</td><td className="r">{baht(Number(l.lineTotal))}</td></tr>
           ))}
         </tbody>
@@ -94,7 +97,7 @@ export default function DeliveryNote() {
   return (
     <div className="dn">
       <style>{CSS}</style>
-      <div className="bar"><button type="button" onClick={() => window.print()}>{tr("พิมพ์")}</button> <button type="button" onClick={() => window.close()}>{tr("ปิด")}</button></div>
+      <div className="bar"><button type="button" onClick={() => window.print()}>{tr("พิมพ์")}</button> <button type="button" onClick={() => window.close()}>{tr("ปิด")}</button><PrintOrderPicker order={po.order} onChange={po.change} /></div>
       {copy(tr("ต้นฉบับ"), tr("สำหรับลูกค้า"))}
       {copy(tr("สำเนา"), tr("เซ็นรับแล้วส่งกลับร้าน"))}
     </div>
@@ -106,7 +109,8 @@ const CSS = `
 body { margin: 0; }
 .dn { font-family: sans-serif; font-size: 12px; color: #000; }
 .bar { padding: 8px; }
-.page { position: relative; width: 186mm; min-height: 260mm; margin: 0 auto 12px; padding: 4mm; box-sizing: border-box; page-break-after: always; }
+.page { position: relative; width: 186mm; min-height: 250mm; margin: 0 auto 12px; padding: 4mm; box-sizing: border-box; page-break-after: always; break-after: page; }
+.page:last-of-type { page-break-after: auto; break-after: auto; }
 @media screen { .page { border: 1px solid #ccc; background: #fff; } }
 .head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .shop { font-size: 16px; font-weight: 700; }
@@ -127,5 +131,5 @@ table { width: 100%; border-collapse: collapse; }
 .pay { margin-top: 8px; }
 .sign { display: flex; justify-content: space-around; margin-top: 40px; text-align: center; line-height: 1.8; }
 .void { position: absolute; top: 40%; left: 15%; font-size: 90px; color: rgba(207, 19, 34, 0.25); transform: rotate(-25deg); font-weight: 700; pointer-events: none; }
-@media print { .bar { display: none; } .page { margin: 0; } }
+@media print { html, body { margin: 0; } .bar { display: none; } .page { margin: 0; } }
 `;
