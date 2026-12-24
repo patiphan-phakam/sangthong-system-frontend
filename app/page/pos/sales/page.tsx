@@ -38,6 +38,7 @@ export default function PosSalesPage() {
   const [multiTi, setMultiTi] = useState(false);
   const [retOpen, setRetOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [editMode, setEditMode] = useState<"edit" | "discount">("edit");
 
   // เปิดบิล: แถวที่กดแสดงกำลังโหลด (กันกดซ้ำ/ไม่รู้ว่ากดติด)
   const [opening, setOpening] = useState<string | null>(null);
@@ -126,7 +127,8 @@ export default function PosSalesPage() {
 
       <Drawer open={!!open} onClose={() => setOpen(null)} width="min(720px, 100vw)" title={open ? <>{open.docNo} {open.revision > 0 && <Tag color="purple">{tr("แก้ไขครั้งที่ {0}", open.revision)}</Tag>}</> : ""} extra={open && (
         <Space wrap style={{ justifyContent: "flex-end" }}>
-          {open.status === "paid" && can("sale.edit") && !activeReturns(open).length && <Button onClick={() => setEditOpen(true)}>{tr("แก้ไขบิล")}</Button>}
+          {open.status === "paid" && can("sale.edit") && !activeReturns(open).length && <Button onClick={() => { setEditMode("edit"); setEditOpen(true); }}>{tr("แก้ไขบิล")}</Button>}
+          {open.status === "paid" && can("sale.edit") && !activeReturns(open).length && <Button onClick={() => { setEditMode("discount"); setEditOpen(true); }}>{tr("ลดราคา (CN)")}</Button>}
           {open.docKind === "delivery"
             ? <Button icon={<PrinterOutlined />} onClick={() => openDeliveryNote(open.id)}>{tr("พิมพ์ใบส่งสินค้า")}</Button>
             : <Button icon={<PrinterOutlined />} onClick={() => window.open(`/print/pos-receipt/${open.id}`, "_blank", "width=420,height=700")}>{tr("พิมพ์ซ้ำ")}</Button>}
@@ -177,7 +179,7 @@ export default function PosSalesPage() {
           </>
         )}
       </Drawer>
-      {open && <BillEditModal api={api} sale={open} setup={setup.data} open={editOpen} onClose={() => setEditOpen(false)}
+      {open && <BillEditModal api={api} sale={open} setup={setup.data} open={editOpen} mode={editMode} onClose={() => setEditOpen(false)}
         onDone={async () => { setEditOpen(false); setOpen(await run(api.sales.get(`/sales/${open.id}`))); list.reload(); }} />}
       {open && <ReturnModal api={api} sale={open} setup={setup.data} open={retOpen} onClose={() => setRetOpen(false)}
         onDone={async (r) => { setRetOpen(false); openReturnPrint(r.id); setOpen(await run(api.sales.get(`/sales/${open.id}`))); list.reload(); }} />}
