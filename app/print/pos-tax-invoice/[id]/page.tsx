@@ -87,7 +87,7 @@ function Invoice({ t, order }: { t: any; order: PrintOrder }) {
           {bills.map((x) => [
             multi && <tr key={x.id} className="bill"><td colSpan={6}>{tr("บิล {0} ({1}) — {2} บาท", x.docNo, d(x.paidAt), baht(x.total))}</td></tr>,
             ...sortLines(x.lines, order).map((l: any) => (
-            <tr key={l.id}><td>{++n}</td><td>{l.name}{Number(l.vatRate) === 0 ? ` (${tr("ยกเว้น VAT")})` : ""}</td><td className="r">{Number(l.qty)} {l.unitName}</td><td className="r">{baht(l.unitPrice)}</td><td className="r">{Number(l.discountPerUnit) ? baht(l.discountPerUnit) : ""}</td><td className="r">{baht(Number(l.lineTotal))}</td></tr>
+            <tr key={l.id}><td>{++n}</td><td>{l.productCode ? `${l.productCode} ` : ""}{l.name}{Number(l.vatRate) === 0 ? ` (${tr("ยกเว้น VAT")})` : ""}</td><td className="r">{Number(l.qty)} {l.unitName}</td><td className="r">{baht(l.unitPrice)}</td><td className="r">{Number(l.discountPerUnit) ? baht(l.discountPerUnit) : ""}</td><td className="r">{baht(Number(l.lineTotal))}</td></tr>
             )),
           ])}
         </tbody>

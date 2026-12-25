@@ -45,7 +45,7 @@ export default function PosReceipt() {
         <hr />
         {sortLines(s.lines, po.order).map((l: any) => (
           <div key={l.id} className="ln">
-            <div>{l.lineType === "free_gift" ? `${tr("(แถม)")} ` : ""}{l.name}</div>
+            <div>{l.lineType === "free_gift" ? `${tr("(แถม)")} ` : ""}{l.productCode ? <span className="code">{l.productCode} </span> : null}{l.name}</div>
             <div className="row"><span>&nbsp;&nbsp;{Number(l.qty)} {l.unitName} × {baht(l.unitPrice)}{Number(l.discountPerUnit) ? ` −${baht(l.discountPerUnit)}` : ""}{Number(l.vatRate) === 0 && s.vatMode !== "none" ? " (E)" : ""}</span><span>{baht(l.lineTotal)}</span></div>
           </div>
         ))}

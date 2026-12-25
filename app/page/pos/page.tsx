@@ -3,10 +3,11 @@
 // ใช้แป้นพิมพ์ล้วนได้: ปุ่มลัดตั้งได้รายคน (app/lib/pif/pos-keys.tsx, F1 = ดู/ตั้ง) · ยิงบาร์โค้ดได้ตลอด · "5*รหัส" = จำนวน 5
 // ↑↓ เลือกรายการ → Alt+Q/U/P/L แก้จำนวน/หน่วย/ราคา/ส่วนลด → Enter กลับช่องค้น · หน้าต่างเลือกหน่วย/บิลที่พัก กดเลข 1–9
 import { tr } from "@/app/lib/pif/i18n";
-import { DeleteOutlined, DesktopOutlined, EllipsisOutlined, SafetyOutlined, SwapOutlined, GiftOutlined, MedicineBoxOutlined, PauseCircleOutlined, PlusOutlined, PrinterOutlined, RollbackOutlined, SettingOutlined, ThunderboltOutlined, UnorderedListOutlined, UserAddOutlined, UserOutlined, WalletOutlined, WarningOutlined } from "@ant-design/icons";
+import { DeleteOutlined, LockOutlined, UnlockOutlined, DesktopOutlined, EllipsisOutlined, SafetyOutlined, SwapOutlined, GiftOutlined, MedicineBoxOutlined, PauseCircleOutlined, PlusOutlined, PrinterOutlined, RollbackOutlined, SettingOutlined, ThunderboltOutlined, UnorderedListOutlined, UserAddOutlined, UserOutlined, WalletOutlined, WarningOutlined } from "@ant-design/icons";
 import { Alert, AutoComplete, Badge, Button, Card, Col, Descriptions, Drawer, Dropdown, Empty, Form, Input, InputNumber, List, Modal, QRCode, Row, Select, Space, Table, Tabs, Tag, Tooltip, Typography, message, notification } from "antd";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import coreAxios from "@/app/lib/axios/axios";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
@@ -19,12 +20,12 @@ import { openReturnPrint, ReturnFromPos } from "@/app/lib/pif/pos-return";
 import { promptPayPayload } from "@/app/lib/pif/promptpay";
 import { ProofPicker } from "@/app/lib/pif/finance-ui";
 import { CreditPanel, CreditState } from "@/app/lib/pif/pos-credit";
-import { DeliveryNoteModal } from "@/app/lib/pif/pos-delivery";
+import { DeliveryNoteModal, openDeliveryNote } from "@/app/lib/pif/pos-delivery";
 import { ControlForm, controlMissing, DrugSetPicker, LEGAL_CLASS_TAG, openLabels, useCustomerDisplay } from "@/app/lib/pif/pos-pharmacy";
 
 interface Unit { id: string; name: string; factor: number }
-interface Line { key: string; productId: string; name: string; code: string; units: Unit[]; productUnitId: string; qty: number; unitPrice?: number | null; discountPerUnit: number; lotNo?: string | null; expDate?: string | null; labelUsage?: string | null; free?: boolean; freeReason?: string | null }
-interface Bill { key: string; saleId?: string; heldLabel?: string; customer?: { id: string; code: string; name: string } | null; priceLevel?: string | null; vatMode?: string | null; billDiscount: number; redeemPoints?: number; lines: Line[]; promoChoice?: string[] | null; promoRemoved?: { promotionId: string; proId: string; name: string; reason: string }[]; deliveryMethod?: string | null }
+interface Line { key: string; productId: string; name: string; code: string; stockProId?: string; units: Unit[]; productUnitId: string; qty: number; unitPrice?: number | null; discountPerUnit: number; lotNo?: string | null; expDate?: string | null; labelUsage?: string | null; free?: boolean; freeReason?: string | null }
+interface Bill { key: string; belowCostTicket?: { ticket: string; by: string; expiresAt: string } | null; saleId?: string; heldLabel?: string; customer?: { id: string; code: string; name: string } | null; priceLevel?: string | null; vatMode?: string | null; billDiscount: number; redeemPoints?: number; lines: Line[]; promoChoice?: string[] | null; promoRemoved?: { promotionId: string; proId: string; name: string; reason: string }[]; deliveryMethod?: string | null }
 
 let seq = 0;
 const newKey = () => `k${Date.now()}${seq++}`;
@@ -82,6 +83,7 @@ export default function PosPage() {
       promoChoice: bill.promoChoice || null,
       promoRemoved: (bill.promoRemoved || []).map(({ promotionId, proId, reason }) => ({ promotionId, proId, reason })),
       deliveryMethod: bill.deliveryMethod === undefined ? defDelivery : bill.deliveryMethod,
+      belowCostTicket: bill.belowCostTicket?.ticket || undefined, // ปลดล็อกราคาต่ำกว่าทุน (checkout/ใบส่งสินค้า)
       lines: bill.lines.map((l) => ({ productUnitId: l.productUnitId, qty: l.qty, unitPrice: l.unitPrice ?? null, discountPerUnit: l.discountPerUnit || 0, lotNo: l.lotNo || null, expDate: l.expDate || null, labelUsage: l.labelUsage ?? null, free: !!l.free, freeReason: l.freeReason ?? null })),
     }),
     [bill, terminalId, defDelivery]
@@ -213,9 +215,68 @@ export default function PosPage() {
   const [term, setTerm] = useState("");
   const [options, setOptions] = useState<any[]>([]);
   const [picking, setPicking] = useState<any>(null); // สินค้าที่ต้องเลือกหน่วย
+  // สต๊อกของบรรทัดในบิล — โหลดเมื่อมีสินค้าใหม่ในบิล
+  const lineIds = bill.lines.map((l) => l.stockProId || l.code).join(",");
+  useEffect(() => { if (lineIds) loadStock(lineIds.split(",").filter((x) => stock[x] === undefined)); }, [lineIds]); // eslint-disable-line react-hooks/exhaustive-deps
+  // ปลดล็อกราคาต่ำกว่าทุน: ผู้มีสิทธิ์ใส่ชื่อผู้ใช้/รหัสผ่านที่เครื่อง → ได้ ticket 10 นาทีผูกกับบิลนี้ (token ของผู้ปลดล็อกไม่เก็บ)
+  const [unlockOpen, setUnlockOpen] = useState(false);
+  const [unlockForm] = Form.useForm();
+  const [unlocking, setUnlocking] = useState(false);
+  const doUnlock = async () => {
+    const v = await unlockForm.validateFields().catch(() => null);
+    if (!v) return;
+    setUnlocking(true);
+    try {
+      const login = await coreAxios.post("/api/auth/login", { username: v.username, password: v.password });
+      const tok = login.data?.accessToken;
+      if (!tok) throw new Error(tr("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง"));
+      const r = await api.sales.post("/below-cost/unlock", {}, { headers: { Authorization: `Bearer ${tok}` } });
+      patch({ belowCostTicket: r.data });
+      message.success(tr("ปลดล็อกแล้วโดย {0} (ใช้ได้ 10 นาที)", r.data.by));
+      setUnlockOpen(false);
+      unlockForm.resetFields();
+    } catch (e: any) {
+      message.error(e?.response?.data?.message || e?.message || tr("ปลดล็อกไม่สำเร็จ"));
+    } finally {
+      setUnlocking(false);
+    }
+  };
+  const [multiQty, setMultiQty] = useState<Record<string, number | null>>({}); // คีย์หลายหน่วยพร้อมกัน เช่น 1 กล่อง + 1 แผง (SRC-0120)
+  useEffect(() => {
+    setMultiQty({});
+    if (picking?.product) loadStock([picking.product.coreProId || picking.product.code]);
+    if (picking?.list) loadStock(picking.list.map((p: any) => p.coreProId || p.code));
+  }, [picking]); // eslint-disable-line react-hooks/exhaustive-deps
+  const addMulti = () => {
+    const rows = (picking?.units || []).filter((u: Unit) => Number(multiQty[u.id]) > 0);
+    if (!rows.length) return message.warning(tr("ใส่จำนวนอย่างน้อย 1 หน่วย"));
+    rows.forEach((u: Unit, i: number) => addLine(picking.product, picking.units, u.id, Number(multiQty[u.id]), null, i === rows.length - 1 ? "search" : "search"));
+    setPicking(null);
+  };
   // ช่องที่ต้องโฟกัสหลังหน้าต่างเลือกหน่วยปิด — Modal คืนโฟกัสเองหลังปิด (อนิเมชัน) จึงทับ focusEl ถ้าไม่รอ afterClose
   const pendingFocus = useRef<string | null>(null);
   // next: 'qty' = ค้นด้วยชื่อ → ไปช่องจำนวนต่อ (Enter → ราคา → Enter → ส่วนลด → Enter → ช่องค้น — SRC-0115) · 'search' = ยิงบาร์โค้ด กลับช่องค้นเลย (ยิงซ้ำ = บวกจำนวน)
+  // สต๊อกขายได้ (หน่วยฐาน) ต่อ stockProId — แสดงในรายการค้น/หน้าต่างเลือกหน่วย/บรรทัด (SRC-0120) · ดึงไม่ได้ = ไม่แสดง
+  const [stock, setStock] = useState<Record<string, number>>({});
+  const loadStock = useCallback((ids: string[]) => {
+    const need = Array.from(new Set(ids.filter(Boolean)));
+    if (!need.length || !api.ready) return;
+    api.sales.post("/stock", { proIds: need }).then((r: any) => setStock((m) => ({ ...m, ...(r.data?.stock || {}) }))).catch(() => null);
+  }, [api]);
+  const stockText = (proId: string | undefined, units: Unit[]) => {
+    if (!proId || stock[proId] === undefined) return null;
+    const base = Number(stock[proId]);
+    const sorted = [...units].sort((a, b) => b.factor - a.factor);
+    const big = sorted.find((u) => u.factor > 1 && Math.abs(base) >= u.factor);
+    const baseName = units.find((u) => u.factor === 1)?.name || "";
+    return big ? `${Math.floor(base / big.factor)} ${big.name} (${base} ${baseName})` : `${base} ${baseName}`;
+  };
+  const StockTag = ({ proId, units, big }: { proId?: string; units: Unit[]; big?: boolean }) => {
+    const t = stockText(proId, units);
+    if (t === null) return null;
+    const n = Number(stock[proId!]);
+    return <Tag color={n <= 0 ? "red" : "green"} style={{ marginLeft: big ? 0 : 6, fontSize: big ? 14 : undefined }}>{tr("คงเหลือ")} {t}</Tag>;
+  };
   const addLine = (p: any, units: Unit[], unitId: string, qty: number, lot?: { lotNo?: string; exp?: string } | null, next: "qty" | "search" = "qty") => {
     if (!units.length) return message.warning(tr("สินค้านี้ไม่มีหน่วยที่เปิดขาย"));
     const key = newKey();
@@ -229,7 +290,7 @@ export default function PosPage() {
       }
       setSel(key);
       if (next === "qty") { pendingFocus.current = `pl-${key}-qty`; focusEl(pendingFocus.current); }
-      return { lines: [...b.lines, { key, productId: p.id, name: p.nameTh, code: p.code, units, productUnitId: unitId, qty, discountPerUnit: 0, lotNo: lot?.lotNo || null, expDate: lot?.exp || null, ...(free ? { free: true, freeReason: null } : {}) }] };
+      return { lines: [...b.lines, { key, productId: p.id, name: p.nameTh, code: p.code, stockProId: p.coreProId || p.code, units, productUnitId: unitId, qty, discountPerUnit: 0, lotNo: lot?.lotNo || null, expDate: lot?.exp || null, ...(free ? { free: true, freeReason: null } : {}) }] };
     });
     if (next === "search") backToSearch();
   };
@@ -291,6 +352,7 @@ export default function PosPage() {
     if (t.length < 2 || /^\d{6,}$/.test(t)) return setOptions([]);
     suggest.current = setTimeout(async () => {
       const r = await api.master.get("/products", { params: { q: t, take: 12, status: "active" } }).catch(() => null);
+      loadStock((r?.data?.rows || []).map((p: any) => p.coreProId || p.code));
       setOptions(
         (r?.data?.rows || []).map((p: any) => ({
           value: p.id,
@@ -298,7 +360,7 @@ export default function PosPage() {
           label: (
             <div>
               <b>{p.nameTh}</b> <Typography.Text type="secondary">{p.code}</Typography.Text>{p.shelfLocation && <Tag color="blue" style={{ marginLeft: 6 }}>📍 {p.shelfLocation.name}</Tag>}
-              <div style={{ fontSize: 12, color: "#888" }}>{unitsOf(p.units).map((u) => u.name).join(" · ")}</div>
+              <div style={{ fontSize: 12, color: "#888" }}>{unitsOf(p.units).map((u) => u.name).join(" · ")}<StockTag proId={p.coreProId || p.code} units={unitsOf(p.units)} /></div>
             </div>
           ),
         }))
@@ -609,7 +671,7 @@ export default function PosPage() {
     // หน้าต่างย่อย: กดเลข 1–9 เลือก
     if (picking) {
       const opts = picking.product ? picking.units : picking.list;
-      if (digit && opts?.[Number(digit) - 1]) {
+      if (digit && !typing && opts?.[Number(digit) - 1]) {
         e.preventDefault();
         const o = opts[Number(digit) - 1];
         if (picking.product) { addLine(picking.product, picking.units, o.id, picking.qty); setPicking(null); }
@@ -659,6 +721,10 @@ export default function PosPage() {
       </PageCard>
     );
   const needShift = eff.require_shift && shift.data === null && !shift.loading;
+  // ล็อกราคาต่ำกว่าทุน (SRC-0120): คีย์ราคา/ส่วนลดจนต่ำกว่าทุน → ต้องมีสิทธิ์ sale.below_cost หรือผู้มีสิทธิ์ปลดล็อก (ticket 10 นาที)
+  const lockedLines = (quote?.lines || []).filter((x: any) => x.priceLocked);
+  const ticketOk = !!bill.belowCostTicket && new Date(bill.belowCostTicket.expiresAt).getTime() > Date.now();
+  const lockedBelowCost = lockedLines.length > 0 && !can("sale.below_cost") && !ticketOk;
   // เหตุผลที่ยังรับชำระไม่ได้ (null = ได้)
   const payBlock = !bill.lines.length
     ? tr("ยังไม่มีรายการ")
@@ -666,7 +732,9 @@ export default function PosPage() {
       ? tr("ยังไม่ได้เปิดกะ — กด \"เปิดกะ\" ด้านบนก่อน")
       : hasError
         ? tr("ยังรับชำระไม่ได้ — แก้รายการที่มีข้อความสีแดงก่อน")
-        : null;
+        : lockedBelowCost
+          ? tr("มีรายการราคาต่ำกว่าทุน — แก้ราคา หรือให้ผู้มีสิทธิ์ปลดล็อก")
+          : null;
   const changeTerminal = () => {
     const go = () => { localStorage.removeItem("pos.terminalId"); location.reload(); };
     const open = bills.filter((b) => b.lines.length).length;
@@ -694,6 +762,8 @@ export default function PosPage() {
             <Typography.Text strong ellipsis={{ tooltip: `${l.name} · ${l.code}` }} style={{ display: "block", maxWidth: "100%" }}>{l.name} <Typography.Text type="secondary" style={{ fontSize: 12, fontWeight: 400 }}>{l.code}</Typography.Text></Typography.Text>
             {l.free && <Tag color="magenta" icon={<GiftOutlined />} style={{ marginLeft: 6, cursor: "pointer" }} onClick={() => (can("pos.free_gift") ? setFreeEdit({ key: l.key, name: l.name, value: l.freeReason || "" }) : message.warning(tr("ไม่มีสิทธิ์ให้ของแถมนอกโปร (pos.free_gift)")))}>{tr("แถม")}{l.freeReason ? `: ${l.freeReason}` : ""}</Tag>}
             {l.lotNo && <Tag style={{ marginLeft: 6 }}>{tr("ล็อต")} {l.lotNo}{l.expDate ? ` · ${l.expDate}` : ""}</Tag>}
+            <StockTag proId={l.stockProId || l.code} units={l.units} />
+            {q?.priceLocked && <Tag color="red" icon={<LockOutlined />} style={{ marginLeft: 6 }}>{ticketOk || can("sale.below_cost") ? tr("ต่ำกว่าทุน — ปลดล็อกแล้ว") : tr("ต่ำกว่าทุน — ล็อก")}</Tag>}
             {q?.drug?.legalClass && LEGAL_CLASS_TAG[q.drug.legalClass] && <Tag color={LEGAL_CLASS_TAG[q.drug.legalClass]} style={{ marginLeft: 6 }}>{q.drug.legalClassName || q.drug.legalClass}</Tag>}
             {q?.drug && <div style={{ fontSize: 12, color: "#3a9b8b", cursor: "pointer" }} onClick={() => editLabel(l)}>🏷 {q.labelUsage || tr("(ยังไม่มีวิธีใช้ — กดเพื่อใส่)")}</div>}
             <div>
@@ -944,6 +1014,8 @@ export default function PosPage() {
               <Button type="primary" size="large" block icon={<WalletOutlined />} disabled={!!payBlock} onClick={() => openPay(false)}>{withKey(tr("ชำระเงิน"), "pay")}</Button>
               {/* ปุ่มกดไม่ได้ต้องบอกเหตุผลข้างปุ่ม */}
               {payBlock && bill.lines.length > 0 && <Typography.Text type={needShift ? "warning" : "danger"} style={{ fontSize: 13 }}>{payBlock}</Typography.Text>}
+              {lockedBelowCost && !hasError && !needShift && <Button danger block icon={<UnlockOutlined />} onClick={() => setUnlockOpen(true)}>{tr("ปลดล็อกราคาต่ำกว่าทุน (ผู้มีสิทธิ์)")}</Button>}
+              {ticketOk && lockedLines.length > 0 && <Typography.Text type="secondary" style={{ fontSize: 12 }}>{tr("ปลดล็อกโดย {0}", bill.belowCostTicket!.by)}</Typography.Text>}
               <div className="grid grid-cols-2 gap-2">
                 <Button block onClick={() => openPay(true)} disabled={!!payBlock}>{withKey(tr("แยกจ่าย"), "pay.split")}</Button>
                 <Button block icon={<PauseCircleOutlined />} onClick={holdBill} disabled={!bill.lines.length}>{withKey(tr("พักบิล"), "bill.hold")}</Button>
@@ -957,15 +1029,30 @@ export default function PosPage() {
       {/* เลือกสินค้า/หน่วย */}
       <Modal open={!!picking} focusTriggerAfterClose={false} afterClose={() => { const id = pendingFocus.current; pendingFocus.current = null; if (id) focusEl(id); else backToSearch(); }} onCancel={() => { pendingFocus.current = null; setPicking(null); backToSearch(); }} footer={<Typography.Text type="secondary">{tr("กดเลข 1–9 เลือก · Esc ปิด")}</Typography.Text>} title={picking?.product ? picking.product.nameTh : tr("เลือกสินค้า")} width={640}>
         {picking?.product ? (
-          <Space wrap>
-            {picking.units.map((u: Unit, i: number) => (
-              <Button key={u.id} size="large" autoFocus={i === 0} onClick={() => { addLine(picking.product, picking.units, u.id, picking.qty); setPicking(null); }}>{i < 9 && <Tag>{i + 1}</Tag>}{picking.qty} {u.name}{u.factor > 1 ? ` (×${u.factor})` : ""}</Button>
-            ))}
-          </Space>
+          <>
+            <div style={{ marginBottom: 8 }}><StockTag proId={picking.product.coreProId || picking.product.code} units={picking.units} big /></div>
+            <Space wrap>
+              {picking.units.map((u: Unit, i: number) => (
+                <Button key={u.id} size="large" autoFocus={i === 0} onClick={() => { addLine(picking.product, picking.units, u.id, picking.qty); setPicking(null); }}>{i < 9 && <Tag>{i + 1}</Tag>}{picking.qty} {u.name}{u.factor > 1 ? ` (×${u.factor})` : ""}</Button>
+              ))}
+            </Space>
+            {picking.units.length > 1 && (
+              <div style={{ marginTop: 14, paddingTop: 10, borderTop: "1px dashed #ddd" }}>
+                <Typography.Text type="secondary">{tr("หลายหน่วยพร้อมกัน (เช่น 1 กล่อง + 1 แผง) — Tab มาที่ช่องจำนวน แล้ว Enter")}</Typography.Text>
+                <Space wrap style={{ marginTop: 6 }}>
+                  {picking.units.map((u: Unit) => (
+                    <InputNumber key={u.id} min={0} precision={3} controls={false} style={{ width: 150 }} addonAfter={u.name} value={multiQty[u.id] ?? null}
+                      onChange={(v) => setMultiQty((m) => ({ ...m, [u.id]: v as number | null }))} onPressEnter={(e) => { e.preventDefault(); addMulti(); }} />
+                  ))}
+                  <Button type="primary" icon={<PlusOutlined />} onClick={addMulti}>{tr("เพิ่มทุกหน่วย")}</Button>
+                </Space>
+              </div>
+            )}
+          </>
         ) : (
           <List dataSource={picking?.list || []} renderItem={(p: any, i: number) => (
             <List.Item actions={[<Button key="a" autoFocus={i === 0} icon={<PlusOutlined />} onClick={() => pickProduct(p, picking.qty)}>{tr("เลือก")}</Button>]}>
-              <List.Item.Meta title={<span>{i < 9 && <Tag>{i + 1}</Tag>}{p.nameTh}{p.shelfLocation && <Tag color="blue" style={{ marginLeft: 6 }}>📍 {p.shelfLocation.name}</Tag>}</span>} description={`${p.code} · ${unitsOf(p.units).map((u) => u.name).join(" · ")}`} />
+              <List.Item.Meta title={<span>{i < 9 && <Tag>{i + 1}</Tag>}{p.nameTh}{p.shelfLocation && <Tag color="blue" style={{ marginLeft: 6 }}>📍 {p.shelfLocation.name}</Tag>}</span>} description={<>{p.code} · {unitsOf(p.units).map((u) => u.name).join(" · ")}<StockTag proId={p.coreProId || p.code} units={unitsOf(p.units)} /></>} />
             </List.Item>
           )} />
         )}
@@ -1024,6 +1111,7 @@ export default function PosPage() {
         <Button key="p" type="primary" icon={<PrinterOutlined />} onClick={() => { printReceipt(done.id); setDone(null); backToSearch(); }}>{withKey(tr("พิมพ์ใบเสร็จ"), "done.print")}</Button>,
         ...(done?.hadDrugs ? [<Button key="l" onClick={() => openLabels({ saleId: done.id })}>{tr("พิมพ์ฉลากยา")}</Button>] : []),
         ...(done && done.vatMode !== "none" ? [<Button key="t" onClick={() => setTaxFor(done)}>{tr("ใบกำกับภาษีเต็มรูป")}</Button>] : []),
+        <Button key="d" onClick={() => openDeliveryNote(done.id)}>{tr("พิมพ์ใบส่งสินค้า")}</Button>,
         <Button key="c" onClick={() => { setDone(null); backToSearch(); }}>{withKey(tr("ไม่พิมพ์"), "done.skip")}</Button>,
       ]}>
         {done && (
@@ -1035,6 +1123,16 @@ export default function PosPage() {
             {(Number(done.pointsEarned) > 0 || Number(done.pointsRedeemed) > 0) && <Descriptions.Item label={tr("แต้ม")}>{[Number(done.pointsEarned) > 0 && tr("ได้ {0}", pts(done.pointsEarned)), Number(done.pointsRedeemed) > 0 && tr("ใช้ {0}", pts(done.pointsRedeemed))].filter(Boolean).join(" · ")}</Descriptions.Item>}
           </Descriptions>
         )}
+      </Modal>
+
+      {/* ปลดล็อกราคาต่ำกว่าทุน */}
+      <Modal open={unlockOpen} title={tr("ปลดล็อกราคาต่ำกว่าทุน")} okText={tr("ปลดล็อก")} confirmLoading={unlocking} onOk={doUnlock} onCancel={() => { setUnlockOpen(false); unlockForm.resetFields(); }} destroyOnClose>
+        <Alert type="warning" showIcon style={{ marginBottom: 12 }} message={tr("ผู้มีสิทธิ์ \"ขายต่ำกว่าทุน\" ยืนยันด้วยชื่อผู้ใช้/รหัสผ่านของตัวเอง — ใช้ได้กับบิลนี้ 10 นาที บันทึกชื่อผู้ปลดล็อกในประวัติบิล")} />
+        <div style={{ marginBottom: 8 }}>{lockedLines.map((x: any) => <div key={x.idx}>• {x.name} — {baht(x.unitPrice - x.discountPerUnit)}</div>)}</div>
+        <Form form={unlockForm} layout="vertical" onFinish={doUnlock}>
+          <Form.Item name="username" label={tr("ชื่อผู้ใช้")} rules={[{ required: true }]}><Input autoFocus autoComplete="off" /></Form.Item>
+          <Form.Item name="password" label={tr("รหัสผ่าน")} rules={[{ required: true }]}><Input.Password autoComplete="new-password" onPressEnter={doUnlock} /></Form.Item>
+        </Form>
       </Modal>
 
       {/* ปุ่มลัด */}

@@ -248,7 +248,7 @@ export default function PoDetailPage() {
                         pagination={false}
                         dataSource={g.lines}
                         columns={[
-                          { title: tr("สินค้า"), render: (_, x: any) => names[x.proId] || x.proId },
+                          { title: tr("สินค้า"), render: (_, x: any) => <>{names[x.proId] || x.proId}<div style={{ fontSize: 12, color: "#888" }}>{x.proId}</div></> },
                           { title: tr("จำนวน (หน่วยย่อย)"), dataIndex: "qtyBase", align: "right", render: qty },
                           { title: tr("ราคา/หน่วยย่อย"), dataIndex: "unitPrice", align: "right", render: money },
                           { title: tr("ล็อต"), dataIndex: "lotNo" },
@@ -281,7 +281,7 @@ export default function PoDetailPage() {
                   dataSource={(po.rejections || []).flatMap((r: any) => r.lines.map((x: any) => ({ ...x, no: r.no, at: r.at, by: r.by })))}
                   columns={[
                     { title: tr("เลขที่"), dataIndex: "no" },
-                    { title: tr("สินค้า"), render: (_, x: any) => names[x.proId] || x.proId },
+                    { title: tr("สินค้า"), render: (_, x: any) => <>{names[x.proId] || x.proId}<div style={{ fontSize: 12, color: "#888" }}>{x.proId}</div></> },
                     { title: tr("จำนวน (หน่วยย่อย)"), dataIndex: "qtyBase", align: "right", render: qty },
                     { title: tr("เหตุผล"), dataIndex: "reasonCode" },
                     { title: tr("หลังจากนี้"), dataIndex: "after", render: (v) => (v === "close" ? tr("ปิดยอดค้าง") : tr("ให้ส่งใหม่")) },

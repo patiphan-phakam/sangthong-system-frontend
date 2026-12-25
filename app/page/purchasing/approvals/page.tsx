@@ -116,7 +116,7 @@ function HeldApprovals() {
                 pagination={false}
                 dataSource={r.payload?.entries || []}
                 columns={[
-                  { title: tr("สินค้า"), render: (_, e: any) => names[line(e.poLineId)?.proId] || line(e.poLineId)?.proId || "…" },
+                  { title: tr("สินค้า"), render: (_, e: any) => <>{names[line(e.poLineId)?.proId] || line(e.poLineId)?.proId || "…"}<div style={{ fontSize: 12, color: "#888" }}>{line(e.poLineId)?.proId}</div></> },
                   {
                     title: tr("รับ / ค้างตาม PO"),
                     align: "right",
