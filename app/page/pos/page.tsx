@@ -213,7 +213,9 @@ export default function PosPage() {
   const [term, setTerm] = useState("");
   const [options, setOptions] = useState<any[]>([]);
   const [picking, setPicking] = useState<any>(null); // สินค้าที่ต้องเลือกหน่วย
-  // next: 'qty' = ค้นด้วยชื่อ → ไปช่องจำนวนต่อ (Enter → ราคา → Enter → ช่องค้น — SRC-0115) · 'search' = ยิงบาร์โค้ด กลับช่องค้นเลย (ยิงซ้ำ = บวกจำนวน)
+  // ช่องที่ต้องโฟกัสหลังหน้าต่างเลือกหน่วยปิด — Modal คืนโฟกัสเองหลังปิด (อนิเมชัน) จึงทับ focusEl ถ้าไม่รอ afterClose
+  const pendingFocus = useRef<string | null>(null);
+  // next: 'qty' = ค้นด้วยชื่อ → ไปช่องจำนวนต่อ (Enter → ราคา → Enter → ส่วนลด → Enter → ช่องค้น — SRC-0115) · 'search' = ยิงบาร์โค้ด กลับช่องค้นเลย (ยิงซ้ำ = บวกจำนวน)
   const addLine = (p: any, units: Unit[], unitId: string, qty: number, lot?: { lotNo?: string; exp?: string } | null, next: "qty" | "search" = "qty") => {
     if (!units.length) return message.warning(tr("สินค้านี้ไม่มีหน่วยที่เปิดขาย"));
     const key = newKey();
@@ -222,11 +224,11 @@ export default function PosPage() {
       const same = b.lines.find((l) => l.productUnitId === unitId && (l.lotNo || null) === (lot?.lotNo || null) && l.unitPrice == null && !l.discountPerUnit && !!l.free === free);
       if (same) {
         setSel(same.key);
-        if (next === "qty") focusEl(`pl-${same.key}-qty`);
+        if (next === "qty") { pendingFocus.current = `pl-${same.key}-qty`; focusEl(pendingFocus.current); }
         return { lines: b.lines.map((l) => (l === same ? { ...l, qty: l.qty + qty } : l)) };
       }
       setSel(key);
-      if (next === "qty") focusEl(`pl-${key}-qty`);
+      if (next === "qty") { pendingFocus.current = `pl-${key}-qty`; focusEl(pendingFocus.current); }
       return { lines: [...b.lines, { key, productId: p.id, name: p.nameTh, code: p.code, units, productUnitId: unitId, qty, discountPerUnit: 0, lotNo: lot?.lotNo || null, expDate: lot?.exp || null, ...(free ? { free: true, freeReason: null } : {}) }] };
     });
     if (next === "search") backToSearch();
@@ -718,7 +720,7 @@ export default function PosPage() {
         const q = qLine(bill.lines.indexOf(l));
         const opts = priceTick >= 0 ? priceOpts(l) : [];
         return (
-          <Tooltip title={q?.listPrice != null ? tr("ราคาระบบ {0} ({1}) · ↓ เลือกราคาระดับอื่น · Enter = กลับช่องค้น", baht(q.listPrice), q.priceSource || "") : tr("ยังไม่มีราคา — กรอกเอง")}>
+          <Tooltip title={q?.listPrice != null ? tr("ราคาระบบ {0} ({1}) · ↓ เลือกราคาระดับอื่น · Enter = ไปช่องส่วนลด", baht(q.listPrice), q.priceSource || "") : tr("ยังไม่มีราคา — กรอกเอง")}>
             <AutoComplete id={`pl-${l.key}-price`} size="small" options={opts} disabled={!!l.free} popupMatchSelectWidth={200} defaultActiveFirstOption={false} filterOption={false}
               style={{ width: 110 }} placeholder={tr("ราคา")}
               value={draftPrice[l.key] ?? (l.unitPrice ?? q?.unitPrice ?? "") + ""}
@@ -728,10 +730,10 @@ export default function PosPage() {
                 if (t === "") setLine(l.key, { unitPrice: null });
                 else if (/^\d+(\.\d{0,2})?$/.test(t) && !t.endsWith(".")) setLine(l.key, { unitPrice: Number(t) });
               }}
-              onSelect={(v: string) => { setDraftPrice((d) => { const { [l.key]: _, ...rest } = d; return rest; }); setLine(l.key, { unitPrice: Number(v) }); backToSearch(); }}
+              onSelect={(v: string) => { setDraftPrice((d) => { const { [l.key]: _, ...rest } = d; return rest; }); setLine(l.key, { unitPrice: Number(v) }); focusEl(`pl-${l.key}-discount`); }}
               onFocus={(e: any) => { setSel(l.key); loadPrices(l.productId); e.target?.select?.(); }}
               onBlur={() => setDraftPrice((d) => { const { [l.key]: _, ...rest } = d; return rest; })}
-              onInputKeyDown={(e) => { if (e.key === "Enter" && !document.querySelector(".ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option-active")) { e.preventDefault(); backToSearch(); } }}>
+              onInputKeyDown={(e) => { if (e.key === "Enter" && !document.querySelector(".ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option-active")) { e.preventDefault(); focusEl(`pl-${l.key}-discount`); } }}>
               <Input size="small" inputMode="decimal" style={l.unitPrice != null ? { background: "#fffbe6" } : undefined} />
             </AutoComplete>
           </Tooltip>
@@ -740,7 +742,7 @@ export default function PosPage() {
     },
     {
       title: tr("ลด/หน่วย"), width: 100, align: "right",
-      render: (_: any, l: Line) => <InputNumber id={`pl-${l.key}-discount`} size="small" min={0} disabled={!!l.free} style={{ width: 90 }} value={l.discountPerUnit || null} onFocus={() => setSel(l.key)} onPressEnter={backToSearch} onChange={(v) => setLine(l.key, { discountPerUnit: Number(v) || 0 })} />,
+      render: (_: any, l: Line) => <InputNumber id={`pl-${l.key}-discount`} size="small" min={0} disabled={!!l.free} style={{ width: 90 }} value={l.discountPerUnit || null} onFocus={(e) => { setSel(l.key); e.target.select(); }} onPressEnter={backToSearch} onChange={(v) => setLine(l.key, { discountPerUnit: Number(v) || 0 })} />,
     },
     { title: tr("รวม"), width: 110, align: "right", render: (_: any, l: Line) => { const q = qLine(bill.lines.indexOf(l)); return <b>{q?.lineTotal != null ? baht(q.lineTotal) : "-"}</b>; } },
     {
@@ -953,7 +955,7 @@ export default function PosPage() {
       </Row>
 
       {/* เลือกสินค้า/หน่วย */}
-      <Modal open={!!picking} onCancel={() => { setPicking(null); backToSearch(); }} footer={<Typography.Text type="secondary">{tr("กดเลข 1–9 เลือก · Esc ปิด")}</Typography.Text>} title={picking?.product ? picking.product.nameTh : tr("เลือกสินค้า")} width={640}>
+      <Modal open={!!picking} focusTriggerAfterClose={false} afterClose={() => { const id = pendingFocus.current; pendingFocus.current = null; if (id) focusEl(id); else backToSearch(); }} onCancel={() => { pendingFocus.current = null; setPicking(null); backToSearch(); }} footer={<Typography.Text type="secondary">{tr("กดเลข 1–9 เลือก · Esc ปิด")}</Typography.Text>} title={picking?.product ? picking.product.nameTh : tr("เลือกสินค้า")} width={640}>
         {picking?.product ? (
           <Space wrap>
             {picking.units.map((u: Unit, i: number) => (
