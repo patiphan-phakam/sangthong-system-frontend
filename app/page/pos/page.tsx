@@ -529,7 +529,7 @@ export default function PosPage() {
       case "label.edit": editLabel(L); return true;
       case "label.print": printBillLabels(); return true;
       case "label.last": if (lastSaleId) openLabels({ saleId: lastSaleId }); else message.info(tr("ยังไม่มีบิลที่ขายในหน้านี้")); return true;
-      case "display.open": display.open(); return true;
+      case "display.open": if (eff.customer_display) display.open(); else message.info(tr("ยังไม่ได้เปิดใช้จอลูกค้า — ตั้งค่า POS → ค่าตั้ง → ใช้จอลูกค้า")); return true;
       case "member.new": if (bill.customer) message.info(tr("บิลนี้มีลูกค้าแล้ว")); else setSignupOpen(true); return true;
       case "points.redeem": if (quote?.loyalty?.eligible) focusEl("pos-redeem"); else message.info(bill.customer ? tr("ลูกค้านี้ไม่อยู่ในโปรแกรมแต้ม") : tr("ยังไม่ได้เลือกลูกค้า")); return true;
       case "points.open": if (bill.customer) setPointsOpen(true); else message.info(tr("ยังไม่ได้เลือกลูกค้า")); return true;
