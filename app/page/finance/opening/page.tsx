@@ -57,13 +57,13 @@ export default function ApOpeningPage() {
     setBusy(true);
     setSent(0);
     const all: any = { rows: 0, toImport: 0, amount: 0, suppliers: 0, issues: [] as any[], apply };
-    // ส่งทีละ 3,000 แถว (ขีดจำกัด API)
-    for (let i = 0; i < rows.length; i += 3000) {
-      const r = await run<any>(api.finance.post("/ap/opening", { rows: rows.slice(i, i + 3000), apply, cutoff: cutoff?.format("YYYY-MM-DD") }));
+    // ส่งทีละ 400 แถว (ขนาดคำขอไม่เกินที่ finance รับ — ไฟล์จริงแถวยาว)
+    for (let i = 0; i < rows.length; i += 400) {
+      const r = await run<any>(api.finance.post("/ap/opening", { rows: rows.slice(i, i + 400), apply, cutoff: cutoff?.format("YYYY-MM-DD") }));
       if (!r) { setBusy(false); return; }
       for (const k of ["rows", "toImport", "amount", "suppliers"]) all[k] = Math.round((all[k] + r[k]) * 100) / 100;
       all.issues.push(...r.issues.map((x: any) => ({ ...x, row: x.row + i })));
-      setSent(Math.min(i + 3000, rows.length));
+      setSent(Math.min(i + 400, rows.length));
     }
     setBusy(false);
     setResult(all);
@@ -113,7 +113,7 @@ export default function ApOpeningPage() {
             <Typography.Text type="secondary">{tr("ต้องใช้สิทธิ์ ap.import จึงจะนำเข้าได้")}</Typography.Text>
           )}
         </Space>
-        {busy && rows.length > 3000 && <Progress percent={Math.round((sent / rows.length) * 100)} size="small" style={{ marginTop: 12, maxWidth: 360 }} format={() => tr("{0} / {1} แถว", sent.toLocaleString(), rows.length.toLocaleString())} />}
+        {busy && rows.length > 400 && <Progress percent={Math.round((sent / rows.length) * 100)} size="small" style={{ marginTop: 12, maxWidth: 360 }} format={() => tr("{0} / {1} แถว", sent.toLocaleString(), rows.length.toLocaleString())} />}
         {result && !result.apply && result.toImport === 0 && <Alert type="warning" showIcon style={{ marginTop: 12 }} message={tr("ไม่มีใบที่ต้องนำเข้า — ทุกใบในไฟล์นำเข้าไว้แล้ว หรือมีปัญหาทั้งหมด (ดูรายการปัญหาด้านล่าง)")} />}
         {result?.apply && <Alert type="success" showIcon style={{ marginTop: 12 }} message={tr("นำเข้าแล้ว {0} ใบ", result.toImport.toLocaleString())} description={tr("ดูยอดได้ที่หน้าเจ้าหนี้ / จ่ายเงิน")} />}
       </PageCard>
