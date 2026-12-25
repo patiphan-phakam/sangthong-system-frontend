@@ -2,6 +2,7 @@
 // หน้าขายหน้าร้าน (POS) — service sales; สินค้า/ราคา/ลูกค้าจาก master-data; ชำระแล้วตัดสต๊อกที่ inventory (FEFO ตามค่าตั้ง)
 // ใช้แป้นพิมพ์ล้วนได้: ปุ่มลัดตั้งได้รายคน (app/lib/pif/pos-keys.tsx, F1 = ดู/ตั้ง) · ยิงบาร์โค้ดได้ตลอด · "5*รหัส" = จำนวน 5
 // ↑↓ เลือกรายการ → Alt+Q/U/P/L แก้จำนวน/หน่วย/ราคา/ส่วนลด → Enter กลับช่องค้น · หน้าต่างเลือกหน่วย/บิลที่พัก กดเลข 1–9
+import dayjs from "dayjs";
 import { tr } from "@/app/lib/pif/i18n";
 import { DeleteOutlined, LockOutlined, UnlockOutlined, DesktopOutlined, EllipsisOutlined, SafetyOutlined, SwapOutlined, GiftOutlined, MedicineBoxOutlined, PauseCircleOutlined, PlusOutlined, PrinterOutlined, RollbackOutlined, SettingOutlined, ThunderboltOutlined, UnorderedListOutlined, UserAddOutlined, UserOutlined, WalletOutlined, WarningOutlined } from "@ant-design/icons";
 import { Alert, AutoComplete, Badge, Button, Card, Col, Descriptions, Drawer, Dropdown, Empty, Form, Input, InputNumber, List, Modal, QRCode, Row, Select, Space, Table, Tabs, Tag, Tooltip, Typography, message, notification } from "antd";
@@ -303,11 +304,36 @@ export default function PosPage() {
     priceCache.current.set(productId, []);
     api.master.get(`/products/${productId}`).then((r: any) => { priceCache.current.set(productId, r.data?.prices || []); setPriceTick((x) => x + 1); }).catch(() => priceCache.current.delete(productId));
   };
-  const priceOpts = (l: Line) =>
-    (priceCache.current.get(l.productId) || [])
+  // ราคาครั้งก่อนของลูกค้า (VAL-0027 Q-0404): บิลล่าสุดในระบบใหม่ → ราคาที่ยกมาจาก MemberSoft — โชว์คู่ราคาระดับ ไม่ใช้เป็นค่าเริ่ม
+  const [lastPrices, setLastPrices] = useState<Record<string, { price: number; unitName: string; factor: number; at: string | null; source: string; docNo?: string | null }>>({});
+  const lpKey = bill.customer?.id ? `${bill.customer.id}|${Array.from(new Set(bill.lines.map((l) => l.productId))).sort().join(",")}` : "";
+  useEffect(() => {
+    if (!lpKey || !api.ready) { setLastPrices({}); return; }
+    const [customerId, ids] = lpKey.split("|");
+    let stop = false;
+    const t = setTimeout(() => {
+      api.sales.post("/sales/last-prices", { customerId, productIds: ids.split(",").filter(Boolean) })
+        .then((r: any) => { if (!stop) setLastPrices(r.data?.prices || {}); })
+        .catch(() => null);
+    }, 300);
+    return () => { stop = true; clearTimeout(t); };
+  }, [lpKey, api]); // eslint-disable-line react-hooks/exhaustive-deps
+  // ราคาครั้งก่อนแปลงเป็นหน่วยของบรรทัด (ขายครั้งก่อนคนละหน่วย = คิดจากตัวคูณ)
+  const lastFor = (l: Line) => {
+    const x = lastPrices[l.productId];
+    const f = l.units.find((u) => u.id === l.productUnitId)?.factor;
+    if (!x || !f || !(x.factor > 0)) return null;
+    const same = Math.abs(x.factor - f) < 1e-9;
+    return { ...x, unitPrice: Math.round((same ? x.price : (x.price / x.factor) * f) * 100) / 100, converted: !same };
+  };
+  const priceOpts = (l: Line) => {
+    const last = lastFor(l);
+    const levels = (priceCache.current.get(l.productId) || [])
       .filter((x: any) => x.productUnitId === l.productUnitId && Number(x.minQty) <= 1)
       .sort((a: any, b: any) => String(a.priceLevel?.code).localeCompare(String(b.priceLevel?.code), undefined, { numeric: true }))
       .map((x: any) => ({ value: String(Number(x.price)), label: <span>{x.priceLevel?.name || x.priceLevel?.code} · <b>{baht(x.price)}</b></span> }));
+    return last ? [{ value: `last:${last.unitPrice}`, label: <span style={{ color: "#1677ff" }}>{tr("ครั้งก่อน")} · <b>{baht(last.unitPrice)}</b></span> }, ...levels] : levels;
+  };
   const setLine = (key: string, p: Partial<Line>) => patch((b) => ({ lines: b.lines.map((x) => (x.key === key ? { ...x, ...p } : x)) }));
   const removeLine = (key: string) => {
     const i = bill.lines.findIndex((l) => l.key === key);
@@ -789,7 +815,9 @@ export default function PosPage() {
       render: (_: any, l: Line) => {
         const q = qLine(bill.lines.indexOf(l));
         const opts = priceTick >= 0 ? priceOpts(l) : [];
+        const last = lastFor(l);
         return (
+          <div>
           <Tooltip title={q?.listPrice != null ? tr("ราคาระบบ {0} ({1}) · ↓ เลือกราคาระดับอื่น · Enter = ไปช่องส่วนลด", baht(q.listPrice), q.priceSource || "") : tr("ยังไม่มีราคา — กรอกเอง")}>
             <AutoComplete id={`pl-${l.key}-price`} size="small" options={opts} disabled={!!l.free} popupMatchSelectWidth={200} defaultActiveFirstOption={false} filterOption={false}
               style={{ width: 110 }} placeholder={tr("ราคา")}
@@ -800,13 +828,21 @@ export default function PosPage() {
                 if (t === "") setLine(l.key, { unitPrice: null });
                 else if (/^\d+(\.\d{0,2})?$/.test(t) && !t.endsWith(".")) setLine(l.key, { unitPrice: Number(t) });
               }}
-              onSelect={(v: string) => { setDraftPrice((d) => { const { [l.key]: _, ...rest } = d; return rest; }); setLine(l.key, { unitPrice: Number(v) }); focusEl(`pl-${l.key}-discount`); }}
+              onSelect={(v: string) => { setDraftPrice((d) => { const { [l.key]: _, ...rest } = d; return rest; }); setLine(l.key, { unitPrice: Number(String(v).replace(/^last:/, "")) }); focusEl(`pl-${l.key}-discount`); }}
               onFocus={(e: any) => { setSel(l.key); loadPrices(l.productId); e.target?.select?.(); }}
               onBlur={() => setDraftPrice((d) => { const { [l.key]: _, ...rest } = d; return rest; })}
               onInputKeyDown={(e) => { if (e.key === "Enter" && !document.querySelector(".ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option-active")) { e.preventDefault(); focusEl(`pl-${l.key}-discount`); } }}>
               <Input size="small" inputMode="decimal" style={l.unitPrice != null ? { background: "#fffbe6" } : undefined} />
             </AutoComplete>
           </Tooltip>
+            {last && (
+              <Tooltip title={tr("ขายให้ลูกค้านี้ครั้งก่อน {0} {1} ต่อ{2}{3}{4} · ↓ ในช่องราคาเลือกใช้ได้", last.at ? dayjs(last.at).format("DD/MM/YYYY") : "", baht(last.price), last.unitName, last.docNo ? ` · ${last.docNo}` : "", last.source === "membersoft" ? tr(" (ข้อมูลจาก MemberSoft)") : "")}>
+                <div style={{ fontSize: 11, lineHeight: 1.2, marginTop: 2, color: last.unitPrice !== Number(l.unitPrice ?? q?.unitPrice) ? "#1677ff" : "#999", whiteSpace: "nowrap" }}>
+                  {tr("ครั้งก่อน")} {baht(last.unitPrice)}{last.converted ? "*" : ""}
+                </div>
+              </Tooltip>
+            )}
+          </div>
         );
       },
     },
