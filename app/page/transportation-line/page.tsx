@@ -26,6 +26,7 @@ import { TransportFilter } from "./components/transportion-filter";
 import { useForm } from "antd/es/form/Form";
 import TransportServices from "./services/index.service";
 import TransportionManage from "./components/transportion-manage";
+import TransportAutoBind from "./components/transportion-auto-bind";
 
 export default function Page() {
   const useAxiosAuth = UseAxiosAuth();
@@ -53,6 +54,7 @@ export default function Page() {
       }
     | undefined
   >();
+  const [autoBind, setAutoBind] = useState(false);
 
   useEffect(() => {
     if (managementData.loading) featchData();
@@ -193,7 +195,10 @@ export default function Page() {
         title={
           <div className="flex justify-between pb-2">
             <div className=" font-bold text-2xl">{tr("สายการขนส่ง")}</div>
-            <Button type="primary" onClick={() => onClickModal("create", null)}>{tr("เพิ่ม")}</Button>
+            <div className="flex gap-2">
+              <Button onClick={() => setAutoBind(true)}>{tr("ผูกร้านจากรหัสลูกค้า")}</Button>
+              <Button type="primary" onClick={() => onClickModal("create", null)}>{tr("เพิ่ม")}</Button>
+            </div>
           </div>
         }
         styles={{ body: { padding: 15 } }}
@@ -225,6 +230,11 @@ export default function Page() {
         ) : (
           <></>
         )}
+        <TransportAutoBind
+          open={autoBind}
+          services={transportServices}
+          onClose={() => setAutoBind(false)}
+        />
       </Card>
     </Spin>
   );
