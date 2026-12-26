@@ -45,7 +45,8 @@ function Invoice({ t, order }: { t: any; order: PrintOrder }) {
   const vatable = Math.round((Number(s.total) - Number(s.vatAmount) - exempt) * 100) / 100;
   // ชำระโดย: รวมตามช่องทางทุกบิล
   const pay = new Map<string, number>();
-  for (const x of bills) for (const p of x.payments || []) pay.set(p.methodName, Math.round(((pay.get(p.methodName) || 0) + Number(p.amount)) * 100) / 100);
+  // บิลที่แก้ประเภทการชำระ → ใช้ยอดหลังแก้ (paymentNet)
+  for (const x of bills) for (const p of x.paymentNet ? x.paymentNet.map((n: any) => ({ methodName: n.name, amount: n.amount })) : x.payments || []) pay.set(p.methodName, Math.round(((pay.get(p.methodName) || 0) + Number(p.amount)) * 100) / 100);
   let n = 0;
   const copy = (label: string) => (
     <div className="page" key={label}>

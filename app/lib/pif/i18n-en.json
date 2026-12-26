@@ -5863,5 +5863,8 @@
   "แก้การชำระ": "Correct payment",
   "ประวัติแก้ประเภทการชำระ": "Payment corrections",
   "เครื่องนี้ปิดการรับชำระเงิน — บันทึกเป็นใบส่งสินค้า": "Payment is off on this terminal — save as a delivery note",
-  "ลูกค้านี้ไม่ใช่ลูกค้าเครดิต — เครื่องนี้ปิดการรับชำระเงิน ให้ขายที่เครื่องหน้าร้าน": "Not a credit customer — payment is off on this terminal, sell at a retail terminal"
+  "ลูกค้านี้ไม่ใช่ลูกค้าเครดิต — เครื่องนี้ปิดการรับชำระเงิน ให้ขายที่เครื่องหน้าร้าน": "Not a credit customer — payment is off on this terminal, sell at a retail terminal",
+  "(แก้ประเภทการชำระแล้ว)": "(payment method corrected)",
+  "(หลังแก้)": "(corrected)",
+  "ตอนชำระ": "At payment"
 }
