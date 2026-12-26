@@ -404,6 +404,7 @@ const SOURCE_MENU: IMenu[] = [
       { key: `pos`, icon: <ShoppingCartOutlined />, label: tr("หน้าขาย (POS)"), roles: [groupRolesConfig.posSell, groupRolesConfig.admin] },
       { key: `pos/sales`, icon: <FileTextOutlined />, label: tr("บิลขาย / กะ"), roles: [groupRolesConfig.posSales, groupRolesConfig.admin] },
       { key: `pos/reports`, icon: <FileTextOutlined />, label: tr("รายงานขายหน้าร้าน"), roles: [groupRolesConfig.posSales, groupRolesConfig.admin] },
+      { key: `pos/commission`, icon: <DollarOutlined />, label: tr("ค่าเชียร์"), roles: [groupRolesConfig.posSell, groupRolesConfig.admin] },
       { key: `pos/controlled`, icon: <SafetyOutlined />, label: tr("บัญชียาควบคุม"), roles: [groupRolesConfig.posSales, groupRolesConfig.admin] },
       { key: `pos/settings`, icon: <ControlOutlined />, label: tr("ตั้งค่าหน้าร้าน"), roles: [groupRolesConfig.posSettings, groupRolesConfig.admin] },
     ],
@@ -577,7 +578,7 @@ type Section = { title?: string; keys: string[] };
 const MENU_LAYOUT: { key: string; icon: React.ReactElement; label: string; sections: Section[] }[] = [
   { key: "g-my", icon: <UserOutlined />, label: tr("ของฉัน"), sections: [{ keys: ["hr/punch", "hr/leave", "hr/payslip", "hr/leave-calendar", "hr/my-transport"] }] },
   { key: "g-overview", icon: <DashboardOutlined />, label: tr("ภาพรวม"), sections: [{ keys: ["dashboard", "wallboard", "transport-dashboard"] }] },
-  { key: "pos-menu", icon: <ShoppingCartOutlined />, label: tr("ขายหน้าร้าน"), sections: [{ keys: ["pos", "pos/sales", "pos/reports", "pos/controlled", "pos/settings"] }] },
+  { key: "pos-menu", icon: <ShoppingCartOutlined />, label: tr("ขายหน้าร้าน"), sections: [{ keys: ["pos", "pos/sales", "pos/reports", "pos/commission", "pos/controlled", "pos/settings"] }] },
   { key: "g-orders", icon: <ContainerOutlined />, label: tr("ออเดอร์และจัดของ"), sections: [{ keys: ["order-list", "bill-mobile"] }] },
   {
     key: "g-transport", icon: <TruckOutlined />, label: tr("ขนส่ง"),
