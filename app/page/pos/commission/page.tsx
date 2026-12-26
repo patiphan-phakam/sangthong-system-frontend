@@ -131,7 +131,7 @@ function Rates({ api, canEdit }: { api: any; canEdit: boolean }) {
     if (text.trim().length < 2) return setOpts([]);
     timer.current = setTimeout(async () => {
       const r = await api.master.get("/products", { params: { q: text.trim(), take: 15, status: "active" } }).catch(() => null);
-      setOpts((r?.data?.rows || r?.data || []).map((p: any) => ({ value: p.id, label: `${p.code} ${p.nameTh}`, p })));
+      setOpts((r?.data?.rows || r?.data || []).map((p: any) => ({ value: `${p.code} ${p.nameTh}`, label: `${p.code} ${p.nameTh}`, p }))); // value = ข้อความที่แสดงในช่อง (ไม่ใช่ id)
     }, 250);
   };
   const today = dayjs().format("YYYY-MM-DD");
@@ -148,7 +148,7 @@ function Rates({ api, canEdit }: { api: any; canEdit: boolean }) {
     title: tr("ปิดอัตรานี้"), content: tr("{0} · {1} บาท/{2} — สิ้นสุดวันนี้ ({3}) ยอดก่อนหน้าไม่เปลี่ยน", r.productName, baht(r.amount), r.unitName, day(today)),
     onOk: async () => { if (await run(api.sales.put(`/commission-rates/${r.id}`, { endDate: today }), tr("ปิดแล้ว"))) rates.reload(); },
   });
-  const units = (edit?.units || []).filter((u: any) => u.status !== "inactive");
+  const units = (edit?.units || []).filter((u: any) => u.status !== "inactive" && u.canSell !== false);
   const exportCsv = () => downloadCsv(`commission-rates-${today}.csv`, [tr("รหัสสินค้า"), tr("สินค้า"), tr("หน่วย"), tr("ตัวคูณ"), tr("บาท/หน่วย"), tr("ชนิด"), tr("บริษัท"), tr("% คนขาย"), tr("เริ่ม"), tr("สิ้นสุด"), tr("สถานะ"), tr("ที่มา"), tr("หมายเหตุ")],
     (rates.data || []).map((r: any) => [r.productCode, r.productName, r.unitName, r.factor, r.amount, r.kind === "rep" ? tr("ผู้แทน") : tr("ร้าน"), r.supplierName || "", r.sellerPct, r.startDate, r.endDate || "", STATE[r.state]?.label || r.state, r.source === "membersoft" ? "MemberSoft" : tr("ตั้งในระบบ"), r.note || ""]));
   return (
@@ -185,7 +185,14 @@ function Rates({ api, canEdit }: { api: any; canEdit: boolean }) {
             <Form.Item label={tr("สินค้า")} required>
               {edit.id ? <span>{edit.productName} <Typography.Text type="secondary">{edit.productCode}</Typography.Text></span> : (
                 <AutoComplete style={{ width: "100%" }} options={opts} onSearch={search} placeholder={tr("พิมพ์รหัสหรือชื่อสินค้า อย่างน้อย 2 ตัว")}
-                  onSelect={(_: any, o: any) => setEdit({ ...edit, productId: o.p.id, productName: o.p.nameTh, productCode: o.p.code, units: o.p.units || [], unitId: (o.p.units || []).find((u: any) => u.isSaleDefault)?.id })} />
+                  value={edit.productText ?? ""}
+                  // พิมพ์ใหม่ = ยกเลิกสินค้าที่เลือกไว้ (กันบันทึกสินค้าเดิมทั้งที่ช่องแสดงคำอื่น)
+                  onChange={(v: string) => setEdit((e: any) => (v === e.productText ? e : { ...e, productText: v, productId: undefined, unitId: undefined, units: [] }))}
+                  onSelect={(_: any, o: any) => {
+                    const us = (o.p.units || []).filter((u: any) => u.status !== "inactive" && u.canSell !== false);
+                    const unitId = (us.find((u: any) => u.isDefaultSale) || (us.length === 1 ? us[0] : null))?.id;
+                    setEdit((e: any) => ({ ...e, productText: o.label, productId: o.p.id, productName: o.p.nameTh, productCode: o.p.code, units: o.p.units || [], unitId }));
+                  }} />
               )}
             </Form.Item>
             <Space wrap align="start">
