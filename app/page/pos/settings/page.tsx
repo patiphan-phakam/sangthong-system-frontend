@@ -2,7 +2,7 @@
 // ตั้งค่าหน้าร้าน (สิทธิ์ pos.settings): รูปแบบเลขที่เอกสาร (เลือกเองได้ + ดูตัวอย่าง), ค่าตั้งสาขา/เครื่อง, เครื่องขาย, ช่องทางชำระ, ช่วงกะ, หัวใบกำกับภาษี
 // ทุกการแก้บันทึกลงประวัติ (แท็บ "ประวัติ")
 import { tr } from "@/app/lib/pif/i18n";
-import { Alert, Button, Card, Col, Descriptions, Form, Grid, Input, InputNumber, Modal, Row, Select, Space, Switch, Table, Tabs, Tag, Typography } from "antd";
+import { Alert, Button, Card, Col, Descriptions, Form, Grid, Input, InputNumber, Modal, Row, Select, Space, Switch, Table, Tabs, Tag, Typography, message } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -13,6 +13,7 @@ import { LoadState, NoAccess } from "@/app/lib/pif/load-state";
 import { UI } from "@/config/theme";
 import { DOC_TOKEN_HELP, PAY_KIND, SEQ_RESET, SEQ_SCOPE } from "@/app/lib/pif/pos";
 import { KeymapEditor, KeymapSheet, useKeymap } from "@/app/lib/pif/pos-keys";
+import { PRINT_ORDER_LABEL, PrintOrder, usePrintOrder } from "@/app/lib/pif/print-order";
 import { ConsentSettings, LoyaltySettings } from "@/app/lib/pif/pos-member";
 import { ControlRulesSettings, DrugSetSettings, LabelSettings } from "@/app/lib/pif/pos-pharmacy";
 
@@ -79,6 +80,7 @@ function SeriesEditor({ api, setup, docType, onSaved }: any) {
 function SettingValue({ def, value, onChange, disabled }: any) {
   if (def.type === "bool") return <Switch checked={!!value} onChange={onChange} disabled={disabled} />;
   if (def.type === "enum") return <Select style={{ width: 260 }} value={value} onChange={onChange} disabled={disabled} options={def.options.map((o: any) => ({ ...o, label: tr(o.label) }))} />;
+  if (def.type === "list") return <Select mode="tags" style={{ minWidth: 320, maxWidth: 560 }} value={Array.isArray(value) ? value : []} onChange={(v: string[]) => v.length && onChange(v)} disabled={disabled} tokenSeparators={[","]} placeholder={tr("พิมพ์แล้ว Enter เพื่อเพิ่ม")} />;
   return <Input style={{ width: 200 }} defaultValue={value} disabled={disabled} onBlur={(e) => e.target.value !== value && onChange(e.target.value)} />;
 }
 
@@ -93,6 +95,7 @@ export default function PosSettingsPage() {
   const methods = useMemo(() => (setup.data?.paymentMethods || []).filter((m: any) => m.active), [setup.data]);
   const km = useKeymap(methods, username);
   const [editKeys, setEditKeys] = useState(false);
+  const po = usePrintOrder(api);
   const screens = Grid.useBreakpoint();
   const reload = () => { setup.reload(); audit.reload(); };
   if (loaded && !can("pos.settings")) return <PageCard title={tr("ตั้งค่าหน้าร้าน")}><NoAccess what={tr("ตั้งค่าหน้าร้าน")} perm="pos.settings" /></PageCard>;
@@ -207,6 +210,19 @@ export default function PosSettingsPage() {
               <Descriptions.Item label={tr("ที่อยู่")}>{branch.address || "-"}</Descriptions.Item>
               <Descriptions.Item label={tr("โทร")}>{branch.phone || "-"}</Descriptions.Item>
             </Descriptions>,
+          },
+          {
+            key: "print", label: tr("การพิมพ์ของฉัน"),
+            children: (
+              <div>
+                <Alert type="info" showIcon style={{ marginBottom: 12 }} message={tr("ลำดับรายการตอนพิมพ์ใบเสร็จ / ใบกำกับภาษี / ใบส่งสินค้า — ตั้งรายคน (ของคุณ {0}) · เปลี่ยนได้ที่หน้าพิมพ์ด้วย", username || "")} />
+                <Space>
+                  <span>{tr("เรียงรายการ")}</span>
+                  <Select style={{ width: 220 }} value={po.order} onChange={(v: PrintOrder) => { po.change(v); message.success(tr("บันทึกแล้ว")); }} options={(Object.keys(PRINT_ORDER_LABEL) as PrintOrder[]).map((k) => ({ value: k, label: PRINT_ORDER_LABEL[k] }))} />
+                  {po.order === "shelf" && <Tag>{tr("ค่าเริ่ม")}</Tag>}
+                </Space>
+              </div>
+            ),
           },
           {
             key: "keys", label: tr("ปุ่มลัด"),

@@ -1,7 +1,7 @@
 "use client";
 // ใบกำกับภาษีเต็มรูป (service sales): ฟอร์มข้อมูลผู้ซื้อ (ดึงจากลูกค้าใน master-data ได้) + เปิดหน้าพิมพ์ A4
 import { tr } from "@/app/lib/pif/i18n";
-import { Alert, Button, DatePicker, Form, Input, Modal, Space, Table, Tag, Typography } from "antd";
+import { Alert, Button, DatePicker, Form, Input, Modal, Segmented, Space, Table, Tag, Typography, message } from "antd";
 import dayjs from "dayjs";
 import { useEffect, useMemo, useState } from "react";
 import { run } from "@/app/lib/pif/api";
@@ -16,6 +16,7 @@ const addrText = (a: any) => [a.line1, a.line2, a.subdistrict, a.district, a.pro
 export function TaxInvoiceModal({ api, sale: one, sales: many, open, onClose, onIssued }: { api: any; sale?: any; sales?: any[]; open: boolean; onClose: () => void; onIssued?: (ti: any) => void }) {
   const [form] = Form.useForm();
   const [busy, setBusy] = useState(false);
+  const [split, setSplit] = useState(false); // หลายบิล: รวมเป็นใบเดียว / แยกทีละบิล (คนละเลข — SRC-0115)
   const bills: any[] = useMemo(() => (many?.length ? many : one ? [one] : []), [many, one]);
   // ลูกค้าเดียวกันทุกบิล → ใช้ข้อมูลลูกค้า, ไม่งั้นกรอกเอง
   const sale = useMemo(() => (!bills.length ? null : new Set(bills.map((b) => b.customerId || null)).size === 1 ? bills[0] : { ...bills[0], customerId: null, customerName: "" }), [bills]);
@@ -38,6 +39,23 @@ export function TaxInvoiceModal({ api, sale: one, sales: many, open, onClose, on
     if (!v) return;
     setBusy(true);
     const body = { ...v, customerId: sale.customerId || undefined };
+    if (bills.length > 1 && split) {
+      // ออกทีละบิลตามลำดับ — ใบที่ออกแล้วคงอยู่แม้บิลถัดไปไม่สำเร็จ
+      const done: any[] = [];
+      for (const b of bills) {
+        const x = await run<any>(api.sales.post(`/sales/${b.id}/tax-invoice`, body));
+        if (!x) break;
+        done.push(x);
+        onIssued?.(x);
+      }
+      setBusy(false);
+      if (!done.length) return;
+      if (done.length === bills.length) message.success(tr("ออกใบกำกับภาษีแล้ว {0} ใบ", done.length));
+      else message.warning(tr("ออกได้ {0} จาก {1} ใบ — บิลที่เหลือยังไม่มีใบกำกับ", done.length, bills.length));
+      window.open(`/print/pos-tax-invoice/${done.map((x) => x.id).join(",")}`, "_blank", "width=900,height=1000");
+      onClose();
+      return;
+    }
     const r = await run<any>(bills.length > 1 ? api.sales.post("/tax-invoices", { ...body, saleIds: bills.map((b) => b.id) }) : api.sales.post(`/sales/${sale.id}/tax-invoice`, body), tr("ออกใบกำกับภาษีแล้ว"));
     setBusy(false);
     if (!r) return;
@@ -46,10 +64,14 @@ export function TaxInvoiceModal({ api, sale: one, sales: many, open, onClose, on
     onClose();
   };
   return (
-    <Modal open={open} onCancel={onClose} onOk={submit} confirmLoading={busy} okText={tr("ออกใบกำกับภาษี")} title={bills.length > 1 ? tr("ใบกำกับภาษีเต็มรูป — รวม {0} บิล", bills.length) : tr("ใบกำกับภาษีเต็มรูป — บิล {0}", sale?.docNo || "")} destroyOnClose>
+    <Modal open={open} onCancel={onClose} onOk={submit} confirmLoading={busy} okText={bills.length > 1 && split ? tr("ออกใบกำกับ {0} ใบ", bills.length) : tr("ออกใบกำกับภาษี")} title={bills.length > 1 ? (split ? tr("ใบกำกับภาษีเต็มรูป — แยก {0} ใบ", bills.length) : tr("ใบกำกับภาษีเต็มรูป — รวม {0} บิล", bills.length)) : tr("ใบกำกับภาษีเต็มรูป — บิล {0}", sale?.docNo || "")} destroyOnClose>
       <Alert type="info" showIcon style={{ marginBottom: 12 }} message={bills.length > 1
         ? tr("รวม {0} บิล ยอด {1} บาท — รายการ/ยอด/VAT มาจากบิลเหล่านี้ · ออกแล้วแก้ไม่ได้ — ถ้าผิดให้ผู้มีสิทธิ์ยกเลิกแล้วออกใหม่ (เลขใหม่)", bills.length, baht(bills.reduce((a, b) => a + Number(b.total), 0)))
         : tr("ยอด รายการ และ VAT มาจากบิลนี้ · ออกแล้วแก้ไม่ได้ — ถ้าผิดให้ผู้มีสิทธิ์ยกเลิกแล้วออกใหม่ (เลขใหม่)")} />
+      {bills.length > 1 && (
+        <Segmented block style={{ marginBottom: 12 }} value={split ? "split" : "one"} onChange={(v) => setSplit(v === "split")}
+          options={[{ value: "one", label: tr("รวมเป็นใบเดียว") }, { value: "split", label: tr("แยกทีละบิล ({0} ใบ คนละเลข)", bills.length) }]} />
+      )}
       <Form form={form} layout="vertical">
         <Form.Item name="buyerName" label={tr("ชื่อผู้ซื้อ (บุคคล/นิติบุคคล)")} rules={[{ required: true, whitespace: true, max: 250 }]}><Input autoFocus /></Form.Item>
         <Space.Compact block>

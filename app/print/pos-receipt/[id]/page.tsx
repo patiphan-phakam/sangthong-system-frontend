@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useEffect } from "react";
 import { useLoad, usePif } from "@/app/lib/pif/api";
+import { PrintOrderPicker, sortLines, usePrintOrder } from "@/app/lib/pif/print-order";
 import { dateTime } from "@/app/lib/pif/labels";
 import { baht, VAT_MODE } from "@/app/lib/pif/pos";
 import { Code128 } from "@/app/lib/pif/barcode";
@@ -15,19 +16,20 @@ export default function PosReceipt() {
   const { status } = useSession();
   const api = usePif();
   const { data: s, loading } = useLoad<any>(() => (api.ready ? api.sales.get(`/sales/${id}`) : null), [api, id]);
+  const po = usePrintOrder(api);
   useEffect(() => { if (status === "unauthenticated") location.href = `/signin?callbackUrl=${encodeURIComponent(location.href)}`; }, [status]);
   useEffect(() => {
-    if (!s) return;
+    if (!s || !po.ready) return;
     document.title = s.docNo;
     const t = setTimeout(() => window.print(), 300);
     return () => clearTimeout(t);
-  }, [s]);
+  }, [s, po.ready]);
   if (!s) return <div style={{ padding: 20, fontFamily: "sans-serif" }}>{api.ready && !loading ? tr("ไม่พบบิล") : tr("กำลังโหลด…")}</div>;
   const b = s.terminal?.branch || {};
   return (
     <div className="rc">
       <style>{CSS}</style>
-      <div className="bar"><button type="button" onClick={() => window.print()}>{tr("พิมพ์")}</button> <button type="button" onClick={() => window.close()}>{tr("ปิด")}</button></div>
+      <div className="bar"><button type="button" onClick={() => window.print()}>{tr("พิมพ์")}</button> <button type="button" onClick={() => window.close()}>{tr("ปิด")}</button><PrintOrderPicker order={po.order} onChange={po.change} /></div>
       <div className="paper">
         <div className="c"><b>{b.legalName || b.name}</b></div>
         {b.address && <div className="c">{b.address}</div>}
@@ -39,8 +41,9 @@ export default function PosReceipt() {
         <div className="row"><span>{dateTime(s.paidAt)}</span><span>{tr("พนักงาน")} {s.seller}</span></div>
         {s.revision > 0 && <div className="row"><span>{tr("แก้ไขครั้งที่ {0}", s.revision)}</span><span>{dateTime(s.editedAt)}</span></div>}
         {s.customerName && <div>{tr("ลูกค้า")} {s.customerCode ? `${s.customerCode} ` : ""}{s.customerName}</div>}
+        {s.deliveryMethod && <div>{tr("การจัดส่ง")} {s.deliveryMethod}</div>}
         <hr />
-        {s.lines.map((l: any) => (
+        {sortLines(s.lines, po.order).map((l: any) => (
           <div key={l.id} className="ln">
             <div>{l.lineType === "free_gift" ? `${tr("(แถม)")} ` : ""}{l.name}</div>
             <div className="row"><span>&nbsp;&nbsp;{Number(l.qty)} {l.unitName} × {baht(l.unitPrice)}{Number(l.discountPerUnit) ? ` −${baht(l.discountPerUnit)}` : ""}{Number(l.vatRate) === 0 && s.vatMode !== "none" ? " (E)" : ""}</span><span>{baht(l.lineTotal)}</span></div>
@@ -80,5 +83,5 @@ const CSS = `
 .rc .row { display: flex; justify-content: space-between; gap: 6px; }
 .rc .big { font-size: 15px; font-weight: 700; margin: 4px 0; }
 .rc hr { border: none; border-top: 1px dashed #000; margin: 4px 0; }
-@media print { .rc .bar { display: none; } @page { size: 80mm auto; margin: 0; } body { margin: 0; } }
+@media print { html, body { margin: 0; height: auto; } .rc .bar { display: none; } @page { size: 80mm auto; margin: 0; } .rc, .rc .paper { page-break-after: avoid; break-after: avoid; } }
 `;

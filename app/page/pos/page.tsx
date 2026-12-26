@@ -24,7 +24,7 @@ import { ControlForm, controlMissing, DrugSetPicker, LEGAL_CLASS_TAG, openLabels
 
 interface Unit { id: string; name: string; factor: number }
 interface Line { key: string; productId: string; name: string; code: string; units: Unit[]; productUnitId: string; qty: number; unitPrice?: number | null; discountPerUnit: number; lotNo?: string | null; expDate?: string | null; labelUsage?: string | null; free?: boolean; freeReason?: string | null }
-interface Bill { key: string; saleId?: string; heldLabel?: string; customer?: { id: string; code: string; name: string } | null; priceLevel?: string | null; vatMode?: string | null; billDiscount: number; redeemPoints?: number; lines: Line[]; promoChoice?: string[] | null; promoRemoved?: { promotionId: string; proId: string; name: string; reason: string }[] }
+interface Bill { key: string; saleId?: string; heldLabel?: string; customer?: { id: string; code: string; name: string } | null; priceLevel?: string | null; vatMode?: string | null; billDiscount: number; redeemPoints?: number; lines: Line[]; promoChoice?: string[] | null; promoRemoved?: { promotionId: string; proId: string; name: string; reason: string }[]; deliveryMethod?: string | null }
 
 let seq = 0;
 const newKey = () => `k${Date.now()}${seq++}`;
@@ -43,6 +43,8 @@ export default function PosPage() {
   const setup = useLoad<any>(() => (api.ready ? api.sales.get("/setup", { params: { terminalId: terminalId || undefined } }) : null), [api, terminalId]);
   const terminal = setup.data?.terminals.find((t: any) => t.id === terminalId);
   const eff = setup.data?.effective || {};
+  // การจัดส่ง: บิลใหม่ใช้ตัวแรกของรายการ (ค่าเริ่ม "ซื้อหน้าร้าน") · ล้าง = ไม่ระบุ (null)
+  const defDelivery: string | null = Array.isArray(eff.delivery_methods) ? eff.delivery_methods[0] || null : null;
   const shift = useLoad<any>(() => (api.ready && terminalId ? api.sales.get("/shifts/current", { params: { terminalId } }) : null), [api, terminalId]);
   const levels = useLoad<any>(() => (api.ready ? api.master.get("/ref/price-level") : null), [api]);
 
@@ -79,9 +81,10 @@ export default function PosPage() {
       redeemPoints: bill.redeemPoints || 0,
       promoChoice: bill.promoChoice || null,
       promoRemoved: (bill.promoRemoved || []).map(({ promotionId, proId, reason }) => ({ promotionId, proId, reason })),
+      deliveryMethod: bill.deliveryMethod === undefined ? defDelivery : bill.deliveryMethod,
       lines: bill.lines.map((l) => ({ productUnitId: l.productUnitId, qty: l.qty, unitPrice: l.unitPrice ?? null, discountPerUnit: l.discountPerUnit || 0, lotNo: l.lotNo || null, expDate: l.expDate || null, labelUsage: l.labelUsage ?? null, free: !!l.free, freeReason: l.freeReason ?? null })),
     }),
-    [bill, terminalId]
+    [bill, terminalId, defDelivery]
   );
   useEffect(() => {
     if (!api.ready || !terminalId) return;
@@ -210,7 +213,10 @@ export default function PosPage() {
   const [term, setTerm] = useState("");
   const [options, setOptions] = useState<any[]>([]);
   const [picking, setPicking] = useState<any>(null); // สินค้าที่ต้องเลือกหน่วย
-  const addLine = (p: any, units: Unit[], unitId: string, qty: number, lot?: { lotNo?: string; exp?: string } | null) => {
+  // ช่องที่ต้องโฟกัสหลังหน้าต่างเลือกหน่วยปิด — Modal คืนโฟกัสเองหลังปิด (อนิเมชัน) จึงทับ focusEl ถ้าไม่รอ afterClose
+  const pendingFocus = useRef<string | null>(null);
+  // next: 'qty' = ค้นด้วยชื่อ → ไปช่องจำนวนต่อ (Enter → ราคา → Enter → ส่วนลด → Enter → ช่องค้น — SRC-0115) · 'search' = ยิงบาร์โค้ด กลับช่องค้นเลย (ยิงซ้ำ = บวกจำนวน)
+  const addLine = (p: any, units: Unit[], unitId: string, qty: number, lot?: { lotNo?: string; exp?: string } | null, next: "qty" | "search" = "qty") => {
     if (!units.length) return message.warning(tr("สินค้านี้ไม่มีหน่วยที่เปิดขาย"));
     const key = newKey();
     patch((b) => {
@@ -218,13 +224,29 @@ export default function PosPage() {
       const same = b.lines.find((l) => l.productUnitId === unitId && (l.lotNo || null) === (lot?.lotNo || null) && l.unitPrice == null && !l.discountPerUnit && !!l.free === free);
       if (same) {
         setSel(same.key);
+        if (next === "qty") { pendingFocus.current = `pl-${same.key}-qty`; focusEl(pendingFocus.current); }
         return { lines: b.lines.map((l) => (l === same ? { ...l, qty: l.qty + qty } : l)) };
       }
       setSel(key);
+      if (next === "qty") { pendingFocus.current = `pl-${key}-qty`; focusEl(pendingFocus.current); }
       return { lines: [...b.lines, { key, productId: p.id, name: p.nameTh, code: p.code, units, productUnitId: unitId, qty, discountPerUnit: 0, lotNo: lot?.lotNo || null, expDate: lot?.exp || null, ...(free ? { free: true, freeReason: null } : {}) }] };
     });
-    backToSearch();
+    if (next === "search") backToSearch();
   };
+  // ราคาทุกระดับของหน่วยนั้น (ราคา 1/2/3/4/6/7 …) ให้เลือกในช่องราคา — โหลดครั้งแรกที่โฟกัสบรรทัด
+  const priceCache = useRef(new Map<string, any[]>());
+  const [draftPrice, setDraftPrice] = useState<Record<string, string>>({}); // ข้อความที่กำลังพิมพ์ในช่องราคา (เช่น "12.")
+  const [priceTick, setPriceTick] = useState(0);
+  const loadPrices = (productId: string) => {
+    if (priceCache.current.has(productId)) return;
+    priceCache.current.set(productId, []);
+    api.master.get(`/products/${productId}`).then((r: any) => { priceCache.current.set(productId, r.data?.prices || []); setPriceTick((x) => x + 1); }).catch(() => priceCache.current.delete(productId));
+  };
+  const priceOpts = (l: Line) =>
+    (priceCache.current.get(l.productId) || [])
+      .filter((x: any) => x.productUnitId === l.productUnitId && Number(x.minQty) <= 1)
+      .sort((a: any, b: any) => String(a.priceLevel?.code).localeCompare(String(b.priceLevel?.code), undefined, { numeric: true }))
+      .map((x: any) => ({ value: String(Number(x.price)), label: <span>{x.priceLevel?.name || x.priceLevel?.code} · <b>{baht(x.price)}</b></span> }));
   const setLine = (key: string, p: Partial<Line>) => patch((b) => ({ lines: b.lines.map((x) => (x.key === key ? { ...x, ...p } : x)) }));
   const removeLine = (key: string) => {
     const i = bill.lines.findIndex((l) => l.key === key);
@@ -248,7 +270,7 @@ export default function PosPage() {
     const bc = await api.master.get(`/barcodes/${encodeURIComponent(text)}`).then((r) => r.data).catch(() => null);
     if (bc?.found) {
       const units = unitsOf(bc.product.units);
-      return addLine(bc.product, units, units.some((u) => u.id === bc.scannedUnitId) ? bc.scannedUnitId : units[0]?.id, qty, bc.gs1 ? { lotNo: bc.gs1.lot, exp: bc.gs1.exp } : null);
+      return addLine(bc.product, units, units.some((u) => u.id === bc.scannedUnitId) ? bc.scannedUnitId : units[0]?.id, qty, bc.gs1 ? { lotNo: bc.gs1.lot, exp: bc.gs1.exp } : null, "search");
     }
     const r = await run(api.master.get("/products", { params: { q: text, take: 20, status: "active" } }));
     const rows = (r as any)?.rows || [];
@@ -341,6 +363,7 @@ export default function PosPage() {
       priceLevel: s.priceLevel,
       vatMode: s.vatMode,
       billDiscount: Number(s.billDiscount) || 0,
+      deliveryMethod: s.deliveryMethod || null,
       lines: s.lines.filter((l: any) => !l.autoApplied).map((l: any) => ({ // ของแถมตามโปร ระบบคิดใหม่เอง
         key: newKey(), productId: l.productId, name: l.name, code: l.productCode, units: [{ id: l.unitId, name: l.unitName, factor: Number(l.factorToBase) }], productUnitId: l.unitId, qty: Number(l.qty),
         unitPrice: l.priceSource === "MANUAL" ? Number(l.unitPrice) : null, discountPerUnit: Number(l.discountPerUnit) || 0, lotNo: l.lotNo, expDate: l.expDate ? String(l.expDate).slice(0, 10) : null, labelUsage: l.labelUsage ?? null,
@@ -506,7 +529,7 @@ export default function PosPage() {
       case "label.edit": editLabel(L); return true;
       case "label.print": printBillLabels(); return true;
       case "label.last": if (lastSaleId) openLabels({ saleId: lastSaleId }); else message.info(tr("ยังไม่มีบิลที่ขายในหน้านี้")); return true;
-      case "display.open": display.open(); return true;
+      case "display.open": if (eff.customer_display) display.open(); else message.info(tr("ยังไม่ได้เปิดใช้จอลูกค้า — ตั้งค่า POS → ค่าตั้ง → ใช้จอลูกค้า")); return true;
       case "member.new": if (bill.customer) message.info(tr("บิลนี้มีลูกค้าแล้ว")); else setSignupOpen(true); return true;
       case "points.redeem": if (quote?.loyalty?.eligible) focusEl("pos-redeem"); else message.info(bill.customer ? tr("ลูกค้านี้ไม่อยู่ในโปรแกรมแต้ม") : tr("ยังไม่ได้เลือกลูกค้า")); return true;
       case "points.open": if (bill.customer) setPointsOpen(true); else message.info(tr("ยังไม่ได้เลือกลูกค้า")); return true;
@@ -529,7 +552,7 @@ export default function PosPage() {
       case "line.down": {
         if (!bill.lines.length) return false;
         const i = bill.lines.findIndex((l) => l.key === L?.key);
-        const j = Math.max(0, Math.min(bill.lines.length - 1, i + (id === "line.up" ? -1 : 1)));
+        const j = Math.max(0, Math.min(bill.lines.length - 1, i + (id === "line.up" ? 1 : -1)));
         setSel(bill.lines[j].key);
         setTimeout(() => document.querySelector(`[data-row-key="${bill.lines[j].key}"]`)?.scrollIntoView({ block: "nearest" }), 0);
         return true;
@@ -661,14 +684,14 @@ export default function PosPage() {
   const S = shift.data;
 
   const columns: any[] = [
-    { title: "#", width: 36, render: (_: any, __: any, i: number) => i + 1 },
+    { title: "#", width: 36, render: (_: any, l: Line) => bill.lines.indexOf(l) + 1 },
     {
       title: tr("สินค้า"),
-      render: (_: any, l: Line, i: number) => {
-        const q = qLine(i);
+      render: (_: any, l: Line) => {
+        const q = qLine(bill.lines.indexOf(l));
         return (
-          <div>
-            <b>{l.name}</b> <Typography.Text type="secondary" style={{ fontSize: 12 }}>{l.code}</Typography.Text>
+          <div style={{ minWidth: 0 }}>
+            <Typography.Text strong ellipsis={{ tooltip: `${l.name} · ${l.code}` }} style={{ display: "block", maxWidth: "100%" }}>{l.name} <Typography.Text type="secondary" style={{ fontSize: 12, fontWeight: 400 }}>{l.code}</Typography.Text></Typography.Text>
             {l.free && <Tag color="magenta" icon={<GiftOutlined />} style={{ marginLeft: 6, cursor: "pointer" }} onClick={() => (can("pos.free_gift") ? setFreeEdit({ key: l.key, name: l.name, value: l.freeReason || "" }) : message.warning(tr("ไม่มีสิทธิ์ให้ของแถมนอกโปร (pos.free_gift)")))}>{tr("แถม")}{l.freeReason ? `: ${l.freeReason}` : ""}</Tag>}
             {l.lotNo && <Tag style={{ marginLeft: 6 }}>{tr("ล็อต")} {l.lotNo}{l.expDate ? ` · ${l.expDate}` : ""}</Tag>}
             {q?.drug?.legalClass && LEGAL_CLASS_TAG[q.drug.legalClass] && <Tag color={LEGAL_CLASS_TAG[q.drug.legalClass]} style={{ marginLeft: 6 }}>{q.drug.legalClassName || q.drug.legalClass}</Tag>}
@@ -682,38 +705,52 @@ export default function PosPage() {
       },
     },
     {
-      title: tr("จำนวน"), width: 100,
-      render: (_: any, l: Line) => <InputNumber id={`pl-${l.key}-qty`} size="small" min={0.001} value={l.qty} style={{ width: 90 }} onFocus={() => setSel(l.key)} onPressEnter={backToSearch} onChange={(v) => v && setLine(l.key, { qty: Number(v) })} />,
-    },
-    {
       title: tr("หน่วย"), width: 130,
       render: (_: any, l: Line) => (
-        <Select id={`pl-${l.key}-unit`} size="small" value={l.productUnitId} style={{ width: 120 }} onFocus={() => setSel(l.key)} options={l.units.map((u) => ({ value: u.id, label: u.name }))} onChange={(v) => { setLine(l.key, { productUnitId: v, unitPrice: null }); backToSearch(); }} />
+        <Select id={`pl-${l.key}-unit`} size="small" value={l.productUnitId} style={{ width: 120 }} onFocus={() => setSel(l.key)} options={l.units.map((u) => ({ value: u.id, label: u.name }))} onChange={(v) => { setLine(l.key, { productUnitId: v, unitPrice: null }); focusEl(`pl-${l.key}-qty`); }} />
       ),
     },
     {
+      title: tr("จำนวน"), width: 100,
+      render: (_: any, l: Line) => <Tooltip title={tr("↑↓ เพิ่ม/ลด · Enter = ไปช่องราคา")}><InputNumber id={`pl-${l.key}-qty`} size="small" min={0.001} value={l.qty} style={{ width: 90 }} onFocus={(e) => { setSel(l.key); loadPrices(l.productId); e.target.select(); }} onPressEnter={() => (l.free ? backToSearch() : focusEl(`pl-${l.key}-price`))} onChange={(v) => v && setLine(l.key, { qty: Number(v) })} /></Tooltip>,
+    },
+    {
       title: tr("ราคา/หน่วย"), width: 130, align: "right",
-      render: (_: any, l: Line, i: number) => {
-        const q = qLine(i);
+      render: (_: any, l: Line) => {
+        const q = qLine(bill.lines.indexOf(l));
+        const opts = priceTick >= 0 ? priceOpts(l) : [];
         return (
-          <Tooltip title={q?.listPrice != null ? tr("ราคาระบบ {0} ({1})", baht(q.listPrice), q.priceSource || "") : tr("ยังไม่มีราคา — กรอกเอง")}>
-            <InputNumber id={`pl-${l.key}-price`} size="small" min={0} step={1} disabled={!!l.free} style={{ width: 110, ...(l.unitPrice != null ? { background: "#fffbe6" } : {}) }} value={l.unitPrice ?? q?.unitPrice ?? null} placeholder={tr("ราคา")}
-              onFocus={() => setSel(l.key)} onPressEnter={backToSearch} onChange={(v) => setLine(l.key, { unitPrice: v === null ? null : Number(v) })} />
+          <Tooltip title={q?.listPrice != null ? tr("ราคาระบบ {0} ({1}) · ↓ เลือกราคาระดับอื่น · Enter = ไปช่องส่วนลด", baht(q.listPrice), q.priceSource || "") : tr("ยังไม่มีราคา — กรอกเอง")}>
+            <AutoComplete id={`pl-${l.key}-price`} size="small" options={opts} disabled={!!l.free} popupMatchSelectWidth={200} defaultActiveFirstOption={false} filterOption={false}
+              style={{ width: 110 }} placeholder={tr("ราคา")}
+              value={draftPrice[l.key] ?? (l.unitPrice ?? q?.unitPrice ?? "") + ""}
+              onChange={(v: string) => {
+                const t = String(v ?? "").replace(/[^\d.]/g, "");
+                setDraftPrice((d) => ({ ...d, [l.key]: t }));
+                if (t === "") setLine(l.key, { unitPrice: null });
+                else if (/^\d+(\.\d{0,2})?$/.test(t) && !t.endsWith(".")) setLine(l.key, { unitPrice: Number(t) });
+              }}
+              onSelect={(v: string) => { setDraftPrice((d) => { const { [l.key]: _, ...rest } = d; return rest; }); setLine(l.key, { unitPrice: Number(v) }); focusEl(`pl-${l.key}-discount`); }}
+              onFocus={(e: any) => { setSel(l.key); loadPrices(l.productId); e.target?.select?.(); }}
+              onBlur={() => setDraftPrice((d) => { const { [l.key]: _, ...rest } = d; return rest; })}
+              onInputKeyDown={(e) => { if (e.key === "Enter" && !document.querySelector(".ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option-active")) { e.preventDefault(); focusEl(`pl-${l.key}-discount`); } }}>
+              <Input size="small" inputMode="decimal" style={l.unitPrice != null ? { background: "#fffbe6" } : undefined} />
+            </AutoComplete>
           </Tooltip>
         );
       },
     },
     {
       title: tr("ลด/หน่วย"), width: 100, align: "right",
-      render: (_: any, l: Line) => <InputNumber id={`pl-${l.key}-discount`} size="small" min={0} disabled={!!l.free} style={{ width: 90 }} value={l.discountPerUnit || null} onFocus={() => setSel(l.key)} onPressEnter={backToSearch} onChange={(v) => setLine(l.key, { discountPerUnit: Number(v) || 0 })} />,
+      render: (_: any, l: Line) => <InputNumber id={`pl-${l.key}-discount`} size="small" min={0} disabled={!!l.free} style={{ width: 90 }} value={l.discountPerUnit || null} onFocus={(e) => { setSel(l.key); e.target.select(); }} onPressEnter={backToSearch} onChange={(v) => setLine(l.key, { discountPerUnit: Number(v) || 0 })} />,
     },
-    { title: tr("รวม"), width: 110, align: "right", render: (_: any, __: Line, i: number) => <b>{qLine(i)?.lineTotal != null ? baht(qLine(i).lineTotal) : "-"}</b> },
+    { title: tr("รวม"), width: 110, align: "right", render: (_: any, l: Line) => { const q = qLine(bill.lines.indexOf(l)); return <b>{q?.lineTotal != null ? baht(q.lineTotal) : "-"}</b>; } },
     {
       width: 72,
-      render: (_: any, l: Line, i: number) => (
+      render: (_: any, l: Line) => (
         <Space size={0}>
           <Tooltip title={l.free ? tr("เลิกเป็นของแถม") : tr("ให้เป็นของแถม (นอกโปร — ต้องมีสิทธิ์)")}>
-            <Button size="small" type="text" tabIndex={-1} icon={<GiftOutlined style={{ color: l.free ? "#c41d7f" : undefined }} />} onClick={() => toggleFree(l, qLine(i))} />
+            <Button size="small" type="text" tabIndex={-1} icon={<GiftOutlined style={{ color: l.free ? "#c41d7f" : undefined }} />} onClick={() => toggleFree(l, qLine(bill.lines.indexOf(l)))} />
           </Tooltip>
           <Button size="small" type="text" danger tabIndex={-1} icon={<DeleteOutlined />} onClick={() => removeLine(l.key)} />
         </Space>
@@ -793,7 +830,7 @@ export default function PosPage() {
               <Input ref={searchRef} size="large" autoFocus allowClear placeholder={withKey(tr("ยิงบาร์โค้ด / พิมพ์ชื่อ ชื่อสามัญ รหัส แล้ว Enter — \"5*รหัส\" = 5 ชิ้น"), "search.focus")} onKeyDown={(e) => { if ((e.key === "ArrowDown" || e.key === "ArrowUp") && options.length) navRef.current = true; }}
                 onPressEnter={(e) => { if (!navRef.current || !options.length) { setOptions([]); lookup((e.target as HTMLInputElement).value); } navRef.current = false; }} />
             </AutoComplete>
-            <Table size="small" rowKey="key" pagination={false} dataSource={bill.lines} columns={columns}
+            <Table size="small" rowKey="key" pagination={false} dataSource={[...bill.lines].reverse()} columns={columns} tableLayout="fixed"
               onRow={(l: Line) => ({ onClick: () => setSel(l.key), style: l.key === selLine?.key ? { background: UI.primarySoft, boxShadow: `inset 3px 0 0 ${UI.primary}` } : undefined })} locale={{ emptyText: <Empty description={tr("ยังไม่มีรายการ — ยิงบาร์โค้ดหรือค้นชื่อสินค้า")} /> }} scroll={{ y: 460 }} />
             {bill.lines.some((l) => l.unitPrice != null) && (
               <Typography.Text type="secondary" style={{ fontSize: 12, display: "block", marginTop: 4 }}>
@@ -842,7 +879,7 @@ export default function PosPage() {
               <Form.Item label={<span><UserOutlined /> {withKey(tr("ลูกค้า"), "customer.focus")}</span>} style={{ marginBottom: 8 }}>
                 {bill.customer ? (
                   <div>
-                    <Space wrap size={4}><Tag color="purple">{bill.customer.code} {bill.customer.name}</Tag>{custInfo.data?.customerType && <Tag color="geekblue">{custInfo.data.customerType.name}</Tag>}{custInfo.data?.priceLevel && <Tag>{custInfo.data.priceLevel.name}</Tag>}<Button size="small" type="link" onClick={() => setCustomer(null)}>{withKey(tr("ลูกค้าทั่วไป"), "customer.general")}</Button></Space>
+                    <Space wrap size={4}><Tag color="purple">{bill.customer.code} {bill.customer.name}</Tag>{custInfo.data?.customerType && <Tag color="geekblue">{custInfo.data.customerType.name}</Tag>}{custInfo.data?.priceLevel && <Tag>{custInfo.data.priceLevel.name}</Tag>}{custInfo.data && (Number(custInfo.data.credit?.creditDays) > 0 ? <Tag color="cyan">{tr("เครดิต {0} วัน", Number(custInfo.data.credit.creditDays))}</Tag> : <Tag>{tr("เงินสด")}</Tag>)}<Button size="small" type="link" onClick={() => setCustomer(null)}>{withKey(tr("ลูกค้าทั่วไป"), "customer.general")}</Button></Space>
                     <Space wrap size={4} style={{ marginTop: 4 }}>
                       {L?.eligible && <Tag color="gold" icon={<GiftOutlined />} style={{ cursor: "pointer" }} onClick={() => setPointsOpen(true)}>{tr("แต้ม {0}", pts(L.balance))}{L.earn > 0 ? ` · +${pts(L.earn)}` : ""}</Tag>}
                       {H?.hasAllergy && <Tag color="red" icon={<MedicineBoxOutlined />} style={{ cursor: can("health.view") ? "pointer" : undefined }} onClick={() => can("health.view") && setHealthOpen(true)}>{tr("แพ้ยา")}</Tag>}
@@ -868,6 +905,12 @@ export default function PosPage() {
                 <Col span={12}>
                   <Form.Item label={withKey(tr("VAT"), "vat.cycle")} style={{ marginBottom: 8 }}>
                     <Select value={bill.vatMode || eff.vat_mode} onChange={(v) => patch({ vatMode: v })} options={Object.entries(VAT_MODE).map(([value, label]) => ({ value, label }))} />
+                  </Form.Item>
+                </Col>
+                <Col span={24}>
+                  <Form.Item label={tr("การจัดส่ง")} style={{ marginBottom: 8 }}>
+                    <Select allowClear placeholder={tr("ไม่ระบุ")} value={(bill.deliveryMethod === undefined ? defDelivery : bill.deliveryMethod) || undefined} onChange={(v) => { patch({ deliveryMethod: v || null }); backToSearch(); }}
+                      options={(Array.isArray(eff.delivery_methods) ? eff.delivery_methods : []).map((x: string) => ({ value: x, label: x }))} />
                   </Form.Item>
                 </Col>
               </Row>
@@ -912,7 +955,7 @@ export default function PosPage() {
       </Row>
 
       {/* เลือกสินค้า/หน่วย */}
-      <Modal open={!!picking} onCancel={() => { setPicking(null); backToSearch(); }} footer={<Typography.Text type="secondary">{tr("กดเลข 1–9 เลือก · Esc ปิด")}</Typography.Text>} title={picking?.product ? picking.product.nameTh : tr("เลือกสินค้า")} width={640}>
+      <Modal open={!!picking} focusTriggerAfterClose={false} afterClose={() => { const id = pendingFocus.current; pendingFocus.current = null; if (id) focusEl(id); else backToSearch(); }} onCancel={() => { pendingFocus.current = null; setPicking(null); backToSearch(); }} footer={<Typography.Text type="secondary">{tr("กดเลข 1–9 เลือก · Esc ปิด")}</Typography.Text>} title={picking?.product ? picking.product.nameTh : tr("เลือกสินค้า")} width={640}>
         {picking?.product ? (
           <Space wrap>
             {picking.units.map((u: Unit, i: number) => (
