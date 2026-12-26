@@ -3,7 +3,7 @@
 // ทุกการแก้บันทึกลงประวัติ (แท็บ "ประวัติ")
 import { tr } from "@/app/lib/pif/i18n";
 import { Alert, Button, Card, Col, Descriptions, Form, Grid, Input, InputNumber, Modal, Row, Select, Space, Switch, Table, Tabs, Tag, Typography, message } from "antd";
-import { PlusOutlined } from "@ant-design/icons";
+import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
@@ -77,9 +77,35 @@ function SeriesEditor({ api, setup, docType, onSaved }: any) {
   );
 }
 
+
+// ประเภทการขาย (SRC-0121): รายการตั้งที่สาขา · เครื่องเลือกประเภทในแท็บ "เครื่องขาย" — ค่าของประเภททับค่าสาขา, ค่าที่ตั้งเฉพาะเครื่องทับอีกชั้น
+function SaleTypesEditor({ open, value, deliveryMethods, onCancel, onSave }: { open: boolean; value: any[]; deliveryMethods: string[]; onCancel: () => void; onSave: (v: any[]) => void }) {
+  const [rows, setRows] = useState<any[]>([]);
+  useEffect(() => { if (open) setRows((value || []).map((x: any, i: number) => ({ ...x, _k: i }))); }, [open, value]);
+  const set = (k: number, p: any) => setRows((r) => r.map((x) => (x._k === k ? { ...x, ...p } : x)));
+  return (
+    <Modal open={open} width={980} title={tr("ประเภทการขาย")} onCancel={onCancel} okText={tr("บันทึก")} cancelText={tr("ยกเลิก")}
+      onOk={() => onSave(rows.map(({ _k, ...x }) => ({ ...x, code: String(x.code || "").trim().toUpperCase(), name: String(x.name || "").trim(), priceLevel: x.priceLevel || "", deliveryMethod: x.deliveryMethod || "" })))}>
+      <Typography.Paragraph type="secondary" style={{ fontSize: 13 }}>{tr("แต่ละเครื่องขายเลือกประเภทได้ที่แท็บ \"เครื่องขาย\" · ค่าที่ตั้งเฉพาะเครื่องในแท็บค่าตั้งยังทับค่าของประเภท · ระดับราคา/การจัดส่ง ว่าง = ตามค่าสาขา")}</Typography.Paragraph>
+      <Table size="small" rowKey="_k" pagination={false} dataSource={rows}
+        footer={() => <Button icon={<PlusOutlined />} onClick={() => setRows((r) => [...r, { _k: Date.now(), code: "", name: "", requireShift: true, docKind: "pos", priceLevel: "", deliveryMethod: "" }])} disabled={rows.length >= 20}>{tr("เพิ่มประเภท")}</Button>}
+        columns={[
+          { title: tr("รหัส"), width: 130, render: (_: any, x: any) => <Input size="small" value={x.code} maxLength={20} onChange={(e) => set(x._k, { code: e.target.value.toUpperCase() })} placeholder="RETAIL" /> },
+          { title: tr("ชื่อ"), render: (_: any, x: any) => <Input size="small" value={x.name} maxLength={40} onChange={(e) => set(x._k, { name: e.target.value })} /> },
+          { title: tr("ต้องเปิดกะ"), width: 90, render: (_: any, x: any) => <Switch size="small" checked={!!x.requireShift} onChange={(v) => set(x._k, { requireShift: v })} /> },
+          { title: tr("เอกสารเริ่มต้น"), width: 170, render: (_: any, x: any) => <Select size="small" style={{ width: 160 }} value={x.docKind} onChange={(v) => set(x._k, { docKind: v })} options={[{ value: "pos", label: tr("ใบเสร็จ / รับเงิน") }, { value: "delivery", label: tr("ใบส่งสินค้า (ตั้งหนี้)") }]} /> },
+          { title: tr("ระดับราคาเริ่ม"), width: 120, render: (_: any, x: any) => <Input size="small" value={x.priceLevel} maxLength={20} onChange={(e) => set(x._k, { priceLevel: e.target.value })} placeholder={tr("ตามสาขา")} /> },
+          { title: tr("การจัดส่งเริ่ม"), width: 160, render: (_: any, x: any) => <Select size="small" allowClear style={{ width: 150 }} value={x.deliveryMethod || undefined} placeholder={tr("ตามสาขา")} onChange={(v) => set(x._k, { deliveryMethod: v || "" })} options={deliveryMethods.map((d) => ({ value: d, label: d }))} /> },
+          { width: 40, render: (_: any, x: any) => <Button size="small" type="text" danger icon={<DeleteOutlined />} disabled={rows.length <= 1} onClick={() => setRows((r) => r.filter((y) => y._k !== x._k))} /> },
+        ]} />
+    </Modal>
+  );
+}
+
 function SettingValue({ def, value, onChange, disabled }: any) {
   if (def.type === "bool") return <Switch checked={!!value} onChange={onChange} disabled={disabled} />;
   if (def.type === "enum") return <Select style={{ width: 260 }} value={value} onChange={onChange} disabled={disabled} options={def.options.map((o: any) => ({ ...o, label: tr(o.label) }))} />;
+  if (def.type === "saletypes") return <Typography.Text>{(Array.isArray(value) ? value : []).map((x: any) => x.name).join(" · ")}</Typography.Text>;
   if (def.type === "list") return <Select mode="tags" style={{ minWidth: 320, maxWidth: 560 }} value={Array.isArray(value) ? value : []} onChange={(v: string[]) => v.length && onChange(v)} disabled={disabled} tokenSeparators={[","]} placeholder={tr("พิมพ์แล้ว Enter เพื่อเพิ่ม")} />;
   return <Input style={{ width: 200 }} defaultValue={value} disabled={disabled} onBlur={(e) => e.target.value !== value && onChange(e.target.value)} />;
 }
@@ -90,6 +116,7 @@ export default function PosSettingsPage() {
   const setup = useLoad<any>(() => (api.ready ? api.sales.get("/setup") : null), [api]);
   const audit = useLoad<any>(() => (api.ready ? api.sales.get("/audit", { params: { take: 200 } }) : null), [api]);
   const [termScope, setTermScope] = useState<string | null>(null);
+  const [typesOpen, setTypesOpen] = useState(false);
   const [edit, setEdit] = useState<null | { kind: string; row?: any }>(null);
   const [form] = Form.useForm();
   const methods = useMemo(() => (setup.data?.paymentMethods || []).filter((m: any) => m.active), [setup.data]);
@@ -105,6 +132,8 @@ export default function PosSettingsPage() {
   const branch = S.branches[0];
   const val = (scopeType: string, scopeId: string, key: string) => S.settings.find((x: any) => x.scopeType === scopeType && x.scopeId === scopeId && x.key === key);
   const putSetting = async (scopeType: string, scopeId: string, key: string, value: any) => { if (await run(api.sales.put("/settings", { scopeType, scopeId, key, value }), tr("บันทึกแล้ว"))) reload(); };
+  const saleTypes: any[] = (() => { const b = val("branch", branch.id, "sale_types"); const v = b ? b.value : S.settingDefs.sale_types?.default; return Array.isArray(v) ? v : []; })();
+  const branchDelivery: string[] = (() => { const b = val("branch", branch.id, "delivery_methods"); const v = b ? b.value : S.settingDefs.delivery_methods?.default; return Array.isArray(v) ? v : []; })();
 
   const openEdit = (kind: string, row?: any) => { form.resetFields(); form.setFieldsValue(row || {}); setEdit({ kind, row }); };
   const saveEdit = async () => {
@@ -159,6 +188,13 @@ export default function PosSettingsPage() {
                     render: (_, r: any) => {
                       const b = val("branch", branch.id, r.key);
                       const bv = b ? b.value : r.def.default;
+                      if (r.def.type === "saletypes") return <Space><SettingValue def={r.def} value={bv} />{!termScope ? <Button size="small" onClick={() => setTypesOpen(true)}>{tr("แก้ไข")}</Button> : <Typography.Text type="secondary">{tr("(ตั้งที่สาขา)")}</Typography.Text>}</Space>;
+                      if (r.key === "sale_type") {
+                        const t0 = termScope ? val("terminal", termScope, r.key) : null;
+                        const cur = t0 ? t0.value : bv;
+                        const sel = <Select style={{ width: 260 }} value={cur} onChange={(x) => putSetting(termScope ? "terminal" : "branch", termScope || branch.id, r.key, x)} options={saleTypes.map((x: any) => ({ value: x.code, label: `${x.name} (${x.code})` }))} />;
+                        return termScope ? <Space>{sel}{t0 ? <Button size="small" type="link" onClick={() => putSetting("terminal", termScope, r.key, null)}>{tr("ใช้ค่าของสาขา")}</Button> : <Typography.Text type="secondary">{tr("(ตามสาขา)")}</Typography.Text>}</Space> : sel;
+                      }
                       if (!termScope) return <SettingValue def={r.def} value={bv} onChange={(x: any) => putSetting("branch", branch.id, r.key, x)} />;
                       const t = val("terminal", termScope, r.key);
                       return (
@@ -177,6 +213,20 @@ export default function PosSettingsPage() {
             children: <Table scroll={{ x: "max-content" }} size="small" rowKey="id" pagination={false} dataSource={S.terminals} title={() => <Button icon={<PlusOutlined />} onClick={() => openEdit("terminal")}>{tr("เพิ่มเครื่อง")}</Button>}
               columns={[
                 { title: tr("รหัส"), dataIndex: "code" }, { title: tr("ชื่อ"), dataIndex: "name" },
+                {
+                  title: tr("ประเภทการขาย"),
+                  render: (_, t: any) => {
+                    const own = val("terminal", t.id, "sale_type");
+                    const code = own ? own.value : (val("branch", branch.id, "sale_type")?.value ?? S.settingDefs.sale_type?.default);
+                    const st = saleTypes.find((x: any) => x.code === code);
+                    return (
+                      <Space>
+                        <Select size="small" style={{ width: 200 }} value={code} onChange={(x) => putSetting("terminal", t.id, "sale_type", x)} options={saleTypes.map((x: any) => ({ value: x.code, label: x.name }))} />
+                        {st ? <Typography.Text type="secondary" style={{ fontSize: 12 }}>{st.requireShift ? tr("มีกะ") : tr("ไม่มีกะ")} · {st.docKind === "delivery" ? tr("ใบส่งสินค้า") : tr("ใบเสร็จ")}</Typography.Text> : <Typography.Text type="warning" style={{ fontSize: 12 }}>{tr("ไม่พบประเภทนี้ — ใช้ค่าสาขา")}</Typography.Text>}
+                      </Space>
+                    );
+                  },
+                },
                 { title: tr("ใช้งาน"), render: (_, t: any) => <Switch checked={t.active} onChange={() => toggle("/terminals", t)} /> },
                 { render: (_, t: any) => <Button size="small" onClick={() => openEdit("terminal", t)}>{tr("แก้ไข")}</Button> },
               ]} />,
@@ -270,6 +320,8 @@ export default function PosSettingsPage() {
               ]} />,
           },
         ]} />
+        <SaleTypesEditor open={typesOpen} value={saleTypes} deliveryMethods={branchDelivery} onCancel={() => setTypesOpen(false)}
+          onSave={async (v) => { if (await run(api.sales.put("/settings", { scopeType: "branch", scopeId: branch.id, key: "sale_types", value: v }), tr("บันทึกแล้ว"))) { setTypesOpen(false); reload(); } }} />
       </PageCard>
 
       <Modal open={!!edit} onCancel={() => setEdit(null)} onOk={saveEdit} okText={tr("บันทึก")} title={edit ? EDIT_TITLE[edit.kind]?.[edit.row ? 1 : 0] : ""}>
