@@ -5691,5 +5691,9 @@
  "ไม่ได้อนุญาตให้ใช้ตำแหน่ง — เปิดสิทธิ์ตำแหน่งของเบราว์เซอร์": "Location not allowed — enable location permission in the browser",
  "— ดึงก่อนดึงสินค้า แล้วใช้เป็น since รอบถัดไป (มีใน header X-Server-Time ด้วย)": "— pull before pulling products and use it as since next time (also in the X-Server-Time header)",
  "← กลับ": "← Back",
- "ไม่ใช้งาน": "Inactive"
+ "ไม่ใช้งาน": "Inactive",
+ "ลูกค้าคืน (หน่วยย่อย)": "Returned by customer (base units)",
+ "ส่งออก Excel": "Export to Excel",
+ "เลขที่โปร": "Promo no.",
+ "โปรนับยอดจาก": "Promo counts sales of"
 }
