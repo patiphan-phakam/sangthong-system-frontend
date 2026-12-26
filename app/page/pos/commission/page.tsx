@@ -1,10 +1,11 @@
 "use client";
 // ค่าเชียร์ (คอมมิชชั่นคนขาย) — VAL-0021 R20-P8, VAL-0022 R21-P1, VAL-0028, VAL-0029
 // แท็บรายงาน: รายเดือนต่อคนเปิดบิล (ร้าน / ผู้แทนส่วนคนขาย / ผู้แทนส่วนร้าน / หักคืน / สุทธิ) → กดดูรายบรรทัด · ไม่มีสิทธิ์ commission.report = เห็นของตัวเอง
+// เดือนที่ล็อก (จ่ายแล้ว) = แสดงยอด ณ ตอนล็อก ไม่คิดใหม่ · ปลดล็อกต้องมีเหตุผล · แท็บ "ล็อกยอดรายเดือน" ดูสถานะทั้งปี
 // แท็บอัตรา: ตั้งต่อสินค้า × หน่วย × ช่วงวัน (ร้าน หรือ ผู้แทนบริษัท + % คนขาย) · อัตราที่เริ่มแล้วแก้ยอดไม่ได้ ปิดแล้วตั้งใหม่ (ยอดเดือนที่ผ่านมาไม่เปลี่ยน)
 import { tr } from "@/app/lib/pif/i18n";
-import { DownloadOutlined, PlusOutlined } from "@ant-design/icons";
-import { Alert, AutoComplete, Button, DatePicker, Drawer, Form, Input, InputNumber, Modal, Radio, Select, Space, Table, Tabs, Tag, Typography } from "antd";
+import { DownloadOutlined, LockOutlined, PlusOutlined, UnlockOutlined } from "@ant-design/icons";
+import { Alert, AutoComplete, Button, DatePicker, Drawer, Form, Input, InputNumber, Modal, Radio, Select, Space, Table, Tabs, Tag, Typography, message } from "antd";
 import dayjs, { Dayjs } from "dayjs";
 import { useRef, useState } from "react";
 import { run, useLoad, usePerms, usePif } from "@/app/lib/pif/api";
@@ -33,7 +34,42 @@ const STATE: Record<string, { label: string; color: string }> = {
 };
 const money = (v: any) => <span className="tnum" style={{ color: Number(v) < 0 ? UI.danger : undefined }}>{baht(v ?? 0)}</span>;
 
-function Report({ api, canAll }: { api: any; canAll: boolean }) {
+// ล็อก / ปลดล็อกเดือน — คืน true เมื่อสำเร็จ
+function askLock(api: any, month: string, net: number | null, done: () => void) {
+  let note = "";
+  Modal.confirm({
+    title: tr("ล็อกยอดค่าเชียร์ {0} (จ่ายแล้ว)", dayjs(month + "-01").format("MM/YYYY")),
+    content: (
+      <div>
+        <p>{tr("ยอดของเดือนนี้จะถูกเก็บไว้ตามที่เห็นตอนนี้ — บิลยกเลิก/แก้ไขภายหลังจะไม่เปลี่ยนยอดที่ล็อก")}</p>
+        {net !== null && <p>{tr("สุทธิรวม")}: <b>{baht(net)}</b> {tr("บาท")}</p>}
+        <Input.TextArea rows={2} maxLength={300} placeholder={tr("หมายเหตุ (ไม่บังคับ) เช่น จ่ายพร้อมเงินเดือน 30/11")} onChange={(e) => (note = e.target.value)} />
+      </div>
+    ),
+    okText: tr("ล็อก"),
+    onOk: async () => { if (await run(api.sales.post(`/commissions/periods/${month}/lock`, { note: note.trim() || undefined }), tr("ล็อกแล้ว"))) done(); },
+  });
+}
+function askUnlock(api: any, month: string, done: () => void) {
+  let reason = "";
+  Modal.confirm({
+    title: tr("ปลดล็อกยอดค่าเชียร์ {0}", dayjs(month + "-01").format("MM/YYYY")),
+    content: (
+      <div>
+        <p>{tr("ปลดแล้วยอดจะคิดใหม่จากบิลปัจจุบัน — ประวัติการล็อกเดิมยังเก็บไว้")}</p>
+        <Input.TextArea rows={2} maxLength={300} placeholder={tr("เหตุผล (บังคับ)")} onChange={(e) => (reason = e.target.value)} />
+      </div>
+    ),
+    okText: tr("ปลดล็อก"),
+    okButtonProps: { danger: true },
+    onOk: async () => {
+      if (!reason.trim()) { message.error(tr("ใส่เหตุผลที่ปลดล็อก")); throw new Error("reason"); }
+      if (await run(api.sales.post(`/commissions/periods/${month}/unlock`, { reason: reason.trim() }), tr("ปลดล็อกแล้ว"))) done();
+    },
+  });
+}
+
+function Report({ api, canAll, canManage }: { api: any; canAll: boolean; canManage: boolean }) {
   const [month, setMonth] = useState<Dayjs>(dayjs());
   const [docKind, setDocKind] = useState<string>("");
   const [seller, setSeller] = useState("");
@@ -43,6 +79,9 @@ function Report({ api, canAll }: { api: any; canAll: boolean }) {
   const lines = useLoad<any>(() => (api.ready && open ? api.sales.get("/commissions/lines", { params: { ...params, seller: open } }) : null), [api, open, month, docKind]);
   const d = rep.data;
   const t = d?.totals || {};
+  const lk = d?.lock;
+  const ym = month.format("YYYY-MM");
+  const ended = ym < dayjs().format("YYYY-MM");
   const hasRep = !!(t.repSeller || t.repShop || d?.sellers?.some((s: any) => s.repSeller || s.repShop));
   const cols: any[] = [
     { title: tr("คนเปิดบิล"), dataIndex: "seller", render: (v: string) => <a onClick={() => setOpen(v)}>{v}</a> },
@@ -63,10 +102,18 @@ function Report({ api, canAll }: { api: any; canAll: boolean }) {
     <div>
       <Space wrap style={{ marginBottom: 12 }}>
         <DatePicker picker="month" value={month} allowClear={false} format="MM/YYYY" onChange={(v) => v && setMonth(v)} />
-        <Radio.Group optionType="button" value={docKind} onChange={(e) => setDocKind(e.target.value)} options={[{ value: "", label: tr("ทุกเอกสาร") }, { value: "pos", label: tr("ขายหน้าร้าน") }, { value: "delivery", label: tr("ใบส่งสินค้า") }]} />
+        <Radio.Group optionType="button" disabled={!!lk} value={lk ? "" : docKind} onChange={(e) => setDocKind(e.target.value)} options={[{ value: "", label: tr("ทุกเอกสาร") }, { value: "pos", label: tr("ขายหน้าร้าน") }, { value: "delivery", label: tr("ใบส่งสินค้า") }]} />
         {canAll && <Input.Search allowClear placeholder={tr("พนักงาน (ชื่อผู้ใช้)")} style={{ width: 200 }} onSearch={setSeller} />}
         <Button icon={<DownloadOutlined />} disabled={!d?.sellers?.length} onClick={exportCsv}>{tr("ส่งออก CSV")}</Button>
+        {canManage && d && !seller && (lk
+          ? <Button icon={<UnlockOutlined />} onClick={() => askUnlock(api, ym, rep.reload)}>{tr("ปลดล็อก")}</Button>
+          : ended && <Button type="primary" icon={<LockOutlined />} onClick={() => askLock(api, ym, docKind ? null : t.net ?? 0, rep.reload)}>{tr("ล็อกยอดเดือนนี้ (จ่ายแล้ว)")}</Button>)}
       </Space>
+      {lk && <Alert type="success" showIcon icon={<LockOutlined />} style={{ marginBottom: 8 }}
+        message={tr("ล็อกแล้ว (จ่ายแล้ว) โดย {0} เมื่อ {1} — ยอดในหน้านี้เป็นยอด ณ ตอนล็อก", lk.by, dateTime(lk.at))}
+        description={lk.note || undefined} />}
+      {lk?.changed && canAll && !seller && <Alert type="warning" showIcon style={{ marginBottom: 8 }}
+        message={tr("ยอดคิดจากบิลตอนนี้ = {0} บาท (ต่างจากที่ล็อก {1}) — มีบิลยกเลิก/แก้ไขหลังล็อก ยอดที่ล็อกไม่เปลี่ยน", baht(lk.liveNet), baht(lk.liveNet - lk.net))} />}
       {d?.ownOnly && <Alert type="info" showIcon style={{ marginBottom: 8 }} message={tr("แสดงเฉพาะค่าเชียร์ของคุณ")} />}
       {d && !d.ratesCount && <Alert type="warning" showIcon style={{ marginBottom: 8 }} message={tr("ยังไม่มีอัตราค่าเชียร์ที่มีผลในเดือนนี้ — ตั้งที่แท็บ อัตราค่าเชียร์")} />}
       <div style={{ marginBottom: 16 }}>
@@ -89,6 +136,7 @@ function Report({ api, canAll }: { api: any; canAll: boolean }) {
       </Typography.Paragraph>
       <Drawer open={!!open} onClose={() => setOpen(null)} width={980} title={tr("ค่าเชียร์ของ {0} · {1}", open || "", month.format("MM/YYYY"))}
         extra={<Button icon={<DownloadOutlined />} disabled={!lines.data?.rows?.length} onClick={() => downloadCsv(`commission-${open}-${month.format("YYYY-MM")}.csv`, [tr("วันที่"), tr("เลขที่บิล"), tr("ใบคืน"), tr("รหัสสินค้า"), tr("สินค้า"), tr("หน่วย"), tr("จำนวน"), tr("ค่าเชียร์ร้าน"), tr("ผู้แทน (ส่วนคนขาย)"), tr("สุทธิ")], lines.data.rows.map((r: any) => [r.day, r.docNo, r.returnNo || "", r.productCode, r.name, r.unitName, r.qty, r.shop, r.repSeller, r.net]))}>{tr("ส่งออก CSV")}</Button>}>
+        {lines.data?.locked && <Alert type="info" showIcon style={{ marginBottom: 8 }} message={tr("เดือนนี้ล็อกแล้ว — รายบรรทัดด้านล่างคิดจากบิลตอนนี้ ยอดที่จ่ายดูที่ตารางหลัก")} />}
         {myProducts.length > 0 && (
           <Table size="small" rowKey="productId" style={{ marginBottom: 16 }} dataSource={myProducts} pagination={false} scroll={{ x: "max-content" }}
             title={() => <b>{tr("สรุปต่อสินค้า")}</b>}
@@ -232,6 +280,42 @@ function Rates({ api, canEdit }: { api: any; canEdit: boolean }) {
   );
 }
 
+function Periods({ api, canManage }: { api: any; canManage: boolean }) {
+  const [year, setYear] = useState<Dayjs>(dayjs());
+  const per = useLoad<any>(() => (api.ready ? api.sales.get("/commissions/periods", { params: { year: year.format("YYYY") } }) : null), [api, year]);
+  const cols: any[] = [
+    { title: tr("เดือน"), dataIndex: "month", width: 100, render: (v: string) => dayjs(v + "-01").format("MM/YYYY") },
+    { title: tr("สถานะ"), dataIndex: "locked", width: 150, render: (v: boolean, r: any) => v ? <Tag color="green" icon={<LockOutlined />}>{tr("ล็อกแล้ว (จ่ายแล้ว)")}</Tag> : r.history.length ? <Tag color="orange">{tr("ปลดล็อกแล้ว")}</Tag> : <Tag>{tr("ยังไม่ล็อก")}</Tag> },
+    { title: tr("สุทธิที่ล็อก"), dataIndex: "net", align: "right", width: 130, render: (v: any) => (v === null ? "-" : money(v)) },
+    { title: tr("โดย"), dataIndex: "by", width: 120, render: (v: any) => v || "-" },
+    { title: tr("เมื่อ"), dataIndex: "at", width: 150, render: (v: any) => (v ? dateTime(v) : "-") },
+    { title: tr("หมายเหตุ / เหตุผล"), dataIndex: "note", ellipsis: true, render: (v: any) => v || "" },
+    ...(canManage ? [{ title: "", key: "act", width: 120, render: (_: any, r: any) => r.locked
+      ? <Button size="small" icon={<UnlockOutlined />} onClick={() => askUnlock(api, r.month, per.reload)}>{tr("ปลดล็อก")}</Button>
+      : r.canLock ? <Button size="small" type="primary" icon={<LockOutlined />} onClick={() => askLock(api, r.month, null, per.reload)}>{tr("ล็อก")}</Button> : null }] : []),
+  ];
+  return (
+    <div>
+      <Space wrap style={{ marginBottom: 12 }}>
+        <DatePicker picker="year" value={year} allowClear={false} onChange={(v) => v && setYear(v)} />
+      </Space>
+      <Table size="small" rowKey="month" loading={per.loading} dataSource={per.data?.months || []} columns={cols} pagination={false} scroll={{ x: "max-content" }} locale={tableEmpty(per, tr("ไม่มีข้อมูล"))}
+        expandable={{ rowExpandable: (r: any) => r.history.length > 0, expandedRowRender: (r: any) => (
+          <Table size="small" rowKey={(h: any) => h.at} pagination={false} dataSource={r.history} columns={[
+            { title: tr("การทำ"), dataIndex: "action", width: 110, render: (v: string) => (v === "lock" ? <Tag color="green">{tr("ล็อก")}</Tag> : <Tag color="orange">{tr("ปลดล็อก")}</Tag>) },
+            { title: tr("สุทธิ"), dataIndex: "net", align: "right", width: 120, render: (v: any) => (v === null ? "-" : money(v)) },
+            { title: tr("โดย"), dataIndex: "by", width: 120 },
+            { title: tr("เมื่อ"), dataIndex: "at", width: 150, render: (v: any) => dateTime(v) },
+            { title: tr("หมายเหตุ / เหตุผล"), dataIndex: "note", render: (v: any) => v || "" },
+          ]} />
+        ) }} />
+      <Typography.Paragraph type="secondary" style={{ fontSize: 12, marginTop: 8 }}>
+        {tr("ล็อกได้เฉพาะเดือนที่จบแล้ว · เดือนที่ล็อกแสดงยอด ณ ตอนล็อกทุกที่ (รวมที่พนักงานเห็นของตัวเอง) · ปลดล็อกต้องใส่เหตุผล ประวัติเก็บไว้ทั้งหมด")}
+      </Typography.Paragraph>
+    </div>
+  );
+}
+
 export default function CommissionPage() {
   const api = usePif();
   const { can, loaded } = usePerms("sales");
@@ -239,8 +323,9 @@ export default function CommissionPage() {
   return (
     <PageCard title={tr("ค่าเชียร์")}>
       <Tabs items={[
-        { key: "report", label: tr("ค่าเชียร์รายเดือน"), children: <Report api={api} canAll={can("commission.report")} /> },
+        { key: "report", label: tr("ค่าเชียร์รายเดือน"), children: <Report api={api} canAll={can("commission.report")} canManage={can("commission.manage")} /> },
         { key: "rates", label: tr("อัตราค่าเชียร์"), children: <Rates api={api} canEdit={can("commission.manage")} /> },
+        ...(can("commission.report") ? [{ key: "periods", label: tr("ล็อกยอดรายเดือน"), children: <Periods api={api} canManage={can("commission.manage")} /> }] : []),
       ]} />
     </PageCard>
   );
