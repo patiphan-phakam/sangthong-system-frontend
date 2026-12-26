@@ -5753,5 +5753,9 @@
  "ไม่มีกะ": "No shifts",
  "ไม่ใช้กะ · เปิดกะ": "No shifts · open shift",
  "↑↓ เพิ่ม/ลด · Enter = ไปช่องราคา": "↑↓ increase/decrease · Enter = go to price",
- "รหัสเดิม {0}": "MemberSoft code {0}"
+ "รหัสเดิม {0}": "MemberSoft code {0}",
+ "ลูกค้าคืน (หน่วยย่อย)": "Returned by customer (base units)",
+ "ส่งออก Excel": "Export to Excel",
+ "เลขที่โปร": "Promo no.",
+ "โปรนับยอดจาก": "Promo counts sales of"
 }
