@@ -3,7 +3,7 @@
 // โปรที่อนุมัติแล้ว → หน้าขาย (POS) ใส่ของแถม/ส่วนลดให้เอง; งบของแถมจากบริษัท (ชุด) หมด = POS หยุดให้; ใบเบิกคืนอยู่หน้า promo-claims
 import { tr } from "@/app/lib/pif/i18n";
 import { BarChartOutlined, DeleteOutlined, PlusOutlined } from "@ant-design/icons";
-import { Alert, Button, Card, Checkbox, Col, DatePicker, Descriptions, Drawer, Form, Input, InputNumber, Modal, Radio, Row, Segmented, Select, Space, Statistic, Switch, Table, Tag, Timeline, Typography } from "antd";
+import { Alert, Button, Card, Checkbox, Col, DatePicker, Descriptions, Drawer, Form, Input, InputNumber, message, Modal, Radio, Row, Segmented, Select, Space, Statistic, Switch, Table, Tag, Timeline, Typography } from "antd";
 import dayjs from "dayjs";
 import { useState } from "react";
 import { run, useLoad, usePif, usePerms } from "@/app/lib/pif/api";
@@ -187,7 +187,13 @@ export default function PromotionsPage() {
   const { can } = usePerms("purchasing");
   const { byId } = useSuppliers();
   const [status, setStatus] = useState<string>("");
-  const list = useLoad<any[]>(() => (api.ready ? api.purchasing.get("/promotions", { params: { status: status || undefined } }) : null), [api, status]);
+  // โปรที่ยกจาก MemberSoft (VAL-0028): ค่าเริ่มไม่ปนรายการ — เลือก "ยกจาก MemberSoft" เพื่อดู/เปิดโปร
+  const [source, setSource] = useState<string>("");
+  const [legacyOnly, setLegacyOnly] = useState(false);
+  const [q, setQ] = useState("");
+  const [sel, setSel] = useState<string[]>([]);
+  const list = useLoad<any[]>(() => (api.ready ? api.purchasing.get("/promotions", { params: { status: status || undefined, source: source || undefined, legacyActive: legacyOnly ? "1" : undefined, q: q || undefined } }) : null), [api, status, source, legacyOnly, q]);
+  const imp = useLoad<any>(() => (api.ready ? api.purchasing.get("/promotions-import/summary") : null), [api]);
   const [editing, setEditing] = useState<any>(null); // {} = ใหม่
   const [viewing, setViewing] = useState<string>();
   const [analysis, setAnalysis] = useState<string>();
@@ -209,6 +215,12 @@ export default function PromotionsPage() {
     if (r) { setEditing(null); list.reload(); detail.reload(); }
   };
   const act = async (id: string, path: string, ok: string, body?: any) => { if (await run(api.purchasing.post(`/promotions/${id}/${path}`, body), ok)) { list.reload(); detail.reload(); } };
+  const bulkOpen = (body: any, count: number) => Modal.confirm({
+    title: tr("เปิดโปร MemberSoft {0} โปร?", count),
+    content: tr("โปรจะใช้ที่หน้าขายทันที (ไม่มีวันหมด ปิดเองได้ด้วยปุ่มจบโปร) · ผู้ออกของแถมยังเป็นร้าน — โปรที่บริษัทออกให้แก้ทีละโปรเพื่อเบิกคืนได้"),
+    okText: tr("เปิดโปร"), cancelText: tr("ยกเลิก"),
+    onOk: async () => { const r: any = await run(api.purchasing.post("/promotions-import/approve", body)); if (r) { message.success(tr("เปิดแล้ว {0} โปร", r.approved)); setSel([]); list.reload(); imp.reload(); } },
+  });
   const ask = (title: string, fn: (reason: string) => any) => {
     let reason = "";
     Modal.confirm({ title, content: <Input.TextArea rows={3} placeholder={tr("เหตุผล (บังคับ)")} onChange={(e) => (reason = e.target.value)} />, okText: tr("ยืนยัน"), cancelText: tr("ยกเลิก"), onOk: async () => { if (!reason.trim()) throw new Error(); await fn(reason.trim()); } });
@@ -224,11 +236,27 @@ export default function PromotionsPage() {
     <div>
       <PageCard title={tr("โปรโมชั่นของแถม")} extra={canEdit && <Button type="primary" icon={<PlusOutlined />} onClick={() => open()}>{tr("สร้างโปร")}</Button>}>
         <Alert style={{ marginBottom: 12 }} type="info" showIcon message={tr("โปรที่อนุมัติแล้วใช้ที่หน้าขายหน้าร้าน (ช่องทาง \"หน้าร้าน\") — ระบบใส่ของแถม/ส่วนลดในบิลให้เอง · ของแถมที่แจกและใบเบิกคืนจากบริษัทอยู่ที่เมนู \"ของแถมที่แจก / ใบเบิกคืน\"")} />
-        <Segmented value={status} onChange={(v) => setStatus(String(v))} options={[{ value: "", label: tr("ทั้งหมด") }, ...Object.entries(STATUS).map(([value, [label]]) => ({ value, label }))]} style={{ marginBottom: 12 }} />
-        <Table rowKey="id" loading={list.loading} dataSource={list.data || []} scroll={{ x: 900 }} columns={[
-          { title: tr("เลขที่"), dataIndex: "no", render: (v, p: any) => <a onClick={() => setViewing(p.id)}>{v}</a> },
+        <Space wrap style={{ marginBottom: 12 }}>
+          <Segmented value={status} onChange={(v) => setStatus(String(v))} options={[{ value: "", label: tr("ทั้งหมด") }, ...Object.entries(STATUS).map(([value, [label]]) => ({ value, label }))]} />
+          <Segmented value={source} onChange={(v) => { setSource(String(v)); setSel([]); if (v !== "membersoft") setLegacyOnly(false); }} options={[{ value: "", label: tr("โปรทั้งหมด") }, { value: "manual", label: tr("ตั้งในระบบนี้") }, { value: "membersoft", label: tr("ยกจาก MemberSoft") }]} />
+          {source === "membersoft" && <Checkbox checked={legacyOnly} onChange={(e) => setLegacyOnly(e.target.checked)}>{tr("เฉพาะที่เปิดอยู่ใน MemberSoft")}</Checkbox>}
+          <Input.Search allowClear placeholder={tr("ค้นเลขที่ / ชื่อโปร / ชื่อสินค้า")} style={{ width: 260 }} onSearch={(v) => setQ(v.trim())} />
+        </Space>
+        {imp.data?.total > 0 && (
+          <Alert style={{ marginBottom: 12 }} type={imp.data.legacyActiveDraft ? "warning" : "success"} showIcon
+            message={tr("โปรที่ยกจาก MemberSoft {0} โปร — ยังปิด {1} · เปิดแล้ว {2}", imp.data.total, imp.data.draft, imp.data.approved)}
+            description={imp.data.legacyActiveDraft ? tr("เปิดอยู่ใน MemberSoft แต่ยังปิดในระบบนี้ {0} โปร", imp.data.legacyActiveDraft) : undefined}
+            action={can("promo.approve") && imp.data.legacyActiveDraft > 0 && <Button type="primary" onClick={() => bulkOpen({ legacyActive: true }, imp.data.legacyActiveDraft)}>{tr("เปิดทีเดียว ({0})", imp.data.legacyActiveDraft)}</Button>} />
+        )}
+        {source === "membersoft" && can("promo.approve") && sel.length > 0 && (
+          <Space style={{ marginBottom: 8 }}><Button onClick={() => bulkOpen({ ids: sel }, sel.length)}>{tr("เปิดโปรที่เลือก ({0})", sel.length)}</Button></Space>
+        )}
+        <Table rowKey="id" loading={list.loading} dataSource={list.data || []} scroll={{ x: 900 }}
+          rowSelection={source === "membersoft" && can("promo.approve") ? { selectedRowKeys: sel, onChange: (k) => setSel(k as string[]), getCheckboxProps: (p: any) => ({ disabled: p.status !== "draft" }) } : undefined}
+          columns={[
+          { title: tr("เลขที่"), dataIndex: "no", render: (v, p: any) => <><a onClick={() => setViewing(p.id)}>{v}</a>{p.source === "membersoft" && <div><Tag color={p.legacyActive ? "orange" : undefined}>{p.legacyActive ? tr("เปิดอยู่ใน MemberSoft") : tr("ยกจาก MemberSoft")}</Tag></div>}</> },
           { title: tr("ชื่อโปร"), dataIndex: "name", render: (v, p: any) => <>{v}<div style={{ fontSize: 12, color: "#888" }}>{describe(p)}</div></> },
-          { title: tr("ช่วงเวลา"), render: (_, p: any) => `${day(p.startDate)} – ${day(p.endDate)}` },
+          { title: tr("ช่วงเวลา"), render: (_, p: any) => (dayjs(p.endDate).year() >= 2099 ? tr("ตั้งแต่ {0} · ไม่มีวันหมด", day(p.startDate)) : `${day(p.startDate)} – ${day(p.endDate)}`) },
           { title: tr("ผู้ออกงบ"), render: (_, p: any) => (p.funders.length ? p.funders.map((f: any) => byId[f.supplierId]?.code || "?").join(", ") : <Typography.Text type="secondary">{tr("ร้าน")}</Typography.Text>) },
           { title: tr("สถานะ"), dataIndex: "status", render: (s) => <Tag color={STATUS[s]?.[1]}>{STATUS[s]?.[0]}</Tag> },
           { title: "", render: (_, p: any) => ["approved", "ended"].includes(p.status) && <Button size="small" icon={<BarChartOutlined />} onClick={() => setAnalysis(p.id)}>{tr("วิเคราะห์")}</Button> },

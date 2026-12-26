@@ -2,7 +2,8 @@
 // ของแถมที่แจกจริง (จากบิลขาย) + ใบเบิกของแถมคืนจากบริษัท (CL) + รับของ/เงินคืน — spec sales-promo ข้อ 5
 // ข้อมูลของแถมมาจากระบบขาย (purchasing ดึงจาก sales) — ใบเบิก 1 ใบ / 1 บริษัท จากรายการที่ยังไม่เบิก
 import { tr } from "@/app/lib/pif/i18n";
-import { PrinterOutlined } from "@ant-design/icons";
+import { DownloadOutlined, PrinterOutlined } from "@ant-design/icons";
+import { downloadCsv } from "@/app/lib/pif/cards";
 import { Alert, Button, DatePicker, Descriptions, Drawer, Form, Input, InputNumber, Modal, Segmented, Select, Space, Statistic, Table, Tag, Timeline, Typography } from "antd";
 import dayjs from "dayjs";
 import { useMemo, useState } from "react";
@@ -26,6 +27,13 @@ function Gifts({ onClaimed }: { onClaimed: (id: string) => void }) {
   const params = { from: range[0].format("YYYY-MM-DD"), to: range[1].format("YYYY-MM-DD"), supplierId, claim, scope };
   const r = useLoad<any>(() => (api.ready ? api.purchasing.get("/promo-gifts", { params }) : null), [api, JSON.stringify(params)]);
   const rows: any[] = r.data?.rows || [];
+  const exportCsv = () => {
+    const sup = supplierId ? (rows.find((x: any) => x.supplierId === supplierId)?.supplierName || "supplier") : "all";
+    downloadCsv(`free-gifts-${params.from}-${params.to}-${String(sup).split(" ")[0]}.csv`, [
+      [tr("วันที่"), tr("บิล"), tr("รหัสลูกค้า"), tr("ร้าน / ลูกค้า"), tr("เลขที่โปร"), tr("โปร"), tr("โปรนับยอดจาก"), tr("รหัสสินค้า"), tr("ของแถม"), tr("จำนวน"), tr("หน่วย"), tr("ลูกค้าคืน (หน่วยย่อย)"), tr("บริษัท"), tr("คืนเป็น"), tr("มูลค่า"), tr("ใบเบิก")],
+      ...rows.map((x: any) => [dayjs(x.paidAt).format("YYYY-MM-DD HH:mm"), x.docNo, x.customerCode || "", x.customerName || tr("ลูกค้าทั่วไป"), x.promoNo || "", x.promoName || (x.freeReason ? `${tr("นอกโปร")}: ${x.freeReason}` : tr("นอกโปร")), x.promoScope || "", x.productCode, x.name, x.qty, x.unitName, x.returnedBase || 0, x.supplierName || tr("ร้านออกเอง"), x.kind ? KIND[x.kind] : "", x.value, x.claim?.no || ""]),
+    ]);
+  };
   const picked = rows.filter((x) => sel.includes(x.saleLineId));
   const sups = Array.from(new Set(picked.map((x) => x.supplierId)));
   const create = () => {
@@ -58,6 +66,8 @@ function Gifts({ onClaimed }: { onClaimed: (id: string) => void }) {
         <Statistic title={tr("รายการ")} value={r.data?.totals?.lines || 0} />
         <Statistic title={tr("มูลค่ารวม (บาท)")} value={r.data?.totals?.value || 0} precision={2} style={{ marginLeft: 24 }} />
         {scope !== "out" && <Statistic title={tr("ยังไม่เบิก (บาท)")} value={r.data?.totals?.unclaimed || 0} precision={2} style={{ marginLeft: 24 }} />}
+        {/* ส่งผู้แทน (SRC-0123): ไฟล์ CSV เปิดด้วย Excel ได้ — ตามตัวกรองที่เลือก (กรองบริษัทก่อนส่ง) */}
+        <Button icon={<DownloadOutlined />} style={{ marginLeft: 24 }} disabled={!rows.length} onClick={exportCsv}>{tr("ส่งออก Excel")}</Button>
       </Space>
       {can("promo.claim") && scope !== "out" && (
         <Space style={{ marginBottom: 8 }}>
@@ -70,8 +80,9 @@ function Gifts({ onClaimed }: { onClaimed: (id: string) => void }) {
         columns={[
           { title: tr("วันที่"), dataIndex: "paidAt", render: dateTime, width: 140 },
           { title: tr("บิล"), dataIndex: "docNo" },
-          { title: tr("ร้าน / ลูกค้า"), render: (_, x: any) => x.customerName || <Typography.Text type="secondary">{tr("ลูกค้าทั่วไป")}</Typography.Text> },
+          { title: tr("ร้าน / ลูกค้า"), render: (_, x: any) => (x.customerName ? <>{x.customerCode && <b style={{ marginInlineEnd: 6 }}>{x.customerCode}</b>}{x.customerName}</> : <Typography.Text type="secondary">{tr("ลูกค้าทั่วไป")}</Typography.Text>) },
           { title: tr("โปร"), render: (_, x: any) => (x.promoNo ? <>{x.promoNo}<div style={{ fontSize: 12, color: "#888" }}>{x.promoName}</div></> : <Tag>{tr("นอกโปร")}{x.freeReason ? `: ${x.freeReason}` : ""}</Tag>) },
+          { title: tr("โปรนับยอดจาก"), width: 200, render: (_, x: any) => x.promoScope || "-" },
           { title: tr("ของแถม"), render: (_, x: any) => <>{x.name}<div style={{ fontSize: 12, color: "#888" }}>{x.productCode}</div></> },
           { title: tr("จำนวน"), align: "right", render: (_, x: any) => <>{fq(x.qty)} {x.unitName}{x.returnedBase > 0 && <div style={{ fontSize: 12, color: "#c41d7f" }}>{tr("ลูกค้าคืน {0}", fq(x.returnedBase))}</div>}</> },
           { title: tr("บริษัท"), render: (_, x: any) => x.supplierName || <Typography.Text type="secondary">{tr("ร้านออกเอง")}</Typography.Text> },

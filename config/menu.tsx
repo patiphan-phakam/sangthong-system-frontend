@@ -440,6 +440,7 @@ const SOURCE_MENU: IMenu[] = [
       { key: `finance/credits`, icon: <FileTextOutlined />, label: tr("CN บริษัท"), roles: [groupRolesConfig.financeCredit, groupRolesConfig.admin] },
       { key: `finance/reports`, icon: <ControlOutlined />, label: tr("รายงานเจ้าหนี้"), roles: [groupRolesConfig.financePayable, groupRolesConfig.admin] },
       { key: `finance/budgets`, icon: <ControlOutlined />, label: tr("งบเงินสด"), roles: [groupRolesConfig.financeBudget, groupRolesConfig.admin] },
+      { key: `finance/opening`, icon: <FileTextOutlined />, label: tr("ยอดยกมาเจ้าหนี้ (MemberSoft)"), roles: [groupRolesConfig.financePayable, groupRolesConfig.admin] },
     ],
   },
   {
@@ -608,7 +609,7 @@ const MENU_LAYOUT: { key: string; icon: React.ReactElement; label: string; secti
     key: "g-money", icon: <WalletOutlined />, label: tr("การเงิน"),
     sections: [
       { title: tr("ลูกหนี้"), keys: ["ar/customers", "ar/receipts", "ar/aging", "ar/outstanding", "ar/credit-approvals", "ar/adjustments", "ar/opening"] },
-      { title: tr("เจ้าหนี้"), keys: ["finance/payables", "finance/billing-notes", "finance/credits", "finance/reports", "finance/budgets"] },
+      { title: tr("เจ้าหนี้"), keys: ["finance/payables", "finance/billing-notes", "finance/credits", "finance/reports", "finance/budgets", "finance/opening"] },
     ],
   },
   {
