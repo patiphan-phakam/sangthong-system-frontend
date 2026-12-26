@@ -91,6 +91,7 @@ export function ReceiveModal({ open, customerCode, customerName, invoices, onClo
   const bills = useMemo(() => invoices.filter((i) => i.kind === "bill" && i.remaining > 0), [invoices]);
   const total = r2(bills.reduce((s, i) => s + i.remaining, 0));
   const [plan, setPlan] = useState<Record<string, number>>({});
+  const [manual, setManual] = useState(false); // ติ๊กเลือกบิลเอง = เปลี่ยนยอดรับแล้วไม่จัดสรรใหม่ (SRC-0115 ข้อ 9)
   const [files, setFiles] = useState<File[]>([]);
   const [whtFiles, setWhtFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
@@ -103,11 +104,16 @@ export function ReceiveModal({ open, customerCode, customerName, invoices, onClo
     form.resetFields();
     form.setFieldsValue({ method: "cash_driver", amount: total, receivedAt: dayjs() });
     setPlan(oldestFirst(total, bills));
+    setManual(false);
     setFiles([]);
     setWhtFiles([]);
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const planSum = r2(Object.values(plan).reduce((s, v) => s + (Number(v) || 0), 0));
   const advance = r2(cut - planSum);
+  const today = dayjs().format("YYYY-MM-DD");
+  const balance = total, overdue = r2(bills.filter((b) => b.daysOver > 0).reduce((s, b) => s + b.remaining, 0));
+  const tick = (ids: string[]) => { setManual(true); setPlan(Object.fromEntries(bills.filter((b) => ids.includes(b.id)).map((b) => [b.id, b.remaining]))); };
+  const payFull = () => form.setFieldsValue({ amount: r2(planSum - wht) > 0 ? r2(planSum - wht) : planSum });
   const submit = async () => {
     const v = await form.validateFields();
     if (planSum > cut + 0.005) return message.error(tr("ยอดตัดรวม {0} เกินยอดรับ + หัก ณ ที่จ่าย {1}", money(planSum), money(cut)));
@@ -136,16 +142,20 @@ export function ReceiveModal({ open, customerCode, customerName, invoices, onClo
         message={method === "cash_counter" && !wht ? tr("เงินสดหน้าร้าน — ออกใบเสร็จและตัดหนี้ทันทีเมื่อบันทึก") : tr("บันทึกแล้วหนี้ยังไม่ถูกตัด — รอผู้ยืนยันเงินเข้า (คนละคนกับผู้บันทึก)")}
         description={tr("รับเกินยอดบิล = เงินรับล่วงหน้าของร้าน")}
       />
+      <Space size={24} wrap style={{ marginBottom: 8 }}>
+        <span>{tr("ยอดค้างทั้งหมด")} <b style={{ fontVariantNumeric: "tabular-nums" }}>{money(balance)}</b> ({tr("{0} บิล", bills.length)})</span>
+        <span>{tr("เกินกำหนด")} <b style={{ color: overdue > 0 ? UI.danger : undefined }}>{money(overdue)}</b></span>
+      </Space>
       <Form form={form} layout="vertical">
         <Space wrap align="start">
           <Form.Item name="method" label={tr("ช่องทาง")} rules={[{ required: true }]}>
             <Radio.Group optionType="button" options={Object.entries(AR_METHOD).map(([value, label]) => ({ value, label }))} />
           </Form.Item>
           <Form.Item name="amount" label={tr("ยอดรับ (บาท)")} rules={[{ required: true }]}>
-            <InputNumber min={0.01} step={100} style={{ width: 160 }} onChange={(x) => setPlan(oldestFirst(r2(Number(x || 0) + wht), bills))} />
+            <InputNumber min={0.01} step={100} style={{ width: 160 }} onChange={(x) => !manual && setPlan(oldestFirst(r2(Number(x || 0) + wht), bills))} />
           </Form.Item>
           <Form.Item name="whtAmount" label={tr("หัก ณ ที่จ่าย (บาท)")} tooltip={tr("ร้านหักภาษีไว้ — ตัดหนี้เต็มบิล (รับ + หัก) ต้องแนบหนังสือรับรองก่อนยืนยัน")}>
-            <InputNumber min={0} step={10} style={{ width: 140 }} onChange={(x) => setPlan(oldestFirst(r2(amount + Number(x || 0)), bills))} />
+            <InputNumber min={0} step={10} style={{ width: 140 }} onChange={(x) => !manual && setPlan(oldestFirst(r2(amount + Number(x || 0)), bills))} />
           </Form.Item>
           <Form.Item name="receivedAt" label={tr("วันเวลารับ")} rules={[{ required: true }]}>
             <DatePicker showTime format="DD/MM/YYYY HH:mm" disabledDate={(d) => d.isAfter(dayjs().endOf("day"))} />
@@ -177,18 +187,26 @@ export function ReceiveModal({ open, customerCode, customerName, invoices, onClo
         <Tally label={tr("ตัดบิล")} got={planSum} need={cut} allowUnder />
         <Space wrap size={8}>
           {advance > 0.005 && <Tag color="blue">{tr("เงินรับล่วงหน้า {0}", money(advance))}</Tag>}
-          <Button size="small" icon={<ReloadOutlined />} onClick={() => setPlan(oldestFirst(cut, bills))} disabled={!bills.length}>{tr("ตัดเก่าสุดก่อนใหม่")}</Button>
+          <Button size="small" onClick={() => tick(bills.filter((b) => b.dueDate <= today).map((b) => b.id))} disabled={!bills.length}>{tr("ติ๊กบิลที่ถึงกำหนด")}</Button>
+          <Button size="small" onClick={() => tick(bills.map((b) => b.id))} disabled={!bills.length}>{tr("ติ๊กทั้งหมด")}</Button>
+          <Button size="small" type="primary" ghost onClick={payFull} disabled={!planSum}>{tr("ชำระเต็มจำนวนที่ติ๊ก")}</Button>
+          <Button size="small" icon={<ReloadOutlined />} onClick={() => { setManual(false); setPlan(oldestFirst(cut, bills)); }} disabled={!bills.length}>{tr("ตัดเก่าสุดก่อนใหม่")}</Button>
         </Space>
       </div>
-      <Typography.Text type="secondary" style={{ fontSize: 12 }}>{tr("ระบบเสนอตัดบิลเก่าสุดก่อน — แก้ยอดรายบิลในช่อง \"ตัด\" ได้")}</Typography.Text>
+      {manual && planSum > 0 && (
+        <Alert type={same(planSum, cut) ? "success" : "warning"} showIcon style={{ margin: "4px 0" }}
+          message={same(planSum, cut) ? tr("ยอดที่ติ๊ก {0} ตรงกับที่ลูกค้าจ่าย", money(planSum)) : planSum > cut ? tr("ยอดที่ติ๊ก {0} มากกว่าที่ลูกค้าจ่าย {1} อยู่ {2} — ลดยอดตัดหรือแก้ยอดรับ", money(planSum), money(cut), money(r2(planSum - cut))) : tr("ลูกค้าจ่าย {0} มากกว่ายอดที่ติ๊ก {1} อยู่ {2} — ส่วนเกินเป็นเงินรับล่วงหน้า", money(cut), money(planSum), money(r2(cut - planSum)))} />
+      )}
+      <Typography.Text type="secondary" style={{ fontSize: 12 }}>{tr("ติ๊กเลือกบิลที่ลูกค้าจ่ายเอง หรือให้ระบบตัดบิลเก่าสุดก่อน — แก้ยอดรายบิลในช่อง \"ตัด\" ได้")}</Typography.Text>
       <Table
-        size="small" rowKey="id" pagination={false} scroll={{ x: "max-content", y: 260 }} dataSource={bills} style={{ marginTop: 6 }}
+        size="small" rowKey="id" pagination={false} scroll={{ x: "max-content", y: 300 }} dataSource={bills} style={{ marginTop: 6 }}
+        rowSelection={{ selectedRowKeys: bills.filter((b) => (plan[b.id] || 0) > 0).map((b) => b.id), onChange: (keys) => tick(keys as string[]) }}
         locale={{ emptyText: tr("ร้านนี้ไม่มีบิลค้าง — ยอดที่รับทั้งหมดจะเป็นเงินรับล่วงหน้า") }}
         columns={[
-          { title: tr("เลขที่"), dataIndex: "docNo" },
           { title: tr("วันที่บิล"), dataIndex: "billDate", render: day },
+          { title: tr("เลขที่"), dataIndex: "docNo", render: (v, r) => <>{v}{r.source && <div style={{ fontSize: 12, color: UI.textSecondary }}>{AR_SOURCE[r.source] || r.source}</div>}</> },
           { title: tr("ค้าง"), dataIndex: "remaining", align: "right", render: (v, r) => <>{money(v)}<div style={{ fontSize: 12, color: r.daysOver > 0 ? UI.danger : UI.textSecondary }}>{tr("ครบกำหนด {0}", day(r.dueDate))}{r.daysOver > 0 ? ` · ${tr("เกิน {0} วัน", r.daysOver)}` : ""}</div></> },
-          { title: tr("ตัด"), align: "right", render: (_, r) => <InputNumber size="small" min={0} max={r.remaining} value={plan[r.id] || 0} onChange={(x) => setPlan({ ...plan, [r.id]: r2(Number(x || 0)) })} style={{ width: 130 }} /> },
+          { title: tr("ตัด"), align: "right", render: (_, r) => <InputNumber size="small" min={0} max={r.remaining} value={plan[r.id] || 0} onChange={(x) => { setManual(true); setPlan({ ...plan, [r.id]: r2(Number(x || 0)) }); }} style={{ width: 130 }} /> },
         ]}
       />
     </Modal>

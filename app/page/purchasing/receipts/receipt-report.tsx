@@ -99,7 +99,7 @@ export function ReceiptReport() {
           { title: tr("เวลา / ใบรับ"), width: 150, render: (_, r: any) => <>{dateTime(r.g.receivedAt)}<div><a className="no-print-link" onClick={() => setOpenId(r.g.id)}>{r.g.no}</a></div>{r.first && r.g.editCount > 0 && <Tag color="orange">{tr("แก้ {0} ครั้ง", r.g.editCount)}</Tag>}</> },
           { title: tr("บริษัท"), width: 180, render: (_, r: any) => byId[r.g.supplierId]?.name || "-" },
           { title: tr("PO / บิล"), width: 140, render: (_, r: any) => <><Link href={`/page/purchasing/pos/${r.g.poId}`}>{r.g.po?.no}</Link><div>{r.g.invoiceNo || "-"}</div></> },
-          { title: tr("สินค้า"), width: 220, render: (_, r: any) => <>{names[r.proId] || r.proId}<div style={{ fontSize: 12, color: "#888" }}>{tr("ล็อต")}{" "}{r.lotNo}{" "}{tr("· หมดอายุ")}{" "}{day(r.expDate)}</div></> },
+          { title: tr("สินค้า"), width: 220, render: (_, r: any) => <>{names[r.proId] || r.proId}<div style={{ fontSize: 12, color: "#888" }}>{r.proId} · {tr("ล็อต")}{" "}{r.lotNo}{" "}{tr("· หมดอายุ")}{" "}{day(r.expDate)}</div></> },
           { title: tr("จำนวน"), width: 110, align: "right", render: (_, r: any) => <>{qty(Number(r.qtyBase) / (r.unitNum || 1))} {r.unitName}{r.unitNum > 1 && <div style={{ fontSize: 12, color: "#888" }}>{qty(r.qtyBase)}{" "}{tr("ชิ้น")}</div>}</> },
           { title: tr("มูลค่า"), width: 100, align: "right", render: (_, r: any) => money(r.amount) },
           { title: tr("ที่จัดเก็บ"), width: 90, dataIndex: "locationCode" },

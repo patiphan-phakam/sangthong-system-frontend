@@ -92,7 +92,7 @@ export default function CreditsPage() {
         {checking && (
           <>
             <Table scroll={{ x: "max-content" }} rowKey={(_, i) => String(i)} size="small" pagination={false} dataSource={checking.lines} columns={[
-              { title: tr("สินค้า"), render: (_, l: any) => names[l.proId] || l.proId },
+              { title: tr("สินค้า"), render: (_, l: any) => <>{names[l.proId] || l.proId}<div style={{ fontSize: 12, color: "#888" }}>{l.proId}</div></> },
               { title: tr("จำนวน (หน่วยย่อย)"), dataIndex: "qtyBase", align: "right", render: qty },
               ...(checking.topic === "price_fix" ? [{ title: tr("ราคาเดิม → ใหม่"), render: (_: any, l: any) => `${money(l.oldPriceBase)} → ${money(l.newPriceBase)}` }] : []),
               { title: tr("ราคา/หน่วยย่อย"), render: (_, l: any, i) => <InputNumber min={0} defaultValue={l.priceBase} onChange={(v) => setEdits((e) => ({ ...e, [i]: { ...e[i], priceBase: v ?? undefined } }))} /> },

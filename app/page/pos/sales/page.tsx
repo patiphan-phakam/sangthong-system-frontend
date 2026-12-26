@@ -38,6 +38,7 @@ export default function PosSalesPage() {
   const [multiTi, setMultiTi] = useState(false);
   const [retOpen, setRetOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [editMode, setEditMode] = useState<"edit" | "discount">("edit");
 
   // เปิดบิล: แถวที่กดแสดงกำลังโหลด (กันกดซ้ำ/ไม่รู้ว่ากดติด)
   const [opening, setOpening] = useState<string | null>(null);
@@ -76,7 +77,7 @@ export default function PosSalesPage() {
             <Space wrap style={{ marginBottom: 8 }}>
               <DatePicker.RangePicker value={range} onChange={(v) => v && v[0] && v[1] && (setPage(1), setRange([v[0].startOf("day"), v[1].endOf("day")]))} format="DD/MM/YYYY" />
               <Segmented value={status} onChange={(v) => { setPage(1); setStatus(v as string); }} options={[{ value: "all", label: tr("ทั้งหมด") }, { value: "paid", label: tr("ชำระแล้ว") }, { value: "voided", label: tr("ยกเลิก") }]} />
-              <Input.Search allowClear placeholder={tr("เลขที่ / ลูกค้า / พนักงาน")} onSearch={(v) => { setPage(1); setQ(v.trim()); }} style={{ width: 260 }} />
+              <Input.Search allowClear placeholder={tr("เลขที่ / รหัสหรือชื่อลูกค้า / พนักงาน")} onSearch={(v) => { setPage(1); setQ(v.trim()); }} style={{ width: 260 }} />
             </Space>
             <Typography.Paragraph type="secondary" style={{ margin: "0 0 8px" }}>
               {/* ยอดรวมคิดจากบิลในหน้านี้เท่านั้น (ทีละ 50) — เกิน 1 หน้าต้องบอก ไม่งั้นเข้าใจผิดว่าเป็นยอดทั้งช่วง · ยอดทั้งช่วงดูที่รายงานขาย */}
@@ -94,7 +95,8 @@ export default function PosSalesPage() {
                 { title: tr("เลขที่"), dataIndex: "docNo", render: (v, s: any) => <><b>{v}</b>{opening === s.id && <Typography.Text type="secondary" style={{ marginLeft: 6, fontSize: 12 }}>{tr("กำลังเปิด…")}</Typography.Text>}{s.docKind === "delivery" && <Tag color="blue" style={{ marginLeft: 4 }}>{tr("ใบส่งสินค้า")}</Tag>}{s.voidDocNo && <div style={{ fontSize: 12, color: UI.danger }}>{s.voidDocNo}</div>}</> },
                 { title: tr("เวลา"), dataIndex: "paidAt", render: dateTime },
                 { title: tr("เครื่อง"), dataIndex: "terminalId", render: tName },
-                { title: tr("ลูกค้า"), dataIndex: "customerName", render: (v, s: any) => (v ? `${s.customerCode ? `${s.customerCode} ` : ""}${v}` : tr("ลูกค้าทั่วไป")) },
+                { title: tr("รหัสลูกค้า"), dataIndex: "customerCode", width: 110, render: (v) => (v ? <b>{v}</b> : <Typography.Text type="secondary">-</Typography.Text>) },
+                { title: tr("ลูกค้า"), dataIndex: "customerName", render: (v) => v || tr("ลูกค้าทั่วไป") },
                 { title: tr("ชำระ"), dataIndex: "payments", render: (ps: any[]) => ps.map((p) => <Tag key={p.id}>{p.methodName} {baht(p.amount)}</Tag>) },
                 { title: tr("ยอด"), dataIndex: "total", align: "right", render: (v) => <b>{baht(v)}</b> },
                 { title: tr("พนักงาน"), dataIndex: "seller" },
@@ -126,10 +128,14 @@ export default function PosSalesPage() {
 
       <Drawer open={!!open} onClose={() => setOpen(null)} width="min(720px, 100vw)" title={open ? <>{open.docNo} {open.revision > 0 && <Tag color="purple">{tr("แก้ไขครั้งที่ {0}", open.revision)}</Tag>}</> : ""} extra={open && (
         <Space wrap style={{ justifyContent: "flex-end" }}>
-          {open.status === "paid" && can("sale.edit") && !activeReturns(open).length && <Button onClick={() => setEditOpen(true)}>{tr("แก้ไขบิล")}</Button>}
+          {open.status === "paid" && can("sale.edit") && !activeReturns(open).length && <Button onClick={() => { setEditMode("edit"); setEditOpen(true); }}>{tr("แก้ไขบิล")}</Button>}
+          {open.status === "paid" && can("sale.edit") && !activeReturns(open).length && <Button onClick={() => { setEditMode("discount"); setEditOpen(true); }}>{tr("ลดราคา (CN)")}</Button>}
           {open.docKind === "delivery"
             ? <Button icon={<PrinterOutlined />} onClick={() => openDeliveryNote(open.id)}>{tr("พิมพ์ใบส่งสินค้า")}</Button>
-            : <Button icon={<PrinterOutlined />} onClick={() => window.open(`/print/pos-receipt/${open.id}`, "_blank", "width=420,height=700")}>{tr("พิมพ์ซ้ำ")}</Button>}
+            : <>
+              <Button icon={<PrinterOutlined />} onClick={() => window.open(`/print/pos-receipt/${open.id}`, "_blank", "width=420,height=700")}>{tr("พิมพ์ซ้ำ")}</Button>
+              <Button icon={<PrinterOutlined />} onClick={() => openDeliveryNote(open.id)}>{tr("พิมพ์ใบส่งสินค้า")}</Button>
+            </>}
           {open.status === "paid" && can("sale.return") && hasReturnable(open) && <Button onClick={() => setRetOpen(true)}>{tr("รับคืนสินค้า")}</Button>}
           {open.status === "paid" && can("sale.void") && !activeReturns(open).length && <Button danger onClick={() => voidSale(open)}>{tr("ยกเลิกบิล")}</Button>}
         </Space>
@@ -141,7 +147,7 @@ export default function PosSalesPage() {
               <Descriptions.Item label={tr("เวลา")}>{dateTime(open.paidAt)}</Descriptions.Item>
               <Descriptions.Item label={tr("เครื่อง")}>{open.terminal?.code} {open.terminal?.name}</Descriptions.Item>
               <Descriptions.Item label={tr("พนักงาน")}>{open.seller}{open.createdBy !== open.seller ? ` (${tr("บันทึกโดย")} ${open.createdBy})` : ""}</Descriptions.Item>
-              <Descriptions.Item label={tr("ลูกค้า")}>{open.customerName || tr("ลูกค้าทั่วไป")}</Descriptions.Item>
+              <Descriptions.Item label={tr("ลูกค้า")}>{open.customerCode ? <b style={{ marginInlineEnd: 6 }}>{open.customerCode}</b> : null}{open.customerName || tr("ลูกค้าทั่วไป")}</Descriptions.Item>
               <Descriptions.Item label={tr("ระดับราคา / VAT")}>{open.priceLevel} · {VAT_MODE[open.vatMode]}</Descriptions.Item>
               {open.status === "voided" && <Descriptions.Item label={tr("ยกเลิก")} span={2}><Typography.Text type="danger">{open.voidDocNo} · {dateTime(open.voidedAt)} · {open.voidedBy} — {open.voidReason}</Typography.Text></Descriptions.Item>}
             </Descriptions>
@@ -177,7 +183,7 @@ export default function PosSalesPage() {
           </>
         )}
       </Drawer>
-      {open && <BillEditModal api={api} sale={open} setup={setup.data} open={editOpen} onClose={() => setEditOpen(false)}
+      {open && <BillEditModal api={api} sale={open} setup={setup.data} open={editOpen} mode={editMode} onClose={() => setEditOpen(false)}
         onDone={async () => { setEditOpen(false); setOpen(await run(api.sales.get(`/sales/${open.id}`))); list.reload(); }} />}
       {open && <ReturnModal api={api} sale={open} setup={setup.data} open={retOpen} onClose={() => setRetOpen(false)}
         onDone={async (r) => { setRetOpen(false); openReturnPrint(r.id); setOpen(await run(api.sales.get(`/sales/${open.id}`))); list.reload(); }} />}
