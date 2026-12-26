@@ -28,6 +28,7 @@ export const ACTIONS: ActionDef[] = [
   { id: "display.open", scope: "main", group: tr("ร้านยา"), label: tr("เปิดจอลูกค้า"), keys: ["F9"] },
   { id: "member.new", scope: "main", group: tr("สมาชิก"), label: tr("เพิ่มลูกค้า / สมัครสมาชิก"), keys: ["Alt+M"] },
   { id: "points.redeem", scope: "main", group: tr("สมาชิก"), label: tr("ใช้แต้มเป็นส่วนลด"), keys: ["Alt+R"] },
+  { id: "customer.history", scope: "main", group: tr("สมาชิก"), label: tr("ประวัติซื้อของลูกค้า"), keys: ["Alt+O"] },
   { id: "points.open", scope: "main", group: tr("สมาชิก"), label: tr("ดูแต้ม/ประวัติแต้มของลูกค้า"), keys: ["Alt+T"] },
   { id: "health.open", scope: "main", group: tr("สมาชิก"), label: tr("ข้อมูลสุขภาพ (แพ้ยา/โรคประจำตัว)"), keys: ["Alt+Y"] },
 
