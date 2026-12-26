@@ -98,12 +98,13 @@ export default function PosReports() {
     ...(hasRounding ? [{ title: tr("ปัดเศษ"), dataIndex: "rounding", align: "right", render: money }] : []),
     ...(!isMethod ? [{ title: tr("ทุน"), dataIndex: "cost", align: "right", render: (v: any, r: any) => <span>{money(v)}{r.costMissing ? " *" : ""}</span> }, { title: tr("ทุนของแถม"), dataIndex: "freeCost", align: "right", render: (v: any) => (v ? money(v) : "-") }, { title: tr("กำไรขั้นต้น"), dataIndex: "profit", align: "right", render: (v: any) => <span style={{ color: v < 0 ? UI.danger : undefined }}>{money(v)}</span> }] : []),
     ...(!isProduct && !isMethod ? [{ title: tr("เฉลี่ย/บิล"), dataIndex: "avgBill", align: "right", render: money }] : []),
+    ...(isMethod ? [{ title: tr("ตอนชำระ"), dataIndex: "totalAtSale", align: "right", render: money }, { title: tr("แก้การชำระ"), dataIndex: "fix", align: "right", render: (v: any) => (v ? <span style={{ color: v < 0 ? UI.danger : undefined }}>{v > 0 ? "+" : ""}{money(v)}</span> : "-") }] : []),
     ...(!isProduct ? [{ title: tr("ยกเลิก"), render: (_: any, r: any) => (r.voided ? `${r.voided} · ${baht(r.voidedTotal)}` : "-"), align: "right" }] : []),
   ];
   const exportCsv = () => {
     const data = d?.rows || [];
     const head = cols.map((c) => (typeof c.title === "string" ? c.title : ""));
-    const keys = ["label", "bills", ...(isGroupOfProducts ? ["products"] : []), ...(groupBy === "product" ? ["qtyBase"] : []), "total", ...(!isMethod && !isProduct ? ["vat"] : []), ...(!isMethod ? ["net", "discount"] : []), ...(!isMethod && !isProduct ? ["pointsDiscount"] : []), ...(hasRounding ? ["rounding"] : []), ...(!isMethod ? ["cost", "freeCost", "profit"] : []), ...(!isProduct && !isMethod ? ["avgBill"] : []), ...(!isProduct ? ["voided"] : [])];
+    const keys = ["label", "bills", ...(isGroupOfProducts ? ["products"] : []), ...(groupBy === "product" ? ["qtyBase"] : []), "total", ...(isMethod ? ["totalAtSale", "fix"] : []), ...(!isMethod && !isProduct ? ["vat"] : []), ...(!isMethod ? ["net", "discount"] : []), ...(!isMethod && !isProduct ? ["pointsDiscount"] : []), ...(hasRounding ? ["rounding"] : []), ...(!isMethod ? ["cost", "freeCost", "profit"] : []), ...(!isProduct && !isMethod ? ["avgBill"] : []), ...(!isProduct ? ["voided"] : [])];
     const lines = [head.join(","), ...data.map((r: any) => keys.map((k) => csvCell(k === "label" ? (groupBy === "product" ? `${r.code} ${r.label}` : label(r)) : k === "voided" ? `${r.voided} / ${r.voidedTotal}` : r[k])).join(","))];
     const blob = new Blob(["﻿" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");

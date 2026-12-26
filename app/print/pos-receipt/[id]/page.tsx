@@ -60,7 +60,9 @@ export default function PosReceipt() {
         </>}
         <div className="row big"><span>{tr("ยอดสุทธิ")}</span><span>{baht(s.total)}</span></div>
         {Number(s.rounding) !== 0 && <div className="row"><span>{tr("ปัดเศษ")}</span><span>{baht(s.rounding)}</span></div>}
-        {s.payments.map((p: any) => <div key={p.id} className="row"><span>{p.methodName}{p.ref ? ` (${p.ref})` : ""}</span><span>{baht(p.amount)}</span></div>)}
+        {s.paymentNet
+          ? <>{s.paymentNet.map((p: any) => <div key={p.method} className="row"><span>{p.name}</span><span>{baht(p.amount)}</span></div>)}<div className="row"><span>{tr("(แก้ประเภทการชำระแล้ว)")}</span><span></span></div></>
+          : s.payments.map((p: any) => <div key={p.id} className="row"><span>{p.methodName}{p.ref ? ` (${p.ref})` : ""}</span><span>{baht(p.amount)}</span></div>)}
         <div className="row"><span>{tr("รับเงิน")}</span><span>{baht(s.received)}</span></div>
         <div className="row"><span>{tr("เงินทอน")}</span><span>{baht(s.change)}</span></div>
         {s.customerCode && Number(s.pointsEarned) > 0 && <div className="row"><span>{tr("แต้มที่ได้ ({0})", s.customerCode)}</span><span>+{Number(s.pointsEarned).toLocaleString()}</span></div>}

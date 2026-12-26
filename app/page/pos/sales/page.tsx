@@ -98,7 +98,7 @@ export default function PosSalesPage() {
                 { title: tr("เครื่อง"), dataIndex: "terminalId", render: tName },
                 { title: tr("รหัสลูกค้า"), dataIndex: "customerCode", width: 110, render: (v) => (v ? <b>{v}</b> : <Typography.Text type="secondary">-</Typography.Text>) },
                 { title: tr("ลูกค้า"), dataIndex: "customerName", render: (v) => v || tr("ลูกค้าทั่วไป") },
-                { title: tr("ชำระ"), dataIndex: "payments", render: (ps: any[]) => ps.map((p) => <Tag key={p.id}>{p.methodName} {baht(p.amount)}</Tag>) },
+                { title: tr("ชำระ"), dataIndex: "payments", render: (ps: any[], r: any) => (r.paymentNet ? <>{r.paymentNet.map((p: any) => <Tag key={p.method}>{p.name} {baht(p.amount)}</Tag>)}<Tag color="orange">{tr("แก้การชำระ")}</Tag></> : ps.map((p) => <Tag key={p.id}>{p.methodName} {baht(p.amount)}</Tag>)) },
                 { title: tr("ยอด"), dataIndex: "total", align: "right", render: (v) => <b>{baht(v)}</b> },
                 { title: tr("พนักงาน"), dataIndex: "seller" },
                 { title: tr("สถานะ"), dataIndex: "status", render: (v, s: any) => <><SaleStatusTag s={v} />{s.returns?.length > 0 && <Tag color="orange">{tr("คืน {0} บาท", baht(s.returns.reduce((a: number, r: any) => a + Number(r.total), 0)))}</Tag>}</> },
@@ -171,7 +171,9 @@ export default function PosSalesPage() {
               <Descriptions.Item label={tr("มูลค่าก่อน VAT")}>{baht(open.beforeVat)}</Descriptions.Item>
               <Descriptions.Item label={tr("VAT")}>{baht(open.vatAmount)}</Descriptions.Item>
               <Descriptions.Item label={tr("ยอดสุทธิ")}><b>{baht(open.total)}</b></Descriptions.Item>
-              {open.payments.map((p: any) => <Descriptions.Item key={p.id} label={p.methodName}>{baht(p.amount)}{p.ref ? ` (${p.ref})` : ""}</Descriptions.Item>)}
+              {open.paymentNet
+                ? open.paymentNet.map((p: any) => <Descriptions.Item key={p.method} label={`${p.name} ${tr("(หลังแก้)")}`}>{baht(p.amount)}</Descriptions.Item>)
+                : open.payments.map((p: any) => <Descriptions.Item key={p.id} label={p.methodName}>{baht(p.amount)}{p.ref ? ` (${p.ref})` : ""}</Descriptions.Item>)}
               {Number(open.rounding) !== 0 && <Descriptions.Item label={tr("ปัดเศษเงินสด")}>{baht(open.rounding)}</Descriptions.Item>}
               <Descriptions.Item label={tr("รับมา / ทอน")}>{baht(open.received)} / {baht(open.change)}</Descriptions.Item>
             </Descriptions>
