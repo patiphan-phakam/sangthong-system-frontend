@@ -5752,5 +5752,6 @@
  "ไม่พบประเภทนี้ — ใช้ค่าสาขา": "Type not found — using branch settings",
  "ไม่มีกะ": "No shifts",
  "ไม่ใช้กะ · เปิดกะ": "No shifts · open shift",
- "↑↓ เพิ่ม/ลด · Enter = ไปช่องราคา": "↑↓ increase/decrease · Enter = go to price"
+ "↑↓ เพิ่ม/ลด · Enter = ไปช่องราคา": "↑↓ increase/decrease · Enter = go to price",
+ "รหัสเดิม {0}": "MemberSoft code {0}"
 }

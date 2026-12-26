@@ -424,7 +424,8 @@ export default function PosPage() {
     if (q.trim().length < 2) return setCustOpts([]);
     custTimer.current = setTimeout(async () => {
       const r = await api.master.get("/customers", { params: { q: q.trim(), take: 15 } }).catch(() => null);
-      setCustOpts((r?.data?.rows || []).map((c: any) => ({ value: c.id, label: `${c.code} ${c.displayName}`, c })));
+      // รหัส MemberSoft (legacyCode) แสดงคู่รหัสใหม่ — ร้านคุ้นรหัสเดิม
+      setCustOpts((r?.data?.rows || []).map((c: any) => ({ value: c.id, label: <span>{c.code}{c.legacyCode && c.legacyCode !== c.code ? <b style={{ margin: "0 6px", color: UI.primaryDark }}>{c.legacyCode}</b> : " "}{c.displayName}</span>, c })));
     }, 250);
   };
 
@@ -1089,7 +1090,7 @@ export default function PosPage() {
               <Form.Item label={<span><UserOutlined /> {withKey(tr("ลูกค้า"), "customer.focus")}</span>} style={{ marginBottom: 8 }}>
                 {bill.customer ? (
                   <div>
-                    <Space wrap size={4}><Tag color="purple">{bill.customer.code} {bill.customer.name}</Tag>{custInfo.data?.customerType && <Tag color="geekblue">{custInfo.data.customerType.name}</Tag>}{custInfo.data?.priceLevel && <Tag>{custInfo.data.priceLevel.name}</Tag>}{custInfo.data && (Number(custInfo.data.credit?.creditDays) > 0 ? <Tag color="cyan">{tr("เครดิต {0} วัน", Number(custInfo.data.credit.creditDays))}</Tag> : <Tag>{tr("เงินสด")}</Tag>)}<Button size="small" type="link" onClick={() => setCustomer(null)}>{withKey(tr("ลูกค้าทั่วไป"), "customer.general")}</Button></Space>
+                    <Space wrap size={4}><Tag color="purple">{bill.customer.code}{custInfo.data?.legacyCode && custInfo.data.legacyCode !== bill.customer.code ? <b style={{ marginInlineStart: 6 }}>{tr("รหัสเดิม {0}", custInfo.data.legacyCode)}</b> : null} {bill.customer.name}</Tag>{custInfo.data?.customerType && <Tag color="geekblue">{custInfo.data.customerType.name}</Tag>}{custInfo.data?.priceLevel && <Tag>{custInfo.data.priceLevel.name}</Tag>}{custInfo.data && (Number(custInfo.data.credit?.creditDays) > 0 ? <Tag color="cyan">{tr("เครดิต {0} วัน", Number(custInfo.data.credit.creditDays))}</Tag> : <Tag>{tr("เงินสด")}</Tag>)}<Button size="small" type="link" onClick={() => setCustomer(null)}>{withKey(tr("ลูกค้าทั่วไป"), "customer.general")}</Button></Space>
                     <Space wrap size={4} style={{ marginTop: 4 }}>
                       {L?.eligible && <Tag color="gold" icon={<GiftOutlined />} style={{ cursor: "pointer" }} onClick={() => setPointsOpen(true)}>{tr("แต้ม {0}", pts(L.balance))}{L.earn > 0 ? ` · +${pts(L.earn)}` : ""}</Tag>}
                       {H?.hasAllergy && <Tag color="red" icon={<MedicineBoxOutlined />} style={{ cursor: can("health.view") ? "pointer" : undefined }} onClick={() => can("health.view") && setHealthOpen(true)}>{tr("แพ้ยา")}</Tag>}
@@ -1320,7 +1321,7 @@ export default function PosPage() {
       {/* สมาชิก */}
       <MemberSignup api={api} open={signupOpen} initial={custText} onClose={() => { setSignupOpen(false); backToSearch(); }}
         onDone={(c) => { setSignupOpen(false); setCustomer({ id: c.id, code: c.code, name: c.displayName }); setCustOpts([]); backToSearch(); }} />
-      <CustomerHistory api={api} open={histOpen} customer={bill.customer || null} onClose={() => { setHistOpen(false); backToSearch(); }}
+      <CustomerHistory api={api} open={histOpen} customer={bill.customer || null} legacyCode={custInfo.data?.legacyCode} onClose={() => { setHistOpen(false); backToSearch(); }}
         onAdd={(p) => { setHistOpen(false); lookup(p.productCode); }} />
       <DeliveryNoteModal api={api} open={deliveryOpen} customer={bill.customer || null} totals={totals} vatMode={bill.vatMode || eff.vat_mode} quoting={quoting} body={{ ...body, saleId: bill.saleId }} seller={seller}
         onVat={(v) => patch({ vatMode: v })} onClose={() => { setDeliveryOpen(false); backToSearch(); }}

@@ -17,9 +17,10 @@ type Props = {
   customer: { id: string; code: string; name: string } | null;
   onClose: () => void;
   onAdd: (p: { productId: string; productCode: string; name: string }) => void;
+  legacyCode?: string | null; // รหัส MemberSoft
 };
 
-export default function CustomerHistory({ api, open, customer, onClose, onAdd }: Props) {
+export default function CustomerHistory({ api, open, customer, onClose, onAdd, legacyCode }: Props) {
   const [data, setData] = useState<{ bills: any[]; products: any[] } | null>(null);
   const [loading, setLoading] = useState(false);
   const [q, setQ] = useState("");
@@ -45,7 +46,7 @@ export default function CustomerHistory({ api, open, customer, onClose, onAdd }:
   }, [data, q]);
 
   return (
-    <Drawer open={open} onClose={onClose} width={760} title={customer ? `${tr("ประวัติซื้อ")} · ${customer.code} ${customer.name}` : tr("ประวัติซื้อ")} destroyOnClose>
+    <Drawer open={open} onClose={onClose} width={760} title={customer ? `${tr("ประวัติซื้อ")} · ${customer.code}${legacyCode && legacyCode !== customer.code ? ` (${legacyCode})` : ""} ${customer.name}` : tr("ประวัติซื้อ")} destroyOnClose>
       <Tabs
         items={[
           {
