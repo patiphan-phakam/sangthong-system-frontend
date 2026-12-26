@@ -33,7 +33,7 @@
 - [page/ar](page/ar/README.md) — ลูกหนี้ ช่วงที่ 1: ยอดค้างต่อร้าน/รายชื่อโทรตาม, รับเงิน 2 ขั้น (บันทึก → ยืนยันเงินเข้า คนละคน) ตัดบิลเก่าสุดก่อน + สลิป/เช็ค, ตรวจเงินรายวัน, อายุหนี้ (`ar/aging`), ลูกหนี้ค้างชำระรายบิลแบบ Membersoft (`ar/outstanding` + พิมพ์ `/print/ar-outstanding`), ยอดยกมา MemberSoft, พิมพ์ใบเสร็จ `/print/ar-receipt/[id]`
 - [page/purchasing/promo-claims](page/purchasing/promo-claims/README.md) — ของแถมที่แจก / ใบเบิกคืน (CL): โปรนับยอดจากแผนก/บริษัท, ส่งออก Excel ส่งผู้แทน
 - [page/purchasing/promotions](page/purchasing/promotions/README.md) — โปรโมชั่นของแถม: โปรที่ยกจาก MemberSoft (ตัวกรอง, ป้าย, เปิดทีเดียว)
-- [page/pos](page/pos/README.md) — ขายหน้าร้าน: Pop up โปร, ป้ายประเภทลูกค้า/ระดับราคา, สลิปโอนไม่บังคับ (ส่วนที่เพิ่ม 2026-12-20)
+- [page/pos](page/pos/README.md) — ขายหน้าร้าน: Pop up โปร, ป้ายประเภทลูกค้า/ระดับราคา, สลิปโอนไม่บังคับ (ส่วนที่เพิ่ม 2026-12-20) · ค่าเชียร์ `pos/commission` (2026-12-26)
 - [page/finance/payables](page/finance/payables/README.md) — เจ้าหนี้/จ่ายเงิน: ค้นเลข Invoice, ผู้แทนเซ็นรับเงินบนจอ, พิมพ์ใบยืนยันการชำระ
 - [แจ้งเตือนกลาง (กระดิ่ง)](page/notifications/README.md) — `/page/notifications`, ตั้งค่า, สายสด SSE
 - [page/products](page/products/README.md) — สินค้า (ระบบเดิม, ตาราง core) ช่วงเปลี่ยนผ่านไป master-data + จุดวางขายหน้าร้าน (shelf)
