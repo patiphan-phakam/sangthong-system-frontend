@@ -87,7 +87,7 @@ export function ReceiptReviews() {
               scroll={{ x: 800 }}
               dataSource={g.lines}
               columns={[
-                { title: tr("สินค้า"), render: (_, l: any) => names[l.proId] || l.proId },
+                { title: tr("สินค้า"), render: (_, l: any) => <>{names[l.proId] || l.proId}<div style={{ fontSize: 12, color: "#888" }}>{l.proId}</div></> },
                 { title: tr("จำนวน"), align: "right", render: (_, l: any) => `${qty(Number(l.qtyBase) / (l.unitNum || 1))} ${l.unitName || ""}` },
                 { title: tr("ราคา Invoice / PO (ต่อหน่วยซื้อ)"), align: "right", render: (_, l: any) => `${money(Number(l.unitPrice) * (l.unitNum || 1))} / ${money(l.poPrice * (l.unitNum || 1))}` },
                 { title: tr("ล็อต · หมดอายุ · จุดวาง"), render: (_, l: any) => `${l.lotNo} · ${day(l.expDate)} · ${l.locationCode}` },

@@ -131,7 +131,10 @@ export default function PosSalesPage() {
           {open.status === "paid" && can("sale.edit") && !activeReturns(open).length && <Button onClick={() => { setEditMode("discount"); setEditOpen(true); }}>{tr("ลดราคา (CN)")}</Button>}
           {open.docKind === "delivery"
             ? <Button icon={<PrinterOutlined />} onClick={() => openDeliveryNote(open.id)}>{tr("พิมพ์ใบส่งสินค้า")}</Button>
-            : <Button icon={<PrinterOutlined />} onClick={() => window.open(`/print/pos-receipt/${open.id}`, "_blank", "width=420,height=700")}>{tr("พิมพ์ซ้ำ")}</Button>}
+            : <>
+              <Button icon={<PrinterOutlined />} onClick={() => window.open(`/print/pos-receipt/${open.id}`, "_blank", "width=420,height=700")}>{tr("พิมพ์ซ้ำ")}</Button>
+              <Button icon={<PrinterOutlined />} onClick={() => openDeliveryNote(open.id)}>{tr("พิมพ์ใบส่งสินค้า")}</Button>
+            </>}
           {open.status === "paid" && can("sale.return") && hasReturnable(open) && <Button onClick={() => setRetOpen(true)}>{tr("รับคืนสินค้า")}</Button>}
           {open.status === "paid" && can("sale.void") && !activeReturns(open).length && <Button danger onClick={() => voidSale(open)}>{tr("ยกเลิกบิล")}</Button>}
         </Space>

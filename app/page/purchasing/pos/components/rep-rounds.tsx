@@ -72,7 +72,7 @@ export function RepRounds({ po, names, reps, canEdit, canLink, canDecide, onChan
           scroll={{ x: 900 }}
           dataSource={counter || []}
           columns={[
-            { title: tr("สินค้า"), render: (_, x: any) => names[x.proId] || x.proId },
+            { title: tr("สินค้า"), render: (_, x: any) => <>{names[x.proId] || x.proId}<div style={{ fontSize: 12, color: "#888" }}>{x.proId}</div></> },
             { title: tr("หน่วย"), dataIndex: "unitName" },
             { title: tr("จำนวน"), render: (_, x: any, i) => <InputNumber min={0} value={x.qty} onChange={(v) => set(i, { qty: v ?? 0 })} /> },
             { title: tr("ราคา/หน่วย"), render: (_, x: any, i) => <InputNumber min={0} value={x.price} onChange={(v) => set(i, { price: v ?? 0 })} /> },

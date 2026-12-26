@@ -20,6 +20,30 @@ export function TaxInvoiceModal({ api, sale: one, sales: many, open, onClose, on
   const bills: any[] = useMemo(() => (many?.length ? many : one ? [one] : []), [many, one]);
   // ลูกค้าเดียวกันทุกบิล → ใช้ข้อมูลลูกค้า, ไม่งั้นกรอกเอง
   const sale = useMemo(() => (!bills.length ? null : new Set(bills.map((b) => b.customerId || null)).size === 1 ? bills[0] : { ...bills[0], customerId: null, customerName: "" }), [bills]);
+  // แยกทีละบิล: ผู้ซื้อแยกตามบิล (SRC-0120) — เติมจากลูกค้าของแต่ละบิล
+  const buyerOf = async (customerId: string | null, fallbackName: string) => {
+    if (!customerId) return { buyerName: fallbackName || "", buyerTaxId: "", buyerBranchNo: "", buyerAddress: "" };
+    const r: any = await api.master.get(`/customers/${customerId}`).catch(() => null);
+    const p = r?.data?.party || {};
+    const addrs = p.addresses || [];
+    const a = addrs.find((x: any) => x.kind === "billing") || addrs.find((x: any) => x.kind === "office") || addrs[0];
+    return { buyerName: p.legalName || fallbackName || "", buyerTaxId: p.taxId || "", buyerBranchNo: p.branchNo || "", buyerAddress: a ? addrText(a) : "" };
+  };
+  useEffect(() => {
+    if (!open || bills.length < 2) return;
+    let stop = false;
+    const cache = new Map<string, Promise<any>>();
+    Promise.all(bills.map((b) => {
+      const k = b.customerId || `-${b.id}`;
+      if (!cache.has(k)) cache.set(k, buyerOf(b.customerId || null, b.customerName || ""));
+      return cache.get(k)!;
+    })).then((buyers) => { if (!stop) form.setFieldsValue({ buyers }); });
+    return () => { stop = true; };
+  }, [open, bills]); // eslint-disable-line react-hooks/exhaustive-deps
+  const copyFirst = () => {
+    const all = form.getFieldValue("buyers") || [];
+    if (all[0]) form.setFieldsValue({ buyers: all.map(() => ({ ...all[0] })) });
+  };
   useEffect(() => {
     if (!open || !sale) return;
     form.resetFields();
@@ -38,12 +62,14 @@ export function TaxInvoiceModal({ api, sale: one, sales: many, open, onClose, on
     const v = await form.validateFields().catch(() => null);
     if (!v) return;
     setBusy(true);
-    const body = { ...v, customerId: sale.customerId || undefined };
+    const { buyers, ...one } = v;
+    const body = { ...one, customerId: sale.customerId || undefined };
     if (bills.length > 1 && split) {
-      // ออกทีละบิลตามลำดับ — ใบที่ออกแล้วคงอยู่แม้บิลถัดไปไม่สำเร็จ
+      // ออกทีละบิลตามลำดับ ผู้ซื้อตามบิล — ใบที่ออกแล้วคงอยู่แม้บิลถัดไปไม่สำเร็จ
       const done: any[] = [];
-      for (const b of bills) {
-        const x = await run<any>(api.sales.post(`/sales/${b.id}/tax-invoice`, body));
+      for (let i = 0; i < bills.length; i++) {
+        const b = bills[i];
+        const x = await run<any>(api.sales.post(`/sales/${b.id}/tax-invoice`, { ...(buyers?.[i] || {}), customerId: b.customerId || undefined }));
         if (!x) break;
         done.push(x);
         onIssued?.(x);
@@ -73,14 +99,36 @@ export function TaxInvoiceModal({ api, sale: one, sales: many, open, onClose, on
           options={[{ value: "one", label: tr("รวมเป็นใบเดียว") }, { value: "split", label: tr("แยกทีละบิล ({0} ใบ คนละเลข)", bills.length) }]} />
       )}
       <Form form={form} layout="vertical">
-        <Form.Item name="buyerName" label={tr("ชื่อผู้ซื้อ (บุคคล/นิติบุคคล)")} rules={[{ required: true, whitespace: true, max: 250 }]}><Input autoFocus /></Form.Item>
-        <Space.Compact block>
-          <Form.Item name="buyerTaxId" label={tr("เลขประจำตัวผู้เสียภาษี")} style={{ flex: 2 }} rules={[{ pattern: /^[\d-\s]{0,17}$/, message: tr("ตัวเลข 13 หลัก") }]}><Input inputMode="numeric" placeholder={tr("ว่างได้ถ้าผู้ซื้อไม่ได้จดทะเบียน VAT")} /></Form.Item>
-          <Form.Item name="buyerBranchNo" label={tr("สาขา (00000 = สำนักงานใหญ่)")} style={{ flex: 1 }} rules={[{ pattern: /^\d{0,5}$/, message: tr("ตัวเลขไม่เกิน 5 หลัก") }]}><Input inputMode="numeric" /></Form.Item>
-        </Space.Compact>
-        <Form.Item name="buyerAddress" label={tr("ที่อยู่ผู้ซื้อ")} rules={[{ required: true, whitespace: true, max: 500 }]}><Input.TextArea rows={3} /></Form.Item>
+        {bills.length > 1 && split ? (
+          <>
+            <Space style={{ marginBottom: 8 }}><Typography.Text type="secondary">{tr("ผู้ซื้อแยกตามบิล — เติมจากลูกค้าของแต่ละบิลให้แล้ว แก้ได้")}</Typography.Text><Button size="small" onClick={copyFirst}>{tr("ใช้ผู้ซื้อเดียวกับบิลแรกทุกใบ")}</Button></Space>
+            <div style={{ maxHeight: "55vh", overflowY: "auto", paddingRight: 4 }}>
+              {bills.map((b, i) => (
+                <div key={b.id} style={{ border: "1px solid #eee", borderRadius: 8, padding: "8px 12px", marginBottom: 10 }}>
+                  <div style={{ marginBottom: 6 }}><b>{tr("ใบที่ {0}", i + 1)}</b> · {tr("บิล")} {b.docNo} · {baht(Number(b.total))}{b.customerName ? ` · ${b.customerCode || ""} ${b.customerName}` : ""}</div>
+                  <BuyerFields prefix={["buyers", i]} autoFocus={i === 0} />
+                </div>
+              ))}
+            </div>
+          </>
+        ) : <BuyerFields autoFocus />}
       </Form>
     </Modal>
+  );
+}
+
+// ช่องผู้ซื้อ (ชื่อ เลขภาษี สาขา ที่อยู่) — prefix = ชุดของบิลนั้นตอนแยกทีละบิล
+function BuyerFields({ prefix, autoFocus }: { prefix?: (string | number)[]; autoFocus?: boolean }) {
+  const n = (k: string) => (prefix ? [...prefix, k] : k);
+  return (
+    <>
+      <Form.Item name={n("buyerName")} label={tr("ชื่อผู้ซื้อ (บุคคล/นิติบุคคล)")} rules={[{ required: true, whitespace: true, max: 250 }]}><Input autoFocus={autoFocus} /></Form.Item>
+      <Space.Compact block>
+        <Form.Item name={n("buyerTaxId")} label={tr("เลขประจำตัวผู้เสียภาษี")} style={{ flex: 2 }} rules={[{ pattern: /^[\d-\s]{0,17}$/, message: tr("ตัวเลข 13 หลัก") }]}><Input inputMode="numeric" placeholder={tr("ว่างได้ถ้าผู้ซื้อไม่ได้จดทะเบียน VAT")} /></Form.Item>
+        <Form.Item name={n("buyerBranchNo")} label={tr("สาขา (00000 = สำนักงานใหญ่)")} style={{ flex: 1 }} rules={[{ pattern: /^\d{0,5}$/, message: tr("ตัวเลขไม่เกิน 5 หลัก") }]}><Input inputMode="numeric" /></Form.Item>
+      </Space.Compact>
+      <Form.Item name={n("buyerAddress")} label={tr("ที่อยู่ผู้ซื้อ")} rules={[{ required: true, whitespace: true, max: 500 }]}><Input.TextArea rows={prefix ? 2 : 3} /></Form.Item>
+    </>
   );
 }
 

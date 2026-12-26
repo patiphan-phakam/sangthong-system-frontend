@@ -42,7 +42,7 @@ export default function ReceiptsPage() {
                     { title: tr("เลขที่"), render: (_, x: any) => x.rj.no },
                     { title: "PO", render: (_, x: any) => <Link href={`/page/purchasing/pos/${x.rj.poId}`}>{x.rj.po?.no}</Link> },
                     { title: tr("ผู้ขาย"), render: (_, x: any) => byId[x.rj.po?.supplierId]?.name || "-" },
-                    { title: tr("สินค้า"), render: (_, x: any) => names[x.proId] || x.proId },
+                    { title: tr("สินค้า"), render: (_, x: any) => <>{names[x.proId] || x.proId}<div style={{ fontSize: 12, color: "#888" }}>{x.proId}</div></> },
                     { title: tr("จำนวน (หน่วยย่อย)"), dataIndex: "qtyBase", align: "right", render: qty },
                     { title: tr("เหตุผล"), dataIndex: "reasonCode" },
                     { title: tr("หลังจากนี้"), dataIndex: "after", render: (v) => (v === "close" ? tr("ปิดยอดค้าง") : tr("ให้ส่งใหม่")) },

@@ -70,7 +70,7 @@ export default function SendToRepPage() {
             pagination={p.lines.length > 20 ? { pageSize: 20 } : false}
             dataSource={p.lines}
             columns={[
-              { title: tr("สินค้า"), render: (_, l: any) => <>{names[l.proId] || l.proId}{" "}{l.freeOfLineId && <Tag>{tr("ของแถม")}</Tag>}</> },
+              { title: tr("สินค้า"), render: (_, l: any) => <>{names[l.proId] || l.proId}{" "}{l.freeOfLineId && <Tag>{tr("ของแถม")}</Tag>}<div style={{ fontSize: 12, color: "#888" }}>{l.proId}</div></> },
               { title: tr("สั่ง"), align: "right", render: (_, l: any) => `${qty(Number(l.qtyBase) / l.unitNum)} ${l.unitName}` },
               { title: tr("แถม"), align: "right", render: (_, l: any) => qty(Number(l.freeBase) / l.unitNum) },
               { title: tr("ราคา/หน่วย"), align: "right", render: (_, l: any) => money(Number(l.netPrice) * l.unitNum) },

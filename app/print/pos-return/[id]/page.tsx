@@ -41,7 +41,7 @@ export default function PosReturnPrint() {
         <hr />
         {r.lines.map((l: any) => (
           <div key={l.id}>
-            <div>{l.name}</div>
+            <div>{l.productCode ? <span className="code">{l.productCode} </span> : null}{l.name}</div>
             <div className="row"><span>&nbsp;&nbsp;{Number(l.qty)} {l.unitName} × {baht(l.netPrice)}{Number(l.vatRate) === 0 && vatMode !== "none" ? " (E)" : ""}{!l.restock ? ` · ${tr("พักตรวจ")}` : ""}</span><span>{baht(l.lineTotal)}</span></div>
           </div>
         ))}

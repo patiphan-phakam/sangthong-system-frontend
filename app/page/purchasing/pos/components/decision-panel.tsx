@@ -73,7 +73,7 @@ export function DecisionPanel({ po, st, onAddLine }: { po: any; st: string; onAd
         dataSource={data.filter((d) => d.r)}
         scroll={{ x: 800 }}
         columns={[
-          { title: tr("สินค้า"), fixed: "left", width: 220, render: (_, d: any) => names[d.l.proId] || d.l.proId },
+          { title: tr("สินค้า"), fixed: "left", width: 220, render: (_, d: any) => <>{names[d.l.proId] || d.l.proId}<div style={{ fontSize: 12, color: "#888" }}>{d.l.proId}</div></> },
           ...(data.find((d) => d.r)?.r.months6 || []).map((m: any, i: number) => ({
             title: monthLabel(m.month),
             align: "right" as const,

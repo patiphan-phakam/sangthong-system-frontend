@@ -64,7 +64,7 @@ export default function PosCreditNote() {
         <thead><tr><th>#</th><th>{tr("รายการที่รับคืน")}</th><th>{tr("จำนวน")}</th><th>{tr("ราคา/หน่วย")}</th><th>{tr("จำนวนเงิน")}</th></tr></thead>
         <tbody>
           {r.lines.map((l: any, i: number) => (
-            <tr key={l.id}><td>{i + 1}</td><td>{l.name}{Number(l.vatRate) === 0 ? ` (${tr("ยกเว้น VAT")})` : ""}</td><td className="r">{Number(l.qty)} {l.unitName}</td><td className="r">{baht(l.netPrice)}</td><td className="r">{baht(l.lineTotal)}</td></tr>
+            <tr key={l.id}><td>{i + 1}</td><td>{l.productCode ? `${l.productCode} ` : ""}{l.name}{Number(l.vatRate) === 0 ? ` (${tr("ยกเว้น VAT")})` : ""}</td><td className="r">{Number(l.qty)} {l.unitName}</td><td className="r">{baht(l.netPrice)}</td><td className="r">{baht(l.lineTotal)}</td></tr>
           ))}
           {Number(r.discount) > 0 && <tr><td /><td colSpan={3}>{tr("หักส่วนลดตามสัดส่วน")}</td><td className="r">-{baht(r.discount)}</td></tr>}
         </tbody>

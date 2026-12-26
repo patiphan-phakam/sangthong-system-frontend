@@ -27,10 +27,11 @@ export default function DeliveryNote() {
     return () => clearTimeout(x);
   }, [s, po.ready]);
   if (!s) return <div style={{ padding: 20, fontFamily: "sans-serif" }}>{api.ready && !loading ? tr("ไม่พบใบส่งสินค้า") : tr("กำลังโหลด…")}</div>;
-  if (s.docKind !== "delivery") return <div style={{ padding: 20, fontFamily: "sans-serif" }}>{tr("เอกสารนี้ไม่ใช่ใบส่งสินค้า")}</div>;
+  // บิลหน้าร้านทั่วไป (SRC-0120): พิมพ์เป็นใบส่งสินค้าได้ทุกบิล — ไม่ใช่ใบกำกับภาษี (ใบกำกับของบิลหน้าร้าน = ใบกำกับอย่างย่อ/เต็มรูปแยก)
+  const isDn = s.docKind === "delivery";
   const b = s.terminal?.branch || {};
   const by = s.buyer || {};
-  const vat = s.vatMode !== "none";
+  const vat = isDn && s.vatMode !== "none";
   const exempt = Number(s.exemptAmount) || 0;
   const vatable = Math.round((Number(s.total) - Number(s.vatAmount) - exempt) * 100) / 100;
   const discount = Number(s.billDiscount) + Number(s.pointsDiscount || 0) + Number(s.promoDiscount || 0);
@@ -62,7 +63,7 @@ export default function DeliveryNote() {
           <td className="doc">
             <div><b>{tr("เลขที่")}</b> {s.docNo}</div>
             <div><b>{tr("วันที่")}</b> {d(s.paidAt)}</div>
-            <div><b>{tr("ครบกำหนดชำระ")}</b> {d(s.dueDate) || "-"}</div>
+            {isDn ? <div><b>{tr("ครบกำหนดชำระ")}</b> {d(s.dueDate) || "-"}</div> : <div><b>{tr("อ้างอิงบิลขาย")}</b> {s.docNo}</div>}
             {s.deliveryMethod && <div><b>{tr("การจัดส่ง")}</b> {s.deliveryMethod}</div>}
             <div><b>{tr("ผู้ขาย")}</b> {s.seller}</div>
             {s.revision > 0 && <div><b>{tr("แก้ไขครั้งที่ {0}", s.revision)}</b> {d(s.editedAt)}</div>}
