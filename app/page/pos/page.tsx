@@ -511,6 +511,7 @@ export default function PosPage() {
   const canDeliver = custInfo.data?.credit?.paymentTerm === "credit";
   // ประเภทการขายที่เอกสารเริ่มต้นเป็นใบส่งสินค้า (ขายส่ง) → ปุ่มหลัก/ปุ่มลัด "ชำระ" = บันทึกใบส่งสินค้า เมื่อเลือกลูกค้าเครดิตแล้ว
   const deliveryFirst = eff.default_doc_kind === "delivery";
+  const canPay = eff.allow_payment !== false; // ค่าตั้ง "แสดงปุ่มชำระเงิน" — ปิด = เครื่องขายส่ง บันทึกได้แค่ใบส่งสินค้า
   const openDelivery = () => {
     if (!bill.lines.length) return message.info(tr("บิลว่าง"));
     if (hasError) return message.error(tr("มีรายการที่ยังขายไม่ได้ — ดูช่องเตือนสีแดง"));
@@ -521,6 +522,7 @@ export default function PosPage() {
   };
   const methodOf = (code: string) => methods.find((m: any) => m.code === code);
   const openPay = (split = false) => {
+    if (!canPay) return message.info(tr("เครื่องนี้ปิดการรับชำระเงิน — บันทึกเป็นใบส่งสินค้า"));
     if (!bill.lines.length) return message.info(tr("บิลว่าง"));
     if (hasError) return message.error(tr("มีรายการที่ยังขายไม่ได้ — ดูช่องเตือนสีแดง"));
     if (!totals) return;
@@ -689,7 +691,7 @@ export default function PosPage() {
         focusEl(`pl-${L.key}-${id.split(".")[1]}`);
         return true;
       case "line.delete": if (!L) return false; removeLine(L.key); return true;
-      case "pay": if (deliveryFirst && canDeliver) openDelivery(); else openPay(false); return true;
+      case "pay": if ((deliveryFirst || !canPay) && canDeliver) openDelivery(); else openPay(false); return true;
       case "pay.split": openPay(true); return true;
       case "bill.hold": holdBill(); return true;
       case "held.open": held.reload(); setHeldOpen(true); return true;
@@ -1168,20 +1170,22 @@ export default function PosPage() {
               <div className="tnum" aria-busy={quoting} style={{ fontSize: 34, fontWeight: 600, lineHeight: 1.2, color: UI.primaryDark, opacity: quoting && totals?.total != null ? 0.45 : 1, transition: "opacity .15s" }}>{quoting && totals?.total == null ? "…" : baht(totals?.total)}</div>
             </div>
             <div className="flex flex-col gap-2">
-              {deliveryFirst && canDeliver
+              {!canPay
+                ? <Button type="primary" size="large" block icon={<FileTextOutlined />} disabled={!!payBlock || !canDeliver} onClick={openDelivery}>{withKey(tr("บันทึกใบส่งสินค้า"), "pay")}</Button>
+                : deliveryFirst && canDeliver
                 ? <Button type="primary" size="large" block icon={<FileTextOutlined />} disabled={!!payBlock} onClick={openDelivery}>{withKey(tr("บันทึกใบส่งสินค้า"), "pay")}</Button>
                 : <Button type={deliveryFirst ? "default" : "primary"} size="large" block icon={<WalletOutlined />} disabled={!!payBlock} onClick={() => openPay(false)}>{withKey(tr("ชำระเงิน"), "pay")}</Button>}
-              {deliveryFirst && !canDeliver && bill.lines.length > 0 && <Typography.Text type="secondary" style={{ fontSize: 12 }}>{bill.customer ? tr("ลูกค้านี้ไม่ใช่ลูกค้าเครดิต — ออกใบส่งสินค้าไม่ได้ ใช้ชำระเงินแทน") : tr("เลือกลูกค้าเครดิตเพื่อออกใบส่งสินค้า")}</Typography.Text>}
+              {(deliveryFirst || !canPay) && !canDeliver && bill.lines.length > 0 && <Typography.Text type="secondary" style={{ fontSize: 12 }}>{bill.customer ? (canPay ? tr("ลูกค้านี้ไม่ใช่ลูกค้าเครดิต — ออกใบส่งสินค้าไม่ได้ ใช้ชำระเงินแทน") : tr("ลูกค้านี้ไม่ใช่ลูกค้าเครดิต — เครื่องนี้ปิดการรับชำระเงิน ให้ขายที่เครื่องหน้าร้าน")) : tr("เลือกลูกค้าเครดิตเพื่อออกใบส่งสินค้า")}</Typography.Text>}
               {/* ปุ่มกดไม่ได้ต้องบอกเหตุผลข้างปุ่ม */}
               {payBlock && bill.lines.length > 0 && <Typography.Text type={needShift ? "warning" : "danger"} style={{ fontSize: 13 }}>{payBlock}</Typography.Text>}
               {lockedBelowCost && !hasError && !needShift && <Button danger block icon={<UnlockOutlined />} onClick={() => setUnlockOpen(true)}>{tr("ปลดล็อกราคาต่ำกว่าทุน (ผู้มีสิทธิ์)")}</Button>}
               {ticketOk && lockedLines.length > 0 && <Typography.Text type="secondary" style={{ fontSize: 12 }}>{tr("ปลดล็อกโดย {0}", bill.belowCostTicket!.by)}</Typography.Text>}
-              <div className="grid grid-cols-2 gap-2">
-                <Button block onClick={() => openPay(true)} disabled={!!payBlock}>{withKey(tr("แยกจ่าย"), "pay.split")}</Button>
+              <div className={canPay ? "grid grid-cols-2 gap-2" : "grid grid-cols-1 gap-2"}>
+                {canPay && <Button block onClick={() => openPay(true)} disabled={!!payBlock}>{withKey(tr("แยกจ่าย"), "pay.split")}</Button>}
                 <Button block icon={<PauseCircleOutlined />} onClick={holdBill} disabled={!bill.lines.length}>{withKey(tr("พักบิล"), "bill.hold")}</Button>
               </div>
-              {canDeliver && !deliveryFirst && <Button block onClick={openDelivery} disabled={!!payBlock}>{tr("บันทึกใบส่งสินค้า (ขายส่ง)")}</Button>}
-              {canDeliver && deliveryFirst && <Button block icon={<WalletOutlined />} onClick={() => openPay(false)} disabled={!!payBlock}>{tr("ชำระเงินแทน (ไม่ออกใบส่งสินค้า)")}</Button>}
+              {canPay && canDeliver && !deliveryFirst && <Button block onClick={openDelivery} disabled={!!payBlock}>{tr("บันทึกใบส่งสินค้า (ขายส่ง)")}</Button>}
+              {canPay && canDeliver && deliveryFirst && <Button block icon={<WalletOutlined />} onClick={() => openPay(false)} disabled={!!payBlock}>{tr("ชำระเงินแทน (ไม่ออกใบส่งสินค้า)")}</Button>}
             </div>
           </Card>
         </Col>

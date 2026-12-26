@@ -19,8 +19,7 @@ export default function PosShiftReport() {
   useEffect(() => {
     if (!s || !setup.data) return;
     document.title = tr("รายงานกะ");
-    const t = setTimeout(() => window.print(), 300);
-    return () => clearTimeout(t);
+    // ดูตัวอย่างก่อน แล้วกดปุ่ม "พิมพ์" เอง (ไม่พิมพ์อัตโนมัติ)
   }, [s, setup.data]);
   if (!s || !setup.data) return <div style={{ padding: 20, fontFamily: "sans-serif" }}>{api.ready && !loading && !s ? tr("ไม่พบกะ") : tr("กำลังโหลด…")}</div>;
   const sh = s.shift;

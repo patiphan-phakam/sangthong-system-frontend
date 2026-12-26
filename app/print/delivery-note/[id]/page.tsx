@@ -23,8 +23,7 @@ export default function DeliveryNote() {
   useEffect(() => {
     if (!s || !po.ready) return;
     document.title = s.docNo || "";
-    const x = setTimeout(() => window.print(), 400);
-    return () => clearTimeout(x);
+    // ดูตัวอย่างก่อน แล้วกดปุ่ม "พิมพ์" เอง (ไม่พิมพ์อัตโนมัติ)
   }, [s, po.ready]);
   if (!s) return <div style={{ padding: 20, fontFamily: "sans-serif" }}>{api.ready && !loading ? tr("ไม่พบใบส่งสินค้า") : tr("กำลังโหลด…")}</div>;
   // บิลหน้าร้านทั่วไป (SRC-0120): พิมพ์เป็นใบส่งสินค้าได้ทุกบิล — ไม่ใช่ใบกำกับภาษี (ใบกำกับของบิลหน้าร้าน = ใบกำกับอย่างย่อ/เต็มรูปแยก)

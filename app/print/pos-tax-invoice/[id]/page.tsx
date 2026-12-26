@@ -24,8 +24,7 @@ export default function PosTaxInvoice() {
   useEffect(() => {
     if (!list?.length || !po.ready) return;
     document.title = list.map((t) => t.docNo).join(", ");
-    const x = setTimeout(() => window.print(), 400);
-    return () => clearTimeout(x);
+    // ดูตัวอย่างก่อน แล้วกดปุ่ม "พิมพ์" เอง (ไม่พิมพ์อัตโนมัติ)
   }, [list, po.ready]);
   if (!list?.length) return <div style={{ padding: 20, fontFamily: "sans-serif" }}>{api.ready && !loading ? tr("ไม่พบใบกำกับภาษี") : tr("กำลังโหลด…")}</div>;
   return (

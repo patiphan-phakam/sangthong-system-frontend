@@ -16,8 +16,7 @@ export default function PosConsentForm() {
   useEffect(() => {
     if (!d || !setup.data) return;
     document.title = tr("แบบขอความยินยอม");
-    const t = setTimeout(() => window.print(), 400);
-    return () => clearTimeout(t);
+    // ดูตัวอย่างก่อน แล้วกดปุ่ม "พิมพ์" เอง (ไม่พิมพ์อัตโนมัติ)
   }, [d, setup.data]);
   if (!d) return <div style={{ padding: 20, fontFamily: "sans-serif" }}>{tr("ไม่มีข้อมูล — เปิดจากหน้าข้อมูลสุขภาพของลูกค้า")}</div>;
   const t = (setup.data?.terminals || []).find((x: any) => x.id === localStorage.getItem(TERMINAL_KEY));
