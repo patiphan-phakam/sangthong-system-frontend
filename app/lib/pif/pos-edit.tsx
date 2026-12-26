@@ -2,12 +2,13 @@
 // แก้ไขบิลที่ชำระแล้ว (VAL-0025 R23-E1, Q-0387) — เลขเดิม เก็บประวัติ · เหตุผลไม่บังคับ · ใบ VAT ยอดเปลี่ยน = ใบลดหนี้/ใบเพิ่มหนี้อัตโนมัติ
 // API: POST /svc/sales/sales/:id/edit/preview, POST /svc/sales/sales/:id/edit, GET /svc/sales/sales/:id/revisions
 import { tr } from "@/app/lib/pif/i18n";
-import { DeleteOutlined, PrinterOutlined } from "@ant-design/icons";
-import { Alert, Button, Descriptions, Input, InputNumber, Modal, Select, Space, Table, Tag, Typography } from "antd";
+import { DeleteOutlined, PlusOutlined, PrinterOutlined } from "@ant-design/icons";
+import { Alert, Button, Descriptions, Input, InputNumber, message, Modal, Select, Space, Table, Tag, Typography } from "antd";
 import { useEffect, useRef, useState } from "react";
 import { run, useLoad } from "@/app/lib/pif/api";
 import { dateTime } from "@/app/lib/pif/labels";
 import { baht, TERMINAL_KEY } from "@/app/lib/pif/pos";
+import { ProofPicker } from "@/app/lib/pif/finance-ui";
 
 interface Unit { id: string; name: string; factor: number }
 interface Line { key: string; productId: string; name: string; code: string; units: Unit[]; productUnitId: string; qty: number; unitPrice: number | null; discountPerUnit: number; free?: boolean; freeReason?: string | null; promoId?: string | null; lotNo?: string | null; labelUsage?: string | null }
@@ -45,8 +46,8 @@ export function BillEditModal({ api, sale, setup, open, onClose, onDone, mode = 
   const [note, setNote] = useState("");
   const [reason, setReason] = useState("");
   const [terminalId, setTerminalId] = useState("");
-  const [method, setMethod] = useState("CASH");
-  const [ref, setRef] = useState("");
+  const [pays, setPays] = useState<Pay[]>([{ method: "CASH", amount: 0, ref: "" }]); // รับเพิ่ม/คืน แยกได้หลายช่องทาง
+  const [slips, setSlips] = useState<File[]>([]);
   const [control, setControl] = useState<Record<string, string>>({});
   const [pv, setPv] = useState<any>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -59,7 +60,7 @@ export function BillEditModal({ api, sale, setup, open, onClose, onDone, mode = 
   // โหลดบรรทัดเดิม + หน่วยที่เลือกได้ของสินค้า
   useEffect(() => {
     if (!open || !sale) return;
-    setReason(""); setRef(""); setMethod("CASH"); setControl({}); setPv(null); setErr(null); setPct(null);
+    setReason(""); setPays([{ method: "CASH", amount: 0, ref: "" }]); setSlips([]); setControl({}); setPv(null); setErr(null); setPct(null);
     setBillDiscount(Number(sale.billDiscount) || 0); setNote(sale.note || "");
     const mine = localStorage.getItem(TERMINAL_KEY);
     setTerminalId(terminals.some((t: any) => t.id === mine) ? mine! : sale.terminalId);
@@ -117,18 +118,22 @@ export function BillEditModal({ api, sale, setup, open, onClose, onDone, mode = 
     setOpts([]);
   };
 
-  const m = methods.find((x: any) => x.code === method);
+  // ช่องทางเดียว = ทั้งยอด · หลายช่องทาง = แถวสุดท้ายรับยอดที่เหลือ
+  const need = pv?.settle?.amount || 0;
+  const payRows = pays.map((p, i) => (i === pays.length - 1 ? { ...p, amount: Math.round((need - pays.slice(0, -1).reduce((x, y) => x + (Number(y.amount) || 0), 0)) * 100) / 100 } : p));
+  const payOk = !pv?.settle || payRows.every((p) => { const mm = methods.find((x: any) => x.code === p.method); return mm && p.amount > 0 && (!mm.needsRef || p.ref.trim()); });
   const ctlFields = pv?.control?.fields ? Object.entries(pv.control.fields).filter(([, v]) => v !== "off") : [];
   const changed = (pv?.changes || []).length > 0;
   const submit = async () => {
     setBusy(true);
     const r = await run(api.sales.post(`/sales/${sale.id}/edit`, {
       ...body(), terminalId, reason: reason.trim() || undefined, expectRevision: sale.revision ?? 0,
-      settle: pv?.settle ? [{ method, amount: pv.settle.amount, ref: ref.trim() || undefined }] : undefined,
+      settle: pv?.settle ? payRows.map((p) => ({ method: p.method, amount: p.amount, ref: p.ref.trim() || undefined })) : undefined,
       control: ctlFields.length ? control : undefined,
     }), disc ? tr("ลดราคาแล้ว") : tr("แก้ไขบิลแล้ว"));
     setBusy(false);
     if (!r) return;
+    if (pv?.settle && slips.length) await uploadSlips(api, sale.id, slips);
     if (pv?.adjKind) openAdjustPrint(sale.id, (r as any).revision);
     onDone();
   };
@@ -136,7 +141,7 @@ export function BillEditModal({ api, sale, setup, open, onClose, onDone, mode = 
   return (
     <Modal open={open} onCancel={onClose} width={980} title={disc ? tr("ลดราคา (CN) บิล {0}", sale?.docNo) : tr("แก้ไขบิล {0} (ครั้งที่ {1})", sale?.docNo, (sale?.revision ?? 0) + 1)}
       okText={disc ? tr("บันทึกลดราคา") : tr("บันทึกการแก้ไข")} onOk={submit}
-      okButtonProps={{ loading: busy, disabled: !pv || !changed || !terminalId || (disc && !(pv?.deltaTotal < 0)) || (pv?.settle && (!m || (m.needsRef && !ref.trim()))) }}>
+      okButtonProps={{ loading: busy, disabled: !pv || !changed || !terminalId || (disc && !(pv?.deltaTotal < 0)) || !payOk }}>
       {disc && (
         <Alert type="info" showIcon style={{ marginBottom: 8 }} message={tr("ลดราคาสินค้าโดยไม่ต้องคืนของ — ใส่ \"ลด/หน่วย\" เพิ่มรายบรรทัด หรือ % ทุกรายการ · บิลมี VAT = ออกใบลดหนี้อัตโนมัติ · บิลลงบัญชี = ลดหนี้ที่ลูกหนี้ · บิลจ่ายแล้ว = คืนเงินส่วนต่าง")}
           description={<Space>{tr("ลดทุกรายการ")}<InputNumber min={0} max={100} value={pct} onChange={(v) => applyPct(v as number | null)} addonAfter="%" style={{ width: 130 }} /></Space>} />
@@ -172,12 +177,14 @@ export function BillEditModal({ api, sale, setup, open, onClose, onDone, mode = 
           </Descriptions>
           {pv.ar && <Alert type="info" showIcon style={{ marginTop: 8 }} message={pv.ar.kind === "invoice" ? tr("บิลลงบัญชี — ตั้งหนี้เพิ่ม {0} บาท ที่ลูกหนี้ (ครบกำหนดเท่าบิลเดิม)", baht(pv.ar.amount)) : tr("บิลลงบัญชี — ลดหนี้ {0} บาท (เครดิตของร้าน หักบิลที่หน้าลูกหนี้)", baht(pv.ar.amount))} />}
           {pv.settle && (
-            <Space wrap style={{ marginTop: 8 }}>
-              <b>{pv.settle.direction === "collect" ? tr("รับเงินเพิ่ม {0} บาท", baht(pv.settle.amount)) : tr("คืนเงิน {0} บาท", baht(pv.settle.amount))}</b>
-              <Select value={method} onChange={setMethod} style={{ width: 160 }} options={methods.map((x: any) => ({ value: x.code, label: x.name }))} />
-              {m?.needsRef && <Input placeholder={tr("เลขอ้างอิง")} value={ref} onChange={(e) => setRef(e.target.value)} style={{ width: 160 }} />}
-              <Typography.Text type="secondary">{tr("ลงกะที่เปิดอยู่ของเครื่องที่เลือก")}</Typography.Text>
-            </Space>
+            <div style={{ marginTop: 8 }}>
+              <Space wrap>
+                <b>{pv.settle.direction === "collect" ? tr("รับเงินเพิ่ม {0} บาท", baht(pv.settle.amount)) : tr("คืนเงิน {0} บาท", baht(pv.settle.amount))}</b>
+                <Typography.Text type="secondary">{tr("ลงกะที่เปิดอยู่ของเครื่องที่เลือก")}</Typography.Text>
+              </Space>
+              <PayRows rows={payRows} setRows={setPays} methods={methods} />
+              <div style={{ marginTop: 4 }}>{tr("รูปสลิป (ไม่บังคับ)")} <ProofPicker value={slips} onChange={setSlips} max={5} /></div>
+            </div>
           )}
           {ctlFields.length > 0 && (
             <Space wrap style={{ marginTop: 8 }}>
@@ -193,6 +200,127 @@ export function BillEditModal({ api, sale, setup, open, onClose, onDone, mode = 
         <Input placeholder={tr("เหตุผลที่แก้ (ไม่บังคับ)")} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} style={{ width: 360 }} />
       </Space>
     </Modal>
+  );
+}
+
+type Pay = { method: string; amount: number; ref: string };
+
+const uploadSlips = async (api: any, saleId: string, files: File[]) => {
+  let ok = 0;
+  for (const f of files) {
+    const fd = new FormData();
+    fd.append("file", f);
+    fd.append("kind", "slip");
+    if (await api.sales.post(`/sales/${saleId}/attachments`, fd, { headers: { "Content-Type": "multipart/form-data" } }).then(() => true).catch(() => false)) ok++;
+  }
+  if (ok < files.length) message.warning(tr("แนบสลิปได้ {0} จาก {1} ไฟล์ — แนบเพิ่มได้ที่หน้าบิลขาย", ok, files.length), 8);
+};
+
+// แถวช่องทางรับเพิ่ม/คืน — แถวสุดท้ายรับยอดที่เหลือ (แสดงอย่างเดียว)
+function PayRows({ rows, setRows, methods }: { rows: Pay[]; setRows: (f: (p: Pay[]) => Pay[]) => void; methods: any[] }) {
+  const upd = (i: number, patch: Partial<Pay>) => setRows((ps) => ps.map((p, j) => (j === i ? { ...p, ...patch } : p)));
+  return (
+    <>
+      {rows.map((p, i) => {
+        const mm = methods.find((x: any) => x.code === p.method);
+        const last = i === rows.length - 1;
+        return (
+          <Space key={i} wrap style={{ display: "flex", marginTop: 4 }}>
+            <Select value={p.method} onChange={(v) => upd(i, { method: v })} style={{ width: 160 }} options={methods.map((x: any) => ({ value: x.code, label: x.name }))} />
+            <InputNumber min={0.01} precision={2} disabled={last} value={p.amount} onChange={(v) => upd(i, { amount: Number(v) || 0 })} style={{ width: 130 }} addonAfter={tr("บาท")} />
+            {mm?.needsRef && <Input placeholder={tr("เลขอ้างอิง")} value={p.ref} onChange={(e) => upd(i, { ref: e.target.value })} style={{ width: 160 }} />}
+            {rows.length > 1 && <Button size="small" type="text" danger icon={<DeleteOutlined />} onClick={() => setRows((ps) => ps.filter((_, j) => j !== i))} />}
+            {last && p.amount <= 0 && <Typography.Text type="danger">{tr("ลดยอดแถวบนก่อน — แถวสุดท้ายรับยอดที่เหลือ")}</Typography.Text>}
+          </Space>
+        );
+      })}
+      <Button size="small" type="link" icon={<PlusOutlined />} style={{ paddingLeft: 0 }} onClick={() => setRows(() => [...rows, { method: "TRANSFER", amount: 0, ref: "" }])}>{tr("แยกช่องทาง")}</Button>
+    </>
+  );
+}
+
+// แก้ประเภทการชำระ (เลือกช่องทางผิด) — การชำระเดิมไม่แก้ ลงแถวแก้ไข · ยอดย้ายในกะของบิล (ยังเปิด) หรือกะที่เปิดอยู่ของเครื่องที่เลือก
+export function PaymentFixModal({ api, sale, setup, open, onClose, onDone }: { api: any; sale: any; setup: any; open: boolean; onClose: () => void; onDone: () => void }) {
+  const [net, setNet] = useState<any[]>([]);
+  const [from, setFrom] = useState<string>("");
+  const [to, setTo] = useState<string>("");
+  const [amount, setAmount] = useState<number>(0);
+  const [ref, setRef] = useState("");
+  const [reason, setReason] = useState("");
+  const [terminalId, setTerminalId] = useState("");
+  const [slips, setSlips] = useState<File[]>([]);
+  const [busy, setBusy] = useState(false);
+  const terminals = (setup?.terminals || []).filter((t: any) => t.active && t.branchId === sale?.branchId);
+  const methods = (setup?.paymentMethods || []).filter((m: any) => m.active && m.kind !== "credit");
+  useEffect(() => {
+    if (!open || !sale) return;
+    setRef(""); setReason(""); setSlips([]); setTo("");
+    const mine = localStorage.getItem(TERMINAL_KEY);
+    setTerminalId(terminals.some((t: any) => t.id === mine) ? mine! : sale.terminalId);
+    api.sales.get(`/sales/${sale.id}/payment-fixes`).then((r: any) => {
+      const n = (r.data.net || []).filter((x: any) => x.kind !== "credit" && x.amount > 0);
+      setNet(n);
+      setFrom(n[0]?.method || "");
+      setAmount(n[0]?.amount || 0);
+    }).catch(() => setNet([]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, sale?.id]);
+  const src = net.find((x) => x.method === from);
+  const mm = methods.find((x: any) => x.code === to);
+  const ok = src && mm && to !== from && amount > 0 && amount <= src.amount + 0.005 && (!mm.needsRef || ref.trim()) && terminalId;
+  const submit = async () => {
+    setBusy(true);
+    const r = await run(api.sales.post(`/sales/${sale.id}/payment-fix`, { terminalId, from, to, amount, ref: ref.trim() || undefined, reason: reason.trim() || undefined }), tr("แก้การชำระแล้ว"));
+    if (r && slips.length) await uploadSlips(api, sale.id, slips);
+    setBusy(false);
+    if (!r) return;
+    if (!(r as any).sameShift) message.info(tr("กะของบิลปิดไปแล้ว — ยอดที่ย้ายลงกะที่เปิดอยู่ของเครื่องที่เลือก"), 6);
+    onDone();
+  };
+  return (
+    <Modal open={open} onCancel={onClose} title={tr("แก้ประเภทการชำระ บิล {0}", sale?.docNo)} okText={tr("บันทึก")} onOk={submit} okButtonProps={{ loading: busy, disabled: !ok }}>
+      <Typography.Paragraph type="secondary" style={{ marginTop: 0 }}>
+        {tr("ใช้เมื่อเลือกช่องทางผิด เช่น กดเงินสดแต่ลูกค้าโอน · ยอดบิลไม่เปลี่ยน · การชำระเดิมยังอยู่ มีประวัติว่าใครแก้ · กะของบิลปิดแล้ว = ยอดย้ายลงกะที่เปิดอยู่ (กะเดิมไม่เปลี่ยน) · ลงบัญชี (ขายเชื่อ) แก้ที่นี่ไม่ได้")}
+      </Typography.Paragraph>
+      {!net.length ? <Alert type="info" showIcon message={tr("บิลนี้ไม่มียอดชำระที่แก้ได้")} /> : (
+        <Space direction="vertical" style={{ width: "100%" }}>
+          <Space wrap>
+            <span>{tr("จาก")}</span>
+            <Select value={from} onChange={(v) => { setFrom(v); setAmount(net.find((x) => x.method === v)?.amount || 0); }} style={{ width: 200 }} options={net.map((x) => ({ value: x.method, label: `${x.name} (${baht(x.amount)})` }))} />
+            <span>{tr("เป็น")}</span>
+            <Select value={to || undefined} placeholder={tr("ช่องทางที่ถูก")} onChange={setTo} style={{ width: 160 }} options={methods.filter((x: any) => x.code !== from).map((x: any) => ({ value: x.code, label: x.name }))} />
+          </Space>
+          <Space wrap>
+            <span>{tr("ยอด")}</span>
+            <InputNumber min={0.01} max={src?.amount} precision={2} value={amount} onChange={(v) => setAmount(Number(v) || 0)} style={{ width: 140 }} addonAfter={tr("บาท")} />
+            {mm?.needsRef && <Input placeholder={tr("เลขอ้างอิง")} value={ref} onChange={(e) => setRef(e.target.value)} style={{ width: 160 }} />}
+          </Space>
+          <Space wrap>
+            <span>{tr("เครื่อง")}</span>
+            <Select value={terminalId} onChange={setTerminalId} style={{ width: 200 }} options={terminals.map((t: any) => ({ value: t.id, label: `${t.code} ${t.name}` }))} />
+          </Space>
+          <Input placeholder={tr("เหตุผล (ไม่บังคับ)")} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} />
+          <div>{tr("รูปสลิป (ไม่บังคับ)")} <ProofPicker value={slips} onChange={setSlips} max={5} /></div>
+        </Space>
+      )}
+    </Modal>
+  );
+}
+
+// ประวัติแก้ประเภทการชำระ (ใหม่ก่อน)
+export function PaymentFixList({ api, sale }: { api: any; sale: any }) {
+  const d = useLoad<any>(() => (api.ready && sale?.id ? api.sales.get(`/sales/${sale.id}/payment-fixes`) : null), [api, sale?.id, sale?.revision, sale?._fx]);
+  const rows = d.data?.rows || [];
+  if (!rows.length) return <Typography.Text type="secondary">{tr("ไม่มี")}</Typography.Text>;
+  return (
+    <Table size="small" rowKey="id" pagination={false} dataSource={rows}
+      columns={[
+        { title: tr("เวลา"), render: (_, r: any) => dateTime(r.at) },
+        { title: tr("จาก → เป็น"), render: (_, r: any) => `${r.fromName} → ${r.toName}${r.ref ? ` (${r.ref})` : ""}` },
+        { title: tr("ยอด"), align: "right", render: (_, r: any) => baht(r.amount) },
+        { title: tr("โดย"), dataIndex: "byUser" },
+        { title: tr("เหตุผล"), dataIndex: "reason" },
+      ]} />
   );
 }
 

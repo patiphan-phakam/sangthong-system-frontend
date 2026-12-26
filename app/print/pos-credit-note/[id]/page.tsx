@@ -20,8 +20,7 @@ export default function PosCreditNote() {
   useEffect(() => {
     if (!r?.fullInvoice) return;
     document.title = r.docNo;
-    const x = setTimeout(() => window.print(), 400);
-    return () => clearTimeout(x);
+    // ดูตัวอย่างก่อน แล้วกดปุ่ม "พิมพ์" เอง (ไม่พิมพ์อัตโนมัติ)
   }, [r]);
   if (!r) return <div style={{ padding: 20, fontFamily: "sans-serif" }}>{api.ready && !loading ? tr("ไม่พบใบรับคืน") : tr("กำลังโหลด…")}</div>;
   const f = r.fullInvoice;

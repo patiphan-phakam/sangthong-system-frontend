@@ -17,8 +17,7 @@ export default function PosReturnPrint() {
   useEffect(() => {
     if (!r) return;
     document.title = r.docNo;
-    const t = setTimeout(() => window.print(), 300);
-    return () => clearTimeout(t);
+    // ดูตัวอย่างก่อน แล้วกดปุ่ม "พิมพ์" เอง (ไม่พิมพ์อัตโนมัติ)
   }, [r]);
   if (!r) return <div style={{ padding: 20, fontFamily: "sans-serif" }}>{api.ready && !loading ? tr("ไม่พบใบรับคืน") : tr("กำลังโหลด…")}</div>;
   const b = r.terminal?.branch || {};

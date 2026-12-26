@@ -27,8 +27,7 @@ export default function PosLabels() {
   useEffect(() => {
     if (!ready || !payload!.items.length) return;
     document.title = tr("ฉลากยา {0}", payload!.docNo || "");
-    const t = setTimeout(() => window.print(), 400);
-    return () => clearTimeout(t);
+    // ดูตัวอย่างก่อน แล้วกดปุ่ม "พิมพ์" เอง (ไม่พิมพ์อัตโนมัติ)
   }, [ready, tplId]); // eslint-disable-line react-hooks/exhaustive-deps
   if (src === null) return <div style={{ padding: 20, fontFamily: "sans-serif" }}>{tr("ไม่มีข้อมูลฉลาก — เปิดจากหน้าขาย")}</div>;
   if (!ready) return <div style={{ padding: 20, fontFamily: "sans-serif" }}>{tr("กำลังโหลด…")}</div>;

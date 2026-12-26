@@ -1,7 +1,7 @@
 "use client";
 // บิลขายหน้าร้าน + กะ — ดูบิล พิมพ์ซ้ำ แก้ไขบิล (สิทธิ์ sale.edit: เลขเดิม + ประวัติ + ใบลดหนี้/เพิ่มหนี้) ยกเลิกบิล (สิทธิ์ sale.void: คืนสต๊อก + ออกใบยกเลิก), รับคืนบางรายการ (สิทธิ์ sale.return: ใบลดหนี้ + คืนเงิน) · พนักงานขายเห็นเฉพาะบิลของตัวเอง
 import { openDeliveryNote } from "@/app/lib/pif/pos-delivery";
-import { BillEditModal, RevisionList } from "@/app/lib/pif/pos-edit";
+import { BillEditModal, PaymentFixList, PaymentFixModal, RevisionList } from "@/app/lib/pif/pos-edit";
 import { tr } from "@/app/lib/pif/i18n";
 import { PrinterOutlined } from "@ant-design/icons";
 import { Button, DatePicker, Descriptions, Drawer, Input, Modal, Segmented, Space, Table, Tabs, Tag, Typography } from "antd";
@@ -38,6 +38,7 @@ export default function PosSalesPage() {
   const [multiTi, setMultiTi] = useState(false);
   const [retOpen, setRetOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [fixOpen, setFixOpen] = useState(false);
   const [editMode, setEditMode] = useState<"edit" | "discount">("edit");
 
   // เปิดบิล: แถวที่กดแสดงกำลังโหลด (กันกดซ้ำ/ไม่รู้ว่ากดติด)
@@ -130,6 +131,7 @@ export default function PosSalesPage() {
         <Space wrap style={{ justifyContent: "flex-end" }}>
           {open.status === "paid" && can("sale.edit") && !activeReturns(open).length && <Button onClick={() => { setEditMode("edit"); setEditOpen(true); }}>{tr("แก้ไขบิล")}</Button>}
           {open.status === "paid" && can("sale.edit") && !activeReturns(open).length && <Button onClick={() => { setEditMode("discount"); setEditOpen(true); }}>{tr("ลดราคา (CN)")}</Button>}
+          {open.status === "paid" && can("sale.edit") && <Button onClick={() => setFixOpen(true)}>{tr("แก้การชำระ")}</Button>}
           {open.docKind === "delivery"
             ? <Button icon={<PrinterOutlined />} onClick={() => openDeliveryNote(open.id)}>{tr("พิมพ์ใบส่งสินค้า")}</Button>
             : <>
@@ -176,6 +178,8 @@ export default function PosSalesPage() {
             {open.revision > 0 && <Typography.Paragraph type="secondary" style={{ marginTop: 8 }}>{tr("แก้ไขล่าสุด {0} โดย {1}", dateTime(open.editedAt), open.editedBy)}</Typography.Paragraph>}
             <Typography.Title level={5} style={{ marginTop: 16 }}>{tr("ประวัติการแก้ไขบิล")}</Typography.Title>
             <RevisionList api={api} sale={open} />
+            <Typography.Title level={5} style={{ marginTop: 16 }}>{tr("ประวัติแก้ประเภทการชำระ")}</Typography.Title>
+            <PaymentFixList api={api} sale={open} />
             <Typography.Title level={5} style={{ marginTop: 16 }}>{tr("ใบกำกับภาษีเต็มรูป")}</Typography.Title>
             <TaxInvoiceList api={api} sale={open} canVoid={can("sale.void")} onChanged={async () => setOpen(await run(api.sales.get(`/sales/${open.id}`)))} />
             <Typography.Title level={5} style={{ marginTop: 16 }}>{tr("รับคืนสินค้า / ใบลดหนี้")}</Typography.Title>
@@ -183,6 +187,8 @@ export default function PosSalesPage() {
           </>
         )}
       </Drawer>
+      {open && <PaymentFixModal api={api} sale={open} setup={setup.data} open={fixOpen} onClose={() => setFixOpen(false)}
+        onDone={async () => { setFixOpen(false); setOpen({ ...(await run<any>(api.sales.get(`/sales/${open.id}`))), _fx: Date.now() }); list.reload(); }} />}
       {open && <BillEditModal api={api} sale={open} setup={setup.data} open={editOpen} mode={editMode} onClose={() => setEditOpen(false)}
         onDone={async () => { setEditOpen(false); setOpen(await run(api.sales.get(`/sales/${open.id}`))); list.reload(); }} />}
       {open && <ReturnModal api={api} sale={open} setup={setup.data} open={retOpen} onClose={() => setRetOpen(false)}

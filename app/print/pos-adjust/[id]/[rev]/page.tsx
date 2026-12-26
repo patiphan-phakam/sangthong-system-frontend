@@ -25,8 +25,7 @@ export default function PosAdjustNote() {
   useEffect(() => {
     if (!r?.adjDocNo || !s) return;
     document.title = r.adjDocNo;
-    const x = setTimeout(() => window.print(), 400);
-    return () => clearTimeout(x);
+    // ดูตัวอย่างก่อน แล้วกดปุ่ม "พิมพ์" เอง (ไม่พิมพ์อัตโนมัติ)
   }, [r, s]);
   if (!s || !revs.data) return <div style={{ padding: 20, fontFamily: "sans-serif" }}>{api.ready && !sale.loading && !revs.loading ? tr("ไม่พบบิล") : tr("กำลังโหลด…")}</div>;
   if (!r?.adjDocNo) return <div style={{ padding: 20, fontFamily: "sans-serif" }}>{tr("การแก้ไขครั้งนี้ไม่มีใบลดหนี้/ใบเพิ่มหนี้ (บิลไม่มี VAT หรือยอดไม่เปลี่ยน)")}</div>;

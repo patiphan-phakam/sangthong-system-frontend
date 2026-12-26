@@ -16,7 +16,7 @@ function Report() {
   const params = cleanFilter(Object.fromEntries(OUTSTANDING_FILTERS.map((k) => [k, sp.get(k) || ""])));
   const { data: d, loading } = useLoad<any>(() => (api.ready ? api.finance.get("/ar/reports/outstanding", { params }) : null), [api, sp.toString()]);
   useEffect(() => { if (status === "unauthenticated") location.href = `/signin?callbackUrl=${encodeURIComponent(location.href)}`; }, [status]);
-  useEffect(() => { if (d?.asOf) { document.title = tr("ลูกหนี้ค้างชำระ {0}", d.asOf); setTimeout(() => window.print(), 400); } }, [d]);
+  useEffect(() => { if (d?.asOf) { document.title = tr("ลูกหนี้ค้างชำระ {0}", d.asOf); } }, [d]); // ดูตัวอย่างก่อน แล้วกดปุ่ม "พิมพ์" เอง
   if (!d) return <div style={{ padding: 20, fontFamily: "sans-serif" }}>{api.ready && !loading ? tr("โหลดรายงานไม่ได้") : tr("กำลังโหลด…")}</div>;
   const ch: Record<string, string> = { pos: tr("หน้าร้าน"), other: tr("ช่องทางอื่น") };
   const filt = [
@@ -30,6 +30,7 @@ function Report() {
   ].filter(Boolean).join(" · ");
   return (
     <div className="sheet">
+      <div className="bar"><button type="button" onClick={() => window.print()}>{tr("📄 พิมพ์ / บันทึก PDF")}</button> <button type="button" onClick={() => window.close()}>{tr("ปิด")}</button></div>
       <div className="head">
         <div><b style={{ fontSize: 16 }}>{tr("คลังยาแสงทองเภสัช")}</b><br />{tr("รายละเอียดลูกหนี้ค้างชำระ (รายบิล)")}</div>
         <div style={{ textAlign: "right" }}>{tr("ณ วันที่ {0}", day(d.asOf))}<br /><span className="muted">{tr("พิมพ์ {0}", dateTime(new Date().toISOString()))}</span></div>
@@ -37,6 +38,8 @@ function Report() {
       <div className="muted" style={{ margin: "4px 0 8px" }}>{filt || tr("ลูกค้าทั้งหมด")} · {tr("เกินกำหนดนับจากวันครบกำหนด")}</div>
       <OutstandingTable d={d} print />
       <style jsx global>{`
+.bar { padding: 8px 0; }
+@media print { .bar { display: none; } }
         @page { size: A4 landscape; margin: 10mm; }
         body { margin: 0; font-family: "Sarabun", "Tahoma", sans-serif; color: #000; }
         .sheet { padding: 12px; }
