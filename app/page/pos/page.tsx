@@ -27,7 +27,7 @@ import { ControlForm, controlMissing, DrugSetPicker, LEGAL_CLASS_TAG, openLabels
 
 interface Unit { id: string; name: string; factor: number }
 interface Line { key: string; productId: string; name: string; code: string; stockProId?: string; units: Unit[]; productUnitId: string; qty: number; unitPrice?: number | null; discountPerUnit: number; lotNo?: string | null; expDate?: string | null; labelUsage?: string | null; free?: boolean; freeReason?: string | null }
-interface Bill { key: string; belowCostTicket?: { ticket: string; by: string; expiresAt: string } | null; saleId?: string; heldLabel?: string; customer?: { id: string; code: string; name: string } | null; priceLevel?: string | null; vatMode?: string | null; billDiscount: number; redeemPoints?: number; lines: Line[]; promoChoice?: string[] | null; promoRemoved?: { promotionId: string; proId: string; name: string; reason: string }[]; deliveryMethod?: string | null }
+interface Bill { key: string; belowCostTicket?: { ticket: string; by: string; expiresAt: string } | null; saleId?: string; heldLabel?: string; customer?: { id: string; code: string; name: string; legacyCode?: string | null } | null; priceLevel?: string | null; vatMode?: string | null; billDiscount: number; redeemPoints?: number; lines: Line[]; promoChoice?: string[] | null; promoRemoved?: { promotionId: string; proId: string; name: string; reason: string }[]; deliveryMethod?: string | null }
 
 let seq = 0;
 const newKey = () => `k${Date.now()}${seq++}`;
@@ -160,7 +160,7 @@ export default function PosPage() {
   const [healthOpen, setHealthOpen] = useState(false);
   const [pointsOpen, setPointsOpen] = useState(false);
   const [custText, setCustText] = useState("");
-  const setCustomer = (c: { id: string; code: string; name: string } | null) => patch({ customer: c, redeemPoints: 0 });
+  const setCustomer = (c: { id: string; code: string; name: string; legacyCode?: string | null } | null) => patch({ customer: c, redeemPoints: 0 });
   // ประเภทลูกค้า + ระดับราคา (SRC-0101 P4) จากข้อมูลหลัก
   const custInfo = useLoad<any>(() => (api.ready && bill.customer?.id ? api.master.get(`/customers/${bill.customer.id}`) : null), [api, bill.customer?.id]);
   const requote = () => patch((b) => ({ lines: [...b.lines] })); // คำนวณใหม่ (หลังแก้ข้อมูลสุขภาพ/แต้ม)
@@ -427,6 +427,21 @@ export default function PosPage() {
       // รหัส MemberSoft (legacyCode) แสดงคู่รหัสใหม่ — ร้านคุ้นรหัสเดิม
       setCustOpts((r?.data?.rows || []).map((c: any) => ({ value: c.id, label: <span>{c.code}{c.legacyCode && c.legacyCode !== c.code ? <b style={{ margin: "0 6px", color: UI.primaryDark }}>{c.legacyCode}</b> : " "}{c.displayName}</span>, c })));
     }, 250);
+  };
+
+  // ชื่อแท็บบิล: รหัสลูกค้า (รหัส MemberSoft ถ้ามี ไม่งั้นรหัสใหม่) + ชื่อ · ยาวตัดด้วย … + tooltip ข้อความเต็ม
+  const billTabLabel = (b: Bill, i: number) => {
+    const c = b.customer;
+    const code = c ? (b.key === bill.key && custInfo.data?.legacyCode) || c.legacyCode || c.code : "";
+    const text = b.heldLabel || (c ? `${code} ${c.name}` : tr("บิล {0}", i + 1));
+    const full = text + (b.lines.length ? ` (${b.lines.length})` : "");
+    return (
+      <Tooltip title={full} mouseEnterDelay={0.4}>
+        <span style={{ display: "inline-block", maxWidth: 240, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", verticalAlign: "bottom" }}>
+          {c && !b.heldLabel ? <><b>{code}</b> {c.name}</> : text}{b.lines.length ? ` (${b.lines.length})` : ""}
+        </span>
+      </Tooltip>
+    );
   };
 
   // ---------- พักบิล / บิลที่พัก ----------
@@ -1018,7 +1033,7 @@ export default function PosPage() {
                 if (action === "add") { const b = emptyBill(); setBills((all) => [...all, b]); setActive(b.key); }
                 else setBills((all) => { const rest = all.filter((b) => b.key !== k); const next = rest.length ? rest : [emptyBill()]; if (k === active) setActive(next[0].key); return next; });
               }}
-              items={bills.map((b, i) => ({ key: b.key, label: b.heldLabel || b.customer?.name || tr("บิล {0}", i + 1) + (b.lines.length ? ` (${b.lines.length})` : ""), closable: bills.length > 1 }))}
+              items={bills.map((b, i) => ({ key: b.key, label: billTabLabel(b, i), closable: bills.length > 1 }))}
             />
             <AutoComplete
               style={{ width: "100%", marginBottom: 8 }}
@@ -1101,7 +1116,7 @@ export default function PosPage() {
                   </div>
                 ) : (
                   <Space.Compact style={{ width: "100%" }}>
-                    <AutoComplete style={{ width: "100%" }} filterOption={false} options={custOpts} onSearch={searchCustomer} onSelect={(_: any, o: any) => { setCustomer({ id: o.c.id, code: o.c.code, name: o.c.displayName }); setCustOpts([]); backToSearch(); }}>
+                    <AutoComplete style={{ width: "100%" }} filterOption={false} options={custOpts} onSearch={searchCustomer} onSelect={(_: any, o: any) => { setCustomer({ id: o.c.id, code: o.c.code, name: o.c.displayName, legacyCode: o.c.legacyCode || null }); setCustOpts([]); backToSearch(); }}>
                       <Input ref={custRef} placeholder={tr("ลูกค้าทั่วไป — ค้นชื่อ / เบอร์ / รหัส")} allowClear />
                     </AutoComplete>
                     <Tooltip title={withKey(tr("เพิ่มลูกค้า / สมัครสมาชิก"), "member.new")}><Button icon={<UserAddOutlined />} onClick={() => setSignupOpen(true)} /></Tooltip>
@@ -1320,7 +1335,7 @@ export default function PosPage() {
 
       {/* สมาชิก */}
       <MemberSignup api={api} open={signupOpen} initial={custText} onClose={() => { setSignupOpen(false); backToSearch(); }}
-        onDone={(c) => { setSignupOpen(false); setCustomer({ id: c.id, code: c.code, name: c.displayName }); setCustOpts([]); backToSearch(); }} />
+        onDone={(c) => { setSignupOpen(false); setCustomer({ id: c.id, code: c.code, name: c.displayName, legacyCode: c.legacyCode || null }); setCustOpts([]); backToSearch(); }} />
       <CustomerHistory api={api} open={histOpen} customer={bill.customer || null} legacyCode={custInfo.data?.legacyCode} onClose={() => { setHistOpen(false); backToSearch(); }}
         onAdd={(p) => { setHistOpen(false); lookup(p.productCode); }} />
       <DeliveryNoteModal api={api} open={deliveryOpen} customer={bill.customer || null} totals={totals} vatMode={bill.vatMode || eff.vat_mode} quoting={quoting} body={{ ...body, saleId: bill.saleId }} seller={seller}
