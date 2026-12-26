@@ -35,7 +35,11 @@ export function changeText(c: any) {
   return `${c.name} (${c.unitName}): ${parts.join(", ") || `${tr("ยอด")} ${baht(c.lineTotal?.from)} → ${baht(c.lineTotal?.to)}`}`;
 }
 
-export function BillEditModal({ api, sale, setup, open, onClose, onDone }: { api: any; sale: any; setup: any; open: boolean; onClose: () => void; onDone: () => void }) {
+// mode "discount" = ลดราคา (CN) — SRC-0115 ข้อ 10: แก้ได้แค่ "ลด/หน่วย" (+ ลด % ทุกรายการ) จำนวน/หน่วย/ราคาคงเดิม · บิล VAT = ใบลดหนี้อัตโนมัติ · ใช้ endpoint แก้ไขบิลเดียวกัน
+export function BillEditModal({ api, sale, setup, open, onClose, onDone, mode = "edit" }: { api: any; sale: any; setup: any; open: boolean; onClose: () => void; onDone: () => void; mode?: "edit" | "discount" }) {
+  const disc = mode === "discount";
+  const [pct, setPct] = useState<number | null>(null);
+  const [base, setBase] = useState<Record<string, number>>({}); // ลด/หน่วย เดิมของแต่ละบรรทัด
   const [lines, setLines] = useState<Line[]>([]);
   const [billDiscount, setBillDiscount] = useState(0);
   const [note, setNote] = useState("");
@@ -55,13 +59,13 @@ export function BillEditModal({ api, sale, setup, open, onClose, onDone }: { api
   // โหลดบรรทัดเดิม + หน่วยที่เลือกได้ของสินค้า
   useEffect(() => {
     if (!open || !sale) return;
-    setReason(""); setRef(""); setMethod("CASH"); setControl({}); setPv(null); setErr(null);
+    setReason(""); setRef(""); setMethod("CASH"); setControl({}); setPv(null); setErr(null); setPct(null);
     setBillDiscount(Number(sale.billDiscount) || 0); setNote(sale.note || "");
     const mine = localStorage.getItem(TERMINAL_KEY);
     setTerminalId(terminals.some((t: any) => t.id === mine) ? mine! : sale.terminalId);
     const ids = Array.from(new Set(sale.lines.map((l: any) => l.productId).filter(Boolean))) as string[];
     Promise.all(ids.map((id) => api.master.get(`/products/${id}`).then((r: any) => r.data).catch(() => null))).then((ps) => {
-      setLines(sale.lines.map((l: any) => {
+      const ls: Line[] = sale.lines.map((l: any) => {
         const p = ps.find((x: any) => x?.id === l.productId);
         const units = p ? unitsOf(p.units) : [];
         return {
@@ -70,7 +74,9 @@ export function BillEditModal({ api, sale, setup, open, onClose, onDone }: { api
           productUnitId: l.unitId, qty: Number(l.qty), unitPrice: l.lineType === "free_gift" ? null : Number(l.unitPrice), discountPerUnit: Number(l.discountPerUnit) || 0,
           free: l.lineType === "free_gift", freeReason: l.freeReason, promoId: l.promotionId, lotNo: l.lotNo, labelUsage: l.labelUsage,
         };
-      }));
+      });
+      setLines(ls);
+      setBase(Object.fromEntries(ls.map((l) => [l.key, l.discountPerUnit])));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, sale?.id, sale?.revision]);
@@ -94,6 +100,11 @@ export function BillEditModal({ api, sale, setup, open, onClose, onDone }: { api
   }, [key, open]);
 
   const set = (k: string, patch: Partial<Line>) => setLines((ls) => ls.map((l) => (l.key === k ? { ...l, ...patch } : l)));
+  // ลด % ทุกรายการ (จากราคาขาย ไม่รวมของแถม) — ทับค่าที่กรอกรายบรรทัด
+  const applyPct = (v: number | null) => {
+    setPct(v);
+    setLines((ls) => ls.map((l) => (l.free || l.unitPrice == null ? l : { ...l, discountPerUnit: Math.min(l.unitPrice, Math.round(((base[l.key] || 0) + (l.unitPrice - (base[l.key] || 0)) * (Number(v) || 0) / 100) * 100) / 100) })));
+  };
   const search = async (q: string) => {
     if (q.trim().length < 2) return setOpts([]);
     const r = await api.master.get("/products", { params: { q: q.trim(), take: 12, status: "active" } }).catch(() => null);
@@ -115,7 +126,7 @@ export function BillEditModal({ api, sale, setup, open, onClose, onDone }: { api
       ...body(), terminalId, reason: reason.trim() || undefined, expectRevision: sale.revision ?? 0,
       settle: pv?.settle ? [{ method, amount: pv.settle.amount, ref: ref.trim() || undefined }] : undefined,
       control: ctlFields.length ? control : undefined,
-    }), tr("แก้ไขบิลแล้ว"));
+    }), disc ? tr("ลดราคาแล้ว") : tr("แก้ไขบิลแล้ว"));
     setBusy(false);
     if (!r) return;
     if (pv?.adjKind) openAdjustPrint(sale.id, (r as any).revision);
@@ -123,24 +134,28 @@ export function BillEditModal({ api, sale, setup, open, onClose, onDone }: { api
   };
 
   return (
-    <Modal open={open} onCancel={onClose} width={980} title={tr("แก้ไขบิล {0} (ครั้งที่ {1})", sale?.docNo, (sale?.revision ?? 0) + 1)}
-      okText={tr("บันทึกการแก้ไข")} onOk={submit}
-      okButtonProps={{ loading: busy, disabled: !pv || !changed || !terminalId || (pv?.settle && (!m || (m.needsRef && !ref.trim()))) }}>
+    <Modal open={open} onCancel={onClose} width={980} title={disc ? tr("ลดราคา (CN) บิล {0}", sale?.docNo) : tr("แก้ไขบิล {0} (ครั้งที่ {1})", sale?.docNo, (sale?.revision ?? 0) + 1)}
+      okText={disc ? tr("บันทึกลดราคา") : tr("บันทึกการแก้ไข")} onOk={submit}
+      okButtonProps={{ loading: busy, disabled: !pv || !changed || !terminalId || (disc && !(pv?.deltaTotal < 0)) || (pv?.settle && (!m || (m.needsRef && !ref.trim()))) }}>
+      {disc && (
+        <Alert type="info" showIcon style={{ marginBottom: 8 }} message={tr("ลดราคาสินค้าโดยไม่ต้องคืนของ — ใส่ \"ลด/หน่วย\" เพิ่มรายบรรทัด หรือ % ทุกรายการ · บิลมี VAT = ออกใบลดหนี้อัตโนมัติ · บิลลงบัญชี = ลดหนี้ที่ลูกหนี้ · บิลจ่ายแล้ว = คืนเงินส่วนต่าง")}
+          description={<Space>{tr("ลดทุกรายการ")}<InputNumber min={0} max={100} value={pct} onChange={(v) => applyPct(v as number | null)} addonAfter="%" style={{ width: 130 }} /></Space>} />
+      )}
       <Typography.Paragraph type="secondary" style={{ marginTop: 0 }}>
         {tr("เลขที่บิลเดิม · ลูกค้า ชนิดเอกสาร และ VAT เปลี่ยนไม่ได้ (ต้องการเปลี่ยน = ยกเลิกบิลแล้วออกใหม่) · ส่วนลดจากโปร/แต้มคงยอดเดิม")}
       </Typography.Paragraph>
       <Table size="small" rowKey="key" pagination={false} dataSource={lines}
         columns={[
           { title: tr("สินค้า"), render: (_, l: Line) => <>{l.name} <Typography.Text type="secondary" style={{ fontSize: 12 }}>{l.code}</Typography.Text>{l.free && <Tag color="magenta" style={{ marginLeft: 4 }}>{tr("แถม")}</Tag>}</> },
-          { title: tr("หน่วย"), width: 130, render: (_, l: Line) => <Select size="small" value={l.productUnitId} style={{ width: 120 }} onChange={(v) => set(l.key, { productUnitId: v, unitPrice: null })} options={l.units.map((u) => ({ value: u.id, label: u.name }))} /> },
-          { title: tr("จำนวน"), width: 100, render: (_, l: Line) => <InputNumber size="small" min={0.001} value={l.qty} onChange={(v) => v && set(l.key, { qty: Number(v) })} style={{ width: 90 }} /> },
-          { title: tr("ราคา"), width: 120, render: (_, l: Line) => (l.free ? "0.00" : <InputNumber size="small" min={0} value={l.unitPrice ?? undefined} placeholder={tr("ราคาระบบ")} onChange={(v) => set(l.key, { unitPrice: v === null ? null : Number(v) })} style={{ width: 110 }} />) },
-          { title: tr("ลด/หน่วย"), width: 100, render: (_, l: Line) => (l.free ? "" : <InputNumber size="small" min={0} value={l.discountPerUnit} onChange={(v) => set(l.key, { discountPerUnit: Number(v) || 0 })} style={{ width: 90 }} />) },
+          { title: tr("หน่วย"), width: 130, render: (_, l: Line) => <Select size="small" disabled={disc} value={l.productUnitId} style={{ width: 120 }} onChange={(v) => set(l.key, { productUnitId: v, unitPrice: null })} options={l.units.map((u) => ({ value: u.id, label: u.name }))} /> },
+          { title: tr("จำนวน"), width: 100, render: (_, l: Line) => <InputNumber size="small" disabled={disc} min={0.001} value={l.qty} onChange={(v) => v && set(l.key, { qty: Number(v) })} style={{ width: 90 }} /> },
+          { title: tr("ราคา"), width: 120, render: (_, l: Line) => (l.free ? "0.00" : <InputNumber size="small" disabled={disc} min={0} value={l.unitPrice ?? undefined} placeholder={tr("ราคาระบบ")} onChange={(v) => set(l.key, { unitPrice: v === null ? null : Number(v) })} style={{ width: 110 }} />) },
+          { title: tr("ลด/หน่วย"), width: 100, render: (_, l: Line) => (l.free ? "" : <InputNumber size="small" min={disc ? base[l.key] || 0 : 0} max={l.unitPrice ?? undefined} value={l.discountPerUnit} onChange={(v) => set(l.key, { discountPerUnit: Number(v) || 0 })} style={{ width: 90 }} />) },
           { title: tr("รวม"), align: "right", render: (_, l: Line, i) => (pv?.lines?.[i] ? baht(pv.lines[i].lineTotal) : "") },
-          { title: "", width: 40, render: (_, l: Line) => <Button size="small" type="text" danger icon={<DeleteOutlined />} disabled={lines.length <= 1} onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} /> },
+          { title: "", width: 40, render: (_, l: Line) => <Button size="small" type="text" danger icon={<DeleteOutlined />} disabled={disc || lines.length <= 1} onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} /> },
         ]}
       />
-      <Space wrap style={{ marginTop: 8 }}>
+      <Space wrap style={{ marginTop: 8, display: disc ? "none" : undefined }}>
         <Select showSearch filterOption={false} value={null as any} placeholder={tr("เพิ่มสินค้า (พิมพ์รหัส/ชื่อ)")} style={{ width: 340 }} onSearch={search} onSelect={add} options={opts} notFoundContent={null} />
         <span>{tr("ส่วนลดท้ายบิล")}</span><InputNumber min={0} value={billDiscount} onChange={(v) => setBillDiscount(Number(v) || 0)} style={{ width: 110 }} />
         <Input placeholder={tr("หมายเหตุบิล")} value={note} onChange={(e) => setNote(e.target.value)} style={{ width: 240 }} />

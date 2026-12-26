@@ -182,7 +182,7 @@ export default function DealsPage() {
                   columns={[
                     { title: tr("เมื่อ"), dataIndex: "createdAt", render: dateTime, width: 130 },
                     { title: tr("ผู้แทน"), render: (_, s: any) => s.rep ? <>{s.rep.name}<div style={{ fontSize: 12, color: "#888" }}>{s.rep.supplier} · {s.rep.department}</div></> : "-" },
-                    { title: tr("สินค้า"), render: (_, s: any) => names[s.proId] || s.proId },
+                    { title: tr("สินค้า"), render: (_, s: any) => <>{names[s.proId] || s.proId}<div style={{ fontSize: 12, color: "#888" }}>{s.proId}</div></> },
                     { title: tr("ขอ"), dataIndex: "action", render: (v) => <Tag>{ACTION[v]}</Tag> },
                     {
                       title: tr("เดิม → ขอเป็น"),

@@ -225,7 +225,7 @@ export default function SupplierReturnsPage() {
                 <Table scroll={{ x: "max-content" }} rowKey="id" size="small" pagination={false} dataSource={g.lines}
                   rowSelection={{ selectedRowKeys: sel[g.supplierId] || [], onChange: (k) => setSel((s) => ({ ...s, [g.supplierId]: k as string[] })) }}
                   columns={[
-                    { title: tr("สินค้า"), render: (_, l: any) => names[l.proId] || l.proId },
+                    { title: tr("สินค้า"), render: (_, l: any) => <>{names[l.proId] || l.proId}<div style={{ fontSize: 12, color: "#888" }}>{l.proId}</div></> },
                     { title: tr("จำนวน"), align: "right", render: (_, l: any) => `${qty(Number(l.countedBase) / l.unitNum)} ${l.unitName || ""}` },
                     { title: tr("ล็อต · หมดอายุ"), render: (_, l: any) => `${l.lotNo} · ${day(l.expDate)}` },
                     { title: tr("หมดสิทธิ์คืน"), render: (_, l: any) => (l.deadline ? <span style={{ color: l.daysToDeadline < 30 ? "#cf1322" : undefined }}>{day(l.deadline)} ({l.daysToDeadline}{" "}{tr("วัน)")}</span> : "-") },

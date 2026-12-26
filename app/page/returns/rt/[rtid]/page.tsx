@@ -248,7 +248,7 @@ export default function RtPage() {
       <Modal title={tr("สร้าง CN ลูกค้า (รอผู้ตรวจ CN)")} open={cnOpen} width={760} okText={tr("สร้าง CN")} cancelText={tr("ยกเลิก")} onOk={createCn} onCancel={() => setCnOpen(false)} destroyOnClose>
         <Form form={cnForm} layout="vertical">
           <Table scroll={{ x: "max-content" }} rowKey="id" size="small" pagination={false} dataSource={d.lines.filter((l: any) => cnLines.includes(l.id))} columns={[
-            { title: tr("สินค้า"), render: (_, l: any) => names[l.proId] || l.proId },
+            { title: tr("สินค้า"), render: (_, l: any) => <>{names[l.proId] || l.proId}<div style={{ fontSize: 12, color: "#888" }}>{l.proId}</div></> },
             { title: tr("จำนวน (หน่วยย่อย)"), render: (_, l: any) => qty(l.countedBase) },
             { title: tr("ราคาที่ซื้อ/หน่วยย่อย"), render: (_, l: any) => (l.priceBase !== null ? money(l.priceBase) : <Form.Item name={["price", l.id]} rules={[{ required: true, message: tr("ใส่ราคา") }]} style={{ margin: 0 }}><InputNumber min={0} /></Form.Item>) },
             { title: tr("หักของแถม (ราคาทุน)"), render: (_, l: any) => <Form.Item name={["promo", l.id]} style={{ margin: 0 }}><InputNumber min={0} /></Form.Item> },

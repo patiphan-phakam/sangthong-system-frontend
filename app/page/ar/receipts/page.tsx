@@ -1,16 +1,17 @@
 "use client";
 // รับเงินลูกหนี้: คิวรอยืนยัน (พี่เจี๊ยบ — คนละคนกับคนบันทึก) · ประวัติ · ตรวจเงินรายวัน (ช่องทาง × คนบันทึก)
-// API: GET /ar/receipts, GET /ar/daily, POST /ar/receipts/:id/confirm|reject|cancel|void (service finance)
+// ตัดชำระลูกหนี้ (SRC-0115 ข้อ 9): ค้นร้าน → ยอดค้าง + บิลค้าง ติ๊กเลือก/ชำระเต็มจำนวน/เทียบยอดที่ลูกค้าจ่าย (หน้าต่างรับเงินเดียวกับหน้าลูกหนี้)
+// API: GET /ar/summary?q=, GET /ar/customers/:code, POST /ar/receipts, GET /ar/receipts, GET /ar/daily, POST /ar/receipts/:id/confirm|reject|cancel|void (service finance)
 import { tr } from "@/app/lib/pif/i18n";
-import { PaperClipOutlined } from "@ant-design/icons";
-import { Button, DatePicker, Segmented, Select, Space, Table, Tabs, Tag, Typography } from "antd";
+import { DollarOutlined, PaperClipOutlined } from "@ant-design/icons";
+import { AutoComplete, Button, DatePicker, Input, Segmented, Select, Space, Table, Tabs, Tag, Typography } from "antd";
 import dayjs from "dayjs";
 import { useState } from "react";
-import { useLoad, usePif } from "@/app/lib/pif/api";
+import { useLoad, usePif, usePerms } from "@/app/lib/pif/api";
 import { dateTime, money } from "@/app/lib/pif/labels";
 import { PageCard } from "@/app/lib/pif/page-card";
 import { openRow, tableEmpty } from "@/app/lib/pif/table-ui";
-import { AR_METHOD, RECEIPT_STATUS, ReceiptModal } from "@/app/lib/pif/ar-ui";
+import { AR_METHOD, RECEIPT_STATUS, ReceiptModal, ReceiveModal } from "@/app/lib/pif/ar-ui";
 
 export default function ArReceiptsPage() {
   const api = usePif();
@@ -26,10 +27,29 @@ export default function ArReceiptsPage() {
   const [openId, setOpenId] = useState<string>();
   const rows = list.data || [];
   const reload = () => { list.reload(); daily.reload(); };
+  // ตัดชำระ: ค้นร้านที่มียอดค้าง แล้วเปิดหน้าต่างรับเงินของร้านนั้น
+  const { can } = usePerms("finance");
+  const [custOpts, setCustOpts] = useState<any[]>([]);
+  const [custText, setCustText] = useState("");
+  const [payCode, setPayCode] = useState<string>();
+  const payCust = useLoad<any>(() => (api.ready && payCode ? api.finance.get(`/ar/customers/${encodeURIComponent(payCode)}`) : null), [api, payCode]);
+  const searchCust = async (q: string) => {
+    setCustText(q);
+    if (q.trim().length < 1) return setCustOpts([]);
+    const r = await api.finance.get("/ar/summary", { params: { q: q.trim() } }).catch(() => null);
+    setCustOpts((r?.data?.rows || []).slice(0, 15).map((c: any) => ({
+      value: c.customerCode, c,
+      label: <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}><span><b>{c.customerCode}</b> {c.customerName}</span><span style={{ fontVariantNumeric: "tabular-nums" }}>{money(c.balance)}{c.overdue > 0 ? <Typography.Text type="danger"> · {tr("เกิน")} {money(c.overdue)}</Typography.Text> : null}</span></div>,
+    })));
+  };
 
   return (
     <div>
-      <PageCard title={tr("รับเงินลูกหนี้")}>
+      <PageCard title={tr("รับเงินลูกหนี้")} extra={can("ar.receipt.create") && (
+        <AutoComplete style={{ width: 380 }} options={custOpts} value={custText} onSearch={searchCust} onSelect={(v: string) => { setPayCode(v); setCustText(""); setCustOpts([]); }} filterOption={false}>
+          <Input prefix={<DollarOutlined />} allowClear placeholder={tr("ตัดชำระ — ค้นร้าน (ชื่อ / รหัส / เลขที่บิล)")} />
+        </AutoComplete>
+      )}>
         <Tabs
           items={[
             {
@@ -87,6 +107,8 @@ export default function ArReceiptsPage() {
         />
       </PageCard>
       <ReceiptModal id={openId} onClose={() => setOpenId(undefined)} onChange={reload} />
+      <ReceiveModal open={!!payCode && !!payCust.data} customerCode={payCust.data?.customer.customerCode} customerName={payCust.data?.customer.customerName} invoices={payCust.data?.invoices || []}
+        onClose={() => setPayCode(undefined)} onDone={() => { setPayCode(undefined); reload(); }} />
     </div>
   );
 }
