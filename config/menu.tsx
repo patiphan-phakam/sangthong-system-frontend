@@ -662,6 +662,27 @@ export const menuSider = (user: any): MenuProps["items"] => {
   }).filter(Boolean) as MenuProps["items"];
 };
 
+// ค้นเมนู (ช่องค้นหาบนเมนูข้าง): เฉพาะหน้าที่ผู้ใช้เห็น · ทุกคำต้องเจอในชื่อหน้า / กลุ่ม / หัวข้อย่อย / path · ชื่อหน้าขึ้นต้นด้วยคำค้นมาก่อน
+export interface MenuHit { key: string; label: string; icon: React.ReactElement; group: string; section?: string }
+export const menuSearch = (user: any, q: string, limit = 30): MenuHit[] => {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const isAdmin = user?.groupRoles?.includes(groupRolesConfig.admin);
+  const allowed = (roles: string[]) => roles.includes(ANY_MODULE) || roles.some((role) => user?.module?.includes(role));
+  const hits: (MenuHit & { score: number })[] = [];
+  for (const g of MenuSider)
+    for (const c of g.children) {
+      if (!(isAdmin || (!!user?.module && c.need.every(allowed)))) continue;
+      const label = String(c.label);
+      const name = label.toLowerCase();
+      const hay = `${name} ${String(g.label).toLowerCase()} ${String(c.section || "").toLowerCase()} ${c.key.toLowerCase()}`;
+      if (!words.every((w) => hay.includes(w))) continue;
+      const score = name.startsWith(words[0]) ? 0 : words.every((w) => name.includes(w)) ? 1 : 2;
+      hits.push({ key: c.key, label, icon: c.icon, group: String(g.label), section: c.section, score });
+    }
+  return hits.sort((x, y) => x.score - y.score || x.label.localeCompare(y.label, "th")).slice(0, limit).map(({ score, ...h }) => h);
+};
+
 // หาเมนูของหน้าปัจจุบัน: key ที่ยาวที่สุดที่ตรงกับ path (รวมหน้าลูก เช่น /page/master/products/123 → master/products)
 // ใช้ทั้งไฮไลต์เมนู (selectedKeys) กางกลุ่ม (openKeys) และ breadcrumb
 export const findMenuFor = (pathname: string): { item?: IMenuLeaf; parent?: IMenuGroup } => {

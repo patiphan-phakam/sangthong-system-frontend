@@ -5840,5 +5840,7 @@
  "หมายเหตุ / เหตุผล": "Note / reason",
  "การทำ": "Action",
  "ล็อกได้เฉพาะเดือนที่จบแล้ว · เดือนที่ล็อกแสดงยอด ณ ตอนล็อกทุกที่ (รวมที่พนักงานเห็นของตัวเอง) · ปลดล็อกต้องใส่เหตุผล ประวัติเก็บไว้ทั้งหมด": "Only finished months can be locked · a locked month shows the amounts as of the lock everywhere (including each employee's own view) · unlocking requires a reason; all history is kept",
- "ล็อกยอดรายเดือน": "Monthly locks"
+ "ล็อกยอดรายเดือน": "Monthly locks",
+  "ค้นหาเมนู": "Search menu",
+  "ไม่พบเมนู": "No matching menu"
 }
