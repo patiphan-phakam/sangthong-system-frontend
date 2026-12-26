@@ -5691,5 +5691,20 @@
  "ไม่ได้อนุญาตให้ใช้ตำแหน่ง — เปิดสิทธิ์ตำแหน่งของเบราว์เซอร์": "Location not allowed — enable location permission in the browser",
  "— ดึงก่อนดึงสินค้า แล้วใช้เป็น since รอบถัดไป (มีใน header X-Server-Time ด้วย)": "— pull before pulling products and use it as since next time (also in the X-Server-Time header)",
  "← กลับ": "← Back",
- "ไม่ใช้งาน": "Inactive"
+ "ไม่ใช้งาน": "Inactive",
+ "ค้นเลขที่ / ชื่อโปร / ชื่อสินค้า": "Search no. / promo / product",
+ "ตั้งแต่ {0} · ไม่มีวันหมด": "From {0} · no end date",
+ "ตั้งในระบบนี้": "Created here",
+ "ยกจาก MemberSoft": "From MemberSoft",
+ "เฉพาะที่เปิดอยู่ใน MemberSoft": "Only those on in MemberSoft",
+ "เปิดทีเดียว ({0})": "Turn all on ({0})",
+ "เปิดอยู่ใน MemberSoft": "On in MemberSoft",
+ "เปิดอยู่ใน MemberSoft แต่ยังปิดในระบบนี้ {0} โปร": "{0} promos on in MemberSoft but still off here",
+ "เปิดแล้ว {0} โปร": "Turned on {0} promos",
+ "เปิดโปร": "Turn on",
+ "เปิดโปร MemberSoft {0} โปร?": "Turn on {0} MemberSoft promos?",
+ "เปิดโปรที่เลือก ({0})": "Turn on selected ({0})",
+ "โปรจะใช้ที่หน้าขายทันที (ไม่มีวันหมด ปิดเองได้ด้วยปุ่มจบโปร) · ผู้ออกของแถมยังเป็นร้าน — โปรที่บริษัทออกให้แก้ทีละโปรเพื่อเบิกคืนได้": "Promos apply at the POS right away (no end date; stop with End promo) · The shop still pays for the free goods — edit supplier-funded promos one by one to claim them back",
+ "โปรทั้งหมด": "All promos",
+ "โปรที่ยกจาก MemberSoft {0} โปร — ยังปิด {1} · เปิดแล้ว {2}": "{0} promos from MemberSoft — off {1} · on {2}"
 }
